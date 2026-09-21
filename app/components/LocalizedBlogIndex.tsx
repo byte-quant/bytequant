@@ -12,7 +12,7 @@ export function LocalizedBlogIndex({ locale }: { locale: "de" | "zh" }) {
   const ordered = posts.map((post, index) => ({ post, index })).sort((a, b) => b.post.date.localeCompare(a.post.date) || b.index - a.index).map(({ post }) => post);
   const englishOnly = ordered.filter((post) => !localizedGuides.some((guide) => guide.slug === post.slug));
   const explorerItems: GuideExplorerItem[] = [
-    ...localizedGuides.map((guide) => ({
+    ...[...localizedGuides].sort((a, b) => b.date.localeCompare(a.date)).map((guide) => ({
       slug: guide.slug,
       title: guide.copy[locale].title,
       excerpt: guide.copy[locale].excerpt,

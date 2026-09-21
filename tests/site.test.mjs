@@ -1,3 +1,4 @@
+import { posts } from "../app/lib/posts.ts";
 import assert from "node:assert/strict";
 import { access, readFile, readdir } from "node:fs/promises";
 import test from "node:test";
@@ -25,21 +26,21 @@ test("global command search defers the full tool index until the keyboard shortc
 
 test("exports the complete four-language site", async () => {
   const [home, english, german, chinese, sitemap, robots, llms, manifest, worker] = await Promise.all([read("index.html"), read("en/index.html"), read("de/index.html"), read("zh/index.html"), read("sitemap.xml"), read("robots.txt"), read("llms.txt"), read("manifest.webmanifest"), read("sw.js")]);
-  assert.match(home, /Veriyi düzenleyin. Sonucu anlayın./);
-  assert.match(english, /Transform your data. Understand the result./);
-  assert.match(home, /benzersiz yayımlanmış araç/);
+  assert.match(home, /Bilgiyi keşfedin. Kaynağını sorgulayın./);
+  assert.match(english, /Explore ideas. Question the evidence./);
+  assert.match(home, /Yardımcı|yardımcı araçlar/);
   assert.match(home, /<html lang="tr"/);
   assert.match(english, /<html lang="en"/);
   assert.match(german, /<html lang="de"/);
   assert.match(chinese, /<html lang="zh-CN"/);
-  assert.match(german, /eigenständige veröffentlichte Werkzeuge/);
-  assert.match(chinese, /个独立发布工具/);
+  assert.match(german, /Hilfreiche Werkzeuge bei Bedarf/);
+  assert.match(chinese, /按需使用辅助工具/);
   assert.match(home, /Sabitlenenler ve sık kullanılanlar/);
   assert.match(english, /Pinned and frequently used tools/);
-  assert.match(home, /Kararsızsanız ByteQuant AI ile başlayın/);
-  assert.match(english, /Start with ByteQuant AI when the path is unclear/);
-  assert.match(german, /Bei unklarem Weg mit ByteQuant AI starten/);
-  assert.match(chinese, /不确定从何开始时，先使用 ByteQuant AI/);
+  assert.match(home, /Gündelik sorulardan derinlemesine öğrenmeye/);
+  assert.match(english, /From everyday questions to deeper understanding/);
+  assert.match(german, /Von Alltagsfragen zum Verständnis/);
+  assert.match(chinese, /从日常疑问到深入理解/);
   for (const page of [home, english, german, chinese]) {
     assert.match(page, /GitHub/);
     assert.match(page, /open-source|açık kaynak|Open Source|开源/i);
@@ -792,8 +793,8 @@ test("exports the four-language editorial discovery and structured-data package"
     read("de/feed.xml"),
     read("zh/feed.xml"),
   ]);
-  assert.match(blog, /<strong>116<\/strong>\s*(?:<!-- -->)?\s*ayrıntılı rehber/);
-  assert.match(englishBlog, /<strong>116<\/strong>\s*(?:<!-- -->)?\s*in-depth guides/);
+  assert.match(blog, new RegExp(`<strong>${posts.length}</strong>\\s*(?:<!-- -->)?\\s*ayrıntılı rehber`));
+  assert.match(englishBlog, new RegExp(`<strong>${posts.length}</strong>\\s*(?:<!-- -->)?\\s*in-depth guides`));
   assert.ok(blog.indexOf("json-ld-schema-nextjs-denetim-rehberi") < blog.indexOf("geo-aeo-ai-overviews-teknik-seo-rehberi"));
   assert.match(blog, /application\/rss\+xml/);
   assert.match(englishBlog, /application\/rss\+xml/);

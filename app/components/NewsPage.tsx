@@ -1,5 +1,7 @@
+import Link from "next/link";
+import { learningGuides } from "../lib/learning-guides";
 import { newsGeneratedAt, newsItems } from "../lib/generated-news";
-import { absoluteUrl, languageTag, organizationId, pathFor, type Locale } from "../lib/site";
+import { absoluteUrl, languageTag, organizationId, pathFor, postPath, type Locale } from "../lib/site";
 import { NewsFeedClient } from "./NewsFeedClient";
 import { SchemaScript } from "./SchemaScript";
 import { SiteShell } from "./SiteShell";
@@ -41,6 +43,7 @@ export function NewsPage({ locale }: { locale: Locale }) {
     <SchemaScript data={schema} />
     <div className="news-page">
       <section className="news-product-intro"><div className="container"><div><span className="eyebrow"><i />{t.eyebrow}</span><h1>{t.title}</h1><p>{t.intro}</p></div><aside><strong>{sourceCount}</strong><span>{t.sources}</span><strong>{newsItems.length}</strong><span>{t.records}</span><small>{t.direct}</small><time dateTime={newsGeneratedAt}>{t.update}: {new Date(newsGeneratedAt).toLocaleDateString(locale, { year: "numeric", month: "long", day: "numeric" })}</time></aside></div></section>
+      <aside className="knowledge-news-reading"><div className="container"><p>{({ tr: "Bir başlıktaki iddiayı, ölçümü ve yorumu ayırmak için: ", en: "To separate a headline's claim, measurement, and interpretation: ", de: "Behauptung, Messung und Interpretation einer Meldung trennen: ", zh: "区分标题中的主张、测量与解读：" })[locale]}<Link href={postPath(locale, learningGuides[0].slug)}>{learningGuides[0].copy[locale].title} →</Link></p></div></aside>
       <section className="section news-feed-section"><div className="container"><NewsFeedClient locale={locale} items={newsItems} /></div></section>
       <section className="section news-regional"><div className="container"><div className="section-heading split-heading"><div><span className="kicker">OFFICIAL SOURCES</span><h2>{t.desk}</h2></div><p>{t.deskIntro}</p></div><div className="news-regional-grid">{regionalSources.map((source) => <a key={source.code} href={source.url} target="_blank" rel="noreferrer noopener"><span>{source.code}</span><div><strong>{source.name}</strong><p>{source.descriptions[locale]}</p></div><b>↗</b></a>)}</div></div></section>
       <section className="section news-method"><div className="container"><div><span className="kicker">SOURCE TRANSPARENCY</span><h2>{t.method}</h2></div><ul>{t.notes.map((note) => <li key={note}>✓ <span>{note}</span></li>)}</ul></div></section>

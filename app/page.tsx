@@ -2,13 +2,11 @@ import type { Metadata } from "next";
 import { HomePage } from "./components/HomePage";
 import { localizedAlternates, localizedSocialMetadata } from "./lib/site";
 
-const description = "Prompt, metin, hesaplama, PDF, görsel, geliştirici, araştırma, AI ve güvenlik işlemleri için 342 benzersiz ücretsiz araç. Üyelik yok; temel işlemler tarayıcınızda.";
-
+const title = "Teknoloji Rehberleri, Gündem ve Topluluk";
+const description = "Teknoloji ve veri okuryazarlığını özgün örneklerle öğrenin. Kaynaklı gündem, açıklayıcı rehberler, topluluk ve öğrendiklerinizi deneyeceğiniz ücretsiz araçlar.";
 export const metadata: Metadata = {
-  title: { absolute: "ByteQuant · Gizlilik Odaklı Tarayıcı İçi Araçlar" },
-  description,
+  title: { absolute: `ByteQuant · ${title}` }, description,
   alternates: localizedAlternates("tr", "/", "/en"),
-  ...localizedSocialMetadata("tr", "Gizlilik Odaklı Tarayıcı İçi Araçlar", description, "/"),
+  ...localizedSocialMetadata("tr", title, description, "/"),
 };
-
 export default function Home() { return <HomePage locale="tr" />; }

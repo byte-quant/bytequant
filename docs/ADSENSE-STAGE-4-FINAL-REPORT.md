@@ -6,10 +6,10 @@ Generated: 2026-08-09
 
 | Measure | Verified |
 | --- | ---: |
-| Canonical indexable URLs | 1840 |
-| Reciprocal hreflang links checked | 14928 |
-| Valid JSON-LD blocks | 1848 |
-| Visible FAQ schema entries | 5602 |
+| Canonical indexable URLs | 1848 |
+| Reciprocal hreflang links checked | 14968 |
+| Valid JSON-LD blocks | 1856 |
+| Visible FAQ schema entries | 5610 |
 | Visible HowTo schema steps | 4136 |
 | Canonical tools represented in llms.txt | 342 |
 | Duplicate localized titles | 0 |

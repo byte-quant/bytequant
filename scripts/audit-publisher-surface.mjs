@@ -22,7 +22,7 @@ const text = (markup) => decode(markup
   .normalize("NFKC")
   .replace(/\s+/gu, " ")
   .trim();
-const localeOf = (route) => route.startsWith("en/") ? "en" : route.startsWith("de/") ? "de" : route.startsWith("zh/") ? "zh" : "tr";
+const localeOf = (route) => route.match(/^(en|de|zh)(?:\/|$)/u)?.[1] ?? "tr";
 const languageTag = { tr: "tr-TR", en: "en-US", de: "de-DE", zh: "zh-CN" };
 const units = (value, locale) => [...new Intl.Segmenter(languageTag[locale], { granularity: "word" }).segment(value)].filter((item) => item.isWordLike).length;
 const familyOf = (route) => {

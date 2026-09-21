@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { HomePage } from "../components/HomePage";
-import { absoluteUrl, localizedAlternates, ogImageUrl } from "../lib/site";
+import { localizedAlternates, localizedSocialMetadata } from "../lib/site";
 
+const title = "Technikratgeber, Aktuelles & Community";
+const description = "Technik und Daten mit eigenen Beispielen verstehen. Ratgeber, Meldungen mit Quellen, Community und kostenlose Browser-Werkzeuge zum Ausprobieren.";
 export const metadata: Metadata = {
-  title: { absolute: "ByteQuant · Datenschutzorientierte Browser-Werkzeuge" },
-  description: "342 eigenständige kostenlose Werkzeuge für Daten, Dateien, Forschung, Berechnungen, KI-Workflows und Code-Sicherheits-Vorprüfungen. Kernverarbeitung bleibt im Browser.",
+  title: { absolute: `ByteQuant · ${title}` }, description,
   alternates: localizedAlternates("de", "/", "/en"),
-  openGraph: { type: "website", siteName: "ByteQuant", locale: "de_DE", alternateLocale: ["tr_TR", "en_US", "zh_CN"], url: absoluteUrl("/de"), title: "ByteQuant · Datenschutzorientierte Browser-Werkzeuge", description: "342 eigenständige kostenlose Werkzeuge ohne Konto oder Server-Upload.", images: [{ url: ogImageUrl, width: 1200, height: 630, alt: "ByteQuant Datenschutzwerkzeuge" }] },
-  twitter: { card: "summary_large_image", title: "ByteQuant", description: "Datenschutzorientierte Werkzeuge im Browser.", images: [ogImageUrl] },
+  ...localizedSocialMetadata("de", title, description, "/de"),
 };
-export default function GermanHome() { return <div lang="de"><HomePage locale="de" /></div>; }
+export default function Home() { return <HomePage locale="de" />; }

@@ -22,10 +22,10 @@ The gate fails immediately if any protected value changes.
 | --- | ---: |
 | Canonical tools with four-language usage documentation | 342 |
 | Indexable localized tool decision guides inspected | 1368 |
-| TR/EN editorial guides with applied tool-specific review | 232 |
-| DE/ZH editorial guides with applied tool-specific review | 176 |
+| TR/EN editorial guides with applied tool-specific review | 236 |
+| DE/ZH editorial guides with applied tool-specific review | 180 |
 | Smallest TR/EN/DE/ZH tool decision guide | TR 130 · EN 145 · DE 129 · ZH 151 words |
-| Smallest TR/EN/DE/ZH applied guide review | TR 240 · EN 264 · DE 233 · ZH 293 words |
+| Smallest TR/EN/DE/ZH applied guide review | TR 239 · EN 264 · DE 233 · ZH 293 words |
 
 ## Editorial repairs
 

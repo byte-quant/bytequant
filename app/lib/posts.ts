@@ -1,4 +1,5 @@
 import { exampleGuideTools } from "./editorial-examples";
+import { learningPosts } from "./learning-guides";
 import { expansionPosts } from "./expansion-guides";
 import { essentialPosts } from "./essential-guides";
 import { precisionPosts } from "./precision-guides";
@@ -1271,7 +1272,7 @@ posts.push(
   },
 );
 
-posts.push(...expansionPosts, ...essentialPosts, ...precisionPosts, ...frontierPosts, ...stageTwoPosts, ...stageThreePosts, ...studioPosts, ...insightPosts);
+posts.push(...expansionPosts, ...essentialPosts, ...precisionPosts, ...frontierPosts, ...stageTwoPosts, ...stageThreePosts, ...studioPosts, ...insightPosts, ...learningPosts);
 for (const post of posts) post.relatedTools = canonicalGuideToolSlugs(post.relatedTools);
 
 export const legacyPostSlugs = {

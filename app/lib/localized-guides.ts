@@ -1,4 +1,5 @@
 import { exampleGuideTools } from "./editorial-examples";
+import { learningLocalizedGuides } from "./learning-guides";
 import type { ArticleSection } from "./posts";
 import { expansionLocalizedGuides } from "./expansion-guides";
 import { essentialLocalizedGuides } from "./essential-guides";
@@ -12,7 +13,7 @@ import { canonicalGuideToolSlugs } from "./guide-tool-links";
 
 export type LocalizedGuideLocale = "de" | "zh";
 type GuideCopy = { title: string; excerpt: string; description: string; category: string; readTime: string; sections: ArticleSection[] };
-export type LocalizedGuide = { slug: string; date: string; updated?: string; relatedTools: string[]; copy: Record<LocalizedGuideLocale, GuideCopy> };
+export type LocalizedGuide = { slug: string; date: string; updated?: string; relatedTools: string[]; sources?: { title: Record<LocalizedGuideLocale, string>; url: string }[]; copy: Record<LocalizedGuideLocale, GuideCopy> };
 
 export const localizedGuides: LocalizedGuide[] = [
   {
@@ -507,7 +508,7 @@ localizedGuides.push(
   },
 );
 
-localizedGuides.push(...expansionLocalizedGuides, ...essentialLocalizedGuides, ...precisionLocalizedGuides, ...frontierLocalizedGuides, ...stageTwoLocalizedGuides, ...stageThreeLocalizedGuides, ...studioLocalizedGuides, ...insightLocalizedGuides);
+localizedGuides.push(...learningLocalizedGuides, ...expansionLocalizedGuides, ...essentialLocalizedGuides, ...precisionLocalizedGuides, ...frontierLocalizedGuides, ...stageTwoLocalizedGuides, ...stageThreeLocalizedGuides, ...studioLocalizedGuides, ...insightLocalizedGuides);
 for (const guide of localizedGuides) guide.relatedTools = canonicalGuideToolSlugs(guide.relatedTools);
 
 export const legacyLocalizedGuideSlugs = {
