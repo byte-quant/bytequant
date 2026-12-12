@@ -62,6 +62,11 @@ export function ExperimentLab({ locale, initial = "speed", embedded }: {
     function restore() {
       const state = parseExperiment(location.hash);
       if (state) {
+        const section = document.getElementById("experiments");
+        if (section instanceof HTMLDetailsElement) {
+          section.open = true;
+          section.scrollIntoView({ block: "start" });
+        }
         setKind(state.kind);
         setValues(state.values);
         setShare("");
@@ -78,7 +83,7 @@ export function ExperimentLab({ locale, initial = "speed", embedded }: {
     setShare("");
   }
   const label = l("Veri deneyleri", "Data experiments", "Datenexperimente", "数据实验");
-  const Heading = embedded ? "h2" : "h1";
+  const Heading = "h2";
   const scale = rate ? 100 : Math.max(a, b);
   const point = l("yüzde puan", "percentage points", "Prozentpunkte", "个百分点");
   const detail = rate ? (b - a) + " " + point : speed ? l("Kazanç", "Saved", "Ersparnis", "节省") + "  " + unit(a - b) : null;

@@ -1,5 +1,6 @@
 "use client";
 
+import { QuestionDraft } from "./QuestionDraft";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Event as NostrEvent, SimplePool as SimplePoolType } from "nostr-tools";
 import { reviewCommunityText } from "../lib/community-safety";
@@ -624,10 +625,14 @@ export function CommunityNetwork({ locale }: { locale: Locale }) {
   }
 
   return <section className="community-network community-x-app community-social-v6 community-social-v61" aria-labelledby="global-community-title">
+    <QuestionDraft locale={locale} occupied={!!(composer.title || composer.body || editingId || quoteSource)} transfer={(title, body) => {
+      setComposer({ title, body, kind: "question", group: "ByteQuant" });
+      setComposerOpen(true);
+      document.getElementById("community-compose")?.scrollIntoView({ block: "start" });
+    }} />
     <header className="community-network-head">
       <div>
-        <span className="eyebrow"><i />{t.eyebrow}</span>
-        <h2 id="global-community-title">{t.title}</h2>
+        <span className="kicker">{t.eyebrow}</span><h2 id="global-community-title">{frame.feed}</h2>
       </div>
       <div className={`community-network-status status-${network}`} aria-busy={network === "connecting"}>
         <span aria-hidden="true" />

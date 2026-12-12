@@ -28,7 +28,7 @@ export function SiteShell({ children, locale, alternateHref, languageHrefs, incl
     ],
   };
   return (
-    <div className="site-shell experience-v2 experience-v3">
+    <div className="site-shell experience-v2 experience-v3 desk">
       {includeGlobalSchema ? <SchemaScript data={globalSchema} /> : null}
       <a className="skip-link" href="#main-content">{localized("İçeriğe geç", "Skip to content", "Zum Inhalt", "跳到内容")}</a>
       <header className="site-header">
@@ -41,10 +41,13 @@ export function SiteShell({ children, locale, alternateHref, languageHrefs, incl
             <Link className="nav-product-link" href={pathFor(locale, "blog")}><b>{t.nav.blog}</b></Link>
             <Link className="nav-product-link" href={pathFor(locale, "news")}><b>{localized("Gündem", "Updates", "Aktuell", "动态")}</b></Link>
             <Link className="nav-product-link" href={pathFor(locale, "community")}><b>{localized("Topluluk", "Community", "Community", "社区")}</b></Link>
-            <details className="nav-more-menu"><summary><span aria-hidden="true">＋</span>{localized("Araçlar ve diğer", "Tools & more", "Werkzeuge & mehr", "工具与更多")}</summary><div><LazyCommandPalette locale={locale} /><Link href={pathFor(locale, "tools")}><span>⌕</span><b>{t.nav.tools}</b></Link><Link href={pathFor(locale, "agent")}><span>✦</span><b>ByteQuant AI</b></Link><Link href={pathFor(locale, "workstation")}><span>⌘</span><b>{localized("Akışlar", "Flows", "Abläufe", "工作流")}</b></Link><Link href={pathFor(locale, "about")}><span>↗</span><b>{t.nav.about}</b></Link><Link href={pathFor(locale, "standards")}><span>✓</span><b>{localized("Yayın ilkeleri", "Publishing standards", "Publikationsstandards", "发布标准")}</b></Link><Link href={pathFor(locale, "faq")}><span>?</span><b>{t.nav.faq}</b></Link></div></details>
+            <Link className="nav-product-link" href={pathFor(locale, "tools")}><b>{t.nav.tools}</b></Link>
+            <Link className="nav-product-link" href={pathFor(locale, "agent")}><b>AI</b></Link>
+            <Link className="nav-product-link" href={pathFor(locale, "workstation")}><b>{localized("Akışlar", "Flows", "Abläufe", "工作流")}</b></Link>
+            <details className="nav-more-menu"><summary>{localized("Diğer", "More", "Mehr", "更多")}</summary><div><LazyCommandPalette locale={locale} /><PwaInstall locale={locale} compact /><Link href={pathFor(locale, "about")}><span>↗</span><b>{t.nav.about}</b></Link><Link href={pathFor(locale, "standards")}><span>✓</span><b>{localized("Yayın ilkeleri", "Publishing standards", "Publikationsstandards", "发布标准")}</b></Link><Link href={pathFor(locale, "faq")}><span>?</span><b>{t.nav.faq}</b></Link></div></details>
           </nav>
           <div className="header-actions">
-            <PwaInstall locale={locale} compact />
+
             <details className="language-menu"><summary aria-label={localized("Dili değiştir", "Change language", "Sprache ändern", "切换语言")}><span className="language-menu-code" aria-hidden="true">{locale.toUpperCase()}</span><span className="language-menu-label">{localeNames[locale]}</span><span className="language-menu-chevron" aria-hidden="true">⌄</span></summary><div>{locales.map((item) => <Link key={item} className={item === locale ? "active" : ""} href={hrefs[item]} hrefLang={item} lang={item === "zh" ? "zh-CN" : item}><span>{localeNames[item]}</span><small>{item === "zh" ? "ZH-CN" : item.toUpperCase()}</small>{item === locale ? <b aria-hidden="true">✓</b> : null}</Link>)}</div></details>
             <ThemeToggle locale={locale} />
             <details className="mobile-menu">

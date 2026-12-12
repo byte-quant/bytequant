@@ -18,6 +18,72 @@ const l = (tr: string, en: string, de: string, zh: string): LocalizedText => ({ 
  * signal, and a reason to stop. They complement—not replace—the live demo.
  */
 const deepDives: Record<string, ToolDeepDive> = {
+  "token-sayaci": {
+    situation: l(
+      "Bir destek konuşmasını özetletirken son yanıtın yarıda kesildiğini düşünün. Yalnızca son mesajı ölçerseniz geçmiş yazışmaları ve yanıt için gereken alanı hesaba katmamış olursunuz.",
+      "A support conversation ends in a truncated answer. Measuring the last message alone misses the earlier exchanges, the instructions and the space required for a complete reply.",
+      "Eine Zusammenfassung eines Supportdialogs bricht mitten im Satz ab. Wer nur die letzte Nachricht zählt, übersieht den bisherigen Verlauf, die Anweisungen und den Platz für die Antwort.",
+      "客服对话的摘要在句中截断。若只统计最后一条消息，就会漏掉历史对话、指令和回答所需的空间。"),
+    fixture: l(
+      "Örnek bir 4096 token penceresinde talimatlara 350, önceki konuşmaya 900 ve yanıta 800 ayırın. Metninizi önce tek başına, sonra örnek kayıt satırlarıyla ölçün. İki üst tahmini de yazın.",
+      "Take an illustrative 4096-token window. Reserve 350 for instructions, 900 for history and 800 for the answer. Measure a draft once by itself, then with sample log entries. Note the upper estimate each time.",
+      "Bei einem beispielhaften Fenster von 4096 Token gehen 350 an die Anweisungen, 900 an den Verlauf und 800 an die Antwort. Den Entwurf einmal allein und einmal mit Protokollzeilen zählen. Beide oberen Schätzungen notieren.",
+      "假设窗口为 4096 个词元，指令、历史和回复分别预留 350、900 和 800。分别测量原文和加上日志后的文本，记录两次估计上限。"),
+    evidence: l(
+      "Yeni metne 4096 − 350 − 900 − 800 = 2046 token kalır. Üst tahmin 2200 ise 154 tokenlık açık var. Önce yinelenen günlük satırlarını çıkarıp tekrar ölçün. Çıkardığınız satır sayısı ile kazanılan token sayısını ayrı kaydedin.",
+      "The draft has 4096 − 350 − 900 − 800 = 2046 tokens left. An upper estimate of 2200 exceeds that by 154. Remove duplicate log lines first and measure again. Keep separate notes for lines removed and estimated tokens saved.",
+      "Für den neuen Text bleiben 4096 − 350 − 900 − 800 = 2046 Token. Ein oberer Schätzwert von 2200 liegt 154 darüber. Doppelte Protokollzeilen entfernen und erneut zählen. Entfernte Zeilen und gesparte Token getrennt festhalten.",
+      "正文剩余 4096 − 350 − 900 − 800 = 2046 个词元。若估计上限为 2200，则超出 154。先删除重复日志再测量，分别记录删掉的行数和节省的词元数。"),
+    failure: l(
+      "Bir kayıt numarasını ikiye bölmek bağlamı bozabilir. Uzun konuşmayı konu değişimlerinden bölün ve her parçaya aynı kısa talimatı ekleyin. Kesin sınır için hedef modelin kendi ayrıştırıcısında mesajların tamamını sayın.",
+      "Splitting a case identifier can break the evidence trail. Cut at topic boundaries and repeat a short instruction for each part. For a hard limit, check the complete messages with the target model’s tokenizer.",
+      "Eine getrennte Vorgangsnummer verliert ihren Bezug. Den Dialog bei Themenwechseln teilen und den kurzen Auftrag je Abschnitt wiederholen. Bei einer festen Grenze die vollständigen Nachrichten mit dem Tokenizer des Zielmodells prüfen.",
+      "切断工单编号会丢失上下文。请按主题拆段，每段重复简短指令。若有硬性限制，用目标模型的分词器核对全部消息。"),
+  },
+  "metin-benzerlik-analizi": {
+    situation: l(
+      "İki teslim notunda aynı kişiler ve aynı ürün geçiyor. Aradığınız şey kimin kime ne gönderdiği ise yüksek benzerlik puanı tek başına yanlış kaydı seçmenize yol açabilir.",
+      "Two delivery notes mention the same people and the same parcel. A high similarity score can select the wrong record if what matters is who sent the parcel to whom.",
+      "Zwei Lieferscheine nennen dieselben Personen und dasselbe Paket. Ein hoher Ähnlichkeitswert kann täuschen, wenn die Richtung der Sendung für die Entscheidung ausschlaggebend ist.",
+      "两条配送记录包含相同的人和包裹。若重点在于谁寄给谁，仅凭高相似度可能选错记录。"),
+    fixture: l(
+      "İlk alana “Ada Bora paket”, ikinciye “Bora Ada paket” yazın. İlk sözcüğü gönderen, ikinciyi alıcı olarak okuyun. Sonra yalnızca ikinci alandaki paket sözcüğünü kutu ile değiştirin.",
+      "Type “Ada Bora parcel” in one field and “Bora Ada parcel” in the other. Read the first name as sender and the second as recipient. Then replace only the second parcel with box.",
+      "Im ersten Feld „Ada Bora Paket“, im zweiten „Bora Ada Paket“ eintragen. Der erste Name steht für den Absender, der zweite für den Empfänger. Im zweiten Feld nur Paket durch Kiste ersetzen.",
+      "分别输入“Ada Bora parcel”和“Bora Ada parcel”。第一位为寄件人，第二位为收件人。再将第二栏的 parcel 替换为 box。"),
+    evidence: l(
+      "İlk denemede üç sözcük de iki tarafta birer kez yer alır. İki ölçü de %100 çıkar. İkinci denemede ortak sözcük sayısı iki, farklı sözcüklerin toplamı dörttür. Jaccard 2/4 ile %50, kosinüs 2/3 ile yaklaşık %67 olur.",
+      "In the first run all three words occur once on each side, so both scores are 100%. After the edit there are two shared terms in a vocabulary of four. Jaccard is 2/4 or 50%. Cosine is 2/3 or about 67%.",
+      "Beim ersten Versuch kommt jedes Wort auf beiden Seiten einmal vor. Beide Werte ergeben 100 %. Nach der Änderung sind zwei von vier verschiedenen Wörtern gemeinsam. Jaccard ergibt 2/4 oder 50 %, der Kosinus 2/3 oder rund 67 %.",
+      "首次三个词各出现一次，两项均为 100%。修改后共有四个不同的词，交集为两个。Jaccard 为 2/4 即 50%，余弦为 2/3 约 67%。"),
+    failure: l(
+      "İlk iki kaydı birleştirmek bir teslimat yönünü siler. Mükerrer kayıt arıyorsanız önce gönderen ve alıcı sütunlarının aynı rolde eşleştiğini doğrulayın. Benzerliği yalnızca kalan adayları sıralamak için kullanın.",
+      "Merging the original pair would erase a direction of delivery. For duplicate detection, compare the sender and recipient fields in their respective roles first. Use similarity to rank the remaining candidates.",
+      "Eine Zusammenführung würde eine Versandrichtung löschen. Bei der Dublettensuche zuerst Absender mit Absender und Empfänger mit Empfänger vergleichen. Den Wert zum Sortieren der verbleibenden Kandidaten nutzen.",
+      "直接合并会丢失一条配送方向。去重时先分别核对寄件人和收件人，再用相似度对剩余候选记录排序。"),
+  },
+  "okunabilirlik-analizi": {
+    situation: l(
+      "Bir başvuru ekranında kullanıcılar yüklemeyi bitirdikten sonra sayfayı kapatıyor. Talimatta dosya seçme ve başvuruyu onaylama aynı uzun cümlede anlatılmış. İkinci işlemin gözden kaçıp kaçmadığını sınayın.",
+      "Applicants close a page immediately after uploading a file. The upload and the final confirmation are buried in one sentence. Test whether readers are overlooking the second action.",
+      "Nach dem Hochladen schließen Nutzer die Seite, obwohl die Bestätigung noch fehlt. Die Anleitung verknüpft beide Schritte in einem langen Satz. Prüfen Sie, ob die zweite Handlung dabei untergeht.",
+      "用户上传文件后立即关掉页面。上传和最终确认写在同一个长句中，需要检查读者是否漏看了第二步。"),
+    fixture: l(
+      "Aynı paragrafın iki kopyasını hazırlayın. İlkinde “Dosyanızı seçin ve önizlemeyi kontrol ettikten sonra Gönder düğmesine basın.” yazsın. İkincisinde bunu “Dosyanızı seçin. Önizlemeyi kontrol edin. Gönder düğmesine basın.” olarak değiştirin.",
+      "Make two copies of the same paragraph. In the first use “Choose a file and press Submit after checking the preview.” In the second write “Choose a file. Check the preview. Press Submit.” Keep the rest identical.",
+      "Zwei Kopien desselben Absatzes anlegen. In der ersten steht „Datei wählen und nach der Prüfung der Vorschau auf Senden klicken.“ In der zweiten „Datei wählen. Vorschau prüfen. Auf Senden klicken.“ Den übrigen Text beibehalten.",
+      "复制同一段落。第一份写“选择文件并在核对预览后点击提交。”第二份改为“选择文件。核对预览。点击提交。”其他文字保持相同。"),
+    evidence: l(
+      "Önce cümle sayısına bakın. Diğer noktalama işaretleri aynı kaldığında ikinci sürümde iki cümle daha görmelisiniz. Ortalama kısalırken puanın değişmemesi mümkün. Kısa örnekte 0 veya 100 sınırı farkı örtebilir.",
+      "Check the sentence count first. With the rest unchanged, expect two extra sentences in the revision. A lower average length can still give the same displayed score. The scale stops at 0 and 100 and may conceal a small change.",
+      "Zuerst die Satzanzahl prüfen. Bei unverändertem Rest müssen im zweiten Text zwei Sätze hinzukommen. Kürzere Durchschnittslänge kann dennoch dieselbe Punktzahl ergeben. Die Grenzen bei 0 und 100 verdecken kleine Unterschiede.",
+      "先检查句数。其余标点不变时，第二份应多两句。即使平均句长下降，分数也可能相同，因为 0 和 100 的上下限会掩盖小变化。"),
+    failure: l(
+      "Denemeyi bir kişiye ekrana bakmadan son adımı tarif ettirerek bitirin. “Dosya yüklenince işlem biter” diyorsa düğmenin adını ve onay sonrası görülen durumu netleştirin. Puanı yükseltmek için zorunlu bir koşulu silmeyin.",
+      "Ask a reader to name the last step without looking. If they say the upload finishes the process, clarify the button label and the confirmation they should see. Keep required conditions even when they lower the score.",
+      "Eine Testperson soll den letzten Schritt ohne Blick auf den Bildschirm nennen. Hält sie den Upload für das Ende, die Beschriftung der Schaltfläche und die erwartete Bestätigung präzisieren. Pflichtbedingungen auch bei sinkender Punktzahl erhalten.",
+      "让读者不看屏幕复述最后一步。若回答上传即完成，请写清按钮名称和确认状态。不要为提高分数而删除必要条件。"),
+  },
   "curl-kod-donusturucu": {
     situation: l(
       "Bir API belgesindeki cURL örneğini JavaScript `fetch` taslağına çevirip URL, yöntem, başlık ve gövdenin korunduğunu denetlemek.",

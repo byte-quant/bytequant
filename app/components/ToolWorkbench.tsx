@@ -21,6 +21,7 @@ import { frontierToolSlugs } from "../lib/frontier-tools";
 import { stageTwoToolSlugs } from "../lib/stage-two-tools";
 import { studioToolSlugs } from "../lib/studio-tools";
 import { insightToolSlugs } from "../lib/insight-tools";
+import { sentenceCount } from "../lib/search-text";
 import { csvDirection, sampleForMode, unwrapInputFence } from "../lib/input-assistance";
 import { StructuredToolOutput } from "./StructuredToolOutput";
 import { csvToJson, jsonToCsv, parseCsv, detectCsvDelimiter } from "../lib/csv-conversion";
@@ -210,9 +211,6 @@ function convertCase(input: string, mode: string, locale: Locale) {
   }).join("");
 }
 
-function sentenceCount(text: string) {
-  return Math.max(1, (text.match(/[.!?]+(?:\s|$)/g) ?? []).length || (text.trim() ? 1 : 0));
-}
 
 function frequency(text: string, locale: Locale) {
   const map = new Map<string, number>();

@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { HomePage } from "../components/HomePage";
 import { localizedAlternates, localizedSocialMetadata } from "../lib/site";
 
-const title = "Datenexperimente und Technikratgeber";
-const description = "Prüfen Sie Aussagen über Tempo, Prozent und Mittelwerte mit interaktiven Grafiken. Werte ändern, Beispiele teilen und Belege nachvollziehen.";
+const title = "Technikratgeber und kostenlose Werkzeuge";
+const description = "PDFs verbinden, Fotos verkleinern, Listen vergleichen und Aufgaben aus Notizen filtern. Praxisratgeber, Wissenschaft, Technik und Community entdecken.";
 export const metadata: Metadata = {
   title: { absolute: `ByteQuant · ${title}` }, description,
   alternates: localizedAlternates("de", "/", "/en"),

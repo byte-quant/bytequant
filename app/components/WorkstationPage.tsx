@@ -8,7 +8,7 @@ import { publicTools as tools } from "../lib/tools";
 const content = {
   tr: {
     eyebrow: "GÖRSEL AKIŞLAR · CİHAZINIZDA KALIR · ÜCRETSİZ", title: "Tekrarlanan işleri, takip etmesi kolay görsel akışlara dönüştürün",
-    intro: "317 araç arasından seçim yapmak zorunda değilsiniz. Hazır bir sonuç seçin veya hedefinizi Yerel Ajana anlatın; ByteQuant adımları sıralar, ilerlemenizi bu cihazda saklar ve sırada ne yapacağınızı gösterir.",
+    intro: "342 araç arasından seçim yapmak zorunda değilsiniz. Hazır bir sonuç seçin veya hedefinizi Yerel Ajana anlatın; ByteQuant adımları sıralar, ilerlemenizi bu cihazda saklar ve sırada ne yapacağınızı gösterir.",
     cta: "İlk akışımı oluştur", badges: ["Hazır akışlarla hızlı başlangıç", "Değişiklikler cihazınızda saklanır", "Her adım sizin kontrolünüzde"],
     sectionTitle: "İlk akışınızı beş anlaşılır adımda kurun", sectionIntro: "Önce sonucu seçin, ardından her adımı sırayla tamamlayın. Ayrıntılı görsel düzenleyici yalnızca bağlantıları özelleştirmek istediğinizde açılır.",
     guideNote: "En kolay yol: bir hazır akış seçin. Hangi araçlara ihtiyacınız olduğunu bilmiyorsanız hedefinizi Yerel Ajana yazın; uygun adımlar İş İstasyonu'na aktarılır.", guideAction: "Adım adım çalışmaya başla",
@@ -20,7 +20,7 @@ const content = {
   },
   en: {
     eyebrow: "VISUAL FLOWS · STAYS ON YOUR DEVICE · FREE", title: "Turn repeated tasks into visual flows that are easy to follow",
-    intro: "You do not need to choose from 317 tools yourself. Pick a ready-made outcome or tell Local Agent what you need; ByteQuant orders the steps, saves progress on this device, and shows what to do next.",
+    intro: "You do not need to choose from 342 tools yourself. Pick a ready-made outcome or tell Local Agent what you need; ByteQuant orders the steps, saves progress on this device, and shows what to do next.",
     cta: "Create my first flow", badges: ["Start quickly with ready-made flows", "Changes stay on your device", "You approve every step"],
     sectionTitle: "Build your first flow in five clear steps", sectionIntro: "Choose the outcome, then complete one step at a time. The detailed visual editor appears only when you want to customize connections.",
     guideNote: "The easiest route is to choose a ready-made flow. If you do not know which tools you need, describe the goal to Local Agent and transfer the prepared steps here.", guideAction: "Start step by step",
@@ -32,7 +32,7 @@ const content = {
   },
   de: {
     eyebrow: "VISUELLE ABLÄUFE · BLEIBT AUF IHREM GERÄT · KOSTENLOS", title: "Wiederkehrende Aufgaben in leicht verständliche visuelle Abläufe verwandeln",
-    intro: "Sie müssen nicht selbst unter 317 Werkzeugen wählen. Nehmen Sie ein fertiges Ergebnis oder beschreiben Sie dem lokalen Agenten Ihr Ziel; ByteQuant ordnet die Schritte, speichert den Stand lokal und zeigt die nächste Aktion.",
+    intro: "Sie müssen nicht selbst unter 342 Werkzeugen wählen. Nehmen Sie ein fertiges Ergebnis oder beschreiben Sie dem lokalen Agenten Ihr Ziel; ByteQuant ordnet die Schritte, speichert den Stand lokal und zeigt die nächste Aktion.",
     cta: "Ersten Ablauf erstellen", badges: ["Schneller Start mit Vorlagen", "Änderungen bleiben auf Ihrem Gerät", "Jeder Schritt unter Ihrer Kontrolle"],
     sectionTitle: "Den ersten Ablauf in fünf klaren Schritten erstellen", sectionIntro: "Wählen Sie zuerst das Ergebnis und erledigen Sie danach einen Schritt nach dem anderen. Der detaillierte Editor erscheint nur zum Anpassen von Verbindungen.",
     guideNote: "Am einfachsten wählen Sie einen fertigen Ablauf. Wenn die passenden Werkzeuge noch unklar sind, beschreiben Sie dem lokalen Agenten das Ziel und übertragen die vorbereiteten Schritte hierher.", guideAction: "Schrittweise beginnen",
@@ -44,7 +44,7 @@ const content = {
   },
   zh: {
     eyebrow: "可视化流程 · 保存在本设备 · 免费", title: "把重复任务变成清晰易懂的可视化流程",
-    intro: "无需自己从 317 个工具中挑选。选择现成目标，或向本地助手描述需求；ByteQuant 会排列步骤、在本设备保存进度，并提示下一步操作。",
+    intro: "无需自己从 342 个工具中挑选。选择现成目标，或向本地助手描述需求；ByteQuant 会排列步骤、在本设备保存进度，并提示下一步操作。",
     cta: "创建第一个流程", badges: ["使用现成流程快速开始", "更改保存在本设备", "每一步都由您确认"],
     sectionTitle: "通过五个清晰步骤建立首个流程", sectionIntro: "先选择目标，再逐步完成。只有需要自定义连接时，才打开详细的可视化编辑器。",
     guideNote: "最简单的方法是选择现成流程。如果不确定需要哪些工具，请向本地助手描述目标，再把准备好的步骤传到这里。", guideAction: "开始分步操作",
@@ -59,7 +59,7 @@ const content = {
 export function WorkstationPage({ locale, importer = false }: { locale: Locale; importer?: boolean }) {
   const raw = content[locale];
   const currentToolCount = String(tools.length);
-  const updateCount = (value: string) => value.replace(/\b(?:89|211|234|309|317)\b/u, currentToolCount);
+  const updateCount = (value: string) => value.replace(/\b(?:89|211|234|309|317|342)\b/u, currentToolCount);
   const c = { ...raw, title: updateCount(raw.title), intro: updateCount(raw.intro), cards: raw.cards.map((card) => [card[0], card[1], updateCount(card[2])] as const) };
   const pagePath = importer ? "/workspace" : pathFor(locale, "workstation");
   const pageUrl = absoluteUrl(pagePath);
@@ -71,7 +71,7 @@ export function WorkstationPage({ locale, importer = false }: { locale: Locale; 
   ];
   return <SiteShell locale={locale} alternateHref={pathFor(locale === "tr" ? "en" : "tr", "workstation")} languageHrefs={{ tr: pathFor("tr", "workstation"), en: pathFor("en", "workstation"), de: pathFor("de", "workstation"), zh: pathFor("zh", "workstation") }}>
     {schema.length > 0 && <SchemaScript data={schema} />}
-    <section className="workstation-hero"><div className="container workstation-hero-grid"><div><span className="eyebrow"><i />{c.eyebrow}</span><h1>{c.title}</h1><p>{c.intro}</p><div className="workstation-badges">{c.badges.map((badge) => <span key={badge}>✓ {badge}</span>)}</div><div className="product-hero-actions"><a className="primary-button workstation-launch-button" href="#workstation-app"><b aria-hidden="true">1</b><span>{c.cta}</span><i aria-hidden="true">→</i></a><Link className="secondary-button product-cross-link" href={pathFor(locale, "agent")}><span>{locale === "tr" ? "Hedefimi Ajana anlat" : locale === "de" ? "Ziel dem Agenten beschreiben" : locale === "zh" ? "向助手描述目标" : "Describe my goal to Agent"}</span><i aria-hidden="true">✦</i></Link></div></div><div className="workstation-hero-visual" aria-hidden="true"><span className="hero-node n1">1 · {locale === "tr" ? "SEÇ" : locale === "de" ? "WÄHLEN" : locale === "zh" ? "选择" : "CHOOSE"}</span><span className="hero-node n2">2 · {locale === "tr" ? "İŞLE" : locale === "de" ? "START" : locale === "zh" ? "处理" : "RUN"}</span><span className="hero-node n3">3 · {locale === "tr" ? "BİTİR" : locale === "de" ? "FERTIG" : locale === "zh" ? "完成" : "FINISH"}</span><i className="hero-wire w1" /><i className="hero-wire w2" /><b>BQ<br /><small>FLOW</small></b></div></div></section>
+    <section className="desk-head"><div className="container"><div><h1>{({tr:"İş akışları",en:"Workflows",de:"Arbeitsabläufe",zh:"工作流"})[locale]}</h1><p>{({tr:"Bir şablon seç, her adımın çıktısını kontrol et ve akışı yeniden kullan.",en:"Choose a template, review each result and reuse the flow.",de:"Vorlage auswählen, Ergebnisse prüfen und Ablauf wiederverwenden.",zh:"选择模板，逐步检查结果并重用流程。"})[locale]}</p></div><a className="primary-button workstation-launch-button" href="#workstation-app">{c.cta} ↓</a></div></section>
     <section id="workstation-app" className="workstation-app-section"><div className="container workstation-app-container"><WorkstationLoader locale={locale} /></div></section>
     <section className="section workstation-example"><div className="container"><div className="section-heading split-heading"><div><span className="kicker">{locale === "tr" ? "UÇTAN UCA ÖRNEK" : locale === "de" ? "DURCHGÄNGIGES BEISPIEL" : locale === "zh" ? "端到端示例" : "END-TO-END EXAMPLE"}</span><h2>{c.exampleTitle}</h2></div><p>{c.exampleIntro}</p></div><ol>{c.exampleSteps.map(([title, body], index) => <li key={title}><span>{String(index + 1).padStart(2, "0")}</span><div><h3>{title}</h3><p>{body}</p></div></li>)}</ol></div></section>
     <section className="section workstation-explain"><div className="container"><div className="section-heading split-heading"><div><span className="kicker">{locale === "tr" ? "BYTEQUANT · ADIM ADIM AKIŞLAR" : locale === "de" ? "BYTEQUANT · SCHRITTWEISE ABLÄUFE" : locale === "zh" ? "BYTEQUANT · 分步流程" : "BYTEQUANT · STEP-BY-STEP FLOWS"}</span><h2>{c.sectionTitle}</h2></div><p>{c.sectionIntro}</p></div><div className="workstation-guide-callout"><span aria-hidden="true">→</span><p>{c.guideNote}</p><a href="#workstation-app">{c.guideAction} ↑</a></div><ol className="workstation-feature-grid">{c.cards.map((card, index) => <li id={`step-${index + 1}`} key={card[0]}><span>{card[0]}</span><h3>{card[1]}</h3><p>{card[2]}</p></li>)}</ol></div></section>

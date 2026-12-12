@@ -91,40 +91,25 @@ export function ToolLibraryPage({ locale }: { locale: Locale }) {
   return (
     <SiteShell locale={locale} alternateHref={pathFor(locale === "tr" ? "en" : "tr", "tools")} languageHrefs={pageLanguageHrefs("tools")}>
       <SchemaScript data={schema} />
-      <section className="tool-library-hero">
-        <div className="container tool-library-hero-grid">
-          <div>
-            <nav className="breadcrumbs" aria-label={locale === "tr" ? "Sayfa yolu" : "Breadcrumb"}>
-              <Link href={pathFor(locale, "home")}>{locale === "tr" ? "Ana sayfa" : locale === "de" ? "Startseite" : locale === "zh" ? "首页" : "Home"}</Link><span>/</span><span>{t.eyebrow}</span>
-            </nav>
-            <span className="kicker">{t.eyebrow}</span>
-            <h1>{t.title}</h1>
-            <p>{t.intro}</p>
-            <p>{t.selection}</p>
-            <div className="tool-library-search"><HeroToolSearch locale={locale} tools={searchTools} placeholder={t.search} /></div>
-          </div>
-          <aside className="tool-library-trust-card">
-            <span aria-hidden="true">✓</span>
-            <strong>{publicTools.length} {t.count}</strong>
-            <p>{t.privacy}</p>
-            <div><p>{t.guide}</p><Link href={pathFor(locale, "agent")}>{t.agent} →</Link></div>
-          </aside>
-        </div>
-      </section>
-
+      <section className="desk-head"><div className="container"><div><h1>{({tr:"Araç kütüphanesi",en:"Tool library",de:"Werkzeugbibliothek",zh:"工具库"})[locale]}</h1><p>{publicTools.length} {t.count} · {t.privacy}</p></div>
+        <Link className="secondary-button" href={pathFor(locale,"agent")}>{t.agent} →</Link>
+      </div></section>
+      <div className="container desk-catalog">
+        <HeroToolSearch locale={locale} tools={searchTools} placeholder={t.search} />
+        <div className="desk-links">{["pdf-birlestirme","gorsel-sikistirici","gorselden-pdf","metin-temizleyici","json-bicimlendirici","csv-inceleyici"].map(slug => <Link key={slug} href={toolPath(locale,slug)}>{searchTools.find(t => t.slug === slug)?.title} ↗</Link>)}</div>
+      </div>
       <section className="section tool-library-content" id="categories">
         <div className="container">
-          <div className="section-heading"><span className="kicker">{t.categories}</span><h2>{t.categories}</h2></div>
-          <nav className="tool-library-category-nav" aria-label={t.categories}>
-            {categoryKeys.map((key) => {
-              const count = publicTools.filter((tool) => tool.category === key).length;
-              return <a key={key} href={`#category-${key}`}><span className={`category-dot category-${key}`}>{categories[key].mark}</span><span><strong>{categories[key].label[locale]}</strong><small>{count} {t.count}</small></span></a>;
-            })}
-          </nav>
-          {categoryKeys.map((key) => <section className="tool-category-block tool-library-category" id={`category-${key}`} key={key} aria-labelledby={`category-title-${key}`}>
-            <div className="category-block-heading"><div><span className={`category-dot large category-${key}`}>{categories[key].mark}</span><div><h2 id={`category-title-${key}`}>{categories[key].label[locale]}</h2><p>{categories[key].description[locale]}</p></div></div><a href="#categories">{t.back} ↑</a></div>
+          <h2>{t.categories}</h2>
+          <p>{({tr:"İki belgeyi yan yana okumak için metin farkını, sözcüklerin ne kadar örtüştüğünü ölçmek için metin benzerliğini seç. Aynı sözcüklerden oluşan iki cümle farklı kişilere sorumluluk yükleyebilir.",en:"Choose a text diff to read edits side by side. Choose text similarity to measure word overlap. Two sentences with the same words can still assign a task to different people.",de:"Ein Textvergleich zeigt Änderungen nebeneinander. Textähnlichkeit misst die Wortüberschneidung. Dieselben Wörter können die Verantwortung trotzdem unterschiedlichen Personen zuweisen.",zh:"逐项查看改动时选择文本差异，衡量词语重合时使用文本相似度。两个句子即使词汇完全相同，也可能把责任交给不同的人。"})[locale]}</p>
+          <p>{({tr:"Tabloyla çalışıyorsan önce CSV inceleyicide sütunları kontrol et. Yalnızca seçili alanları paylaşacaksan sütun seçiciyle yeni bir dosya hazırla. Dönüştürmeden önce başlıkları ve satır sayısını aslıyla karşılaştır.",en:"For a spreadsheet, inspect the columns in the CSV viewer first. To share selected fields, create a separate file with the column selector. Check headers and row counts against the original before conversion.",de:"Bei Tabellen zuerst die Spalten im CSV-Prüfer ansehen. Mit der Spaltenauswahl eine eigene Datei für die Weitergabe anlegen. Vor der Umwandlung Überschriften und Zeilenzahl mit dem Original vergleichen.",zh:"处理表格时先在 CSV 检查器查看列。若只分享部分字段，用列选择器另存一份。转换前与原文件核对标题和行数。"})[locale]}</p>
+          {categoryKeys.map((key) => <details className="desk-category" id={`category-${key}`} key={key}>
+            <summary><span className={`category-dot category-${key}`}>{categories[key].mark}</span>
+              <span><strong>{categories[key].label[locale]}</strong><small>{categories[key].description[locale]}</small></span>
+              <b>{searchTools.filter(t => t.category === key).length}</b>
+            </summary>
             <div className="tool-grid">{publicTools.filter((tool) => tool.category === key).map((tool) => <ToolCard key={tool.slug} tool={tool} locale={locale} />)}</div>
-          </section>)}
+          </details>)}
         </div>
       </section>
     </SiteShell>

@@ -1,12 +1,36 @@
+import { QuickWork } from "./QuickWork";
+import { HeroToolSearch, type HomeToolSummary, type GuideHit } from "./HeroToolSearch";
+import { validatedNews } from "../lib/validated-news";
+import { newsItems } from "../lib/generated-news";
+import { toolPath } from "../lib/site";
 import { ExperimentLab } from "./ExperimentLab";
+import { PracticalCases } from "./PracticalCases";
 import Link from "next/link";
 import { learningGuides } from "../lib/learning-guides";
 import { pathFor, postPath, type Locale } from "../lib/site";
 
-export function KnowledgeStart({ locale }: { locale: Locale }) {
+export function KnowledgeStart({ locale, tools, guides }: { locale: Locale; tools: HomeToolSummary[]; guides: GuideHit[] }) {
   const l = (tr: string, en: string, de: string, zh: string) => ({ tr, en, de, zh })[locale];
+  const headlines = validatedNews(newsItems);
+  const digest = headlines.filter((item, i) => headlines.findIndex(n => n.source === item.source) === i).slice(0, 3);
   return <div className="knowledge-start">
-    <ExperimentLab locale={locale} />
+    <div className="desk-cover">
+      <div className="container desk-lead">
+        <div className="desk-find">
+          <span className="desk-label">ByteQuant / {l("Dijital çalışma masası", "Digital workspace", "Digitaler Arbeitsplatz", "数字工作台")}</span>
+          <h1>{l("Bugün ne yapmak istiyorsun?", "What do you want to do today?", "Was möchtest du heute erledigen?", "今天你想做什么？")}</h1>
+          <p>{l("Dosyanı hazırla, verini anla veya bir sorunu adım adım çöz. Rehberlerde ve araçlarda birlikte ara.", "Prepare a file, understand your data or solve a problem step by step. Search guides and tools together.", "Dateien vorbereiten, Daten verstehen und Probleme Schritt für Schritt lösen. Durchsuche Ratgeber und Werkzeuge.", "准备文件、读懂数据、逐步解决问题。一起搜索指南与工具。")}</p>
+          <HeroToolSearch locale={locale} tools={tools} guides={guides} />
+          <div className="desk-links">{[
+            ["pdf-birlestirme", l("PDF birleştir","Merge PDFs","PDFs verbinden","合并 PDF")],
+            ["gorsel-sikistirici", l("Fotoğraf küçült","Compress photo","Bild verkleinern","压缩图片")],
+            ["csv-inceleyici", l("CSV aç","Open CSV","CSV öffnen","打开 CSV")],
+          ].map(([slug,label]) => <Link key={slug} href={toolPath(locale,slug)}>{label} ↗</Link>)}</div>
+        </div>
+        <QuickWork locale={locale} />
+      </div>
+    </div>
+    <PracticalCases locale={locale} />
 
     <section className="section knowledge-readings" aria-labelledby="knowledge-readings-title">
       <div className="container">
@@ -17,13 +41,19 @@ export function KnowledgeStart({ locale }: { locale: Locale }) {
 
     <section className="section knowledge-participation" aria-labelledby="knowledge-participation-title">
       <div className="container">
-        <div className="section-heading"><span className="kicker">{l("OKUYUN · KARŞILAŞTIRIN · KONUŞUN", "READ · COMPARE · DISCUSS", "LESEN · VERGLEICHEN · DISKUTIEREN", "阅读 · 比较 · 讨论")}</span><h2 id="knowledge-participation-title">{l("Bilgiyi bağlamıyla değerlendirin", "Put information in context", "Informationen einordnen", "结合背景判断信息")}</h2></div>
-        <div className="knowledge-reading-grid">
-          <article className="knowledge-channel"><span className="kicker">{l("GÜNDEM", "UPDATES", "AKTUELL", "动态")}</span><h3>{l("Başlıktan asıl kaynağa gidin", "Follow the headline to its source", "Von der Schlagzeile zur Quelle", "从标题追溯原始来源")}</h3><p>{l("Bilim, AI ve güvenlik duyurularını kaynak ve tarih bilgisiyle tarayın. Akış bir keşif dizinidir; kısa açıklama, makalenin bütün kanıtını veya ByteQuant'ın bağımsız haberciliğini temsil etmez.", "Browse science, AI, and security announcements with their source and date. The feed is a discovery index; a short description is not the article's full evidence or independent ByteQuant reporting.", "Wissenschafts-, KI- und Sicherheitsmeldungen mit Quelle und Datum entdecken. Der Feed ist ein Wegweiser; Kurztexte ersetzen weder vollständige Belege noch unabhängige Berichterstattung.", "按来源与日期浏览科学、AI 和安全公告。动态是发现信息的索引；短说明并非文章的全部证据，也不代表 ByteQuant 的独立新闻报道。")}</p><ol><li>{l("Olay tarihi ile sayfanın güncelleme tarihini ayırın.", "Separate the event date from the page update date.", "Ereignisdatum und Seitenaktualisierung unterscheiden.", "区分事件日期与网页更新日期。")}</li><li>{l("Duyurunun hangi sürüm ve koşullara ait olduğunu kontrol edin.", "Check the version and conditions covered by the announcement.", "Betroffene Version und Bedingungen prüfen.", "核对公告适用的版本与条件。")}</li><li>{l("Karar vermeden önce özgün belgeyi okuyun.", "Read the original document before deciding.", "Vor einer Entscheidung das Original lesen.", "作决定前阅读原始文档。")}</li></ol><Link className="secondary-button" href={pathFor(locale, "news")}>{l("Kaynaklı gündemi açın", "Open sourced updates", "Meldungen mit Quellen öffnen", "查看带来源的动态")} →</Link></article>
-          <article className="knowledge-channel"><span className="kicker">{l("TOPLULUK", "COMMUNITY", "COMMUNITY", "社区")}</span><h3>{l("Daha iyi bir soruyla birlikte öğrenin", "Learn together through a better question", "Mit besseren Fragen gemeinsam lernen", "提出好问题，共同学习")}</h3><p>{l("Bir yöntemin anlamadığınız adımını veya karşılaştığınız sonucu tartışın. Başlamak için kendi veriniz yerine küçük bir kurmaca örnek, beklediğiniz sonuç ve gerçekten oluşan fark yeterlidir.", "Discuss an unclear step or an unexpected result. Start with a small invented example, the expected outcome, and what actually differed instead of sharing private data.", "Unklare Schritte oder unerwartete Ergebnisse besprechen: Ein kleines erfundenes Beispiel, das erwartete Ergebnis und die tatsächliche Abweichung reichen zum Einstieg.", "讨论不理解的步骤或意外结果。用小型虚构数据、预期结果与实际差异开始，不必分享私人数据。")}</p><ol><li>{l("“Bozuldu” yerine hangi adımda ne olduğunu yazın.", "Describe what happened at which step.", "Beschreiben, was bei welchem Schritt passiert ist.", "明确哪一步发生了什么。")}</li><li>{l("Kaynak bağlantısını ve açık kalan soruyu ekleyin.", "Include the source and unresolved question.", "Quelle und offene Frage ergänzen.", "附上来源与尚未解决的问题。")}</li><li>{l("Herkese açık paylaşımlara kişisel bilgi veya sır eklemeyin.", "Keep personal details and secrets out of public posts.", "Keine persönlichen Daten oder Geheimnisse öffentlich teilen.", "公开帖子不要包含个人信息或秘密。")}</li></ol><Link className="secondary-button" href={pathFor(locale, "community")}>{l("Topluluğu ve başlangıç rehberini açın", "Open the community and starter guide", "Community und Einstieg öffnen", "打开社区与入门指南")} →</Link></article>
+        <div className="desk-split">
+          <div><h2 id="knowledge-participation-title">{l("Kaynağından gündem", "From official sources", "Aus erster Hand", "官方动态")}</h2>
+            {digest.map(n => <a className="desk-story" key={n.id} href={n.url} target="_blank" rel="noopener noreferrer"><small>{n.source} · {n.date}</small><strong lang={n.sourceLanguage}>{n.title} ↗</strong></a>)}
+            <Link className="text-link" href={pathFor(locale,"news")}>{l("Gündemi filtrele","Filter updates","Meldungen filtern","筛选动态")} →</Link>
+          </div>
+          <div><h2>{l("Nerede takıldın?","Where are you stuck?","Wo hakt es?","遇到什么困难？")}</h2>
+            <p>{l("“Tablom bozuk” yerine küçük bir örnek ver. “0012 kodu Excel’de 12 oluyor. Baştaki sıfırları nasıl korurum?” sorusu, sütun türünü kontrol etmeyi akla getirir.", "Give a small example. “Excel turns 0012 into 12. How can I keep the leading zeros?” points readers towards checking the column type.", "Ein kleines Beispiel hilft. „Excel macht aus 0012 eine 12. Wie behalte ich die Nullen?“ lenkt den Blick auf den Spaltentyp.", "用小例子描述问题。“Excel 把 0012 变成 12，如何保留前导零？”能提示读者检查列类型。")}</p>
+            <Link className="primary-button" href={pathFor(locale,"community")+"#question-draft"}>{l("Sorumu hazırla","Draft a question","Frage vorbereiten","起草问题")} →</Link>
+          </div>
         </div>
         <p className="knowledge-policy">{l("Örnek, kaynak ve yorum birbirinden ayrılır. Bir hata bulduğunuzda düzeltme isteyebilirsiniz.", "Examples, sources, and interpretation are distinguished. You can request a correction when you find an error.", "Beispiele, Quellen und Einordnung bleiben unterscheidbar. Fehler können zur Korrektur gemeldet werden.", "区分示例、来源与解读。发现错误时，可以提出更正请求。")} <Link href={pathFor(locale, "standards")}>{l("Yayın ilkeleri", "Publishing standards", "Publikationsstandards", "发布标准")} →</Link></p>
       </div>
     </section>
+    <details id="experiments" className="lab-more"><summary>{l("Hız, oran ve gecikme deneyleri","Speed, rate and latency experiments","Versuche zu Tempo, Anteil und Latenz","速度、比率与延迟实验")}</summary><ExperimentLab locale={locale} /></details>
   </div>;
 }

@@ -1,8 +1,11 @@
 "use client";
 
 import { fold } from "../lib/search-text";
+import { useReadingList } from "./useReadingList";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
+
+const subscribe = () => () => {};
 
 type ExplorerLocale = "tr" | "en" | "de" | "zh";
 type GuideKind = "localized" | "english";
@@ -98,6 +101,9 @@ const localeTags: Record<ExplorerLocale, string> = { tr: "tr-TR", en: "en-US", d
 export function GuideExplorer({ items, locale, initialVisible = 18 }: { items: GuideExplorerItem[]; locale: ExplorerLocale; initialVisible?: number }) {
   const text = copy[locale];
   const [query, setQuery] = useState("");
+  const ready = useSyncExternalStore(subscribe, () => true, () => false);
+  const [savedOnly, setSavedOnly] = useState(false);
+  const { stored, toggle, temporary } = useReadingList(locale, items);
   const [category, setCategory] = useState("all");
   const [scope, setScope] = useState<"all" | GuideKind>("all");
   const [visibleCount, setVisibleCount] = useState(initialVisible);
@@ -109,10 +115,11 @@ export function GuideExplorer({ items, locale, initialVisible = 18 }: { items: G
     const matchesCategory = category === "all" || item.topics.includes(category);
     const matchesScope = scope === "all" || item.kind === scope;
     const haystack = fold(`${item.title} ${item.excerpt} ${item.category} ${item.topics.join(" ")}`.toLocaleLowerCase(localeTags[locale]));
-    return matchesCategory && matchesScope && terms.every((term) => haystack.includes(term));
-  }), [category, items, locale, terms, scope]);
+    return (!savedOnly || stored.includes(item.href)) && matchesCategory && matchesScope && terms.every((term) => haystack.includes(term));
+  }), [category, items, locale, terms, scope, savedOnly, stored]);
   const shown = Math.min(visibleCount, filtered.length);
   const reset = () => {
+    setSavedOnly(false);
     setQuery("");
     setCategory("all");
     setScope("all");
@@ -121,6 +128,12 @@ export function GuideExplorer({ items, locale, initialVisible = 18 }: { items: G
 
   return (
     <div className="guide-explorer" data-guide-explorer="progressive">
+      <div className="desk-links desk-reading">
+        <button type="button" aria-pressed={savedOnly} onClick={() => {setSavedOnly(!savedOnly); setVisibleCount(initialVisible);}}>☆ {({tr:"Okuma listem",en:"Reading list",de:"Leseliste",zh:"阅读清单"})[locale]} · {ready ? stored.length : 0}</button>
+        {["PDF", "CSV", "JSON", ({tr:"Yapay zeka",en:"AI",de:"KI",zh:"AI"})[locale]].filter(key => items.some(i => fold(i.title).includes(fold(key)))).map(key =>
+          <button type="button" key={key} aria-pressed={query === key} onClick={() => { reset(); setQuery(query === key ? "" : key); }}>{key}</button>)}
+        {temporary && <small role="status">{({tr:"Liste yalnızca bu sekmede tutuluyor",en:"List available in this tab only",de:"Liste nur in diesem Tab",zh:"清单仅在本页有效"})[locale]}</small>}
+      </div>
       <div className="guide-explorer-toolbar">
         <label className="guide-search-field">
           <span>{text.searchLabel}</span>
@@ -160,7 +173,7 @@ export function GuideExplorer({ items, locale, initialVisible = 18 }: { items: G
       ) : null}
       <div className="guide-explorer-summary">
         <p role="status" aria-live="polite"><strong>{filtered.length}</strong> {text.result} · <strong>{shown}</strong> {text.visible}</p>
-        {(query || category !== "all" || scope !== "all") ? <button type="button" onClick={reset}>{text.clear}</button> : null}
+        {(savedOnly || query || category !== "all" || scope !== "all") ? <button type="button" onClick={reset}>{text.clear}</button> : null}
       </div>
       {filtered.length ? (
         <div className="post-list-grid guide-explorer-grid">
@@ -176,6 +189,7 @@ export function GuideExplorer({ items, locale, initialVisible = 18 }: { items: G
                 <h2 lang={item.hrefLang}><Link href={item.href} hrefLang={item.hrefLang}>{item.title}</Link></h2>
                 <p lang={item.hrefLang}>{item.excerpt}</p>
                 <Link className="text-link" href={item.href} hrefLang={item.hrefLang}>{text.read} →</Link>
+                <button className="desk-save" type="button" aria-pressed={ready && stored.includes(item.href)} onClick={() => toggle(item.href)}>{ready && stored.includes(item.href) ? ({tr:"★ Listemde",en:"★ Saved",de:"★ Gespeichert",zh:"★ 已收藏"})[locale] : ({tr:"☆ Sonra oku",en:"☆ Read later",de:"☆ Später lesen",zh:"☆ 稍后阅读"})[locale]}</button>
               </div>
             </article>
           ))}

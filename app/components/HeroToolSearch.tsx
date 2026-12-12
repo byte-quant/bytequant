@@ -11,21 +11,36 @@ import { useRouter } from "next/navigation";
 
 export type HomeToolSummary = { slug: string; category: ToolCategory; mark: string; title: string; short: string; categoryLabel: string };
 
-export function HeroToolSearch({ locale, tools, placeholder }: { locale: Locale; tools: HomeToolSummary[]; placeholder?: string }) {
+const aliases: Record<string, string> = {
+  "pdf-birlestirme": "pdf birleştir dosyaları tek dosya merge combine join zusammenfügen verbinden 合并",
+  "pdf-bolme": "pdf ayır böl sayfa çıkar split extract seiten trennen 拆分",
+  "gorsel-sikistirici": "resim fotoğraf küçült boyut sıkıştır image photo reduce size compress bild verkleinern 压缩图片",
+  "gorselden-pdf": "jpg png fotoğraf resim pdf çevir dönüştür photo image to pdf bild 图片转",
+  "metin-temizleyici": "fazla boşluk temizle remove spaces leerzeichen 清理空格",
+  "kvkk-veri-maskeleyici": "kişisel verileri gizle hide email phone verbergen 隐藏",
+  "aksiyon-maddesi-cikarici": "toplantı notlarından görev çıkar meeting notes tasks aufgaben 会议任务",
+  "csv-inceleyici": "excel tablo aç sütun table open tabelle 打开表格",
+  "metin-farki-diff": "iki metni karşılaştır fark bul compare texts vergleichen 比较",
+};
+
+export type GuideHit = { title: string; href: string; topic: string };
+export function HeroToolSearch({ locale, tools, placeholder, guides }: { guides?: GuideHit[]; locale: Locale; tools: HomeToolSummary[]; placeholder?: string }) {
   const t = {
-    tr: { label: "Araçlarda anında ara", placeholder: "JSON, PDF, KVKK, regex…", hint: "Yazmaya başlayın; sonuçlar cihazınızda anında filtrelenir.", all: "Tüm araçları göster", empty: "Bu ifadeyle eşleşen araç bulunamadı. Daha kısa bir terim deneyin." },
+    tr: { label: "Araçlarda anında ara", placeholder: "JSON, PDF, KVKK, regex…", hint: "Yazmaya başlayın; sonuçlar cihazınızda anında filtrelenir.", all: "Tüm araçları göster", empty: "Sonuç bulunamadı. Daha kısa bir terim deneyin." },
     en: { label: "Search tools instantly", placeholder: "JSON, PDF, privacy, regex…", hint: "Start typing; results are filtered instantly on your device.", all: "View every tool", empty: "No tool matched that phrase. Try a shorter term." },
     de: { label: "Werkzeuge sofort durchsuchen", placeholder: "JSON, PDF, Datenschutz, Regex…", hint: "Einfach tippen; Ergebnisse werden sofort auf dem Gerät gefiltert.", all: "Alle Werkzeuge", empty: "Kein Werkzeug passt. Versuchen Sie einen kürzeren Begriff." },
     zh: { label: "即时搜索工具", placeholder: "JSON、PDF、隐私、正则…", hint: "开始输入，结果会立即在设备上筛选。", all: "查看全部工具", empty: "没有匹配工具，请尝试更短的关键词。" },
   }[locale];
   const [query, setQuery] = useState("");
   const router = useRouter();
+  const matches = (value: string) => fold(query).trim().split(/\s+/u).every(term => fold(value).includes(term));
+  const readings = query.trim() ? (guides ?? []).filter(g => matches(g.title + " " + g.topic)).slice(0, 3) : [];
   const results = useMemo(() => {
     const terms = fold(query).trim().split(/\s+/u).filter(Boolean);
     if (!terms.length) return [];
     return tools.map((tool) => {
       const title = fold(tool.title);
-      const haystack = `${title} ${fold(tool.slug)} ${fold(tool.short)} ${fold(tool.categoryLabel)}`;
+      const haystack = `${fold(aliases[tool.slug] ?? "")} ${title} ${fold(tool.slug)} ${fold(tool.short)} ${fold(tool.categoryLabel)}`;
       const exact = terms.every((term) => haystack.includes(term)) ? terms.reduce((score, term) => score + (title.startsWith(term) ? 8 : title.includes(term) ? 5 : 2), 0) : -1;
       return { tool, score: exact };
     }).filter((item) => item.score >= 0).sort((a, b) => b.score - a.score || a.tool.title.localeCompare(b.tool.title)).slice(0, 7);
@@ -36,9 +51,9 @@ export function HeroToolSearch({ locale, tools, placeholder }: { locale: Locale;
       onKeyDown={(event) => {
         if (event.nativeEvent.isComposing) return;
         if (event.key === "Escape") setQuery("");
-        if (event.key === "Enter" && results[0]) router.push(toolPath(locale, results[0].tool.slug));
-      }} />{active && results.length > 0 && <kbd>↵</kbd>}</label>
+        if (event.key === "Enter" && (results[0] || readings.length)) router.push(readings[0]?.href ?? toolPath(locale, results[0].tool.slug));
+      }} />{active && (results.length > 0 || !!readings.length) && <kbd>↵</kbd>}</label>
     <small>{t.hint}</small>
-    {active && <div className="hero-tool-results" id="hero-tool-results" aria-live="polite">{results.length ? <>{results.map(({ tool }) => <Link key={tool.slug} href={toolPath(locale, tool.slug)}><ToolIcon tool={tool} size="sm" /><span><strong>{tool.title}</strong><small>{tool.categoryLabel}</small></span><b>→</b></Link>)}<Link className="hero-search-all" href={pathFor(locale, "tools")}>{t.all} · {tools.length} →</Link></> : <p>{t.empty}</p>}</div>}
+    {active && <div className="hero-tool-results" id="hero-tool-results" aria-live="polite">{results.length || readings.length ? <>{readings.map(g => <Link key={g.href} href={g.href}><b>↳</b><span><strong>{g.title}</strong><small>{({tr:"Rehber",en:"Guide",de:"Ratgeber",zh:"指南"})[locale]} · {g.topic}</small></span></Link>)}{results.map(({ tool }) => <Link key={tool.slug} href={toolPath(locale, tool.slug)}><ToolIcon tool={tool} size="sm" /><span><strong>{tool.title}</strong><small>{tool.categoryLabel}</small></span><b>→</b></Link>)}<Link className="hero-search-all" href={pathFor(locale, "tools")}>{t.all} · {tools.length} →</Link></> : <p>{t.empty}</p>}</div>}
   </div>;
 }

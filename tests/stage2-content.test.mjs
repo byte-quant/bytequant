@@ -45,6 +45,7 @@ test("keeps complete guidance without title padding as a false uniqueness signal
 
 test("publishes hand-reviewed worked examples for high-intent tools in every locale", () => {
   const expected = [
+    "token-sayaci", "metin-benzerlik-analizi", "okunabilirlik-analizi",
     "cron-ifadesi-aciklayici", "csv-inceleyici", "curl-kod-donusturucu", "exif-meta-veri-temizleyici",
     "gorsel-sikistirici", "guclu-parola-uretici", "json-bicimlendirici", "json-csv-donusturucu",
     "jwt-decoder", "kvkk-veri-maskeleyici", "markdown-onizleyici", "metin-farki-diff",

@@ -18,9 +18,10 @@ Languages:
 - German: https://bytequant.org/de/
 - Simplified Chinese: https://bytequant.org/zh/
 
-## Interactive data experiments
+## Practical workspace and interactive data experiments
 
-- https://bytequant.org/en/ opens three adjustable examples about elapsed time, rate changes and response times. Shared fragments only select an experiment and its two numeric settings.
+- https://bytequant.org/en/ combines guide and tool search with local list comparison, whitespace cleanup and task extraction. Worked cases cover photo size limits, spreadsheet delimiters and PDF order.
+- https://bytequant.org/en/#experiments contains three adjustable examples about elapsed time, rate changes and response times. Shared fragments only select an experiment and its two numeric settings.
 - https://bytequant.org/en/blog/yuzde-puan-ve-tamamlanma-orani/ explains percentage points, pooled rates and the difference between average and median using an invented online course.
 - Cite the assumptions and the selected values alongside any calculated result. These examples do not measure a real product or a real class.
 
@@ -106,7 +107,7 @@ Supporting localized tool libraries:
 - Simplified Chinese: https://bytequant.org/zh/community
 - Reading the global feed requires no account. Publishing creates an optional portable Nostr identity whose secret key is encrypted on-device. Signed posts, replies, reactions, reposts, profile updates, edit replacements, and deletion requests can be sent to configured public relays after local secret, personal-data, abuse, spam, and link checks. ByteQuant runs no community account database and does not promise relay-side erasure.
 - Optional P2P chat connects browsers only after manual offer/answer exchange and safety-code comparison. It uses no ByteQuant signaling, STUN, TURN, account, presence, or message archive, and messages disappear when the session closes.
-- The home-page project-health card is static, always visible, and links to the public workflow and commit history without making an API request or sending tool input.
+- The home-page project-health card is static, inside the installation and open source section, and links to the public workflow and commit history without making an API request or sending tool input.
 
 ## Source-transparent updates
 

@@ -11,7 +11,6 @@ import { PersonalToolsHub } from "./ToolUsage";
 import { PwaInstall } from "./PwaInstall";
 import { GitHubActivity } from "./GitHubActivity";
 import { localizedGuides } from "../lib/localized-guides";
-import { HeroToolSearch } from "./HeroToolSearch";
 import { InteractiveDemo } from "./InteractiveDemo";
 import { KnowledgeStart } from "./KnowledgeStart";
 import { learningGuides } from "../lib/learning-guides";
@@ -72,6 +71,9 @@ export function HomePage({ locale }: { locale: Locale }) {
   const guideCards = locale === "de" || locale === "zh"
     ? localizedGuides.filter((guide) => guide.slug in exampleGuideTools).map((guide) => ({ slug: guide.slug, category: guide.copy[locale].category, readTime: guide.copy[locale].readTime, title: guide.copy[locale].title, excerpt: guide.copy[locale].excerpt, href: postPath(locale, guide.slug), hrefLang: locale }))
     : posts.filter((post) => post.slug in exampleGuideTools).map((post) => ({ slug: post.slug, category: post.category[editorialLocale], readTime: post.readTime[editorialLocale], title: post.title[editorialLocale], excerpt: post.excerpt[editorialLocale], href: postPath(editorialLocale, post.slug), hrefLang: editorialLocale }));
+  const guides = locale === "de" || locale === "zh"
+    ? localizedGuides.map(g => ({ title: g.copy[locale].title, topic: g.copy[locale].category, href: postPath(locale, g.slug) }))
+    : posts.map(g => ({ title: g.title[editorialLocale], topic: g.category[editorialLocale], href: postPath(locale, g.slug) }));
   const alternateHref = locale === "tr" ? "/en" : "/";
   const homeUrl = absoluteUrl(pathFor(locale, "home"));
   const featuredTools = ["yuzde-degisim-hesaplayici", "yanit-suresi-yuzdelik-hesaplayici", "csv-inceleyici", "json-bicimlendirici", "metin-farki-diff", "kvkk-veri-maskeleyici"]
@@ -87,19 +89,21 @@ export function HomePage({ locale }: { locale: Locale }) {
   return (
     <SiteShell locale={locale} alternateHref={alternateHref} languageHrefs={{ tr: "/", en: "/en", de: "/de", zh: "/zh" }} includeGlobalSchema>
       <SchemaScript data={schema} />
-      <KnowledgeStart locale={locale} />
+      <KnowledgeStart locale={locale} tools={homeToolIndex} guides={guides} />
       <details className="lab-more"><summary>{localized("Dosya okuma atölyesi", "File reading workshop", "Dateien verstehen", "文件解读练习")} · CSV / JSON / UTF-8</summary>
       <section className="section editorial-section">
         <div className="container"><div className="section-heading split-heading"><div><span className="kicker">{localized("REHBERLER", "GUIDES", "RATGEBER", "指南")}</span><h2>{localized("Bir dosyanın içini okuyun", "Read the data inside a file", "Daten in Dateien verstehen", "读懂文件里的数据")}</h2></div><p>{localized("CSV içindeki virgülleri, JSON veri türlerini ve metin kodlamalarını örnek üzerinden inceleyin. Girdi ile beklenen çıktıyı karşılaştırın; hangi durumda işlemi durdurmanız gerektiğini görün.", "Explore quoted CSV fields, JSON data types, and text encodings through examples. Compare the input with the expected output and learn which conditions should stop the operation.", "Untersuchen Sie CSV-Felder, JSON-Datentypen und Textkodierung anhand von Beispielen. Vergleichen Sie Eingabe und erwartete Ausgabe und erkennen Sie, wann der Vorgang stoppen sollte.", "通过示例理解带引号的 CSV 字段、JSON 数据类型与文本编码。对照输入和预期输出，了解什么情况下应停止处理。")}</p></div><div className="post-grid">{guideCards.map((guide, index) => <article className={`post-card post-card-${index + 1}`} key={guide.slug}><span>{guide.category} · {guide.readTime}</span><h3><Link href={guide.href} hrefLang={guide.hrefLang}>{guide.title}</Link></h3><p>{guide.excerpt}</p><Link className="text-link" href={guide.href} hrefLang={guide.hrefLang}>{localized("Rehberi oku", "Read guide", "Ratgeber lesen", "阅读指南")} →</Link></article>)}</div><div className="center-action"><Link className="secondary-button" href={pathFor(locale, "blog")}>{localized("Tüm rehberleri görüntüle", "View all guides", "Alle Ratgeber", "查看全部指南")}</Link></div></div>
       </section>
       </details>
+      <details className="lab-more"><summary>{localized("Araçlarım ve kısayollar", "My tools and shortcuts", "Meine Werkzeuge und Shortcuts", "我的工具和快捷方式")}</summary>
       <section className="section knowledge-tool-support" aria-labelledby="support-title"><div className="container">
         <div className="section-heading"><span className="kicker">{localized("ÖĞRENDİĞİNİZİ DENEYİN", "PUT LEARNING INTO PRACTICE", "GELERNTES AUSPROBIEREN", "把所学付诸实践")}</span><h2 id="support-title">{localized("İhtiyaç duyduğunuzda yardımcı araçlar", "Supporting tools when you need them", "Hilfreiche Werkzeuge bei Bedarf", "按需使用辅助工具")}</h2><p>{localized("Rehberdeki küçük örneği çalıştırın, çıktıyı karşılaştırın ve yöntemin sınırlarını görün. Temel araç işlemleri tarayıcınızda çalışır.", "Run a guide's small example, compare the output, and examine the method's limits. Core tool operations run in your browser.", "Das kleine Beispiel ausprobieren, Ausgaben vergleichen und Grenzen prüfen. Kernfunktionen laufen im Browser.", "运行指南中的小型示例，对照输出并了解方法的边界。核心工具操作在浏览器中完成。")}</p></div>
-        <HeroToolSearch locale={locale} tools={homeToolIndex} />
+
         <div className="knowledge-actions"><Link className="secondary-button" href={pathFor(locale, "tools")}>{localized("Araç kütüphanesi", "Tool library", "Werkzeugbibliothek", "工具库")}</Link><Link className="text-link" href={pathFor(locale, "agent")}>{AGENT_VERSION} →</Link><Link className="text-link" href={pathFor(locale, "workstation")}>{localized("Görsel akışlar", "Visual flows", "Visuelle Abläufe", "可视化工作流")} →</Link></div>
         <p className="knowledge-policy">{localized("Uzak AI servisi yok: AI sohbeti cihazda çalışır; isteğe bağlı model indirmesi ayrıca onay ister.", "No remote AI service: AI chat runs on-device; optional model downloads require a separate choice.", "Kein entfernter KI-Dienst: Gespräche bleiben lokal; optionale Modelldownloads erfordern eine eigene Auswahl.", "无需远程 AI 服务：对话在设备端处理；可选模型下载需要单独选择。")} <Link href={`${pathFor(locale, "agent")}#agent-visual`}>{localized("Görsel stüdyo", "Visual studio", "Bildstudio", "视觉工作室")} →</Link></p>
       </div></section>
       <PersonalToolsHub locale={locale} tools={homeToolIndex} />
+      </details>
       <details className="lab-more"><summary>{localized("Dört kısa uygulama", "Four quick exercises", "Vier kurze Übungen", "四个小练习")} · JSON / Base64</summary>
         <InteractiveDemo locale={locale} />
       </details>
@@ -120,6 +124,7 @@ export function HomePage({ locale }: { locale: Locale }) {
       </section>
 
       </details>
+      <details className="lab-more"><summary>{localized("Seçili araçlar", "Featured tools", "Werkzeugtipps", "精选工具")}</summary>
       <section className="section category-section home-tool-discovery" id={locale === "tr" ? "araclar" : "tools"}>
         <div className="container">
           <div className="section-heading split-heading"><div><span className="kicker">{localized("ARAÇLARI KEŞFEDİN", "DISCOVER TOOLS", "WERKZEUGE ENTDECKEN", "发现工具")}</span><h2>{localized("Önce ihtiyacınızı seçin", "Start with what you need", "Beginnen Sie mit Ihrem Bedarf", "先选择您的需求")}</h2></div><p>{localized("Başlangıç için farklı işlerden araçlar seçtik. Kütüphanede arama yapabilir veya on kategoriden birini seçerek tüm araçlara ulaşabilirsiniz.", "We selected starting points for different everyday tasks. Search the full library or choose one of ten categories to reach every tool.", "Hier finden Sie ausgewählte Einstiege für unterschiedliche Aufgaben. Durchsuchen Sie die vollständige Bibliothek oder wählen Sie eine von zehn Kategorien.", "这里精选了不同日常任务的入口。您可以搜索完整工具库，也可以从十个类别中进行选择。")}</p></div>
@@ -127,6 +132,7 @@ export function HomePage({ locale }: { locale: Locale }) {
           <div className="center-action"><Link className="primary-button" href={pathFor(locale, "tools")}>{localized(`Tüm ${tools.length} aracı görüntüle`, `View all ${tools.length} tools`, `Alle ${tools.length} Werkzeuge anzeigen`, `查看全部 ${tools.length} 个工具`)} →</Link></div>
         </div>
       </section>
+      </details>
 
 
       <section className="section faq-section"><div className="container faq-layout"><div><span className="kicker">{localized("SIK SORULAN SORULAR", "FREQUENTLY ASKED QUESTIONS", "HÄUFIGE FRAGEN", "常见问题")}</span><h2>{localized("Başlamadan önce bilmeniz gerekenler", "What to know before you start", "Was Sie vor dem Start wissen sollten", "开始前需要了解的事项")}</h2><p>{localized("Başka bir sorunuz varsa bize yazın; ürün davranışı ve gizlilik açıklamalarını açık tutmayı önemsiyoruz.", "If your question is not here, contact us. We value clear explanations of product behavior and privacy.", "Wenn Ihre Frage fehlt, kontaktieren Sie uns. Klare Produkt- und Datenschutzerklärungen sind uns wichtig.", "如果这里没有您的问题，请联系我们。我们重视清晰的产品行为与隐私说明。")}</p><Link className="secondary-button" href={pathFor(locale, "contact")}>{localized("Bize ulaşın", "Contact us", "Kontakt", "联系我们")}</Link></div><div className="faq-list">{readingFaqs.map(([question, answer], index) => <details key={question} open={index === 0}><summary>{question}<span>+</span></summary><p>{answer}</p></details>)}</div></div></section>
