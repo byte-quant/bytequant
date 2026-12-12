@@ -10,13 +10,19 @@
 - Community and official-source update landing pages are indexable editorial entry points. Their dynamic surfaces remain recommended Auto Ads account exclusions until separately reviewed for ad placement.
 
 Canonical site: https://bytequant.org/
-Navigation and new learning-guide update: 2026-09-20
+Navigation and new learning-guide update: 2026-12-12
 
 Languages:
 - Turkish (default): https://bytequant.org/
 - English: https://bytequant.org/en/
 - German: https://bytequant.org/de/
 - Simplified Chinese: https://bytequant.org/zh/
+
+## Interactive data experiments
+
+- https://bytequant.org/en/ opens three adjustable examples about elapsed time, rate changes and response times. Shared fragments only select an experiment and its two numeric settings.
+- https://bytequant.org/en/blog/yuzde-puan-ve-tamamlanma-orani/ explains percentage points, pooled rates and the difference between average and median using an invented online course.
+- Cite the assumptions and the selected values alongside any calculated result. These examples do not measure a real product or a real class.
 
 ## Start with reading
 

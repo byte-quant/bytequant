@@ -1,34 +1,17 @@
+import { ExperimentLab } from "./ExperimentLab";
 import Link from "next/link";
 import { learningGuides } from "../lib/learning-guides";
 import { pathFor, postPath, type Locale } from "../lib/site";
 
 export function KnowledgeStart({ locale }: { locale: Locale }) {
   const l = (tr: string, en: string, de: string, zh: string) => ({ tr, en, de, zh })[locale];
-  const featured = learningGuides[0];
   return <div className="knowledge-start">
-    <section className="knowledge-hero" aria-labelledby="knowledge-title">
-      <div className="container knowledge-hero-grid">
-        <div>
-          <span className="eyebrow"><i />{l("TEKNOLOJİYİ ANLAMAK İÇİN", "MAKE SENSE OF TECHNOLOGY", "TECHNIK VERSTEHEN", "读懂技术与数据")}</span>
-          <h1 id="knowledge-title">{l("Bilgiyi keşfedin. Kaynağını sorgulayın.", "Explore ideas. Question the evidence.", "Wissen entdecken. Belege hinterfragen.", "探索知识，核验证据。")}</h1>
-          <p className="knowledge-lead">{l("Teknoloji ve veri okuryazarlığı için örnekli rehberler, kaynaklı gündem ve birlikte öğrenebileceğiniz bir topluluk. Önce konuyu anlayın; ihtiyaç duyduğunuzda yardımcı araçlarla deneyin.", "Practical guides to technology and data literacy, updates with sources, and a community for learning together. Understand the subject, then use supporting tools to explore it.", "Anschauliche Ratgeber zu Technik und Daten, Meldungen mit Quellen und eine Community zum gemeinsamen Lernen. Erst verstehen, dann mit passenden Werkzeugen ausprobieren.", "通过实例指南了解技术与数据素养，阅读带来源的动态，并在社区共同学习。先理解问题，再用辅助工具动手验证。")}</p>
-          <div className="knowledge-actions"><Link className="primary-button" href={pathFor(locale, "blog")}>{l("Rehberleri okuyun", "Read the guides", "Ratgeber lesen", "阅读指南")} →</Link><Link className="secondary-button" href={pathFor(locale, "news")}>{l("Gündemi keşfedin", "Explore updates", "Meldungen entdecken", "探索动态")}</Link><Link className="text-link" href={pathFor(locale, "community")}>{l("Topluluğa göz atın", "Visit the community", "Community besuchen", "浏览社区")} →</Link></div>
-          <p className="knowledge-language-note">{l("Türkçe, English, Deutsch, 简体中文 · Ücretsiz okuma", "Türkçe, English, Deutsch, 简体中文 · Free to read", "Türkçe, English, Deutsch, 简体中文 · Kostenlos lesen", "Türkçe、English、Deutsch、简体中文 · 免费阅读")}</p>
-        </div>
-        <aside className="knowledge-feature">
-          <span className="kicker">{l("BİR SORUYLA BAŞLAYIN", "START WITH A QUESTION", "MIT EINER FRAGE BEGINNEN", "从一个问题开始")}</span>
-          <h2><Link href={postPath(locale, featured.slug)}>{l("“İki kat hızlı” gerçekten ne demek?", "What does “twice as fast” really mean?", "Was bedeutet „doppelt so schnell“?", "“速度翻倍”究竟是什么意思？")}</Link></h2>
-          <p>{l("800 ms'den 400 ms'ye inen bir adımın süresi %50 azalır. Hazırlık süresi sabit 1.200 ms ise bütün işin kazancı yalnızca %20 olur.", "A step falling from 800 ms to 400 ms takes 50% less time. If preparation stays at 1,200 ms, the whole task improves by only 20%.", "Ein Schritt von 800 auf 400 ms braucht 50 % weniger Zeit. Bleiben 1.200 ms Vorbereitung gleich, verbessert sich die Gesamtdauer nur um 20 %.", "一个步骤从 800 ms 缩短为 400 ms，耗时减少 50%。但若准备工作仍需 1,200 ms，完整任务仅改善 20%。")}</p>
-          <small>{l("Kurmaca öğretici örnek; gerçek ürün ölçümü değildir.", "Fictional teaching example, not a real product benchmark.", "Erfundenes Lehrbeispiel, keine reale Produktmessung.", "虚构教学案例，并非真实产品测试。")}</small>
-          <Link className="text-link" href={postPath(locale, featured.slug)}>{l("Hesabı ve okuma yöntemini inceleyin", "Read the calculation and method", "Rechnung und Methode nachvollziehen", "查看计算与阅读方法")} →</Link>
-        </aside>
-      </div>
-    </section>
+    <ExperimentLab locale={locale} />
 
     <section className="section knowledge-readings" aria-labelledby="knowledge-readings-title">
       <div className="container">
-        <div className="section-heading split-heading"><div><span className="kicker">{l("YENİ OKUMALAR", "NEW READINGS", "NEUE LEKTÜRE", "新指南")}</span><h2 id="knowledge-readings-title">{l("Gündelik sorulardan derinlemesine öğrenmeye", "From everyday questions to deeper understanding", "Von Alltagsfragen zum Verständnis", "从日常疑问到深入理解")}</h2></div><p>{l("Bir iddiayı nasıl sınarsınız? Dosya biçimi değişince ne kaybolabilir? Örnekleri takip edin, kendi cevabınızı kontrol edin ve açık kalan soruyu belirleyin.", "How do you examine a claim? What can disappear when a file changes format? Follow the examples, check your answer, and identify the remaining question.", "Wie prüfen Sie eine Behauptung? Was kann beim Formatwechsel verloren gehen? Beispiele nachvollziehen, die eigene Antwort prüfen und offene Fragen benennen.", "如何检查一个主张？文件变换格式时可能丢失什么？跟随案例，核对自己的答案，并找出尚未解决的问题。")}</p></div>
-        <div className="knowledge-reading-grid">{learningGuides.map((guide, index) => { const c = guide.copy[locale]; return <article className="knowledge-reading-card" key={guide.slug}><span className="knowledge-number" aria-hidden="true">0{index + 1}</span><div><span className="kicker">{c.category} · {c.readTime}</span><h3><Link href={postPath(locale, guide.slug)}>{c.title}</Link></h3><p>{c.excerpt}</p><Link className="text-link" href={postPath(locale, guide.slug)}>{l("Okumaya başlayın", "Start reading", "Jetzt lesen", "开始阅读")} →</Link></div></article>; })}</div>
+        <div className="section-heading split-heading"><div><span className="kicker">{l("EDİTÖRÜN SEÇİMİ", "EDITOR’S PICKS", "LESETIPPS", "精选指南")}</span><h2 id="knowledge-readings-title">{l("Sayılar neyi gizliyor?", "What do the numbers hide?", "Was verbergen die Zahlen?", "数字背后藏着什么？")}</h2></div><Link className="text-link" href={pathFor(locale, "blog")}>{l("Tüm rehberler", "All guides", "Alle Ratgeber", "全部指南")} →</Link></div>
+        <div className="knowledge-reading-grid">{[...learningGuides].reverse().map((guide, index) => { const c = guide.copy[locale]; return <article className="knowledge-reading-card" key={guide.slug}><span className="knowledge-number" aria-hidden="true">0{index + 1}</span><div><span className="kicker">{c.category} · {c.readTime}</span><h3><Link href={postPath(locale, guide.slug)}>{c.title}</Link></h3><p>{c.excerpt}</p><Link className="text-link" href={postPath(locale, guide.slug)}>{l("Okumaya başlayın", "Start reading", "Jetzt lesen", "开始阅读")} →</Link></div></article>; })}</div>
       </div>
     </section>
 

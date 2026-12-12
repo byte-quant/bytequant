@@ -13,7 +13,7 @@ export const ogImageUrl = `${siteUrl}/og.png`;
 export const copy = {
   tr: {
     brand: "ByteQuant",
-    descriptor: "Teknoloji, veri ve öğrenme",
+    descriptor: "Veri ve teknoloji atölyesi",
     nav: {
       home: "Ana sayfa",
       tools: "Araçlar",
@@ -31,7 +31,7 @@ export const copy = {
   },
   en: {
     brand: "ByteQuant",
-    descriptor: "Technology, data & learning",
+    descriptor: "Data & technology lab",
     nav: {
       home: "Home",
       tools: "Tools",
@@ -49,7 +49,7 @@ export const copy = {
   },
   de: {
     brand: "ByteQuant",
-    descriptor: "Technik, Daten & Lernen",
+    descriptor: "Daten- und Techniklabor",
     nav: {
       home: "Startseite",
       tools: "Werkzeuge",
@@ -67,7 +67,7 @@ export const copy = {
   },
   zh: {
     brand: "ByteQuant",
-    descriptor: "技术、数据与学习",
+    descriptor: "数据与技术实验室",
     nav: {
       home: "首页",
       tools: "工具",

@@ -1,3 +1,5 @@
+import { ExperimentLab } from "./ExperimentLab";
+import { experiments } from "../lib/experiments";
 import { GuideExamples, guideExampleText } from "./EditorialExample";
 import Link from "next/link";
 import type { LocalizedGuide, LocalizedGuideLocale } from "../lib/localized-guides";
@@ -21,13 +23,6 @@ export function LocalizedGuidePage({ guide, locale }: { guide: LocalizedGuide; l
   const localized = <T,>(de: T, zh: T) => (isDe ? de : zh);
   const pageUrl = absoluteUrl(postPath(locale, guide.slug));
   const tools = guide.relatedTools.map(getTool).filter((tool): tool is Tool => Boolean(tool));
-  const primaryTool = tools[0];
-  const firstSection = copy.sections[0];
-  const secondSection = copy.sections[1] ?? firstSection;
-  const editorialNote = localized(
-    `Methoden und Grenzen in „${copy.title}“ wurden für diese Sprachfassung redaktionell geprüft. Testen Sie ${primaryTool?.title.de ?? "den beschriebenen Ablauf"} mit synthetischen Daten; folgenreiche Entscheidungen benötigen weiterhin eine unabhängige Fachprüfung.`,
-    `《${copy.title}》中的方法与限制已经过本地化编辑审核。请先用合成数据测试${primaryTool?.title.zh ?? "文中流程"}；涉及重要后果的决定仍需独立专业核验。`,
-  );
   const articleText = [guideExampleText(guide.slug, locale), copy.title, copy.description, copy.excerpt, ...copy.sections.flatMap((section) => [section.heading, ...section.paragraphs, ...(section.bullets ?? [])]), guideValidationText(copy.title, copy.description, locale, tools)].join(" ");
   const wordCount = articleWordCount(articleText, locale);
   const published = new Intl.DateTimeFormat(languageTag(locale), { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${guide.date}T00:00:00Z`));
@@ -51,7 +46,7 @@ export function LocalizedGuidePage({ guide, locale }: { guide: LocalizedGuide; l
             <div className="article-meta"><span>{copy.category}</span><span aria-hidden="true">·</span><time dateTime={guide.date}>{published}</time><span aria-hidden="true">·</span><span>{copy.readTime}</span></div>
             <h1>{copy.title}</h1>
             <p>{copy.excerpt}</p>
-            <div className="byline"><BrandLogo /><div><Link href={pathFor(locale, "about")}><strong>ByteQuant Editorial</strong></Link><small>{localized("Methodenprüfung, lokale Produktkontrolle und klare Grenzen", "方法核验、本地产品验证与清晰边界")}</small></div></div>
+            <div className="byline"><BrandLogo /><div><Link href={pathFor(locale, "about")}><strong>ByteQuant Editorial</strong></Link><small>{localized("Technik- und Datenratgeber", "技术与数据指南")}</small></div></div>
             {guide.updated && guide.updated !== guide.date ? <small className="article-updated"><time dateTime={guide.updated}>{localized(`Fachlich aktualisiert: ${updated}`, `内容更新：${updated}`)}</time></small> : null}
           </div>
         </header>
@@ -65,17 +60,12 @@ export function LocalizedGuidePage({ guide, locale }: { guide: LocalizedGuide; l
               </a>
             ))}
             {tools[0] ? <Link className="toc-tool" href={toolPath(locale, tools[0].slug)}><b>{localized("Passendes Werkzeug", "相关工具")}</b><span>{tools[0].title[locale]} →</span></Link> : null}
-            <div className="localized-editorial-note"><strong>{localized("Redaktioneller Hinweis", "编辑说明")}</strong><p>{editorialNote}</p></div>
+            <div className="localized-editorial-note"><strong>{localized("Redaktioneller Hinweis", "编辑说明")}</strong><Link className="text-link" href={pathFor(locale, "standards")}>{localized("Publikationsstandards und Korrekturen", "发布标准与更正流程")} →</Link></div>
           </aside>
 
           <div className="article-body">
             <aside className="article-summary" aria-label={localized("Kurzfassung", "摘要")}>
               <strong>{localized("Was Sie mitnehmen", "读完您将掌握")}</strong><p>{copy.description}</p>
-              <ul>
-                <li>{localized(`Ein wiederholbarer Ablauf für „${firstSection.heading}“`, `围绕“${firstSection.heading}”建立可重复流程`)}</li>
-                <li>{localized(`Prüf- und Abbruchbedingungen für „${secondSection.heading}“`, `为“${secondSection.heading}”设置核验与停止条件`)}</li>
-                <li>{localized(`Eine nachvollziehbare Übergabe an ${primaryTool?.title.de ?? "das passende lokale Werkzeug"}`, `可核验地交付到${primaryTool?.title.zh ?? "相关本地工具"}`)}</li>
-              </ul>
             </aside>
             {copy.sections.map((section, index) => (
               <section id={`guide-section-${index + 1}`} key={section.heading}>
@@ -85,11 +75,14 @@ export function LocalizedGuidePage({ guide, locale }: { guide: LocalizedGuide; l
                 {section.bullets?.length ? <ul>{section.bullets.map((bullet) => <li key={bullet}>{bullet}</li>)}</ul> : null}
               </section>
             ))}
+            {(guide.slug === experiments.rate.guide || guide.slug === experiments.speed.guide || guide.slug === experiments.delay.guide) && <ExperimentLab locale={locale} initial={guide.slug === experiments.rate.guide ? "rate" : guide.slug === experiments.delay.guide ? "delay" : "speed"} embedded="guide" />}
             <GuideExamples slug={guide.slug} locale={locale} />
             {guide.sources?.length ? <section id="sources" className="article-sources"><h2>{localized("Quellen und weiterführende Dokumentation", "来源与延伸文档")}</h2><p>{localized("Die Dokumentation erklärt die technischen Grundlagen. Die im Text ausdrücklich als erfunden bezeichneten Beispiele sind keine Produktmessungen.", "以下文档解释技术基础。文中明确标注为虚构的案例不是真实产品测试。")}</p><ol>{guide.sources.map((source) => <li key={source.url}><a href={source.url} rel="noopener noreferrer">{source.title[locale]} ↗</a></li>)}</ol></section> : null}
-            <GuideActionPlan guideTitle={copy.title} locale={locale} tools={tools.map((tool) => ({ slug: tool.slug, title: tool.title[locale], href: toolPath(locale, tool.slug), prepare: tool.steps[locale][0], verify: tool.steps[locale][2] }))} />
 
+            <details className="lab-more"><summary>{localized("Übung und Ergebniskontrolle", "练习与结果核对")}</summary>
+            <GuideActionPlan guideTitle={copy.title} locale={locale} tools={tools.map((tool) => ({ slug: tool.slug, title: tool.title[locale], href: toolPath(locale, tool.slug), prepare: tool.steps[locale][0], verify: tool.steps[locale][2] }))} />
             <GuideValidationLab guideTitle={copy.title} guideSummary={copy.description} locale={locale} tools={tools} />
+            </details>
           </div>
         </div>
       </article>

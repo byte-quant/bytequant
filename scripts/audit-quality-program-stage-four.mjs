@@ -36,7 +36,7 @@ for (const locale of ["tr", "en"]) {
   const prefix = locale === "tr" ? "/blog/" : "/en/blog/";
   for (const post of posts) assert.ok(htmlByLocale[locale].includes(`${prefix}${post.slug}`), `${locale}: missing guide link ${post.slug}`);
   const entries = htmlByLocale[locale].match(/data-guide-entry=/g) ?? [];
-  assert.equal(entries.length, posts.length - 1, `${locale}: progressive list lost a guide card`);
+  assert.equal(entries.length, posts.length, `${locale}: progressive list lost a guide card`);
 }
 
 const localizedSlugs = new Set(localizedGuides.map((guide) => guide.slug));
@@ -51,7 +51,7 @@ for (const locale of ["de", "zh"]) {
 
 const report = `# AdSense quality program — Stage 4 discovery and release report
 
-Generated: 2026-08-11
+Generated: 2026-12-12
 
 ## Verified scope
 

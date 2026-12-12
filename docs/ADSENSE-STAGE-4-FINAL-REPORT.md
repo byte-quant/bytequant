@@ -1,15 +1,15 @@
 # AdSense remediation — Stage 4 final acceptance report
 
-Generated: 2026-08-09
+Generated: 2026-12-12
 
 ## Final repository gate
 
 | Measure | Verified |
 | --- | ---: |
-| Canonical indexable URLs | 1848 |
-| Reciprocal hreflang links checked | 14968 |
-| Valid JSON-LD blocks | 1856 |
-| Visible FAQ schema entries | 5610 |
+| Canonical indexable URLs | 1852 |
+| Reciprocal hreflang links checked | 14988 |
+| Valid JSON-LD blocks | 1860 |
+| Visible FAQ schema entries | 5614 |
 | Visible HowTo schema steps | 4136 |
 | Canonical tools represented in llms.txt | 342 |
 | Duplicate localized titles | 0 |

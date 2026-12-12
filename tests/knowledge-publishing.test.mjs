@@ -30,7 +30,7 @@ test("new guides publish their full explanation, citations and equivalent langua
         for (const paragraph of section.paragraphs) assert.ok(visible.includes(paragraph), `${locale}/${guide.slug}: paragraph must be readable without JS`);
       const article = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
         .flatMap((match) => JSON.parse(match[1])).find((schema) => schema["@type"] === "BlogPosting");
-      assert.equal(article.datePublished.slice(0, 10), "2026-09-20");
+      assert.equal(article.datePublished.slice(0, 10), guide.date);
       assert.deepEqual(article.citation, guide.sources.map((source) => source.url));
       for (const source of guide.sources) assert.ok(visible.includes(`href="${source.url}"`));
       for (const language of ["tr", "en", "de", "zh"]) assert.ok(html.includes(`https://bytequant.org${postPath(language, guide.slug)}`));

@@ -1,6 +1,6 @@
 "use client";
 
-import { useDeferredValue, useMemo, useState } from "react";
+import { useDeferredValue, useSyncExternalStore, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { pathFor, type Locale } from "../lib/site";
 import type { NewsItem } from "../lib/generated-news";
@@ -100,8 +100,11 @@ export function NewsFeedClient({ locale, items }: { locale: Locale; items: NewsI
   const deferredQuery = useDeferredValue(query);
   const [limit, setLimit] = useState(12);
   const [status, setStatus] = useState("");
-  const [favorites, setFavorites] = useState<string[]>(() => { if (typeof window === "undefined") return []; try { const parsed: unknown = JSON.parse(localStorage.getItem(key) ?? "[]"); return Array.isArray(parsed) ? parsed.filter((item): item is string => typeof item === "string" && /^[a-z0-9-]{3,120}$/i.test(item)).slice(-200) : []; } catch { return []; } });
-  const [reviewed, setReviewed] = useState<string[]>(() => { if (typeof window === "undefined") return []; try { const parsed: unknown = JSON.parse(localStorage.getItem(reviewedKey) ?? "[]"); return Array.isArray(parsed) ? parsed.filter((item): item is string => typeof item === "string" && /^[a-z0-9-]{3,120}$/i.test(item)).slice(-200) : []; } catch { return []; } });
+  const ready = useSyncExternalStore(noSubscription, () => true, () => false);
+  const [savedFavorites, setFavorites] = useState<string[]>(() => { if (typeof window === "undefined") return []; try { const parsed: unknown = JSON.parse(localStorage.getItem(key) ?? "[]"); return Array.isArray(parsed) ? parsed.filter((item): item is string => typeof item === "string" && /^[a-z0-9-]{3,120}$/i.test(item)).slice(-200) : []; } catch { return []; } });
+  const [savedReviewed, setReviewed] = useState<string[]>(() => { if (typeof window === "undefined") return []; try { const parsed: unknown = JSON.parse(localStorage.getItem(reviewedKey) ?? "[]"); return Array.isArray(parsed) ? parsed.filter((item): item is string => typeof item === "string" && /^[a-z0-9-]{3,120}$/i.test(item)).slice(-200) : []; } catch { return []; } });
+  const favorites = ready ? savedFavorites : emptyIds;
+  const reviewed = ready ? savedReviewed : emptyIds;
   const safeItems = useMemo(() => validatedNews(items), [items]);
   const itemIds = useMemo(() => new Set(safeItems.map((item) => item.id)), [safeItems]);
   const validFavorites = useMemo(() => favorites.filter((id) => itemIds.has(id)), [favorites, itemIds]);
@@ -136,3 +139,6 @@ export function NewsFeedClient({ locale, items }: { locale: Locale; items: NewsI
     {visible.length < filtered.length && <button className="news-more" type="button" onClick={() => setLimit((value) => value + 12)}>{t.more} ↓</button>}
   </section>;
 }
+
+const noSubscription = () => () => {};
+const emptyIds: string[] = [];

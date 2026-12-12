@@ -26,8 +26,8 @@ test("global command search defers the full tool index until the keyboard shortc
 
 test("exports the complete four-language site", async () => {
   const [home, english, german, chinese, sitemap, robots, llms, manifest, worker] = await Promise.all([read("index.html"), read("en/index.html"), read("de/index.html"), read("zh/index.html"), read("sitemap.xml"), read("robots.txt"), read("llms.txt"), read("manifest.webmanifest"), read("sw.js")]);
-  assert.match(home, /Bilgiyi keşfedin. Kaynağını sorgulayın./);
-  assert.match(english, /Explore ideas. Question the evidence./);
+  assert.match(home, /Peki ne kadar zaman kazandın/);
+  assert.match(english, /How much time did you save/);
   assert.match(home, /Yardımcı|yardımcı araçlar/);
   assert.match(home, /<html lang="tr"/);
   assert.match(english, /<html lang="en"/);
@@ -37,10 +37,10 @@ test("exports the complete four-language site", async () => {
   assert.match(chinese, /按需使用辅助工具/);
   assert.match(home, /Sabitlenenler ve sık kullanılanlar/);
   assert.match(english, /Pinned and frequently used tools/);
-  assert.match(home, /Gündelik sorulardan derinlemesine öğrenmeye/);
-  assert.match(english, /From everyday questions to deeper understanding/);
-  assert.match(german, /Von Alltagsfragen zum Verständnis/);
-  assert.match(chinese, /从日常疑问到深入理解/);
+  assert.match(home, /Sayılar neyi gizliyor/);
+  assert.match(english, /What do the numbers hide/);
+  assert.match(german, /Was verbergen die Zahlen/);
+  assert.match(chinese, /数字背后藏着什么/);
   for (const page of [home, english, german, chinese]) {
     assert.match(page, /GitHub/);
     assert.match(page, /open-source|açık kaynak|Open Source|开源/i);
@@ -793,8 +793,8 @@ test("exports the four-language editorial discovery and structured-data package"
     read("de/feed.xml"),
     read("zh/feed.xml"),
   ]);
-  assert.match(blog, new RegExp(`<strong>${posts.length}</strong>\\s*(?:<!-- -->)?\\s*ayrıntılı rehber`));
-  assert.match(englishBlog, new RegExp(`<strong>${posts.length}</strong>\\s*(?:<!-- -->)?\\s*in-depth guides`));
+  assert.match(blog, new RegExp(`<strong>${posts.length}</strong>\\s*(?:<!-- -->)?\\s*Türkçe rehber`));
+  assert.match(englishBlog, new RegExp(`<strong>${posts.length}</strong>\\s*(?:<!-- -->)?\\s*guides in English`));
   assert.ok(blog.indexOf("json-ld-schema-nextjs-denetim-rehberi") < blog.indexOf("geo-aeo-ai-overviews-teknik-seo-rehberi"));
   assert.match(blog, /application\/rss\+xml/);
   assert.match(englishBlog, /application\/rss\+xml/);

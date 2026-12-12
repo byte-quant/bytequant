@@ -1,13 +1,13 @@
 # AdSense quality program — Stage 4 discovery and release report
 
-Generated: 2026-08-11
+Generated: 2026-12-12
 
 ## Verified scope
 
 | Check | Result |
 | --- | ---: |
-| Turkish and English guide records | 118 each |
-| German and Chinese localized guides | 90 each |
+| Turkish and English guide records | 119 each |
+| German and Chinese localized guides | 91 each |
 | Clearly labelled English originals in DE/ZH library | 28 |
 | Searchable, filterable guide indexes | 4 |
 | Protected ads.txt SHA-256 | 615d7aea69afeecc9d6cbdbd5692db5329ead488c685cfd6e73f5a67f5eebc61 |

@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { HomePage } from "./components/HomePage";
 import { localizedAlternates, localizedSocialMetadata } from "./lib/site";
 
-const title = "Teknoloji Rehberleri, Gündem ve Topluluk";
-const description = "Teknoloji ve veri okuryazarlığını özgün örneklerle öğrenin. Kaynaklı gündem, açıklayıcı rehberler, topluluk ve öğrendiklerinizi deneyeceğiniz ücretsiz araçlar.";
+const title = "Veri Deneyleri ve Teknoloji Rehberleri";
+const description = "Hız, yüzde ve ortalama iddialarını canlı grafiklerle sına. Örnek hesapları değiştir, sonucu paylaş, kaynağına git ve rehberlerle kendi verini yorumla.";
 export const metadata: Metadata = {
   title: { absolute: `ByteQuant · ${title}` }, description,
   alternates: localizedAlternates("tr", "/", "/en"),

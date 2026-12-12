@@ -1,6 +1,6 @@
 # AdSense closure plan — Stage 3 report
 
-Generated: 2026-08-09
+Generated: 2026-12-12
 
 ## Scope closed
 
@@ -22,8 +22,8 @@ The gate fails immediately if any protected value changes.
 | --- | ---: |
 | Canonical tools with four-language usage documentation | 342 |
 | Indexable localized tool decision guides inspected | 1368 |
-| TR/EN editorial guides with applied tool-specific review | 236 |
-| DE/ZH editorial guides with applied tool-specific review | 180 |
+| TR/EN editorial guides with applied tool-specific review | 238 |
+| DE/ZH editorial guides with applied tool-specific review | 182 |
 | Smallest TR/EN/DE/ZH tool decision guide | TR 130 · EN 145 · DE 129 · ZH 151 words |
 | Smallest TR/EN/DE/ZH applied guide review | TR 239 · EN 264 · DE 233 · ZH 293 words |
 

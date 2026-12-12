@@ -1,5 +1,6 @@
 "use client";
 
+import { pairs, readAmounts, percentageReport, type Amount } from "../lib/percentage";
 import { useState, type ReactNode } from "react";
 import type { Locale } from "../lib/site";
 import { ToolNotice, type ToolNoticeData } from "./ToolNotice";
@@ -12,6 +13,11 @@ type Config = { inputLabel: Copy; secondLabel?: Copy; options?: Option[]; defaul
 const t = <T,>(locale: Locale, copy: Record<Locale, T>) => copy[locale];
 const localeTag = (locale: Locale) => ({ tr: "tr-TR", en: "en-US", de: "de-DE", zh: "zh-CN" })[locale];
 const c = (tr: string, en: string, de: string, zh: string): Copy => ({ tr, en, de, zh });
+const amountLabels: Record<Amount, Copy> = {
+  old: c("İlk değer", "Initial", "Anfangswert", "初始值"), new: c("Son değer", "Final", "Endwert", "最终值"),
+  part: c("Parça", "Part", "Teil", "部分"), whole: c("Bütün", "Whole", "Gesamt", "整体"),
+  base: c("Taban", "Base", "Basis", "基数"), rate: c("Oran (%)", "Rate (%)", "Satz (%)", "比率 (%)"),
+};
 
 const commonOptions = {
   yaml: [
@@ -282,12 +288,15 @@ function localizedError(locale: Locale, error: unknown) {
 }
 
 export function DemandWorkbench({ slug, locale }: { slug: string; locale: Locale }) {
+  const [rates, setRates] = useState(false);
+  const isPercentage = slug === "yuzde-degisim-hesaplayici";
   const config = configs[slug]; const l = labels[locale]; const initial = demoFor(slug, locale);
   const [input, setInput] = useState(initial[0]); const [secondary, setSecondary] = useState(initial[1]); const [expected, setExpected] = useState(""); const [option, setOption] = useState(config.defaultOption ?? config.options?.[0]?.value ?? "");
   const [file, setFile] = useState<File | null>(null); const [showSecret, setShowSecret] = useState(false); const [output, setOutput] = useState(""); const [binaryDownload, setBinaryDownload] = useState<{ blob: Blob; filename: string } | null>(null); const [metrics, setMetrics] = useState<Metric[]>([]); const [notice, setNotice] = useState<ToolNoticeData | null>(null); const [busy, setBusy] = useState(false);
+  const amounts = isPercentage ? readAmounts(input) : null;
   const resetResult = () => { setOutput(""); setBinaryDownload(null); setMetrics([]); setNotice(null); };
-  const loadDemo = () => { const sample = demoFor(slug, locale); setInput(sample[0]); setSecondary(sample[1]); setExpected(""); setFile(null); resetResult(); };
-  const clear = () => { setInput(""); setSecondary(""); setExpected(""); setFile(null); resetResult(); };
+  const loadDemo = () => { setRates(false); const sample = demoFor(slug, locale); setInput(sample[0]); setSecondary(sample[1]); setExpected(""); setFile(null); resetResult(); };
+  const clear = () => { setRates(false); setInput(""); setSecondary(""); setExpected(""); setFile(null); resetResult(); };
   const setResult = (value: string, nextMetrics: Metric[] = [], nextNotice?: ToolNoticeData) => { setOutput(value); setMetrics(nextMetrics); setNotice(nextNotice ?? { kind: "success", text: t(locale, { tr: "İşlem bu sekmede tamamlandı.", en: "Processing completed in this tab.", de: "Verarbeitung in diesem Tab abgeschlossen.", zh: "已在当前标签页完成处理。" }) }); };
 
   async function run() {
@@ -352,7 +361,13 @@ export function DemandWorkbench({ slug, locale }: { slug: string; locale: Locale
           const size = Number(option); const tokens = words(input, locale); if (tokens.length < size) throw new Error("Not enough words for the selected n-gram size"); const counts = new Map<string, number>(); for (let index = 0; index <= tokens.length - size; index += 1) { const gram = tokens.slice(index, index + size).join(" "); counts.set(gram, (counts.get(gram) ?? 0) + 1); } const total = Math.max(1, tokens.length - size + 1); const ranked = [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], localeTag(locale))).slice(0, 50); setResult(ranked.map(([gram, count], index) => `${String(index + 1).padStart(2, "0")}. ${gram}\t${count}\t${(count / total * 100).toFixed(2)}%`).join("\n"), [{ label: t(locale, { tr: "Sözcük", en: "Words", de: "Wörter", zh: "词" }), value: tokens.length }, { label: "N-gram", value: total }, { label: t(locale, { tr: "Benzersiz", en: "Unique", de: "Eindeutig", zh: "唯一" }), value: counts.size }]); break;
         }
         case "yuzde-degisim-hesaplayici": {
-          const values = parseKeyValues(input); const lines: string[] = []; if (values.old !== undefined && values.new !== undefined) { const old = numberValue(values, "old"); const next = numberValue(values, "new"); lines.push(`Change: ${next - old}`); lines.push(`Percent change: ${old === 0 ? "undefined (zero baseline)" : `${((next - old) / Math.abs(old) * 100).toFixed(4)}%`}`); lines.push(`Percentage-point difference: ${(next - old).toFixed(4)} pp`); } if (values.part !== undefined && values.whole !== undefined) { const part = numberValue(values, "part"); const whole = numberValue(values, "whole"); lines.push(`Share: ${whole === 0 ? "undefined (zero whole)" : `${(part / whole * 100).toFixed(4)}%`}`); } if (values.rate !== undefined && values.base !== undefined) { const rate = numberValue(values, "rate"); const base = numberValue(values, "base"); lines.push(`Base increased by rate: ${(base * (1 + rate / 100)).toFixed(4)}`); lines.push(`Base decreased by rate: ${(base * (1 - rate / 100)).toFixed(4)}`); } if (!lines.length) throw new Error("Provide old/new, part/whole, or rate/base pairs"); setResult(lines.join("\n"), [{ label: t(locale, { tr: "Hesap", en: "Calculations", de: "Berechnungen", zh: "计算" }), value: lines.length }]); break;
+          const report = percentageReport(input, rates, locale);
+          if (!report.lines) {
+            setNotice({ kind: "error", text: report.error });
+            break;
+          }
+          setResult(report.lines.join("\n"), [{ label: t(locale, c("Sonuç", "Results", "Ergebnisse", "结果")), value: report.lines.length }]);
+          break;
         }
         case "kdv-indirim-hesaplayici": {
           const values = parseKeyValues(input); const price = numberValue(values, "price"); const taxRate = numberValue(values, "tax"); if (price < 0 || taxRate < 0) throw new Error("Price and tax must be non-negative"); const discounts = (values.discounts ?? "").split(",").filter(Boolean).map(Number); if (discounts.some((value) => !Number.isFinite(value) || value < 0 || value > 100)) throw new Error("Discounts must be between 0 and 100"); let discounted = price; const steps = discounts.map((discount, index) => { const before = discounted; discounted *= 1 - discount / 100; return `Discount ${index + 1} (${discount}%): ${before.toFixed(2)} → ${discounted.toFixed(2)}`; }); const net = option === "inclusive" ? discounted / (1 + taxRate / 100) : discounted; const tax = option === "inclusive" ? discounted - net : net * taxRate / 100; const gross = option === "inclusive" ? discounted : net + tax; setResult([`Original: ${price.toFixed(2)}`, ...steps, `Net: ${net.toFixed(2)}`, `Tax (${taxRate}%): ${tax.toFixed(2)}`, `Gross: ${gross.toFixed(2)}`, `Effective discount: ${price ? ((1 - discounted / price) * 100).toFixed(4) : "0.0000"}%`].join("\n"), [{ label: t(locale, { tr: "Net", en: "Net", de: "Netto", zh: "未税" }), value: net.toFixed(2) }, { label: t(locale, { tr: "Vergi", en: "Tax", de: "Steuer", zh: "税额" }), value: tax.toFixed(2) }, { label: t(locale, { tr: "Toplam", en: "Gross", de: "Brutto", zh: "含税" }), value: gross.toFixed(2) }]); break;
@@ -442,10 +457,25 @@ export function DemandWorkbench({ slug, locale }: { slug: string; locale: Locale
   async function copyOutput() { if (!output) return; try { await navigator.clipboard.writeText(output); setNotice({ kind: "success", text: l.copied }); } catch { setNotice({ kind: "error", text: localizedError(locale, "Clipboard permission denied") }); } }
   function downloadOutput() { if (!output) return; const url = URL.createObjectURL(binaryDownload?.blob ?? new Blob([output], { type: "text/plain;charset=utf-8" })); const anchor = document.createElement("a"); anchor.href = url; anchor.download = binaryDownload?.filename ?? `bytequant-${slug}.txt`; anchor.click(); window.setTimeout(() => URL.revokeObjectURL(url), 0); setNotice({ kind: "success", text: l.downloaded }); }
 
+  const inputField = <label className="field-label"><span>{config.inputLabel[locale]}</span><textarea data-agent-input data-agent-key="input" value={input} onChange={(event) => { setInput(event.target.value); setRates(false); resetResult(); }} rows={11} maxLength={500000} spellCheck="false" /><small className="field-counter">{input.length.toLocaleString(localeTag(locale))} / 500.000</small></label>;
   return <Frame locale={locale} onDemo={loadDemo} onClear={clear} busy={busy}>
     <div className="workbench-grid">
       <div className="workbench-inputs" data-agent-contract="single-text-v1">
-        <label className="field-label"><span>{config.inputLabel[locale]}</span><textarea data-agent-input data-agent-key="input" value={input} onChange={(event) => { setInput(event.target.value); resetResult(); }} rows={11} maxLength={500000} spellCheck="false" /><small className="field-counter">{input.length.toLocaleString(localeTag(locale))} / 500.000</small></label>
+        {isPercentage && amounts && <div className="percentage-form">
+          <p>{t(locale, c("Bir işlem için aynı satırdaki iki kutuyu doldurun. Diğerlerini boş bırakabilirsiniz.", "Fill both boxes in a row. Leave unused rows blank.", "Beide Felder einer Zeile ausfüllen. Andere Zeilen dürfen leer bleiben.", "请填写同一行中的两个数字，其余行可以留空。"))}</p>
+          {pairs.map(pair => <div key={pair[0]}>{pair.map(key => {
+            return <label key={key}>{amountLabels[key][locale]}<input type="text" inputMode="decimal" maxLength={36} autoComplete="off" value={amounts[key] ?? ""}
+              onChange={event => {
+                const next = { ...amounts, [key]: event.target.value };
+                setInput(Object.entries(next).filter(([, value]) => value !== "").map(([name, value]) => name + "=" + value).join("\n"));
+                resetResult();
+              }} /></label>;
+          })}</div>)}
+          <label><input type="checkbox" checked={rates} onChange={event => { setRates(event.target.checked); resetResult(); }} /> {t(locale, c("İlk ve son değer yüzde oranıdır", "Initial and final values are percentages", "Anfangs- und Endwert sind Prozentangaben", "初始值与最终值是百分比"))}</label>
+        </div>}
+        {isPercentage ? <details><summary>{t(locale, c("Metinle giriş", "Text input", "Texteingabe", "文本输入"))}</summary>
+          {inputField}
+        </details> : inputField}
         {config.secondLabel && <label className="field-label"><span>{config.secondLabel[locale]}</span>{config.secret ? <div className="password-input-row"><input type={showSecret ? "text" : "password"} value={secondary} onChange={(event) => { setSecondary(event.target.value); resetResult(); }} autoComplete="off" spellCheck="false" /><button type="button" onClick={() => setShowSecret((value) => !value)}>{showSecret ? t(locale, { tr: "Gizle", en: "Hide", de: "Verbergen", zh: "隐藏" }) : t(locale, { tr: "Göster", en: "Show", de: "Anzeigen", zh: "显示" })}</button></div> : <textarea value={secondary} onChange={(event) => { setSecondary(event.target.value); resetResult(); }} rows={4} maxLength={100000} spellCheck="false" />}</label>}
         {slug === "hmac-olusturucu-dogrulayici" && <label className="field-label"><span>{t(locale, { tr: "Beklenen özet (isteğe bağlı)", en: "Expected digest (optional)", de: "Erwarteter Digest (optional)", zh: "预期摘要（可选）" })}</span><input value={expected} onChange={(event) => { setExpected(event.target.value); resetResult(); }} autoComplete="off" spellCheck="false" /></label>}
         {config.file && <label className="field-label file-drop compact-file-drop"><span>{l.file}</span><input type="file" onChange={(event) => { setFile(event.target.files?.[0] ?? null); resetResult(); }} /><small>{file ? file.name + " · " + (file.size / 1024).toFixed(1) + " KiB" : t(locale, { tr: "Dosya seçilmezse metin alanı kullanılır", en: "Text is used when no file is selected", de: "Ohne Datei wird der Text verwendet", zh: "未选文件时使用文本" }) + " · " + t(locale, { tr: "En fazla", en: "Up to", de: "Bis", zh: "最大" }) + " " + (config.fileLimitMb ?? 50) + " MB"}</small></label>}

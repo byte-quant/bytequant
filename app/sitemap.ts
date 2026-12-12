@@ -1,4 +1,4 @@
-import { TOOL_PAGE_UPDATED } from "./lib/editorial-release";
+import { LAB_RELEASE, toolPageDate } from "./lib/editorial-release";
 import type { MetadataRoute } from "next";
 import { posts } from "./lib/posts";
 import { publicTools as tools } from "./lib/tools";
@@ -11,9 +11,10 @@ export const dynamic = "force-static";
 export default function sitemap(): MetadataRoute.Sitemap {
   const updated = new Date(CONTENT_REVIEW_DATE_TIME);
   const staticKeys = ["home", "tools", "agent", "workstation", "community", "news", "blog", "about", "standards", "privacy", "cookies", "terms", "contact", "faq"] as const;
+  const labRelease = new Date(LAB_RELEASE + "T09:00:00+03:00");
   const readingRelease = new Date("2026-09-20T09:00:00+03:00");
-  const staticRoutes = locales.flatMap((locale) => staticKeys.map((key) => ({ url: absoluteUrl(pathFor(locale, key)), lastModified: ["home", "blog", "news", "agent"].includes(key) ? readingRelease : updated, alternates: { languages: localizedLanguageUrls(pathFor("tr", key), pathFor("en", key)) } })));
-  const toolRoutes = tools.flatMap((tool) => locales.map((locale) => ({ url: absoluteUrl(toolPath(locale, tool.slug)), lastModified: new Date(`${TOOL_PAGE_UPDATED}T09:00:00+03:00`), alternates: { languages: localizedLanguageUrls(toolPath("tr", tool.slug), toolPath("en", tool.slug)) } })));
+  const staticRoutes = locales.flatMap((locale) => staticKeys.map((key) => ({ url: absoluteUrl(pathFor(locale, key)), lastModified: ["home", "blog"].includes(key) ? labRelease : ["news", "agent"].includes(key) ? readingRelease : updated, alternates: { languages: localizedLanguageUrls(pathFor("tr", key), pathFor("en", key)) } })));
+  const toolRoutes = tools.flatMap((tool) => locales.map((locale) => ({ url: absoluteUrl(toolPath(locale, tool.slug)), lastModified: new Date(`${toolPageDate(tool.slug)}T09:00:00+03:00`), alternates: { languages: localizedLanguageUrls(toolPath("tr", tool.slug), toolPath("en", tool.slug)) } })));
   const localizedGuideSlugs = new Set(localizedGuides.map((guide) => guide.slug));
   const postRoutes = posts.flatMap((post) => {
     const fullyLocalized = localizedGuideSlugs.has(post.slug);

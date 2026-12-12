@@ -1,5 +1,6 @@
 "use client";
 
+import { fold } from "../lib/search-text";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 
@@ -11,6 +12,7 @@ export type GuideExplorerItem = {
   title: string;
   excerpt: string;
   category: string;
+  topics: string[];
   readTime: string;
   date?: string;
   formattedDate?: string;
@@ -99,15 +101,16 @@ export function GuideExplorer({ items, locale, initialVisible = 18 }: { items: G
   const [category, setCategory] = useState("all");
   const [scope, setScope] = useState<"all" | GuideKind>("all");
   const [visibleCount, setVisibleCount] = useState(initialVisible);
-  const categories = useMemo(() => [...new Set(items.map((item) => item.category))].sort((a, b) => a.localeCompare(b, localeTags[locale])), [items, locale]);
+  const categories = useMemo(() => [...new Set(items.flatMap((item) => item.topics))].sort((a, b) => a.localeCompare(b, localeTags[locale])), [items, locale]);
   const hasLanguageScopes = items.some((item) => item.kind === "english") && items.some((item) => item.kind === "localized");
-  const normalizedQuery = query.trim().toLocaleLowerCase(localeTags[locale]);
+  const normalizedQuery = fold(query.trim().toLocaleLowerCase(localeTags[locale]));
+  const terms = useMemo(() => normalizedQuery.split(/\s+/u), [normalizedQuery]);
   const filtered = useMemo(() => items.filter((item) => {
-    const matchesCategory = category === "all" || item.category === category;
+    const matchesCategory = category === "all" || item.topics.includes(category);
     const matchesScope = scope === "all" || item.kind === scope;
-    const haystack = `${item.title} ${item.excerpt} ${item.category}`.toLocaleLowerCase(localeTags[locale]);
-    return matchesCategory && matchesScope && (!normalizedQuery || haystack.includes(normalizedQuery));
-  }), [category, items, locale, normalizedQuery, scope]);
+    const haystack = fold(`${item.title} ${item.excerpt} ${item.category} ${item.topics.join(" ")}`.toLocaleLowerCase(localeTags[locale]));
+    return matchesCategory && matchesScope && terms.every((term) => haystack.includes(term));
+  }), [category, items, locale, terms, scope]);
   const shown = Math.min(visibleCount, filtered.length);
   const reset = () => {
     setQuery("");

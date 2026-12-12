@@ -198,7 +198,7 @@ assert.match(workflow, /pnpm audit:stage4/);
 assert.match(workflow, /actions\/upload-pages-artifact@[\w]+[\s\S]*include-hidden-files:\s*true/, "Pages upload must include the audited .well-known and .nojekyll files.");
 const report = `# AdSense remediation — Stage 4 final acceptance report
 
-Generated: 2026-08-09
+Generated: 2026-12-12
 
 ## Final repository gate
 

@@ -6,7 +6,7 @@ import { consentChangeEvent, favoritesStorageKey, hasPreferenceConsent, openPriv
 import { pathFor, toolPath, type Locale } from "../lib/site";
 import { WORKSPACE_TOOL_START_KEY, type WorkspaceToolStart } from "../lib/workspace-handoff";
 import { StructuredToolOutput } from "./StructuredToolOutput";
-import { TOOL_PAGE_UPDATED } from "../lib/editorial-release";
+import { toolPageDate } from "../lib/editorial-release";
 
 type RelatedTool = { slug: string; title: string };
 type OperationState = "ready" | "processing" | "complete" | "error";
@@ -143,7 +143,7 @@ export function ToolExperience({ slug, title, locale, related, compare }: { slug
   return <>
     <section className="tool-experience-bar" aria-label={t.status}>
       <div className={`tool-operation-state state-${state}`} role="status" aria-live="polite"><i /><span>{t.status}</span><strong>{stateLabel}</strong></div>
-      <div className="tool-version-badges"><span>✓ {t.local}</span><time dateTime={TOOL_PAGE_UPDATED}>{t.updated} {new Intl.DateTimeFormat(locale === "zh" ? "zh-CN" : locale, { dateStyle: "long", timeZone: "UTC" }).format(new Date(`${TOOL_PAGE_UPDATED}T00:00:00Z`))}</time></div>
+      <div className="tool-version-badges"><span>✓ {t.local}</span><time dateTime={toolPageDate(slug)}>{t.updated} {new Intl.DateTimeFormat(locale === "zh" ? "zh-CN" : locale, { dateStyle: "long", timeZone: "UTC" }).format(new Date(`${toolPageDate(slug)}T00:00:00Z`))}</time></div>
       <button type="button" className={favorite ? "favorite-button active" : "favorite-button"} aria-pressed={favorite} onClick={toggleFavorite}><span aria-hidden="true">{favorite ? "★" : "☆"}</span>{favorite ? t.unfavorite : t.favorite}</button>
     </section>
     {notice && <p className="tool-experience-notice" role="status">{notice}</p>}

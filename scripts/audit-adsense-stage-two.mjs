@@ -77,7 +77,7 @@ for (const tool of publicTools) {
 const profileCounts = [...guidanceProfiles.values()].sort((a, b) => b - a);
 const report = `# AdSense remediation — Stage 2 content report
 
-Generated: 2026-08-09
+Generated: 2026-12-12
 
 ## Scope
 

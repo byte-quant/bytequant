@@ -1,6 +1,6 @@
 # AdSense remediation — Stage 2 content report
 
-Generated: 2026-08-09
+Generated: 2026-12-12
 
 ## Scope
 
@@ -23,9 +23,9 @@ Stage 2 replaces repeated instructional copy with intent-aware guidance. It does
 | Unique use-case sets in every locale | 342 × 4 |
 | Unique HowTo step sets in every locale | 342 × 4 |
 | Intent-aware input/method/output/verification profiles | 37 |
-| TR/EN guides with multi-section depth | 118 |
-| DE/ZH guides with multi-section depth | 90 |
-| Total editorial guide records | 208 |
+| TR/EN guides with multi-section depth | 119 |
+| DE/ZH guides with multi-section depth | 91 |
+| Total editorial guide records | 210 |
 | Largest intentional input-profile family | 41 tools |
 
 ## Editorial decisions

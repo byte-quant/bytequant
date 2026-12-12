@@ -4,6 +4,7 @@ import type { Locale } from "./site";
 
 type Reading = {
   slug: string;
+  date: string;
   relatedTools: string[];
   sources: { title: Record<Locale, string>; url: string }[];
   copy: Record<Locale, { title: string; excerpt: string; description: string; category: string; readTime: string; sections: ArticleSection[] }>;
@@ -13,6 +14,7 @@ type Reading = {
 export const learningGuides: Reading[] = [
   {
     slug: "teknoloji-iddialarini-kaynak-ve-olcumle-okumak",
+    date: "2026-09-20",
     relatedTools: ["yuzde-degisim-hesaplayici", "metin-farki-diff"],
     sources: [{ title: { tr: "MDN: performance.now() ve geçen süre ölçümü", en: "MDN: performance.now() and elapsed time", de: "MDN: performance.now() und Zeitmessung", zh: "MDN：performance.now() 与耗时测量" }, url: "https://developer.mozilla.org/en-US/docs/Web/API/Performance/now" }],
     copy: {
@@ -76,6 +78,7 @@ export const learningGuides: Reading[] = [
   },
   {
     slug: "veri-donusumunde-anlami-korumak",
+    date: "2026-09-20",
     relatedTools: ["json-csv-donusturucu", "json-bicimlendirici", "unicode-normalizasyon-inceleyici"],
     sources: [
       { title: { tr: "RFC 8259: JSON değer türleri ve sayılar", en: "RFC 8259: JSON value types and numbers", de: "RFC 8259: JSON-Werttypen und Zahlen", zh: "RFC 8259：JSON 值类型与数字" }, url: "https://www.rfc-editor.org/rfc/rfc8259" },
@@ -140,10 +143,133 @@ export const learningGuides: Reading[] = [
       },
     },
   },
+  {
+    slug: "yuzde-puan-ve-tamamlanma-orani",
+    date: "2026-12-12",
+    relatedTools: ["yuzde-degisim-hesaplayici", "yanit-suresi-yuzdelik-hesaplayici"],
+    sources: [
+      { title: { tr: "Eurostat • Yüzde puan", en: "Eurostat • Percentage point", de: "Eurostat • Prozentpunkt", zh: "欧盟统计局 • 百分点" }, url: "https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Glossary:Percentage_point" },
+      { title: { tr: "NIST • Ortalama ve medyan", en: "NIST • Measures of location", de: "NIST • Mittelwert und Median", zh: "NIST • 均值和中位数" }, url: "https://www.itl.nist.gov/div898/handbook/eda/section3/eda351.htm" },
+    ],
+    copy: {
+      tr: {
+        title: "Tamamlanma oranı arttı. Neden daha az kişi bitirdi?",
+        category: "Veri okuryazarlığı", readTime: "4 dk",
+        excerpt: "Bir dersin sonuç tablosunu iki kez okuyalım. İlkinde oranı, ikincisinde eksilen 30 kişiyi göreceğiz.",
+        description: "%40’tan %50’ye çıkış 10 yüzde puan, göreli olarak %25 artıştır. Başlayan kişi sayısı da değişirse bitirenlerin sayısı aynı yönde hareket etmeyebilir.",
+        sections: [
+          { heading: "Yüzdeyi kişi sayısına geri çevirin", paragraphs: [
+            "Kurmaca bir çevrim içi dersin iki haftalık denemesinde, her katılımcıyı ilk başladığı haftaya yazalım. Bitirme koşulu her iki grupta da aynı olsun. Başladıktan sonraki yedi gün içinde son soruyu yanıtlayanları sayalım.",
+            "İlk hafta başlayan 200 kişiden 80’i bitirdi. İkinci hafta başlayan 100 kişiden 50’si bitirdi. Ekranda %40 ve %50 görünüyor. Eğitmen ikinci haftanın sertifikalarını hazırlarken neden 30 tane daha az yazdırdığını şimdi açıklayabilir."
+          ] },
+          { heading: "Hangi soruya hangi fark cevap verir?", paragraphs: [
+            "Başlayan her 100 kişiden kaçı bitirdi? İlk grubu 100 kişiye ölçeklediğimizde 40, ikinci grupta 50 kişi. Oranları çıkarınca 50 − 40 = 10 yüzde puan buluruz. Bu hesap, gruplar eşit büyüklükte olsaydı göreceğimiz farkı anlatır.",
+            "İlk orana göre büyüme ne kadar? Farkı ilk orana böleriz. 10 ÷ 40 = 0,25. Dolayısıyla oran %25 arttı. Gerçek bitiren sayısının değişimi ise (50 − 80) ÷ 80 = −0,375, yani %37,5 düşüş. İki cümle de doğru."
+          ] },
+          { heading: "İki haftayı tek satırda özetleyin", paragraphs: [
+            "Oranların basit ortalaması %45 eder ama bu hesap iki haftaya eşit ağırlık verir. Rastgele seçilen bir katılımcının dersi bitirmiş olma oranını bulmak için 130 bitireni 300 başlayana bölün. Sonuç yaklaşık %43,33.",
+            "Kontrol için %45’i 300 ile çarpın. Bulduğunuz 135 kişi, kayıtlarda gördüğünüz 130 kişiden fazladır. Katılımcı sayılarını bilmiyorsanız sadece iki yüzdeye bakarak birleşik oranı kesin olarak hesaplayamazsınız."
+          ] },
+          { heading: "Grafikte görünmeyen bekleyişi kontrol edin", paragraphs: [
+            "İkinci hafta son sorunun daha hızlı açıldığını varsayalım. Beş örnek süre 100, 110, 120, 130 ve 900 ms olsun. Ortadaki değer 120 ms, ortalama 272 ms. Yalnızca son ölçümü 140 ms ile değiştirin. Medyan yine 120 ms kalır, ortalama 120 ms’ye iner.",
+            "Bu süreler oran artışının nedenini göstermez. Yeni grupta daha önce ders almış kişiler bulunabilir. Ayrıca ikinci grubun yedi günü dolmadıysa iki grubun bitirmek için eşit zamanı bile yoktur. Önce gözlem penceresini eşitleyin."
+          ] },
+          { heading: "Yayınlamadan önce tersini deneyin", paragraphs: [
+            "Deneyde başlangıcı %50, bitişi %40 yapın. Bu defa 10 puanlık düşüşü 50’ye bölersiniz. Düşüş %20’dir. Başladığınız değere geri dönmek için gereken göreli değişim, gidiş yönündekiyle aynı büyüklükte olmak zorunda değildir.",
+            "Rapor başlığına şöyle yazabilirsiniz. “Yedi gün içinde bitirenlerin oranı 80/200’den 50/100’e çıktı. Daha az kişi başladı ve bitiren sayısı 30 azaldı. Bu karşılaştırma, ders tasarımının etkisini tek başına ölçmüyor.”"
+          ] },
+        ],
+      },
+      en: {
+        title: "Completion went up. Why did fewer people finish?",
+        category: "Data literacy", readTime: "4 min",
+        excerpt: "Read a course dashboard twice. The first pass reveals a rising rate. The second accounts for 30 missing certificates.",
+        description: "Going from 40% to 50% adds 10 percentage points and raises the rate by 25% relative to its starting value. The count of finishers can still fall.",
+        sections: [
+          { heading: "Put people back into the percentages", paragraphs: [
+            "Imagine a two-week trial of an online course. Assign each participant to the week of their first start. Give both groups the same rule. Count someone as a finisher if they answer the last question within seven days of starting.",
+            "In week one, 80 of 200 starters finished. In week two, 50 of 100 finished. The dashboard reads 40% and 50%. The instructor printing the certificates needs 30 fewer sheets the second time."
+          ] },
+          { heading: "Name the question before you subtract", paragraphs: [
+            "How many finished per hundred starters? Scale the first group down to 100 people and 40 would finish at its observed rate. The second group has 50. Subtracting the two rates gives a gap of 10 percentage points.",
+            "How large was that gain relative to the old rate? Divide 10 by 40 to get 0.25, a 25% increase. Now compare actual finishers. The calculation (50 − 80) ÷ 80 gives −0.375, a decline of 37.5%. Both statements hold."
+          ] },
+          { heading: "Combine the weeks into one row", paragraphs: [
+            "A simple average of the two rates gives 45%, weighting each week equally. To find the share of participants who finished, divide 130 finishers by 300 starters. That gives approximately 43.33%.",
+            "Check by multiplying 45% by 300. The implied 135 finishers exceed the 130 on record. Without group sizes you cannot recover the exact pooled rate from these two percentages alone."
+          ] },
+          { heading: "Look for waits the dashboard misses", paragraphs: [
+            "Suppose the final question loaded faster in week two. Consider five illustrative load times of 100, 110, 120, 130 and 900 ms. The median is 120 ms and the mean is 272 ms. Replace only 900 with 140. The median stays at 120 ms while the mean falls to 120 ms.",
+            "These timings cannot explain the change in completion on their own. More returning learners may have enrolled. If week two has yet to get seven full days, the groups even have unequal time to finish. Align those windows first."
+          ] },
+          { heading: "Reverse the comparison before publishing", paragraphs: [
+            "Set the starting rate to 50% and the ending rate to 40% in the experiment. Now the ten-point drop is divided by 50. That is a 20% decline. The relative change needed to reverse a gain can differ in magnitude from the original gain.",
+            "A useful report might read, “Seven-day completion rose from 80/200 to 50/100. Fewer people started and 30 fewer finished. This comparison alone cannot isolate the effect of the course design.”"
+          ] },
+        ],
+      },
+      de: {
+        title: "Die Abschlussquote steigt. Warum schaffen es weniger Personen?",
+        category: "Datenkompetenz", readTime: "4 Min.",
+        excerpt: "Ein Kursbericht, zweimal gelesen. Zuerst fällt die steigende Quote auf, dann erklären sich 30 fehlende Zertifikate.",
+        description: "Von 40 % auf 50 % sind es 10 Prozentpunkte und ein relativer Anstieg um 25 %. Wenn weniger Menschen anfangen, kann die Zahl der Abschlüsse trotzdem sinken.",
+        sections: [
+          { heading: "Die Personen hinter den Prozenten", paragraphs: [
+            "Ein fiktiver Onlinekurs wird zwei Wochen lang getestet. Jede Person zählt zur Woche ihres ersten Starts. Für beide Gruppen gilt dieselbe Regel. Wer innerhalb von sieben Tagen nach Beginn die letzte Frage beantwortet, hat den Kurs abgeschlossen.",
+            "In der ersten Woche schaffen das 80 von 200 Personen, in der zweiten 50 von 100. Auf dem Bildschirm stehen 40 % und 50 %. Beim Drucken der Zertifikate braucht die Kursleitung beim zweiten Mal 30 Blatt weniger."
+          ] },
+          { heading: "Die Frage bestimmt die Rechnung", paragraphs: [
+            "Wie viele Abschlüsse gibt es je 100 Teilnehmende? Rechnen wir die erste Gruppe auf 100 Personen um, sind es 40, in der zweiten 50. Die Differenz der Quoten beträgt 50 − 40 = 10 Prozentpunkte.",
+            "Wie groß ist der Zuwachs bezogen auf die erste Quote? 10 geteilt durch 40 ergibt 0,25, also einen Anstieg um 25 %. Die tatsächliche Zahl der Abschlüsse hat sich um (50 − 80) ÷ 80 = −0,375 verändert. Sie fiel um 37,5 %."
+          ] },
+          { heading: "Beide Wochen in einer Zeile", paragraphs: [
+            "Der einfache Mittelwert von 45 % gewichtet beide Wochen gleich. Für den Anteil aller Teilnehmenden mit Abschluss teilen wir 130 Abschlüsse durch 300 Starts. Das ergibt rund 43,33 %.",
+            "Die Gegenprobe mit 45 % von 300 liefert 135 Abschlüsse. Das sind fünf mehr als erfasst. Ohne Gruppengrößen lässt sich die gemeinsame Quote aus diesen beiden Prozentwerten allein nicht exakt bestimmen."
+          ] },
+          { heading: "Welche Wartezeit bleibt unsichtbar?", paragraphs: [
+            "Angenommen, die letzte Frage lädt in Woche zwei schneller. Fünf beispielhafte Ladezeiten betragen 100, 110, 120, 130 und 900 ms. Der Median liegt bei 120 ms, der Mittelwert bei 272 ms. Ersetzen wir nur 900 durch 140, bleibt der Median bei 120 ms. Der Mittelwert sinkt auf 120 ms.",
+            "Diese Messwerte erklären den Anstieg der Quote allein nicht. Vielleicht hat die zweite Gruppe mehr Vorerfahrung. Sind für sie noch keine sieben Tage vergangen, hatte sie sogar weniger Zeit für den Abschluss. Gleichen Sie zuerst die Beobachtungszeiträume an."
+          ] },
+          { heading: "Den Vergleich vor der Veröffentlichung umdrehen", paragraphs: [
+            "Setzen Sie im Experiment den Startwert auf 50 % und den Endwert auf 40 %. Die Differenz von zehn Punkten wird jetzt durch 50 geteilt. Der Rückgang beträgt 20 %. Auf dem Rückweg gilt ein anderer Bezugswert.",
+            "Ein möglicher Bericht lautet „Die Sieben-Tage-Quote stieg von 80/200 auf 50/100. Weniger Menschen begannen den Kurs und 30 weniger schlossen ihn ab. Der Einfluss der Kursgestaltung lässt sich daraus allein nicht ablesen.“"
+          ] },
+        ],
+      },
+      zh: {
+        title: "完成率上升了，为什么结课人数反而减少？",
+        category: "数据素养", readTime: "4 分钟",
+        excerpt: "把一份课程报表读两遍。第一遍看见完成率上升，第二遍就能解释为什么少发了 30 张证书。",
+        description: "从 40% 升至 50% 是增加了 10 个百分点，相对增幅为 25%。如果开始上课的人数也发生变化，结课人数仍可能下降。",
+        sections: [
+          { heading: "把百分比还原成人数", paragraphs: [
+            "假设一门在线课程试运行两周。每位学员都按首次开始学习的周次分组。两组采用相同的结课标准，即从开始学习算起七天内答完最后一道题。",
+            "第一周有 200 人开始学习，其中 80 人结课。第二周有 100 人开始学习，其中 50 人结课。报表显示 40% 和 50%。老师第二次打印证书时却少用了 30 张纸。"
+          ] },
+          { heading: "先明确要回答的问题", paragraphs: [
+            "每 100 名开始学习的人里有多少人结课？按第一组观察到的比例折算，100 人中有 40 人结课，第二组则有 50 人。两者相减，50 − 40 = 10，差距为 10 个百分点。",
+            "与原完成率相比，增幅有多大？用差值 10 除以 40 得到 0.25，即增长 25%。再看实际结课人数，变化为 (50 − 80) ÷ 80 = −0.375，即减少 37.5%。这两种描述都成立。"
+          ] },
+          { heading: "把两周合并为一行", paragraphs: [
+            "两个完成率的简单平均值为 45%，这样计算给了两周相同的权重。要知道全部学员中结课的人占多少，应将 130 名结课者除以 300 名开始学习的人，得到约 43.33%。",
+            "试着反算一下。300 人的 45% 是 135 人，比记录中的 130 人多出 5 人。缺少两组的人数时，仅凭这两个百分比无法准确还原合并后的完成率。"
+          ] },
+          { heading: "检查报表里看不见的等待", paragraphs: [
+            "假设第二周最后一道题加载得更快。取五个示例耗时 100、110、120、130、900 毫秒，中位数是 120 毫秒，平均值是 272 毫秒。只把 900 换成 140，中位数仍是 120 毫秒，平均值降至 120 毫秒。",
+            "这些耗时无法单独解释完成率的变化。第二组可能有更多学过类似课程的人。如果第二组还没获得完整的七天时间，两组连答题机会都不同。应当先对齐观察窗口。"
+          ] },
+          { heading: "发布前反过来算一次", paragraphs: [
+            "把实验中的原比率设为 50%，新比率设为 40%。这次下降的 10 个百分点要除以 50，降幅为 20%。回到起点所需的相对变化幅度可能与去程不同。",
+            "可以这样写报告。“七日完成率从 80/200 升至 50/100。开始学习的人变少了，结课人数减少 30 人。仅凭这次比较，无法单独确定课程设计的影响。”"
+          ] },
+        ],
+      },
+    },
+  },
 ];
 
 export const learningPosts: Post[] = learningGuides.map((guide) => ({
-  slug: guide.slug, date: "2026-09-20", relatedTools: guide.relatedTools, sources: guide.sources,
+  slug: guide.slug, date: guide.date, relatedTools: guide.relatedTools, sources: guide.sources,
   title: { tr: guide.copy.tr.title, en: guide.copy.en.title },
   excerpt: { tr: guide.copy.tr.excerpt, en: guide.copy.en.excerpt },
   description: { tr: guide.copy.tr.description, en: guide.copy.en.description },
@@ -154,6 +280,6 @@ export const learningPosts: Post[] = learningGuides.map((guide) => ({
 }));
 
 export const learningLocalizedGuides: LocalizedGuide[] = learningGuides.map((guide) => ({
-  slug: guide.slug, date: "2026-09-20", relatedTools: guide.relatedTools, sources: guide.sources,
+  slug: guide.slug, date: guide.date, relatedTools: guide.relatedTools, sources: guide.sources,
   copy: { de: guide.copy.de, zh: guide.copy.zh },
 }));
