@@ -16,7 +16,7 @@ const content = {
     cards: [["01", "İhtiyacı anlar", "Hedef, dosya biçimi ve gizlilik sinyallerini eşleştirir."], ["02", "Kısa plan kurar", "Uygun araçları gerekçesiyle sıralar ve eksik bilgiyi sorar."], ["03", "Kontrolü sizde tutar", "Dosya seçimi, çalıştırma ve indirme yalnızca sizin eyleminizle olur."], ["04", "Sonraki adımı açıklar", "Hata mesajını sadeleştirir ve yakın alternatifleri gösterir."]],
     privacyTitle: "İçeriğiniz cihazınızdan çıkmaz",
     privacy: ["Planlama, otomasyon ve cihaz içi model çıkarımı hedef metnini veya araç girdisini ByteQuant sunucusuna göndermez.", "Kısa konuşma belleği yalnızca açık sekmenin sessionStorage alanında tutulur.", "İsteğe bağlı açık kaynak model dosyaları yalnız onayınızla indirilir; sohbet içeriği indirme isteğine eklenmez.", "AI yanıtları hata yapabilir; hukuki, tıbbi, güvenlik veya kimlik doğrulama kararı değildir."],
-    faq: [["ByteQuant AI gerçekten yapay zekâ mı?", "Evet. Açıklanabilir araç planlama ve doğrulama çekirdeği her cihazda çalışır; desteklenen cihazlarda seçtiğiniz Qwen3 modeli Web Worker içinde üretken yanıtlar oluşturur. Uzak bir AI API'sine sohbet gönderilmez."], ["Bir sohbeti hatırlar mı?", "Aynı sekmedeki son hedefleri ve yanıtları bağlam olarak kullanır; sekme kapandığında bu geçici bellek sona erer."], ["Araçları otomatik çalıştırır mı?", "Desteklenen ve sınırlandırılmış metin akışlarını cihazda tamamlayabilir, sonucu konuşmada gösterebilir, girdiyi ilk araca aktarabilir ve planı İş İstasyonu'na gönderebilir. Dosya seçimi, parola, kod çalıştırma, indirme ve yüksek etkili kararlar sizin onayınızı gerektirir."], ["Görselleri gerçekten düzenler mi?", "Evet. PNG, JPG ve WebP dosyalarında boyutlandırma, parlaklık, kontrast, doygunluk, gri ton, bulanıklık, döndürme ve çevirme işlemlerini Canvas veya OffscreenCanvas ile cihazda uygular. İstemden SVG taslak da üretir; nesne silme veya fotogerçekçi üretim iddiası sunmaz."], ["Neden bazen model indirme onayı istiyor?", "ByteQuant AI temel planlama ve otomasyonu hemen başlatır. Daha doğal yanıtlar için cihazınıza uygun açık kaynak model paketi gerekirse boyutu önceden gösterir ve yalnız onayınızla indirir; önceden hazır model otomatik yeniden kullanılır."]],
+    faq: [["ByteQuant AI gerçekten yapay zekâ mı?", "Evet. Açıklanabilir araç planlama ve doğrulama çekirdeği her cihazda çalışır; desteklenen cihazlarda seçtiğiniz Qwen3 modeli Web Worker içinde üretken yanıtlar oluşturur. Sohbetiniz uzak bir AI API'sine gönderilmez."], ["Bir sohbeti hatırlar mı?", "Aynı sekmedeki son hedefleri ve yanıtları bağlam olarak kullanır; sekme kapandığında bu geçici bellek sona erer."], ["Araçları otomatik çalıştırır mı?", "Desteklenen ve sınırlandırılmış metin akışlarını cihazda tamamlayabilir, sonucu konuşmada gösterebilir, girdiyi ilk araca aktarabilir ve planı İş İstasyonu'na gönderebilir. Dosya seçimi, parola, kod çalıştırma, indirme ve yüksek etkili kararlar sizin onayınızı gerektirir."], ["Görselleri gerçekten düzenler mi?", "Evet. PNG, JPG ve WebP dosyalarında boyutlandırma, parlaklık, kontrast, doygunluk, gri ton, bulanıklık, döndürme ve çevirme işlemlerini Canvas veya OffscreenCanvas ile cihazda uygular. İstemden SVG taslak da üretir; nesne silme veya fotogerçekçi üretim iddiası sunmaz."], ["Neden bazen model indirme onayı istiyor?", "ByteQuant AI temel planlama ve otomasyonu hemen başlatır. Daha doğal yanıtlar için cihazınıza uygun açık kaynak model paketi gerekirse boyutu önceden gösterir ve yalnız onayınızla indirir; önceden hazır model otomatik yeniden kullanılır."]],
   },
   en: {
     eyebrow: "BYTEQUANT AI · RUNS ON YOUR DEVICE", title: "Chat naturally, then put the right tools to work", intro: "Ask an everyday question, describe a task, or edit an image on your device. ByteQuant AI remembers context, selects suitable tools, and completes supported work in the same screen. A device-suited open-source model is prepared only with your approval when you want more natural conversation.", start: "Start a conversation", visual: "Edit an image", workspace: "Build a visual flow",
@@ -24,7 +24,7 @@ const content = {
     howTitle: "What the Agent does—and does not do", howIntro: "It does not replace the tools. It makes the right tool and a safer order easier to find.",
     cards: [["01", "Understands the need", "Matches the outcome, file format, and privacy signals."], ["02", "Builds a short plan", "Orders suitable tools, explains why, and asks for missing details."], ["03", "Keeps you in control", "File selection, execution, and downloads happen only when you act."], ["04", "Explains the next move", "Turns common errors into plain language and offers nearby alternatives."]],
     privacyTitle: "Your content stays on your device", privacy: ["Planning, automation, and on-device inference do not send goals or tool inputs to a ByteQuant server.", "Short conversation memory stays in sessionStorage for the open tab only.", "Optional open-source model assets download only with your approval; chat content is not added to that request.", "AI answers can be wrong and are not legal, medical, security, or identity-verification decisions."],
-    faq: [["Is ByteQuant AI real AI?", "Yes. Its explainable tool-planning and verification core works on every device; on supported devices, your selected Qwen3 model generates answers inside a Web Worker. Chat is not sent to a remote AI API."], ["Does it remember a conversation?", "It uses recent goals and answers as context in the same tab. Closing the tab ends this temporary memory."], ["Can it run tools automatically?", "It can complete supported bounded text workflows, show the result in the conversation, prepare input in the first tool, and send a plan to Workstation. File selection, passwords, code execution, downloads, and high-impact decisions require your approval."], ["Does it really edit images?", "Yes. It applies resizing, brightness, contrast, saturation, grayscale, blur, rotation, and flipping to PNG, JPG, and WebP with Canvas or OffscreenCanvas on your device. It can create prompt-based SVG drafts, but does not claim object removal or photorealistic generation."], ["Why does it sometimes ask before downloading a model?", "Core planning and automation start immediately. When a device-suited open-source model is needed for more natural replies, ByteQuant shows the size first and downloads only with your approval; a cached model is reused automatically."]],
+    faq: [["Is ByteQuant AI real AI?", "Yes. Its explainable tool-planning and verification core works on every device; on supported devices, your selected Qwen3 model generates answers inside a Web Worker. No remote AI API receives the conversation."], ["Does it remember a conversation?", "It uses recent goals and answers as context in the same tab. Closing the tab ends this temporary memory."], ["Can it run tools automatically?", "It can complete supported bounded text workflows, show the result in the conversation, prepare input in the first tool, and send a plan to Workstation. File selection, passwords, code execution, downloads, and high-impact decisions require your approval."], ["Does it really edit images?", "Yes. It applies resizing, brightness, contrast, saturation, grayscale, blur, rotation, and flipping to PNG, JPG, and WebP with Canvas or OffscreenCanvas on your device. It can create prompt-based SVG drafts, but does not claim object removal or photorealistic generation."], ["Why does it sometimes ask before downloading a model?", "Core planning and automation start immediately. When a device-suited open-source model is needed for more natural replies, ByteQuant shows the size first and downloads only with your approval; a cached model is reused automatically."]],
   },
   de: {
     eyebrow: "BYTEQUANT AI · LÄUFT AUF IHREM GERÄT", title: "Natürlich chatten und passende Werkzeuge einsetzen", intro: "Stellen Sie eine Alltagsfrage, beschreiben Sie eine Aufgabe oder bearbeiten Sie ein Bild auf Ihrem Gerät. ByteQuant AI merkt sich den Kontext, wählt passende Werkzeuge und erledigt unterstützte Aufgaben im selben Bildschirm. Ein passendes Open-Source-Modell wird für natürlichere Gespräche nur mit Ihrer Zustimmung vorbereitet.", start: "Gespräch starten", visual: "Bild bearbeiten", workspace: "Visuellen Ablauf bauen",
@@ -88,15 +88,57 @@ import { AGENT_VERSION } from "../lib/agent-session";
 
 export function AgentPage({ locale }: { locale: Locale }) {
   const c = content[locale];
+  const answers = {
+  "tr": [
+    [
+      "İndirimden önceki fiyatı nasıl bulurum?",
+      "“%20 indirimden sonra 800 TL olan ürünün ilk fiyatı neydi?” yazın. İndirimden sonra fiyatın %80’i kalır. 800 ÷ 0,80 = 1000 TL. Kontrol için 1000’den 200 çıkarın. 800’e %20 eklemek 960 verir, çünkü taban değişmiştir."
+    ],
+    [
+      "İki listeyi nasıl karşılaştırırım?",
+      "“İki listeyi karşılaştır” yazın. Sonraki mesajın ilk satırına “Veri:” yazıp her kaydı ayrı satıra yapıştırın. İki liste arasına yalnızca --- içeren bir satır ekleyin. Baştaki ve sondaki boşluklar temizlenir, büyük ve küçük harfler ayrı tutulur. Yinelenen kayıtlar bir kez sayılır."
+    ]
+  ],
+  "en": [
+    [
+      "How can I recover the original price?",
+      "Ask “Original price after a 20% discount leaves 800?” The remaining 80% is 800, so 800 ÷ 0.80 = 1000. Check by subtracting 200 from 1000. Adding 20% to 800 gives 960 because the base changed."
+    ],
+    [
+      "How do I compare two lists?",
+      "Ask “Compare lists”. Begin the next message with “Data:” on its own line. Paste one record per line, separating the lists with a line containing only ---. Outer spaces are trimmed. Case matters and duplicates count once."
+    ]
+  ],
+  "de": [
+    [
+      "Wie finde ich den ursprünglichen Preis?",
+      "Frage „Ursprungspreis bei 20% Rabatt und Endpreis 800?“ Die verbleibenden 80 % sind 800. Also 800 ÷ 0,80 = 1000. Zur Kontrolle 200 von 1000 abziehen. Ein Aufschlag von 20 % auf 800 ergibt nur 960, da sich der Grundwert ändert."
+    ],
+    [
+      "Wie vergleiche ich zwei Listen?",
+      "„Listen vergleichen“ schreiben. Die nächste Nachricht mit „Daten:“ in einer eigenen Zeile beginnen. Ein Eintrag pro Zeile. Listen durch eine Zeile mit --- trennen. Äußere Leerzeichen werden entfernt, Großschreibung zählt und Duplikate zählen einmal."
+    ]
+  ],
+  "zh": [
+    [
+      "如何计算降价前的原价？",
+      "输入“降价 20% 后为 800，原价多少？”剩余的 80% 为 800，所以 800 ÷ 0.80 = 1000。用 1000 减 200 验证。直接给 800 加 20% 只会得到 960，因为基数已经改变。"
+    ],
+    [
+      "怎样比较两个列表？",
+      "输入“比较列表”。下一条消息的第一行写“数据：”，每行一条记录。两组之间单独写一行 ---。会去除首尾空格，区分大小写，重复项只统计一次。"
+    ]
+  ]
+}[locale].concat(c.faq.map(([q,a]) => [q,a]));
   const scenarios = scenarioContent[locale];
   const readingLinks = { tr: ["Bu sayfada", "Girdi–çıktı örnekleri", "Yetenekler ve sınırlar", "Sorular ve yanıtlar"], en: ["On this page", "Input–output examples", "Capabilities and limits", "Questions and answers"], de: ["Auf dieser Seite", "Ein- und Ausgabebeispiele", "Funktionen und Grenzen", "Fragen und Antworten"], zh: ["本页内容", "输入与输出示例", "能力与限制", "问题与解答"] }[locale];
   const visualPrompt = { tr: "Bir görsel oluşturmak veya yüklediğim resmi düzenlemek istiyorum", en: "I want to create a visual or edit an image I upload", de: "Ich möchte ein Bild erstellen oder ein hochgeladenes Bild bearbeiten", zh: "我想创建视觉内容或编辑我上传的图片" }[locale];
   const pageUrl = absoluteUrl(pathFor(locale, "agent"));
   const agentName = AGENT_VERSION;
   const schemas = [
-    { "@context": "https://schema.org", "@type": "WebApplication", "@id": `${pageUrl}#application`, name: agentName, softwareVersion: AGENT_VERSION.replace("ByteQuant AI ", ""), url: pageUrl, description: c.intro, applicationCategory: "ProductivityApplication", operatingSystem: "Any modern browser", browserRequirements: "JavaScript enabled; WebGPU is optional for the local generative model", inLanguage: languageTag(locale), isAccessibleForFree: true, creator: { "@id": organizationId }, isPartOf: { "@id": websiteId }, featureList: [...c.cards.map((item) => item[1]), c.faq[0][0], c.faq[3][0]], offers: { "@type": "Offer", price: "0", priceCurrency: "USD" } },
+    { "@context": "https://schema.org", "@type": "WebApplication", "@id": `${pageUrl}#application`, name: agentName, softwareVersion: AGENT_VERSION.replace("ByteQuant AI ", ""), url: pageUrl, description: c.intro, applicationCategory: "ProductivityApplication", operatingSystem: "Any modern browser", browserRequirements: "JavaScript enabled; WebGPU is optional for the local generative model", inLanguage: languageTag(locale), isAccessibleForFree: true, creator: { "@id": organizationId }, isPartOf: { "@id": websiteId }, featureList: [...c.cards.map((item) => item[1]), ...answers.slice(0,2).map(([question]) => question)], offers: { "@type": "Offer", price: "0", priceCurrency: "USD" } },
     { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: locale === "tr" ? "Ana sayfa" : locale === "en" ? "Home" : locale === "de" ? "Startseite" : "首页", item: absoluteUrl(pathFor(locale, "home")) }, { "@type": "ListItem", position: 2, name: c.title, item: pageUrl }] },
-    { "@context": "https://schema.org", "@type": "FAQPage", inLanguage: languageTag(locale), mainEntity: c.faq.map(([question, answer]) => ({ "@type": "Question", name: question, acceptedAnswer: { "@type": "Answer", text: answer } })) },
+    { "@context": "https://schema.org", "@type": "FAQPage", inLanguage: languageTag(locale), mainEntity: answers.map(([question, answer]) => ({ "@type": "Question", name: question, acceptedAnswer: { "@type": "Answer", text: answer } })) },
   ];
   return <SiteShell locale={locale} alternateHref={pathFor(locale === "tr" ? "en" : "tr", "agent")} languageHrefs={{ tr: pathFor("tr", "agent"), en: pathFor("en", "agent"), de: pathFor("de", "agent"), zh: pathFor("zh", "agent") }}>
     <SchemaScript data={schemas} />
@@ -108,6 +150,6 @@ export function AgentPage({ locale }: { locale: Locale }) {
     <section className="section agent-how" id="agent-capabilities"><div className="container"><div className="section-heading split-heading"><div><span className="kicker">LOCAL-FIRST</span><h2>{c.howTitle}</h2></div><p>{c.howIntro}</p></div><div className="agent-how-grid">{c.cards.map(([number, title, text]) => <article key={number}><span>{number}</span><h3>{title}</h3><p>{text}</p></article>)}</div></div></section>
     <section className="section agent-scenarios"><div className="container"><div className="section-heading split-heading"><div><span className="kicker">{scenarios.kicker}</span><h2>{scenarios.title}</h2></div><p>{scenarios.intro}</p></div><div className="agent-scenario-grid">{scenarios.items.map(([label, prompt, result], index) => <article key={label}><span>{String(index + 1).padStart(2, "0")}</span><div><small>{label}</small><h3>{prompt}</h3><p>{result}</p></div></article>)}</div></div></section>
     <section className="section agent-privacy"><div className="container agent-privacy-grid"><div><span className="kicker">PRIVACY BY DESIGN</span><h2>{c.privacyTitle}</h2><p>{siteUrl.replace("https://", "")} · HTTPS · {agentName}</p></div><ul>{c.privacy.map((item) => <li key={item}><span>✓</span><p>{item}</p></li>)}</ul></div></section>
-    <section className="section compact-faq" id="agent-faq"><div className="container"><div className="section-heading centered"><span className="kicker">FAQ</span><h2>{locale === "tr" ? "Kısa ve açık yanıtlar" : locale === "de" ? "Kurze, klare Antworten" : locale === "zh" ? "简明解答" : "Short, clear answers"}</h2></div><div className="faq-list narrow">{c.faq.map(([question, answer]) => <details key={question}><summary>{question}<span>+</span></summary><p>{answer}</p></details>)}</div></div></section>
+    <section className="section compact-faq" id="agent-faq"><div className="container"><div className="section-heading centered"><span className="kicker">FAQ</span><h2>{locale === "tr" ? "Kısa ve açık yanıtlar" : locale === "de" ? "Kurze, klare Antworten" : locale === "zh" ? "简明解答" : "Short, clear answers"}</h2></div><div className="faq-list narrow">{answers.map(([question, answer]) => <details key={question}><summary>{question}<span>+</span></summary><p>{answer}</p></details>)}</div></div></section>
   </SiteShell>;
 }

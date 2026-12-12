@@ -19,8 +19,8 @@ export function processText(mode: QuickMode, text: string, other: string, locale
     return text.replace(/\r\n?/gu, "\n").replace(/[ \t]+/gu, " ").replace(/ *\n */gu, "\n").replace(/\n{3,}/gu, "\n\n").trim();
   }
   if (mode === "tasks") {
-    const found = first.filter(line => /^(?:[-*•]\s*)?(?:\[\s*\]|todo\b|action\b|görev\b|aksiyon\b|aufgabe\b|待办|任务)|(?:acak|ecek|ılacak|ilecek|malı|meli)(?:[.!?]|$)|\b(?:will|must|soll|muss)\s|需要|负责/iu.test(line));
-    return Array.from(new Set(found)).map(line => "☐ " + line.replace(/^(?:[-*•]\s*)?(?:\[\s*\]|todo\b|action\b|görev\b|aksiyon\b|aufgabe\b|待办|任务)\s*[:：-]?\s*/iu, "")).filter(line => line.trim() !== "☐").join("\n");
+    const found = first.filter(line => !/^(?:[-*•]\s*)?(?:\[x\]|☑|✓|done\b|tamamlandı\b|erledigt\b|已完成)|(?:mayacak|meyecek)[.!]?$|\b(?:will not|won't|must not|nicht)\b|无需|不需要/iu.test(line) && /^(?:[-*•]\s*)?(?:\[\s*\]|todo\b|action\b|görev\b|aksiyon\b|aufgabe\b|待办|任务)|(?:acak|ecek|ılacak|ilecek|malı|meli)(?:[.!?]|$)|\b(?:will|must|soll|muss)\s|需要|负责/iu.test(line));
+    return Array.from(new Set(found.map(line => "☐ " + line.replace(/^(?:[-*•]\s*)?(?:\[\s*\]|todo\b|action\b|görev\b|aksiyon\b|aufgabe\b|待办|任务)\s*[:：-]?\s*/iu, "")))).filter(line => line.trim() !== "☐").join("\n");
   }
   const left = new Set(first);
   const right = new Set(lines(other));

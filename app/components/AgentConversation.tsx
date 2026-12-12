@@ -1,6 +1,7 @@
 "use client";
 
-import { quickRequest, names } from "../lib/quick-work";
+import { directAnswer } from "../lib/agent-direct";
+import { names } from "../lib/quick-work";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { canAutomatePlan, runAgentAutomation, type AgentAutomationResult } from "../lib/agent-automation";
@@ -59,7 +60,7 @@ const modeCopy = {
 } as const;
 
 const messageCopy = {
-  tr: { fastNotice: "Bu yanıt indirme yapmadan cihazınızda hazırlandı; önemli bilgileri ayrıca doğrulayın.", upgrade: "Daha derin yanıtla", copy: "Kopyala", copied: "Kopyalandı", speak: "Sesli oku", retry: "Yeniden üret", inactive: "Hızlı yanıt hazır", active: "Gelişmiş yerel model açık", toolReady: "342 aracı bulur ve hazırlar", context: "Bu sekmedeki konuşmayı hatırlar", once: "Yalnız ilk kullanımda indirilir" },
+  tr: { fastNotice: "Hızlı mod · Cihazda hesaplandı veya hazır kurallarla eşleştirildi.", upgrade: "Daha derin yanıtla", copy: "Kopyala", copied: "Kopyalandı", speak: "Sesli oku", retry: "Yeniden üret", inactive: "Hızlı yanıt hazır", active: "Gelişmiş yerel model açık", toolReady: "342 aracı bulur ve hazırlar", context: "Bu sekmedeki konuşmayı hatırlar", once: "Yalnız ilk kullanımda indirilir" },
   en: { fastNotice: "Instant answer: calculation, summary, text metrics, concept explanation, and tool matching ran on-device with explainable rules.", upgrade: "Deepen with local AI", copy: "Copy", copied: "Copied", speak: "Read aloud", retry: "Regenerate", inactive: "Download-free instant AI is ready", active: "Real local model is running", toolReady: "Matching and automation for 342 tools", context: "Tab-scoped conversation context", once: "Downloaded once on first use" },
   de: { fastNotice: "Sofortantwort: Berechnung, Zusammenfassung, Textmessung, Begriffserklärung und Werkzeugzuordnung liefen lokal mit nachvollziehbaren Regeln.", upgrade: "Mit lokaler KI vertiefen", copy: "Kopieren", copied: "Kopiert", speak: "Vorlesen", retry: "Neu erzeugen", inactive: "Sofort-KI ohne Download ist bereit", active: "Echtes lokales Modell ist aktiv", toolReady: "Zuordnung und Automatisierung für 342 Werkzeuge", context: "Gesprächskontext nur in diesem Tab", once: "Wird bei der ersten Nutzung einmal geladen" },
   zh: { fastNotice: "即时回答：计算、总结、文本测量、概念解释与工具匹配均通过设备端可解释规则完成。", upgrade: "使用本地 AI 深入回答", copy: "复制", copied: "已复制", speak: "朗读", retry: "重新生成", inactive: "无需下载的即时 AI 已就绪", active: "真正的本地模型已启动", toolReady: "342 个工具的匹配与自动化", context: "仅限当前标签页的对话语境", once: "首次使用时仅下载一次" },
@@ -279,7 +280,8 @@ export function AgentConversation({ locale }: { locale: Locale }) {
   async function submit(forcedGoal?: string, providedLease?: LocalAILease) {
     const text = (forcedGoal ?? goal).trim();
     if (!text || busy) return;
-    const direct = !attachment && !visualFile ? quickRequest(text, locale) : undefined;
+    const resolved = !providedLease && !attachment && !visualFile ? directAnswer(text, locale, turns.at(-1)) : undefined;
+    const direct = resolved?.answer;
     const visualIntent = detectVisualIntent(text, Boolean(visualFile));
     if (!direct && visualIntent.kind !== "none") {
       const answer = visualIntent.kind === "create" ? visualCopy[locale].readyCreate : visualCopy[locale].readyEdit;
@@ -291,8 +293,22 @@ export function AgentConversation({ locale }: { locale: Locale }) {
     }
     const submittedAttachment = attachment;
     const displayGoal = submittedAttachment ? `${text}\n📎 ${submittedAttachment.name}` : text;
+    if (direct && resolved) {
+      const nextTurns = compactLocalAIConversationHistory([...turns, {
+        locale, goal: text, answer: direct, tools: resolved.tool ? [resolved.tool] : [],
+        time: Date.now(), mode: "fast", intent: "conversation", usedContext: !!resolved.usedContext,
+      }]);
+      setTurns(nextTurns); setGoal(""); setPlan(null); setPreparedInput(""); setData("");
+      lastWorkflowPlanRef.current = null;
+      setInputInherited(false); setShowWorkflowPlan(false); setAutomation(null); setAutomationError("");
+      try {
+        sessionStorage.removeItem(AGENT_SESSION_KEY);
+        sessionStorage.setItem(historyKey(locale), JSON.stringify(nextTurns));
+      } catch { /* In-memory chat still works. */ }
+      return;
+    }
     const request = resolveAgentRequest(text, tools, locale, plan, !preparedInput || Boolean(automationError), Boolean(submittedAttachment));
-    const workflow = !direct && request.workflow;
+    const workflow = request.workflow;
     const runId = ++generationRef.current;
     activePromptRef.current = text; setBusy(true); setStreamingGoal(displayGoal); setStreamingResponse(""); setAutomation(null); setAutomationError(""); setGoal("");
     try {
@@ -305,12 +321,12 @@ export function AgentConversation({ locale }: { locale: Locale }) {
       const inheritedInput = request.inheritInput && !extractedInput && !submittedAttachment?.text ? completedOutput || preparedInput : "";
       const sourceInput = extractedInput || submittedAttachment?.text || inheritedInput;
       const detectedInput = workflow ? prepareAgentInput(text, next, sourceInput) : "";
-      let answer = direct || (workflow ? next.response : createFastConversationResponse(locale, text, turns));
+      let answer = workflow ? next.response : createFastConversationResponse(locale, text, turns);
       let mode: Turn["mode"] = "fast";
       if (aiLeaseIdleTimerRef.current !== null) clearTimeout(aiLeaseIdleTimerRef.current);
       aiLeaseIdleTimerRef.current = null;
       let lease = providedLease ?? aiLeaseRef.current;
-      if (!direct && !lease && aiStatus === "ready" && activeProfile) {
+      if (!lease && aiStatus === "ready" && activeProfile) {
         try {
           lease = await acquireLocalAIEngine(setAIProgress, undefined, activeProfile);
           if (runId !== generationRef.current) { lease.release(); return; }
@@ -321,7 +337,7 @@ export function AgentConversation({ locale }: { locale: Locale }) {
           lease = null;
         }
       }
-      if (!direct && lease && (aiStatus === "ready" || Boolean(providedLease))) {
+      if (lease && (aiStatus === "ready" || Boolean(providedLease))) {
         try {
           const generated = await streamLocalAI(
             lease.engine,
@@ -358,7 +374,7 @@ export function AgentConversation({ locale }: { locale: Locale }) {
         }
       }
       const finalPlan = { ...next, response: answer };
-      const usedContext = direct ? false : mode === "ai"
+      const usedContext = mode === "ai"
         ? conversationContext.length > 0 && (referencesLocalAIHistory(text) || next.conversation.isFollowUp)
         : (workflow && next.conversation.isFollowUp) || didFastConversationUseHistory(text, turns);
       const nextTurns = compactLocalAIConversationHistory([...turns, { locale, goal: displayGoal, answer, tools: workflow ? finalPlan.steps.map((step) => step.title) : [], time: Date.now(), mode, intent, usedContext }]);
@@ -436,12 +452,14 @@ export function AgentConversation({ locale }: { locale: Locale }) {
   return <section className={`agent-chat-app agent-chat-v74 agent-chat-v75 agent-chat-v76 ${turns.length ? "has-turns" : "is-empty"}`} aria-label={t.hello}>
     <header className="agent-chat-bar"><div><span className="agent-avatar">BQ</span><div><strong>{t.hello}</strong><small><i />{AGENT_VERSION} · {ai.automatic}</small></div></div><div><span>{aiStatus === "ready" ? `${ai.enabled} · ${activeModelLabel}` : turns.length ? t.memory : ai.automatic}</span><button type="button" onClick={reset}>{t.newChat}</button></div></header>
     {!turns.length && <section className="agent-conversation-welcome"><strong>{locale === "tr" ? "Dosya, görsel ve 342 araç" : locale === "de" ? "Dateien, Bilder und 342 Werkzeuge" : locale === "zh" ? "文件、图片与 342 个工具" : "Files, images, and 342 tools"}</strong>
-      {!attachment && !visualFile && !goal && !busy && <div className="desk-links">
+      {!attachment && !visualFile && !busy && <div className="desk-links" aria-label={({tr:"Örnek istekler",en:"Try a prompt",de:"Beispiele",zh:"示例"})[locale]}>
         {[
           ({ tr: "Listeleri karşılaştır", en: "Compare lists", de: "Listen vergleichen", zh: "比较列表" })[locale] + ":\nA12\nA15\n---\nA15\nB18",
           ({ tr: "Boşlukları temizle: Bu    bir    taslak.", en: "Clean spaces: This    is    a draft.", de: "Leerzeichen bereinigen: Das    ist    ein Entwurf.", zh: "清理空格：这是   草稿。" })[locale],
           ({ tr: "Görevleri çıkar:\nToplantı bitti.\nAda raporu gönderecek.\n[ ] Cuma günü gözden geçir", en: "Extract tasks:\nMeeting closed.\nAda will send the report.\n[ ] Review Friday", de: "Aufgaben finden:\nSitzung beendet.\nAda soll den Bericht senden.\n[ ] Freitag prüfen", zh: "提取任务：\n会议结束。\n小林负责发报告。\n[ ] 周五复查" })[locale],
-        ].map((sample,i) => <button type="button" key={i} onClick={() => { setGoal(sample); inputRef.current?.focus(); }}>{names[locale][i]} ↘</button>)}
+          ({tr:"1200 TL'ye %20 indirim yaparsak ne öderim?",en:"20% discount on 1200",de:"20% Rabatt auf 1200",zh:"1200 降价 20%"})[locale],
+          ({tr:"Bu JSON neden hatalı?",en:"Is this JSON valid?",de:"Ist dieses JSON gültig?",zh:"检查 JSON"})[locale] + ': {"id":"0012",}',
+        ].map((sample,i) => <button type="button" disabled={!!goal.trim()} key={i} onClick={() => { setGoal(sample); inputRef.current?.focus(); }}>{names[locale][i] ?? (i === 3 ? ({tr:"İndirim hesapla",en:"Discount",de:"Rabatt",zh:"折扣"})[locale] : "JSON")} ↘</button>)}
       </div>}
     </section>}
 
@@ -473,8 +491,10 @@ export function AgentConversation({ locale }: { locale: Locale }) {
       {turns.length > visibleTurnCount && <button type="button" className="agent-load-earlier" onClick={() => setVisibleTurnCount((current) => Math.min(turns.length, current + 6))}>{locale === "tr" ? "Önceki mesajları göster" : locale === "de" ? "Frühere Nachrichten zeigen" : locale === "zh" ? "显示更早消息" : "Show earlier messages"}</button>}
       {turns.slice(-visibleTurnCount).map((turn, index) => {
         const latest = turn === turns.at(-1);
-        const suggestions = latest && turn.intent === "conversation" ? createFastFollowUpSuggestions(locale, turn.goal, turn.answer) : [];
-        return <div className="agent-turn" key={`${turn.time}-${index}`}><article className="agent-message user"><div><p>{turn.goal}</p></div></article><article className="agent-message assistant"><span className="agent-avatar">BQ</span><div><small className={`agent-response-mode ${turn.mode === "ai" ? "local" : "instant"}`}><i />{turn.mode === "ai" ? modeText.local : modeText.instant}</small><p>{turn.answer}</p>{turn.usedContext && <small>↳ {t.previous}</small>}{latest && turn.mode !== "ai" && turn.intent === "conversation" && <small className="agent-fast-disclosure">ⓘ {message.fastNotice}</small>}{suggestions.length > 0 && <div className="agent-context-actions" aria-label={assist.reply}>{suggestions.map((suggestion) => <button type="button" key={suggestion} onClick={() => { setGoal(suggestion); inputRef.current?.focus(); }}>{suggestion}</button>)}</div>}<nav className="agent-message-actions" aria-label={assist.next}><button type="button" onClick={async (event) => { try { const button = event.currentTarget; await navigator.clipboard.writeText(turn.answer); button.textContent = `✓ ${message.copied}`; window.setTimeout(() => { button.textContent = message.copy; }, 1_600); } catch { /* clipboard permission is optional */ } }}>{message.copy}</button><button type="button" onClick={() => { if (!("speechSynthesis" in window)) return; window.speechSynthesis.cancel(); const utterance = new SpeechSynthesisUtterance(turn.answer); utterance.lang = tags[locale]; window.speechSynthesis.speak(utterance); }}>{message.speak}</button>{latest && turn.intent === "conversation" && <button type="button" className="agent-upgrade-answer" disabled={busy || aiStatus === "loading" || aiStatus === "unsupported"} onClick={() => void answerAgainWithLocalAI(turn)}>{turn.mode === "ai" ? message.retry : message.upgrade}</button>}</nav></div></article></div>;
+        const related = turn.intent === "conversation" && turn.mode === "fast" ? tools.find(tool => tool.slug === turn.tools[0]) : undefined;
+        const suggestions = !related && latest && turn.intent === "conversation" ? createFastFollowUpSuggestions(locale, turn.goal, turn.answer) : [];
+        return <div className="agent-turn" key={`${turn.time}-${index}`}><article className="agent-message user"><div><p>{turn.goal}</p></div></article><article className="agent-message assistant"><span className="agent-avatar">BQ</span><div><small className={`agent-response-mode ${turn.mode === "ai" ? "local" : "instant"}`}><i />{turn.mode === "ai" ? modeText.local : modeText.instant}</small><p>{turn.answer}</p>{related && <Link className="text-link" href={toolPath(locale, related.slug)}>{related.title[locale]} →</Link>}{turn.usedContext && <small>↳ {t.previous}</small>}{latest && turn.mode !== "ai" && turn.intent === "conversation" && <small className="agent-fast-disclosure">ⓘ {message.fastNotice}</small>}{suggestions.length > 0 && <div className="agent-context-actions" aria-label={assist.reply}>{suggestions.map((suggestion) => <button type="button" key={suggestion} onClick={() => { setGoal(suggestion); inputRef.current?.focus(); }}>{suggestion}</button>)}</div>}<nav className="agent-message-actions" aria-label={assist.next}>
+          {!goal && !busy && !turn.goal.includes("📎") && !turn.goal.includes("🖼") && !turn.goal.endsWith("…") && <button type="button" onClick={() => { setGoal(turn.goal); inputRef.current?.focus(); }}>{({tr:"Soruyu düzenle",en:"Edit request",de:"Frage bearbeiten",zh:"修改问题"})[locale]}</button>}<button type="button" onClick={async (event) => { try { const button = event.currentTarget; await navigator.clipboard.writeText(turn.answer); button.textContent = `✓ ${message.copied}`; window.setTimeout(() => { button.textContent = message.copy; }, 1_600); } catch { /* clipboard permission is optional */ } }}>{message.copy}</button><button type="button" onClick={() => { if (!("speechSynthesis" in window)) return; window.speechSynthesis.cancel(); const utterance = new SpeechSynthesisUtterance(turn.answer); utterance.lang = tags[locale]; window.speechSynthesis.speak(utterance); }}>{message.speak}</button>{latest && turn.intent === "conversation" && <button type="button" className="agent-upgrade-answer" disabled={busy || aiStatus === "loading" || aiStatus === "unsupported"} onClick={() => void answerAgainWithLocalAI(turn)}>{turn.mode === "ai" ? message.retry : message.upgrade}</button>}</nav></div></article></div>;
       })}
       {busy && <div className="agent-turn current"><article className="agent-message user"><div><p>{streamingGoal}</p></div></article><article className="agent-message assistant thinking"><span className="agent-avatar">BQ</span><div><p>{streamingResponse || (aiStatus === "ready" ? ai.generating : t.thinking)}</p>{!streamingResponse && <i />}</div></article></div>}
 
@@ -498,7 +518,7 @@ export function AgentConversation({ locale }: { locale: Locale }) {
     </div>
 
     <div className="agent-composer"><label className="sr-only" htmlFor={`bytequant-ai-prompt-${locale}`}>{t.promptLabel}</label><textarea id={`bytequant-ai-prompt-${locale}`} aria-label={t.promptLabel} ref={inputRef} value={goal} onChange={(event) => setGoal(event.target.value)} onKeyDown={(event) => { if (!event.nativeEvent.isComposing && event.key === "Enter" && !event.shiftKey) { event.preventDefault(); void submit(); } }} placeholder={t.placeholder} rows={3} maxLength={20_000} />{attachment && <div className="agent-attachment"><span>📎 {attachment.name} · {attachment.text.length.toLocaleString(tags[locale])}{attachment.truncated ? ` · ${ai.truncated}` : ""}</span><button type="button" onClick={() => { setAttachment(null); setAttachmentError(""); }} aria-label={ai.remove}>×</button></div>}{visualFile && <div className="agent-attachment visual"><span>🖼 {visualFile.name} · {(visualFile.size / 1024 / 1024).toFixed(2)} MiB</span><button type="button" onClick={() => { setVisualFile(null); setAttachmentError(""); }} aria-label={ai.remove}>×</button></div>}{attachmentError && <small className="agent-voice-boundary" role="alert">ⓘ {attachmentError}</small>}{voice === "unavailable" && <small className="agent-voice-boundary" role="status">ⓘ {t.voiceUnavailable}</small>}<div><span>◉ {t.private} · {t.memory}</span><input aria-label={ai.attach} ref={fileRef} type="file" hidden accept=".txt,.md,.csv,.json,.xml,.yaml,.yml,.png,.jpg,.jpeg,.webp,text/plain,text/csv,application/json,image/png,image/jpeg,image/webp" onChange={async (event) => { const file = event.target.files?.[0]; event.target.value = ""; if (!file) return; setAttachmentError(""); if (["image/png", "image/jpeg", "image/webp"].includes(file.type)) { if (file.size > VISUAL_MAX_FILE_BYTES) { setVisualFile(null); setAttachmentError(visualCopy[locale].imageTooLarge); return; } setAttachment(null); setVisualFile(file); setGoal((current) => current.trim() ? current : visualCopy[locale].defaultEdit); return; } setVisualFile(null); try { setAttachment(await readLocalAIAttachmentFile(file)); } catch { setAttachment(null); setAttachmentError(ai.fileReadFailed); } }} /><button type="button" onClick={() => fileRef.current?.click()}>＋ {ai.attach}</button><button type="button" onClick={() => void beginVoice()} disabled={voice === "listening"}>{voice === "listening" ? t.listening : `◌ ${t.voice}`}</button>{busy && aiStatus === "ready" ? <button type="button" className="agent-stop-button" onClick={stopGeneration}>■ {ai.stop}</button> : <button type="button" className="primary-button" onClick={() => void submit()} disabled={!goal.trim() || busy}>{busy ? t.thinking : t.send} ↑</button>}</div></div>
-    {!turns.length && <div className="agent-starter-grid">{t.examples.map(([title, prompt]) => <button type="button" key={title} onClick={() => { setGoal(prompt); inputRef.current?.focus(); }}><span>↗</span><strong>{title}</strong><small>{prompt}</small></button>)}</div>}
+    {!turns.length && <details className="agent-more-prompts"><summary>{({tr:"Diğer örnek istekler",en:"More sample requests",de:"Weitere Beispiele",zh:"更多示例"})[locale]}</summary><div className="agent-starter-grid">{t.examples.map(([title, prompt]) => <button type="button" key={title} disabled={!!goal.trim() || busy} onClick={() => { setGoal(prompt); inputRef.current?.focus(); }}><span>↗</span><strong>{title}</strong><small>{prompt}</small></button>)}</div></details>}
 
     <details className="agent-utilities"><summary>{t.utilities}<span>+</span></summary><div><section><label><span>{t.find}</span><input value={utilityQuery} onChange={(event) => setUtilityQuery(event.target.value)} placeholder={t.findPlaceholder} /></label>{utilityResults.map((result) => <Link href={toolPath(locale, result.tool.slug)} key={result.tool.slug}><strong>{result.tool.title[locale]}</strong><small>{result.tool.short[locale]}</small><span>→</span></Link>)}</section><section><label><span>{t.error}</span><textarea value={errorQuery} onChange={(event) => setErrorQuery(event.target.value)} placeholder={t.errorPlaceholder} rows={4} maxLength={30_000} /></label>{errorResult && <div className="agent-mini-error"><strong>{errorResult.title}</strong><p>{errorResult.explanation}</p><ol>{errorResult.actions.slice(0, 3).map((action) => <li key={action}>{action}</li>)}</ol></div>}</section></div></details>
   </section>;

@@ -1,0 +1,118 @@
+import { fold } from "./search-text";
+import { processText, quickRequest } from "./quick-work";
+import type { Locale } from "./site";
+
+type Prior = { goal: string; locale: Locale; intent?: string; mode?: string };
+type Answer = { answer: string; tool?: string; usedContext?: boolean };
+const words = (locale: Locale) => (tr: string, en: string, de: string, zh: string) => ({ tr, en, de, zh })[locale];
+const decrease = /indirim|iskonto|dusur|azalt|discount|% off\b|rabatt|折扣|降价/u;
+const increase = /\bzam(?:li|la|landi)?\b|arttir|artir|increase|mark.?up|aufschlag|erhoh|涨价|上调/u;
+const inverse = /ilk fiyat|onceki fiyat|indirimsiz|zamsiz|eski fiyat|orijinal|baslangic|original|before (?:the )?(?:discount|increase)|ursprung|vor dem|原价/u;
+const rates = /(?:%|yuzde\s*)\s*(\d+(?:[.,]\d+)?)|(\d+(?:[.,]\d+)?)\s*%(?!\s*\d)/u;
+const values = /\d+(?:[.,]\d+)*/gu;
+
+function priceCalculation(text: string, locale: Locale, prior: string): Answer | undefined {
+  const l = words(locale);
+  const decimal = (s: string) => Number(s.replace(",", "."));
+  const fmt = (n: number) => new Intl.NumberFormat(locale, { maximumFractionDigits: 6 }).format(n);
+  const change = text.match(/^(\d+(?:[.,]\d+)?)\s*(?:tl|lira)?['’]?(?:dan|den|tan|ten)\s+(\d+(?:[.,]\d+)?)\s*(?:tl|lira)?['’]?y?[ae]\b.*(?:yuzde kac|% kac|yuzdesel)/u);
+  if (locale === "tr" && change && text.match(values)?.length === 2) {
+    const a = decimal(change[1]), b = decimal(change[2]);
+    if (/[.,]\d{3}(?:\D|$)/u.test(text)) return { answer: "Binlik ayırıcı olmadan iki tutarı tekrar yazın." };
+    return {answer: a === 0 ? "Başlangıç sıfırken göreli değişim tanımsız. Mutlak fark " + fmt(b) + "." :
+      "%" + fmt(Math.abs((b-a)/a*100)) + (b > a ? " artış" : b < a ? " azalış" : " değişim") + "\n(" + fmt(b) + " − " + fmt(a) + ") ÷ " + fmt(a) + " × 100 = " + fmt((b-a)/a*100), tool:"yuzde-degisim-hesaplayici"};
+  }
+  const continuation = /^(?:(?:peki|ya|bir de|what about|and|und|那)\s*)?(?:%\s*\d+(?:[.,]\d+)?|yuzde\s*\d+(?:[.,]\d+)?|\d+(?:[.,]\d+)?\s*%)\s*(?:olsa|olsaydi|icin|olursa|instead|stattdessen|呢)?\s*[?？.]*$/u;
+  const follow = !!prior && continuation.test(text) && (decrease.test(prior) || increase.test(prior)) && rates.test(prior);
+  const source = follow ? prior.replace(rates, text.match(rates)![0]) : text;
+  const down = decrease.test(source), up = increase.test(source);
+  if (/\b(?:no discount|without discount|ohne rabatt|indirim yok|zam yok)\b/u.test(source)) return;
+  if (/(?:yuzde kac|hangi|nedir|nasil|explain|what is a|why|warum|wie funktioniert|如何)/u.test(source)) return;
+  if ((!down && !up) || !rates.test(source)) return;
+  const match = source.match(rates)!;
+  const unsupported = /(?:kdv|vergi|tax|vat\b|mwst|税|faiz|compound|kupon|coupon|eksi|[-−]\s*\d|taksit)/u.test(source);
+  if (unsupported) return {answer:l("Bu hesap ek koşullar içeriyor. İndirim ve vergi gibi işlemleri ayrı ayrı, uygulanma sırasıyla belirtin.", "This includes extra conditions. Specify each adjustment and its order separately.", "Weitere Bedingungen erkannt. Einzelne Änderungen und ihre Reihenfolge angeben.", "含附加条件，请分别说明每步调整和执行顺序。")};
+  const other = source.replace(rates," ").match(values) ?? [];
+  if ((down && up) || (source.match(/%|yuzde/gu)?.length ?? 0) !== 1 || other.length !== 1 || /[.,]\d{3}(?:\D|$)/u.test(source) || !Number.isFinite(decimal(other[0]))) {
+    return {answer:l("Tek tutar ve tek oran yazın. Örneğin “1200 TL'ye %20 indirim”. Binlik ayırıcı kullanmayın.", "Give one amount and one rate, e.g. “20% discount on 1200”. Omit thousands separators.", "Einen Betrag und einen Satz angeben, etwa „20% Rabatt auf 1200“. Ohne Tausendertrennzeichen.", "请输入一个金额和一个百分比，例如“1200 降价 20%”。请勿使用千位分隔符。")};
+  }
+  const rate = decimal(match[1] ?? match[2]), amount = decimal(other[0]);
+  const factor = 1 + (down ? -1 : 1) * rate / 100;
+  const reverse = inverse.test(source);
+  if (!reverse && /(?:indirimden sonra|zamdan sonra|after (?:a )?discount|nach rabatt|折后)/u.test(source) && /(?:ne kadar(?:di|yd[iı])|kacti|originally|vorher|原来)/u.test(source))
+    return {answer:l("İlk fiyatı mı arıyorsunuz? İsteğe “ilk fiyat” ekleyin.", "Looking for the original price? Include “original price”.", "Ausgangspreis gesucht? „Ursprungspreis“ ergänzen.", "求原价时请注明“原价”。")};
+  if (factor < 0 || (factor === 0 && reverse) || !Number.isFinite(factor) || rate > 100000 || amount > 1e12) {
+    return {answer:l("Bu tutar ve oranla tek bir geçerli fiyat hesaplayamıyorum. Oranı ve ilk fiyatı kontrol edin.", "I cannot derive a unique valid price. Check the rate and original amount.", "Kein eindeutiger gültiger Preis. Prozentsatz und Ausgangsbetrag prüfen.", "无法推算唯一有效价格，请核对比例及原价。")};
+  }
+  const result = reverse ? amount / factor : amount * factor;
+  const title = reverse ? l("İlk fiyat", "Original price", "Ursprungspreis", "原价") : l("Yeni tutar", "New amount", "Neuer Betrag", "新金额");
+  const difference = down ? l("İndirim", "Discount", "Rabatt", "减免") : l("Artış", "Increase", "Aufschlag", "增加");
+  const unit = /(?:\btl\b|lira)/u.test(source) ? " TL" : "";
+  return { answer: title + " · " + fmt(result) + unit + "\n" + difference + " · " + fmt(Math.abs(result-amount)) + unit +
+    "\n" + fmt(amount) + (reverse ? " ÷ " : " × ") + "(1 " + (down ? "−" : "+") + " " + fmt(rate) + "/100) = " + fmt(result), usedContext:follow };
+}
+
+function textAction(head: string) {
+  if (/list.*(?:karsilastir|fark|kiyasla|vergleich)|compare.*lists|比较列表/u.test(head)) return "compare";
+  if (/tekrar.*(?:sil|kaldir|ayikla|temizle)|ayni satir.*(?:sil|kaldir)|tekillestir|(?:remove|delete).*duplicate|dedup|duplikate.*entfern|去重|删除重复/u.test(head)) return "unique";
+  if (/bosluk.*(?:temizle|duzelt|kaldir)|(?:clean|normalize).*spaces|leerzeichen.*bereinigen|清理空格/u.test(head)) return "clean";
+  if (/(?:gorev|aksiyon|yapilacak).*?(?:cikar|listele|bul|ayikla)|(?:extract|find|list).*tasks|aufgaben.*(?:finden|extrahieren)|提取任务/u.test(head)) return "tasks";
+}
+
+/** Restrict follow-ups to an adjacent request and an explicit data shape. */
+export function directAnswer(input: string, locale: Locale, previous?: Prior): Answer | undefined {
+  const l = words(locale);
+  const text = input.trim();
+  const prior = previous?.locale === locale && previous.intent !== "workflow" && previous.mode !== "ai" && previous.goal.length <= 180 ? previous.goal : "";
+  const separator = text.search(/[:：\n]/u);
+  const head = fold(separator < 0 ? text : text.slice(0,separator)).trim();
+  if (head.length > 180 || /(?:yapma\b|istemiyorum|silme\b|kaldirma\b|don't|do not|nicht\b|不要)/u.test(head)) return;
+  if (separator < 0) {
+    const price = priceCalculation(head,locale,fold(prior));
+    if (price) return price;
+  }
+  if (/\b(?:ve sonra|ardindan|then|danach)\b|然后/u.test(head)) return;
+  const requested = textAction(head);
+  if (requested && separator < 0 && /(?:nasil|nedir|neden|how |what |why |wie |warum |为什么|如何)/u.test(head)) return;
+  const resume = !requested && prior && !/[:：\n]/u.test(prior) && /^(?:veri|girdi|liste|notlar|data|input|eingabe|daten|数据|输入)$/u.test(head) && separator > 0;
+  const action = requested || (resume ? textAction(fold(prior)) : undefined);
+  const payload = separator < 0 ? "" : text.slice(separator+1).trim();
+  if (action) {
+    if (action === "unique" && /(?:csv|json|sql|excel|tablo|sutun|column|spalte|表格)/u.test(head)) return;
+    const tool = { compare:"metin-farki-diff", clean:"metin-temizleyici", unique:"satir-siralayici-tekillestirici", tasks:"aksiyon-maddesi-cikarici" }[action];
+    const prefix = l("Veri", "Data", "Daten", "数据") + ":\n";
+    if (!payload) return {tool, answer:(action === "compare"
+      ? l("İki listeyi ayrı satırlarda gönderin. Araya yalnızca --- yazan bir satır koyun.", "Send one item per line. Separate the two lists with a line containing only ---.", "Ein Eintrag je Zeile. Listen durch eine Zeile mit --- trennen.", "每行一项，两组列表用单独一行 --- 分隔。")
+      : l("İşlenecek metni bu örnekteki gibi gönderin. Her kayıt ayrı satırda olsun.", "Send the text as below, one item per line.", "Text wie im Beispiel senden, ein Eintrag je Zeile.", "请按示例发送文本，每行一条。")) + "\n\n" + prefix + (action === "compare" ? "A\nB\n---\nB\nC" : action === "tasks" ? "[ ] PDF\n[ ] CSV" : "A12\nA12\nB03")};
+    let answer = "";
+    if (action === "unique") answer = [...new Set(payload.split(/\r?\n/u).map(x => x.trim()).filter(Boolean))].join("\n");
+    if (action === "tasks") answer = processText("tasks",payload,"",locale) || l("Açık bir görev bulamadım. Görevlerin başına [ ] ekleyin.", "No explicit tasks found. Prefix actions with [ ].", "Keine eindeutigen Aufgaben. Mit [ ] markieren.", "未找到明确任务，请用 [ ] 标注。");
+    if (action === "clean") answer = processText("clean",payload,"",locale);
+    if (action === "compare") answer = quickRequest("Compare lists:\n"+payload, locale) || l("İki dolu listeyi ayrı bir --- satırıyla ayırın ve isteği tekrar gönderin.", "Separate two nonempty lists with a line containing --- and repeat the request.", "Zwei gefüllte Listen mit einer Zeile --- trennen und Anfrage wiederholen.", "请用单独一行 --- 分隔两个非空列表，再次发送请求。");
+    if (answer.length > 3000) answer = l("Sohbet çıktıyı kesebilir. Tam sonuç için veriyi küçük parçalara ayırın.", "This result exceeds the chat limit. Split the input into smaller parts.", "Ergebnis zu lang. Eingabe in kleinere Abschnitte aufteilen.", "结果超过聊天长度限制，请分批处理。");
+    return {answer,tool,usedContext:!!resume};
+  }
+  if (/json/u.test(head) && /hatali|neden|hata|gecerli|kontrol|invalid|wrong|valid|fehler|gultig|错误|检查/u.test(head) && /^[\[{]/u.test(payload)) {
+    try {
+      JSON.parse(payload);
+      return {tool:"json-bicimlendirici",answer:l("JSON sözdizimi geçerli. Alanların adlarını ve türlerini beklenen şemayla ayrıca karşılaştırın.", "Valid JSON syntax. Check names and types against the expected schema.", "Gültige JSON-Syntax. Namen und Typen mit dem Schema abgleichen.", "JSON 语法有效。请单独核对字段名称和类型。")};
+    } catch {
+      const trailing = payload.replace(/"(?:\\.|[^"\\])*"/gu,'""').match(/,\s*[}\]]/u);
+      return {tool:"json-bicimlendirici", answer:trailing ? l("Kapanıştan önce fazladan virgül var. Son alanın ardından gelen virgülü kaldırıp yeniden doğrulayın.", "Trailing comma before a closing bracket. Remove it and validate again.", "Überflüssiges Komma vor der schließenden Klammer. Entfernen und erneut prüfen.", "结束括号前多了逗号，请删除后重新验证。") :
+        l("JSON ayrıştırılamadı. Anahtarların çift tırnaklarını, öğeler arasındaki virgülleri ve kapanış parantezlerini kontrol edin.", "Cannot parse JSON. Check double-quoted keys, commas between items and closing brackets.", "JSON nicht lesbar. Doppelte Anführungszeichen, Kommas und Klammern prüfen.", "JSON 无法解析，请检查双引号、逗号和括号。")};
+    }
+  }
+  if (separator >= 0) return;
+  if (/^(?:bu )?(?:pdf|pdfi|pdf'i|pdf'yi|pdf dosyasi)(?: duzelt|i duzelt| yap| hazirla)?[?!. ]*$/u.test(head))
+    return { answer:l("PDF ile hangi işlemi yapalım? “PDF birleştir” veya “PDF böl” yazabilirsiniz.", "Which PDF action? Try “merge PDFs” or “split PDF”.", "Was soll mit der PDF passieren? „PDF verbinden“ oder „PDF teilen“ eingeben.", "要对 PDF 做什么？请输入“合并 PDF”或“拆分 PDF”。") };
+  if (/pdf/u.test(head) && /sayfa ayir|pdf.*(?:bol\b|ayir|parcala)|split|trennen|teilen|拆分/u.test(head) && !/birlestir|merge|verbinden|合并/u.test(head))
+    return {tool:"pdf-bolme",answer:l("Önce çıkarılacak sayfaları dosya önizlemesinde bulun. Kapak varsa basılı sayfa numarası farklı olabilir. Tek sayfayla deneyin, ardından aralığı seçin.", "Find the pages in the preview first. A cover can shift the printed page numbers. Test one page before selecting a range.", "Seiten zuerst in der Vorschau prüfen. Ein Deckblatt kann die Nummerierung verschieben. Erst eine Seite testen, dann den Bereich wählen.", "先在预览中确认页码。封面可能造成偏移。先试一页再选范围。")};
+  if (/^(?:(?:bu |su )?(?:dosyayi|dosyami|pdfi|pdf\x27i|gorseli|fotografi|tabloyu|metni) (?:duzelt|isle|hazirla|duzenle)|(?:fix|process|edit) (?:my|this|the) (?:file|pdf|image)|datei bearbeiten|处理文件)[.!? ]*$/u.test(head))
+    return { answer:l("Dosyayla ne yapmak istiyorsunuz? Örneğin “PDF birleştir”, “fotoğraf küçült” veya “CSV tek sütun” yazın. Henüz bir dosya işlemedim.", "What should change? Try “merge PDFs”, “compress photo” or “CSV in one column”. No file has been processed.", "Was soll geändert werden? Zum Beispiel „PDF verbinden“, „Foto verkleinern“ oder „CSV in einer Spalte“. Keine Datei verarbeitet.", "需要做什么？例如“合并 PDF”、“压缩图片”或“CSV 只有一列”。尚未处理文件。") };
+  if (/csv|excel|tablo|spreadsheet|tabelle|表格/u.test(head) && /tek sutun|ayirac|one column|single column|eine[r]? spalte|一列|单列/u.test(head))
+    return {tool:"csv-ayirac-tespit-araci",answer:l("Önce ilk iki satırı düz metin olarak açın. Ürün;Fiyat ve Kalem;12,50 görüyorsanız noktalı virgülle içe aktarın. Önizlemede iki sütun olmalı ve 12,50 tek hücrede kalmalı.", "Read the first two lines as text. For Product;Price and Pen;12,50 import with a semicolon. Expect two columns and keep 12,50 in one cell.", "Erste zwei Zeilen als Text lesen. Bei Artikel;Preis und Stift;12,50 mit Semikolon importieren. Zwei Spalten prüfen, 12,50 bleibt zusammen.", "先查看前两行纯文本。商品;价格 和 笔;12,50 应使用分号导入。预览两列，12,50 保持在一格。")};
+  if (/pdf/u.test(head) && /birlestir|tek (?:dosya|pdf|belge)|merge|combine|zusammenfug|verbinden|合并/u.test(head) && !/jpg|png|gorsel|fotograf|image|resim|split|bolme|ayir|compress|sikistir/u.test(head))
+    return {tool:"pdf-birlestirme",answer:l("PDF’leri birleştirme aracına ekleyin. Sırayı kontrol edip birleştirin. İndirdiğiniz dosyadaki sayfa sayısı kaynakların toplamına eşit olmalı. Özellikle iki belgenin birleştiği sayfaları kontrol edin.", "Add the PDFs, check their order, then merge. Reopen the download and verify the total page count and the transition between documents.", "PDFs hinzufügen, Reihenfolge prüfen und zusammenfügen. Gesamtseitenzahl und Übergang zwischen den Dokumenten kontrollieren.", "添加 PDF，核对顺序并合并。重新打开下载文件，检查总页数和文档衔接处。")};
+  if (/(?:gorsel|fotograf|resim|foto|image|photo|bild|图片|照片)/u.test(head) && /kucult|sikistir|mb alt|kb alt|compress|reduce|verkleinern|komprimier|压缩/u.test(head) && !/pdf|jpg.*png|png.*jpg|piksel|pixel/u.test(head))
+    return {tool:"gorsel-sikistirici",answer:l("Bir kopya üzerinde sıkıştırmayı deneyin. İndirilen dosyanın boyutunu yükleme sınırıyla karşılaştırın. Küçük yazılar bozuluyorsa kaliteyi yükseltip genişlik ve yüksekliği azaltın.", "Compress a copy. Check the downloaded size against the upload limit. If fine text blurs, raise quality and reduce dimensions.", "Kopie komprimieren und Größe mit dem Limit vergleichen. Bei unscharfer Schrift Qualität erhöhen und Abmessungen reduzieren.", "压缩副本，核对下载文件大小。小字模糊时提高质量并缩小尺寸。")};
+}

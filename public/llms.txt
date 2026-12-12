@@ -31,6 +31,9 @@ Languages:
 - Reading technology claims (original fictional worked example): https://bytequant.org/en/blog/teknoloji-iddialarini-kaynak-ve-olcumle-okumak/
 - Preserving data meaning in conversion: https://bytequant.org/en/blog/veri-donusumunde-anlami-korumak/
 - Official-source update directory: https://bytequant.org/en/updates/
+- On-device questions and worked checks: https://bytequant.org/en/agent/#agent-worked-examples
+- For discount arithmetic and two-list input syntax see https://bytequant.org/en/agent/#agent-faq
+- Reproducible question examples: https://bytequant.org/en/community/#community-sharing-guide
 - Community and starter reading: https://bytequant.org/en/community/
 - Feed descriptions are attributed discovery excerpts, not independent ByteQuant reporting. Examples labelled fictional must not be cited as real product measurements.
 

@@ -109,13 +109,24 @@ export function CommunityPage({ locale }: { locale: Locale }) {
   const hero = { ...networkHero[locale], ...pageExperienceCopy[locale] };
   const values = communityValueCopy[locale];
   const pageUrl = absoluteUrl(pathFor(locale, "community"));
+  const title = ({tr:"ByteQuant Topluluğu",en:"ByteQuant Community",de:"ByteQuant Community",zh:"ByteQuant 社区"})[locale];
+  const intro = ({
+    tr:"Örnekleri bağlantı kurmadan ara ve sorunu taslak olarak hazırla. Gerçek gönderileri görmek için global akışa bağlan. Yayınlamak için profil gerekir.",
+    en:"Search examples and draft a question offline. Connect to the global feed to read real posts. Publishing requires a profile.",
+    de:"Beispiele offline durchsuchen und Fragen entwerfen. Für echte Beiträge mit dem globalen Feed verbinden. Veröffentlichen erfordert ein Profil.",
+    zh:"离线搜索示例并起草问题。连接全球动态即可阅读真实帖子，发布需个人资料。",
+  })[locale];
   const schema = [
-    { "@context": "https://schema.org", "@type": "CollectionPage", name: hero.title, description: hero.intro, url: pageUrl, inLanguage: languageTag(locale), isPartOf: { "@id": `${absoluteUrl(pathFor(locale, "home"))}#website` }, author: { "@id": organizationId } },
+    { "@context": "https://schema.org", "@type": "CollectionPage", name: title, description: intro, url: pageUrl, inLanguage: languageTag(locale), isPartOf: { "@id": `${absoluteUrl(pathFor(locale, "home"))}#website` }, author: { "@id": organizationId } },
+    { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
+      { "@type": "ListItem", position: 1, name: "ByteQuant", item: absoluteUrl(pathFor(locale,"home")) },
+      { "@type": "ListItem", position: 2, name: title, item: pageUrl },
+    ] },
     { "@context": "https://schema.org", "@type": "HowTo", name: c.title, inLanguage: languageTag(locale), step: c.steps.map(([number, name, text], index) => ({ "@type": "HowToStep", position: index + 1, name: `${number} · ${name}`, text })) },
   ];
   return <SiteShell locale={locale} alternateHref={pathFor(locale === "tr" ? "en" : "tr", "community")} languageHrefs={{ tr: pathFor("tr", "community"), en: pathFor("en", "community"), de: pathFor("de", "community"), zh: pathFor("zh", "community") }}>
     <SchemaScript data={schema} />
-    <section className="desk-head"><div className="container"><div><h1>{({tr:"ByteQuant Topluluğu",en:"ByteQuant Community",de:"ByteQuant Community",zh:"ByteQuant 社区"})[locale]}</h1><p>{({tr:"Sorunu örnekle anlat, başkalarının çözümlerini oku ve kendi yöntemini paylaş.",en:"Describe your problem, read solutions and share your method.",de:"Fragen stellen, Lösungen lesen und eigene Methoden teilen.",zh:"描述问题，阅读解决方案并分享方法。"})[locale]}</p></div><div className="desk-links"><a href="#community-feed">{hero.read} ↓</a><a href="#community-compose">{hero.publish} →</a></div></div></section>
+    <section className="desk-head"><div className="container"><div><h1>{title}</h1><p>{intro}</p></div><div className="desk-links"><a href="#community-feed">{hero.read} ↓</a><a href="#community-compose">{hero.publish} →</a></div></div></section>
     <section className="section community-network-section community-x-network-section" id="global-community"><div className="container wide-container"><CommunityNetwork locale={locale} /></div></section>
     <CommunityReadingGuide locale={locale} />
     <section className="section community-secondary-tools community-x-secondary-tools"><div className="container">

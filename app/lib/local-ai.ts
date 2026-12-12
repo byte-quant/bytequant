@@ -1,3 +1,4 @@
+import { directAnswer } from "./agent-direct";
 import type { Locale } from "./site";
 import type { AgentPlan } from "./agent-core";
 import type { AppConfig } from "@mlc-ai/web-llm";
@@ -963,16 +964,18 @@ function createFastSafetyBoundedResponse(locale: Locale, goal: string) {
 
 function createFastActionableFallback(locale: Locale, goal: string) {
   const topic = fastTopic(goal, locale);
-  if (locale === "tr") return `“${topic}” konusunu doğrudan ve güvenilir yanıtlamak için bu mesajda belirleyici ayrıntı eksik. Yine de sizi boş bir yönlendirmeyle bırakmayayım:\n\n1. İstediğiniz sonucu tek cümleyle yazın.\n2. Elinizdeki gerçek örneği veya mevcut durumu ekleyin.\n3. Süre, bütçe, biçim ya da değişmemesi gereken sınırı belirtin.\n\nBunlardan yalnız birini yazmanız bile yeterli; sonraki yanıtta açıklamayı, hazır metni, karşılaştırmayı veya uygun ByteQuant aracını doğrudan hazırlayacağım. En önemli ayrıntı hangisi?`;
-  if (locale === "de") return `Für eine belastbare direkte Antwort zu „${topic}“ fehlt in dieser Nachricht ein entscheidendes Detail. Damit Sie trotzdem weiterkommen:\n\n1. Gewünschtes Ergebnis in einem Satz nennen.\n2. Ein echtes Beispiel oder den aktuellen Stand ergänzen.\n3. Zeit, Budget, Format oder feste Grenze angeben.\n\nSchon eine dieser Angaben genügt; danach kann ich Erklärung, fertigen Text, Vergleich oder passendes ByteQuant-Werkzeug direkt vorbereiten. Welche Angabe ist am wichtigsten?`;
-  if (locale === "zh") return `要可靠地直接回答“${topic}”，当前消息还缺少一个关键细节。为了让您马上能继续：\n\n1. 用一句话说明希望得到的结果。\n2. 加入一个真实示例或当前情况。\n3. 说明时间、预算、格式或不可改变的限制。\n\n只提供其中一项也可以；下一条回答我会直接准备解释、成稿、比较或合适的 ByteQuant 工具。最重要的细节是哪一项？`;
-  return `One decisive detail is missing for a dependable direct answer about “${topic}”. To keep this moving:\n\n1. State the result you want in one sentence.\n2. Add one real example or the current situation.\n3. Name the time, budget, format, or non-negotiable boundary.\n\nAny one of those is enough; in the next answer I can directly prepare the explanation, finished text, comparison, or matching ByteQuant tool. Which detail matters most?`;
+  if (locale === "tr") return `“${topic}” için hızlı modda güvenilir bir yanıt bulamadım. Hangi sonucu istiyorsunuz? Örneğin “iki listeyi karşılaştır” veya “JSON hatasını bul” yazın. Örnek verirken kişisel bilgileri çıkarın.`;
+  if (locale === "de") return `Zu „${topic}“ finde ich im Schnellmodus keine verlässliche Antwort. Was möchten Sie erreichen? Zum Beispiel „Listen vergleichen“ oder „JSON auf Fehler prüfen“. Bitte nur anonymisierte Beispiele senden.`;
+  if (locale === "zh") return `快速模式无法可靠回答“${topic}”。您希望得到什么结果？例如“比较列表”或“检查 JSON”。请先移除个人信息。`;
+  return `I couldn't answer “${topic}” reliably in fast mode. What result do you need? Try “compare lists” or “check JSON for errors”. Remove personal details from examples.`;
 }
 
 export function createFastConversationResponse(locale: Locale, goal: string, history: LocalAIConversationTurn[] = []) {
   const text = goal.toLocaleLowerCase(locale === "zh" ? "zh-CN" : locale);
   const copy = quickReplies[locale];
   const previous = [...history].reverse().find((turn) => turn.locale === locale && turn.answer.trim());
+  const matched = directAnswer(goal, locale, history.at(-1));
+  if (matched) return matched.answer;
   const workedAnswer = workedExampleAnswer(locale, goal, previous?.goal);
   if (workedAnswer) return workedAnswer;
   let percentageContext = previous?.goal ?? "";

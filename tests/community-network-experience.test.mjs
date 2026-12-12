@@ -44,7 +44,8 @@ test("network topics and editorial examples are represented honestly", async () 
   assert.match(source, /group: "主题"/);
   assert.match(source, /id="community-topics"/);
   assert.doesNotMatch(source, /id="community-groups"/);
-  assert.match(source, /const showingStarterFeed = events\.length === 0 && !filtersActive/);
+  assert.match(source, /const showingStarterFeed = events\.length === 0 && !savedOnly && !mineOnly && !followingOnly && !unanswered/);
+  assert.match(source, /starters\[locale\]\.filter\(item => matchesPost/);
   assert.match(source, /data-origin=\{isExample \? "editorial-example" : "nostr-relay"\}/);
   assert.match(source, /Editorial example · Not a relay post/);
   assert.match(source, /Redaktionelles Beispiel · Kein Relay-Beitrag/);

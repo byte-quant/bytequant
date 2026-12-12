@@ -1,5 +1,8 @@
 "use client";
 
+import Link from "next/link";
+import { matchesPost, draftIssue, draftFeedback } from "../lib/community-feed";
+import { toolPath } from "../lib/site";
 import { QuestionDraft } from "./QuestionDraft";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Event as NostrEvent, SimplePool as SimplePoolType } from "nostr-tools";
@@ -280,7 +283,7 @@ function parsePost(event: NostrEvent): SocialContent | null {
     const value = JSON.parse(event.content) as Partial<SocialContent>;
     if (value.v !== 1 || !["workflow", "tip", "question", "idea"].includes(value.kind ?? "") || typeof value.title !== "string" || typeof value.body !== "string") return null;
     const result: SocialContent = { v: 1, title: clean(value.title, 120), body: clean(value.body, 3000), kind: value.kind as SocialKind, group: clean(value.group ?? "", 40), source: safeSource(value.source) };
-    return result.title.length >= 3 && result.body.length >= 10 && reviewCommunityText(`${result.title}\n${result.body}`).length === 0 ? result : null;
+    return result.title.length >= 3 && result.body.length >= 10 && reviewCommunityText(`${result.title}\n${result.body}\n${result.group}`).length === 0 ? result : null;
   } catch { return null; }
 }
 function parseProfile(event: NostrEvent): Profile | null { try { if (event.content.length > 2_000) return null; const value = JSON.parse(event.content) as Record<string, unknown>; const name = clean(String(value.display_name ?? value.name ?? ""), 40); const about = clean(String(value.about ?? ""), 180); return name && reviewCommunityText(`${name}\n${about}`).length === 0 ? { name, about } : null; } catch { return null; } }
@@ -352,6 +355,8 @@ export function CommunityNetwork({ locale }: { locale: Locale }) {
   const [reply, setReply] = useState<Record<string, string>>({});
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
+  const [kind, setKind] = useState("");
+  const [unanswered, setUnanswered] = useState(false);
   const [query, setQuery] = useState("");
   const [groupFilter, setGroupFilter] = useState("");
   const [blocked, setBlocked] = useState<string[]>([]);
@@ -477,6 +482,7 @@ export function CommunityNetwork({ locale }: { locale: Locale }) {
     connectionGenerationRef.current += 1;
     subscriptionRef.current?.close("user-disconnect"); subscriptionRef.current = null;
     poolRef.current?.destroy(); poolRef.current = null;
+    clearFeedFilters();
     connectingRef.current = false; setNetwork("idle"); setConnectedRelays(0); setRelayHealth({}); setEvents([]); setProfiles({}); setInteractions([]); setStatus("");
   }
 
@@ -533,6 +539,7 @@ export function CommunityNetwork({ locale }: { locale: Locale }) {
   async function publishPost() {
     const content: SocialContent = { v: 1, title: clean(composer.title, 120), body: clean(composer.body, 3000), kind: composer.kind, group: clean(composer.group, 40), source: quoteSource };
     if (!secret) { setStatus(t.noIdentity); return; }
+    if (draftIssue(composer) || draftIssue(content)) { setStatus(t.unsafe); return; }
     if (!allowAction("post", 3, 10 * 60 * 1000)) return;
     if (content.title.length < 3 || content.body.length < 10 || reviewCommunityText(`${content.title}\n${content.body}`).length) { setStatus(t.unsafe); return; }
     setBusy(true); setStatus("");
@@ -579,11 +586,15 @@ export function CommunityNetwork({ locale }: { locale: Locale }) {
   }
 
   const interactionCounts = useMemo(() => interactions.reduce<Record<string, number>>((counts, event) => { const target = tagValue(event, "e"); if (target) counts[target] = (counts[target] ?? 0) + 1; return counts; }, {}), [interactions]);
-  const socialPosts = useMemo(() => events.flatMap((event) => { const content = parsePost(event); return content ? [{ event, content }] : []; }).filter(({ event, content }) => !blocked.includes(event.pubkey) && !reported.includes(event.id) && !hasRestrictedNostrTags(event) && (!savedOnly || saved.includes(event.id)) && (!mineOnly || event.pubkey === identity?.pubkey) && (!followingOnly || following.includes(event.pubkey)) && (!groupFilter || content.group === groupFilter) && `${content.title} ${content.body} ${content.group} ${profiles[event.pubkey]?.name ?? ""}`.toLocaleLowerCase(localeTags[locale]).includes(query.trim().toLocaleLowerCase(localeTags[locale]))).sort((a, b) => {
+  const answered = useMemo(() => new Set(interactions
+    .filter(item => item.kind === 1 && clean(item.content, 800).length >= 3 && !reviewCommunityText(item.content).length)
+    .map(item => tagValue(item, "e"))), [interactions]);
+  const socialPosts = useMemo(() => events.flatMap((event) => { const content = parsePost(event); return content ? [{ event, content }] : []; }).filter(({ event, content }) => !blocked.includes(event.pubkey) && !reported.includes(event.id) && !hasRestrictedNostrTags(event) && (!savedOnly || saved.includes(event.id)) && (!mineOnly || event.pubkey === identity?.pubkey) && (!followingOnly || following.includes(event.pubkey)) && (!unanswered || (content.kind === "question" && !answered.has(event.id)))
+    && matchesPost(content, profiles[event.pubkey]?.name ?? "", query, groupFilter, kind)).sort((a, b) => {
     if (!activeSort) return b.event.created_at - a.event.created_at;
     return (interactionCounts[b.event.id] ?? 0) - (interactionCounts[a.event.id] ?? 0) || b.event.created_at - a.event.created_at;
-  }), [activeSort, blocked, events, following, followingOnly, groupFilter, identity?.pubkey, interactionCounts, locale, mineOnly, profiles, query, reported, saved, savedOnly]);
-  const groupCounts = useMemo(() => Object.entries(events.reduce<Record<string, number>>((result, event) => { const group = parsePost(event)?.group; if (group) result[group] = (result[group] ?? 0) + 1; return result; }, {})).sort((a, b) => b[1] - a[1]).slice(0, 8), [events]);
+  }), [activeSort, answered, blocked, events, following, followingOnly, groupFilter, identity?.pubkey, interactionCounts, kind, unanswered, mineOnly, profiles, query, reported, saved, savedOnly]);
+  const groupCounts = useMemo(() => Object.entries(events.reduce<Record<string, number>>((result, event) => { const group = parsePost(event)?.group; if (group) result[group] = (result[group] ?? 0) + 1; return result; }, Object.create(null))).sort((a, b) => b[1] - a[1]).slice(0, 8), [events]);
   const authorCounts = useMemo(() => Object.entries(events.reduce<Record<string, number>>((result, event) => { result[event.pubkey] = (result[event.pubkey] ?? 0) + 1; return result; }, {})).sort((a, b) => b[1] - a[1]).slice(0, 6), [events]);
 
   function setHidden(pubkey: string) { if (!window.confirm(networkText.hideConfirm)) return; const next = [...new Set([...blocked, pubkey])].slice(-100); setBlocked(next); try { localStorage.setItem(blockedKey, JSON.stringify(next)); } catch { /* optional local moderation preference */ } }
@@ -606,12 +617,17 @@ export function CommunityNetwork({ locale }: { locale: Locale }) {
     } catch { setStatus(t.identityError); }
   }
 
-  const filtersActive = Boolean(query || groupFilter || savedOnly || mineOnly || followingOnly);
-  const showingStarterFeed = events.length === 0 && !filtersActive;
-  const visiblePosts = showingStarterFeed ? starters[locale].map((content) => ({ event: { id: content.id, pubkey: "bytequant", created_at: 0, kind: 1, tags: [], content: JSON.stringify(content), sig: "" } as NostrEvent, content })) : socialPosts;
-  const starterGroups = [...new Set(starters[locale].map((item) => item.group).filter(Boolean))].slice(0, 4);
+  const feedback = draftIssue(composer);
+  const l = (tr: string, en: string, de: string, zh: string) => ({ tr, en, de, zh })[locale];
+  const filtersActive = Boolean(query || groupFilter || kind || unanswered || savedOnly || mineOnly || followingOnly);
+  const showingStarterFeed = events.length === 0 && !savedOnly && !mineOnly && !followingOnly && !unanswered;
+  const visiblePosts = showingStarterFeed ? starters[locale].filter(item => matchesPost(item, item.author, query, groupFilter, kind)).map((content) => ({ event: { id: content.id, pubkey: "bytequant", created_at: 0, kind: 1, tags: [], content: JSON.stringify(content), sig: "" } as NostrEvent, content })) : socialPosts;
+  const starterGroups = [...new Set(starters[locale].map((item) => item.group).filter(Boolean))];
+  const topics: [string, number][] = showingStarterFeed
+    ? starterGroups.map(group => [group, starters[locale].filter(item => item.group === group).length])
+    : groupCounts;
   const displayedPosts = visiblePosts.slice(0, feedLimit);
-  const stateLabel = network === "connected" ? t.connected : network === "partial" ? t.partial : network === "connecting" ? t.connecting : network === "error" ? t.error : t.connect;
+  const stateLabel = network === "connected" ? t.connected : network === "partial" ? t.partial : network === "connecting" ? t.connecting : network === "error" ? t.error : ({tr:"Çevrimdışı",en:"Offline",de:"Offline",zh:"离线"})[locale];
   const starterExplanation = network === "connected" || network === "partial" ? networkText.examplesEmpty : networkText.examplesOffline;
   const relaySummary = relays.map((relay) => {
     let name = relay;
@@ -621,6 +637,7 @@ export function CommunityNetwork({ locale }: { locale: Locale }) {
   }).join(" · ");
 
   function clearFeedFilters() {
+    setKind(""); setUnanswered(false); setFeedLimit(12);
     setActiveSort(false); setMineOnly(false); setSavedOnly(false); setFollowingOnly(false); setGroupFilter(""); setQuery("");
   }
 
@@ -630,7 +647,7 @@ export function CommunityNetwork({ locale }: { locale: Locale }) {
       setComposerOpen(true);
       document.getElementById("community-compose")?.scrollIntoView({ block: "start" });
     }} />
-    <header className="community-network-head">
+    <header className="community-network-head" id="feed-connect">
       <div>
         <span className="kicker">{t.eyebrow}</span><h2 id="global-community-title">{frame.feed}</h2>
       </div>
@@ -668,26 +685,54 @@ export function CommunityNetwork({ locale }: { locale: Locale }) {
           </details>
         </section>
         <nav className="community-social-nav" aria-label={t.feed}>
-          <button type="button" aria-pressed={!activeSort && !mineOnly && !savedOnly && !followingOnly && !groupFilter} className={!activeSort && !mineOnly && !savedOnly && !followingOnly && !groupFilter ? "active" : ""} onClick={clearFeedFilters}><span aria-hidden="true">⌂</span><b>{networkText.newest}</b></button>
-          <button type="button" aria-pressed={activeSort && !mineOnly && !savedOnly && !followingOnly} className={activeSort && !mineOnly && !savedOnly && !followingOnly ? "active" : ""} onClick={() => { setActiveSort(true); setMineOnly(false); setFollowingOnly(false); setQuery(""); setGroupFilter(""); setSavedOnly(false); }}><span aria-hidden="true">◉</span><b>{networkText.active}</b></button>
-          <button type="button" aria-pressed={followingOnly} className={followingOnly ? "active" : ""} onClick={() => { setFollowingOnly(true); setActiveSort(false); setMineOnly(false); setSavedOnly(false); setGroupFilter(""); setQuery(""); }}><span aria-hidden="true">＋</span><b>{networkText.following}</b></button>
-          <button type="button" aria-pressed={mineOnly} className={mineOnly ? "active" : ""} disabled={!identity} title={!identity ? networkText.profileFirst : undefined} onClick={() => { setMineOnly(true); setFollowingOnly(false); setSavedOnly(false); setGroupFilter(""); setQuery(""); }}><span aria-hidden="true">◎</span><b>{networkText.myPosts}</b></button>
-          <button type="button" aria-pressed={savedOnly} className={savedOnly ? "active" : ""} onClick={() => { setSavedOnly(true); setFollowingOnly(false); setMineOnly(false); setGroupFilter(""); setQuery(""); }}><span aria-hidden="true">☆</span><b>{networkText.savedLabel}</b></button>
+          <button type="button" aria-pressed={!activeSort && !filtersActive} className={!activeSort && !filtersActive ? "active" : ""} onClick={clearFeedFilters}><span aria-hidden="true">⌂</span><b>{networkText.newest}</b></button>
+          <button type="button" aria-pressed={activeSort && !mineOnly && !savedOnly && !followingOnly} className={activeSort && !mineOnly && !savedOnly && !followingOnly ? "active" : ""} onClick={() => { clearFeedFilters(); setActiveSort(true); }}><span aria-hidden="true">◉</span><b>{networkText.active}</b></button>
+          <button type="button" aria-pressed={followingOnly} className={followingOnly ? "active" : ""} onClick={() => { clearFeedFilters(); setFollowingOnly(true); }}><span aria-hidden="true">＋</span><b>{networkText.following}</b></button>
+          <button type="button" aria-pressed={mineOnly} className={mineOnly ? "active" : ""} disabled={!identity} title={!identity ? networkText.profileFirst : undefined} onClick={() => { clearFeedFilters(); setMineOnly(true); }}><span aria-hidden="true">◎</span><b>{networkText.myPosts}</b></button>
+          <button type="button" aria-pressed={savedOnly} className={savedOnly ? "active" : ""} onClick={() => { clearFeedFilters(); setSavedOnly(true); }}><span aria-hidden="true">☆</span><b>{networkText.savedLabel}</b></button>
         </nav>
       </aside>
 
       <section className="community-social-main" id="community-feed" aria-label={t.feed}>
-        <header className="community-feed-masthead"><div><span className="eyebrow"><i />{frame.publicLabel}</span><h2>{frame.feedTitle}</h2><p>{frame.feedBody}</p></div><span className={`community-feed-state status-${network}`}>{network === "connected" || network === "partial" ? "●" : "○"} {stateLabel}</span></header>
-        <p className="community-feed-hint">{followingOnly ? networkText.localFollow : networkText.feedHint}</p>
+        <header className="community-feed-masthead"><div><h2>{showingStarterFeed ? l("Editörün örnekleri","Editorial examples","Redaktionelle Beispiele","编辑示例") : frame.feedTitle}</h2></div>
+          <span className="community-feed-state" role="status">{visiblePosts.length} {l("gönderi","posts","Beiträge","条帖子")}</span>
+        </header>
+        {followingOnly && <p className="community-feed-hint">{networkText.localFollow}</p>}
         <section className={`community-global-composer${composerOpen ? " open" : ""}`} id="community-compose">
-          <button type="button" className="community-compose-launch" aria-expanded={composerOpen} aria-controls="community-composer-fields" onClick={() => { if (!secret) { const profile = document.querySelector<HTMLDetailsElement>("#community-profile .community-profile-setup"); if (profile) profile.open = true; document.getElementById("community-profile")?.scrollIntoView({ behavior: "smooth", block: "center" }); return; } setComposerOpen((value) => !value); }}><span className="community-avatar">{(identity?.name || "BQ").slice(0, 2).toLocaleUpperCase(localeTags[locale])}</span><span><strong>{editingId ? actions.editing : composerOpen ? t.closeComposer : t.startPost}</strong><small>{secret ? t.composeHint : networkText.profileFirst}</small></span><b aria-hidden="true">{composerOpen ? "×" : "+"}</b></button>
-          {composerOpen && <div className="community-composer-fields" id="community-composer-fields">{quoteSource && <aside className="community-source-quote"><small>{actions.quoted} · {quoteSource.source}</small><strong>{quoteSource.title}</strong><a href={quoteSource.url} target="_blank" rel="nofollow noreferrer noopener">{actions.source} ↗</a></aside>}<input aria-label={t.titleLabel} value={composer.title} maxLength={120} onChange={(event) => setComposer((current) => ({ ...current, title: event.target.value }))} placeholder={t.titleLabel} /><textarea aria-label={t.body} value={composer.body} maxLength={3000} rows={5} onChange={(event) => setComposer((current) => ({ ...current, body: event.target.value }))} placeholder={t.body} /><small className="community-character-count">{composer.title.length}/120 · {composer.body.length}/3000</small><div className="community-composer-meta"><label><span>{t.kind}</span><select value={composer.kind} onChange={(event) => setComposer((current) => ({ ...current, kind: event.target.value as SocialKind }))}>{(Object.keys(t.kinds) as SocialKind[]).map((kind) => <option key={kind} value={kind}>{t.kinds[kind]}</option>)}</select></label><label><span>{t.group}</span><input value={composer.group} maxLength={40} onChange={(event) => setComposer((current) => ({ ...current, group: event.target.value }))} /></label>{editingId && <button type="button" onClick={() => { setEditingId(""); setQuoteSource(undefined); setComposer({ title: "", body: "", kind: "workflow", group: "ByteQuant" }); }}>{actions.cancel}</button>}<button type="button" className="primary-button" disabled={!secret || busy || !(network === "connected" || network === "partial") || composer.title.trim().length < 3 || composer.body.trim().length < 10} onClick={() => void publishPost()}>{busy ? t.publishing : editingId ? actions.update : t.publish} ↑</button></div></div>}
+          <button type="button" className="community-compose-launch" aria-expanded={composerOpen} aria-controls="community-composer-fields" onClick={() => { setComposerOpen((value) => !value); }}><span className="community-avatar">{(identity?.name || "BQ").slice(0, 2).toLocaleUpperCase(localeTags[locale])}</span><span><strong>{editingId ? actions.editing : composerOpen ? t.closeComposer : t.startPost}</strong><small>{secret ? t.composeHint : l("Önce taslak hazırla", "Draft first", "Entwurf beginnen", "先写草稿")}</small></span><b aria-hidden="true">{composerOpen ? "×" : "+"}</b></button>
+          {composerOpen && <div className="community-composer-fields" id="community-composer-fields">{quoteSource && <aside className="community-source-quote"><small>{actions.quoted} · {quoteSource.source}</small><strong>{quoteSource.title}</strong><a href={quoteSource.url} target="_blank" rel="nofollow noreferrer noopener">{actions.source} ↗</a></aside>}<input aria-label={t.titleLabel} value={composer.title} maxLength={120} onChange={(event) => setComposer((current) => ({ ...current, title: event.target.value }))} placeholder={t.titleLabel} /><textarea aria-label={t.body} value={composer.body} maxLength={3000} rows={5} onChange={(event) => setComposer((current) => ({ ...current, body: event.target.value }))} placeholder={t.body} /><small className="community-character-count">{composer.title.length}/120 · {composer.body.length}/3000</small><div className="post-check" role="status">
+            {feedback && <p>{draftFeedback[feedback][locale]}</p>}
+            {!secret && <a href="#community-profile" onClick={() => {
+              const panel = document.querySelector<HTMLDetailsElement>("#community-profile .community-profile-setup");
+              if (panel) panel.open = true;
+            }}>{networkText.profileFirst} →</a>}
+            {network !== "connected" && network !== "partial" && <a href="#feed-connect">{t.connect} ↑</a>}
+          </div><div className="community-composer-meta"><label><span>{t.kind}</span><select value={composer.kind} onChange={(event) => setComposer((current) => ({ ...current, kind: event.target.value as SocialKind }))}>{(Object.keys(t.kinds) as SocialKind[]).map((kind) => <option key={kind} value={kind}>{t.kinds[kind]}</option>)}</select></label><label><span>{t.group}</span><input value={composer.group} maxLength={40} onChange={(event) => setComposer((current) => ({ ...current, group: event.target.value }))} /></label>{editingId && <button type="button" onClick={() => { setEditingId(""); setQuoteSource(undefined); setComposer({ title: "", body: "", kind: "workflow", group: "ByteQuant" }); }}>{actions.cancel}</button>}<button type="button" className="primary-button" disabled={!!feedback || !secret || busy || !(network === "connected" || network === "partial") || composer.title.trim().length < 3 || composer.body.trim().length < 10} onClick={() => void publishPost()}>{busy ? t.publishing : editingId ? actions.update : t.publish} ↑</button></div></div>}
         </section>
-        <div className="community-feed-toolbar"><label><span aria-hidden="true">⌕</span><input type="search" aria-label={t.search} value={query} onChange={(event) => { setQuery(event.target.value); setSavedOnly(false); setMineOnly(false); }} placeholder={t.search} /></label><div role="group" aria-label={networkText.topicsLabel}><button type="button" aria-pressed={!groupFilter} className={!groupFilter ? "active" : ""} onClick={() => { setGroupFilter(""); setSavedOnly(false); setMineOnly(false); }}>{t.all}</button>{groupCounts.slice(0, 4).map(([group, count]) => <button type="button" aria-pressed={groupFilter === group} className={groupFilter === group ? "active" : ""} onClick={() => { setGroupFilter(group); setSavedOnly(false); setMineOnly(false); }} key={group}>#{group} · {count}</button>)}</div></div>
+        <div className="community-feed-toolbar">
+          <label><span aria-hidden="true">⌕</span><input type="search" aria-label={t.search} maxLength={160} value={query} onChange={e => { setQuery(e.target.value); setFeedLimit(12); }} placeholder={t.search} /></label>
+          <div className="feed-selectors">
+            <select aria-label={t.kind} value={kind} onChange={e => { setKind(e.target.value); setUnanswered(false); setFeedLimit(12); }}>
+              <option value="">{l("Tüm türler","All types","Alle Arten","所有类型")}</option>
+              {Object.entries(t.kinds).map(([value,label]) => <option key={value} value={value}>{label}</option>)}
+            </select>
+            <select aria-label={networkText.topicsLabel} value={groupFilter} onChange={e => { setGroupFilter(e.target.value); setFeedLimit(12); }}>
+              <option value="">{l("Tüm konular","All topics","Alle Themen","全部主题")}</option>
+              {groupFilter && !topics.some(([name]) => name === groupFilter) && <option value={groupFilter}>{groupFilter}</option>}
+              {topics.map(([group,count]) => <option key={group} value={group}>{group} · {count}</option>)}
+            </select>
+            {!!events.length && <button type="button" aria-pressed={unanswered} onClick={() => { setKind(""); setUnanswered(!unanswered); setFeedLimit(12); }}>{l("Yanıt bekleyenler","Unanswered","Unbeantwortet","待回复")}</button>}
+            {filtersActive && <button type="button" onClick={clearFeedFilters}>{networkText.clearFilters}</button>}
+          </div>
+        </div>
         {status && <p className="community-network-message" role="status" aria-live="polite">{status}</p>}
         {showingStarterFeed && <div className="community-starter-label" role="note"><strong>{t.localStarter}</strong><span>{starterExplanation}</span></div>}
         <div className="community-global-feed" aria-busy={network === "connecting"}>{displayedPosts.map(({ event, content }) => {
           const isExample = event.pubkey === "bytequant";
+          const resource = isExample ? ({
+            "starter-1": "kvkk-veri-maskeleyici", "starter-2": "json-bicimlendirici",
+            "starter-3": "prompt-kalite-denetimi", "starter-4": "curl-kod-donusturucu",
+          } as Record<string,string>)[event.id] : null;
           const profile = profiles[event.pubkey] ?? { name: isExample ? "ByteQuant" : `${event.pubkey.slice(0, 8)}…`, about: "" };
           const postInteractions = interactions.filter((item) => tagValue(item, "e") === event.id);
           const comments = postInteractions.filter((item) => item.kind === 1 && clean(item.content, 800).length >= 3 && reviewCommunityText(item.content).length === 0);
@@ -699,24 +744,30 @@ export function CommunityNetwork({ locale }: { locale: Locale }) {
           const repliesId = `community-replies-${event.id}`;
           const interactionTitle = isExample ? networkText.exampleNoActions : !secret ? networkText.profileFirst : undefined;
           return <article className={`community-global-post${owned ? " owned" : ""}`} data-origin={isExample ? "editorial-example" : "nostr-relay"} key={event.id}>
-            <header><span className="community-avatar">{profile.name.slice(0, 2).toLocaleUpperCase(localeTags[locale])}</span><div><strong>{profile.name}</strong><small>{event.created_at ? new Date(event.created_at * 1000).toLocaleString(localeTags[locale], { dateStyle: "medium", timeStyle: "short" }) : t.editorial}</small></div>{owned ? <div className="community-owner-actions" role="group" aria-label={networkText.ownerActions}><button type="button" onClick={() => editPost(event, content)}>{actions.edit}</button><button type="button" disabled={busy} onClick={() => void deletePost(event)}>{actions.remove}</button></div> : <div className="community-post-author-actions">{!isExample && <button type="button" className="community-follow-button" aria-pressed={following.includes(event.pubkey)} onClick={() => toggleFollowing(event.pubkey)}>{following.includes(event.pubkey) ? networkText.unfollow : networkText.follow}</button>}{!isExample && <button type="button" className="community-report-button" onClick={() => reportPost(event)} aria-label={reporting.report} title={reporting.report}>!</button>}<button type="button" disabled={isExample} onClick={() => setHidden(event.pubkey)} aria-label={t.block} title={isExample ? networkText.exampleNoActions : t.block}>×</button></div>}</header>
+            <header><span className="community-avatar">{profile.name.slice(0, 2).toLocaleUpperCase(localeTags[locale])}</span><div><strong>{profile.name}</strong><small>{event.created_at ? new Date(event.created_at * 1000).toLocaleString(localeTags[locale], { dateStyle: "medium", timeStyle: "short" }) : t.editorial}</small></div>{!isExample && (owned ? <div className="community-owner-actions" role="group" aria-label={networkText.ownerActions}><button type="button" onClick={() => editPost(event, content)}>{actions.edit}</button><button type="button" disabled={busy} onClick={() => void deletePost(event)}>{actions.remove}</button></div> : <div className="community-post-author-actions">{!isExample && <button type="button" className="community-follow-button" aria-pressed={following.includes(event.pubkey)} onClick={() => toggleFollowing(event.pubkey)}>{following.includes(event.pubkey) ? networkText.unfollow : networkText.follow}</button>}{!isExample && <button type="button" className="community-report-button" onClick={() => reportPost(event)} aria-label={reporting.report} title={reporting.report}>!</button>}<button type="button" disabled={isExample} onClick={() => setHidden(event.pubkey)} aria-label={t.block} title={isExample ? networkText.exampleNoActions : t.block}>×</button></div>)}</header>
             <div className="community-post-meta">{isExample && <span>{networkText.exampleBadge}</span>}<span>{t.kinds[content.kind]}</span>{content.group && <button type="button" onClick={() => { setGroupFilter(content.group); setMineOnly(false); setSavedOnly(false); }}>#{content.group}</button>}</div>
             <h3>{content.title}</h3><p>{content.body}</p>
             {content.source && <aside className="community-source-quote"><small>{actions.quoted} · {content.source.source}</small><strong>{content.source.title}</strong><a href={content.source.url} target="_blank" rel="nofollow noreferrer noopener">{actions.source} ↗</a></aside>}
-            <footer aria-label={networkText.postActions}>
+            {isExample ? <div className="desk-links example-next">
+              <Link href={resource ? toolPath(locale, resource) : pathFor(locale, "workstation")}>{resource ? l("Aracı dene","Try tool","Werkzeug testen","试用工具") : l("Akışları keşfet","Browse flows","Abläufe ansehen","查看工作流")} →</Link>
+              <a href="#question-draft" onClick={() => {
+                const panel = document.getElementById("question-draft");
+                if (panel instanceof HTMLDetailsElement) panel.open = true;
+              }}>{l("Soru hazırla","Draft question","Frage vorbereiten","起草问题")}</a>
+            </div> : <footer aria-label={networkText.postActions}>
               <button type="button" aria-label={`${t.like}: ${likes}`} aria-pressed={likedByMe} className={likedByMe ? "active" : ""} disabled={!secret || likedByMe || isExample} title={interactionTitle} onClick={() => void react(event, 7)}><span aria-hidden="true">♡</span><span>{t.like}</span>{likes ? <b>{likes}</b> : null}</button>
               <button type="button" aria-label={`${t.comment}: ${comments.length}`} aria-controls={repliesId} aria-expanded={reply[event.id] !== undefined} disabled={isExample} title={isExample ? networkText.exampleNoActions : undefined} onClick={() => setReply((current) => { const next = { ...current }; if (Object.hasOwn(next, event.id)) delete next[event.id]; else next[event.id] = ""; return next; })}><span aria-hidden="true">◌</span><span>{t.comment}</span>{comments.length ? <b>{comments.length}</b> : null}</button>
               <button type="button" aria-label={`${t.repost}: ${reposts}`} disabled={!secret || isExample} title={interactionTitle} onClick={() => void react(event, 6)}><span aria-hidden="true">↻</span><span>{t.repost}</span>{reposts ? <b>{reposts}</b> : null}</button>
               {!isExample && <button type="button" aria-label={networkText.savedLabel} aria-pressed={saved.includes(event.id)} className={saved.includes(event.id) ? "active" : ""} onClick={() => toggleSaved(event.id)}><span aria-hidden="true">☆</span></button>}
               <button type="button" aria-label={t.share} disabled={isExample} title={isExample ? networkText.exampleNoActions : undefined} onClick={() => void share(event)}><span aria-hidden="true">↗</span><span>{t.share}</span></button>
-            </footer>
+            </footer>}
             {reply[event.id] !== undefined && <section className="community-global-comments" id={repliesId} aria-label={t.comments}>{comments.map((comment) => <p key={comment.id}><strong>{profiles[comment.pubkey]?.name ?? `${comment.pubkey.slice(0, 8)}…`}</strong>{clean(comment.content, 800)}</p>)}<div><textarea aria-label={t.commentPlaceholder} value={reply[event.id]} rows={2} maxLength={800} placeholder={t.commentPlaceholder} onChange={(change) => setReply((current) => ({ ...current, [event.id]: change.target.value }))} /><button type="button" disabled={!secret || !(reply[event.id] ?? "").trim()} title={!secret ? networkText.profileFirst : undefined} onClick={() => void react(event, 1)}>{t.sendComment}</button></div></section>}
           </article>;
         })}{!visiblePosts.length && <div className="community-network-empty"><span aria-hidden="true">◎</span><p>{followingOnly ? networkText.emptyFollowing : mineOnly ? networkText.noOwnPosts : filtersActive ? networkText.emptyFiltered : t.empty}</p>{filtersActive && <button type="button" className="secondary-button" onClick={clearFeedFilters}>{networkText.clearFilters}</button>}</div>}{visiblePosts.length > displayedPosts.length && <button type="button" className="community-load-more" onClick={() => setFeedLimit((current) => current + 12)}>{networkText.loadMore}<small>{visiblePosts.length - displayedPosts.length} {networkText.remaining}</small></button>}</div>
       </section>
 
       <aside className="community-social-right">
-        <section id="community-topics"><header><span>#</span><strong>{t.activeGroups}</strong></header>{groupCounts.length ? groupCounts.map(([group, count]) => <button type="button" onClick={() => { setGroupFilter(group); setMineOnly(false); setSavedOnly(false); }} key={group}><span>#{group}</span><small>{count}</small></button>) : <div className="community-side-preview"><small>{offlinePreview.topics}</small>{starterGroups.map((group) => <span key={group}>#{group}</span>)}</div>}</section>
+        <section id="community-topics"><header><span>#</span><strong>{t.activeGroups}</strong></header>{groupCounts.length ? groupCounts.map(([group, count]) => <button type="button" onClick={() => { setGroupFilter(group); setMineOnly(false); setSavedOnly(false); }} key={group}><span>#{group}</span><small>{count}</small></button>) : <div className="community-side-preview"><small>{offlinePreview.topics}</small>{starterGroups.map((group) => <button type="button" key={group} onClick={() => { clearFeedFilters(); setGroupFilter(group); document.getElementById("community-feed")?.scrollIntoView(); }}>#{group}</button>)}</div>}</section>
         <section id="community-people"><header><span>◎</span><strong>{t.liveProfiles}</strong></header>{authorCounts.length ? authorCounts.map(([pubkey, count]) => <button type="button" onClick={() => { setQuery(profiles[pubkey]?.name ?? pubkey.slice(0, 8)); setMineOnly(false); setSavedOnly(false); }} key={pubkey}><span className="community-avatar">{(profiles[pubkey]?.name ?? pubkey).slice(0, 2).toLocaleUpperCase(localeTags[locale])}</span><span>{profiles[pubkey]?.name ?? `${pubkey.slice(0, 8)}…`}<small>{count}</small></span></button>) : <div className="community-side-author"><span className="community-avatar">BQ</span><div><strong>{offlinePreview.author}</strong><small>{offlinePreview.authorNote}</small></div><b>{offlinePreview.badge}</b><p>{offlinePreview.body}</p></div>}</section>
         <section className="community-moderation-card"><header><span>◉</span><strong>{t.moderation}</strong></header><p>{t.moderationBody}</p><div className="community-moderation-counts"><small>{blocked.length} · {t.blocked}</small><small>{reported.length} · {reporting.reported}</small></div>{blocked.length > 0 && <button type="button" onClick={() => { setBlocked([]); try { localStorage.removeItem(blockedKey); } catch { /* the in-memory list is still cleared */ } }}>{t.clearBlocked}</button>}{reported.length > 0 && <button type="button" onClick={() => { setReported([]); try { localStorage.removeItem(reportedKey); } catch { /* the in-memory list is still cleared */ } }}>{reporting.clear}</button>}</section>
         <details className="community-relay-settings"><summary>{t.relaySettings}<span aria-hidden="true">+</span></summary><p>{t.relayHelp}</p><textarea aria-label={t.relaySettings} value={relayDraft} rows={4} maxLength={2_500} onChange={(event) => setRelayDraft(event.target.value)} /><button type="button" onClick={() => { const next = validRelays(relayDraft); if (!next.length) { setStatus(t.error); return; } disconnect(); setRelays(next); setRelayDraft(next.join("\n")); try { localStorage.setItem(relayKey, JSON.stringify(next)); } catch { /* current-session relay choice still works */ } }}>{t.saveRelays}</button></details>
