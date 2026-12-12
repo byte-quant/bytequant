@@ -85,7 +85,10 @@ for (const standardsPath of standardsPaths) {
 }
 assert.ok(!sitemapUrls.some((url) => new URL(url).pathname === "/workspace/"), "Private recipe importer must remain outside the sitemap.");
 assert.match(llms, /(?:does not|neither[^.]+) guarantee(?:s)? indexing, citation, ranking, AdSense approval/i);
-assert.match(llms, /Agent 5\.1/);
+const version = readSource("app/lib/agent-session.ts").match(/export const AGENT_VERSION = "([^"]+)"/)?.[1];
+assert.ok(version && home.includes(version), "The exported homepage must identify the current agent.");
+assert.ok(llms === readSource("public/llms.txt"), "Rebuild the static export after editing llms.txt.");
+assert.ok(llms.includes(version), "llms.txt must identify the current agent.");
 
 for (const source of [headers, worker]) {
   assert.match(source, /Content-Security-Policy/i);
