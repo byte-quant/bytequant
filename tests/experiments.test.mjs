@@ -1,3 +1,5 @@
+import { AGENT_VERSION } from "../app/lib/agent-session.ts";
+import { publicTools } from "../app/lib/tools.ts";
 import { guideTopics } from "../app/lib/guide-topics.ts";
 import { posts } from "../app/lib/posts.ts";
 import { percentageReport, readAmounts } from "../app/lib/percentage.ts";
@@ -65,5 +67,14 @@ test("every guide is discoverable under a short list of subject filters", () => 
     const topics = posts.map(post => guideTopics(post, locale));
     assert.ok(topics.every(group => group.length > 0));
     assert.ok(new Set(topics.flat()).size <= 10);
+  }
+});
+
+test("discovery documents identify the shipped agent and tool collection", async () => {
+  for (const file of ["README.md", "public/llms.txt"]) {
+    const text = await readFile(file, "utf8");
+    assert.ok(text.includes(AGENT_VERSION));
+    assert.ok(text.includes(publicTools.length + " distinct"));
+    assert.ok(text.includes(experiments.rate.guide));
   }
 });

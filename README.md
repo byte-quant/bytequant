@@ -6,21 +6,25 @@
 [![Build and deploy](https://github.com/byte-quant/bytequant/actions/workflows/deploy.yml/badge.svg?branch=main)](https://github.com/byte-quant/bytequant/actions/workflows/deploy.yml)
 [![License](https://img.shields.io/badge/license-MIT-3657ff)](LICENSE)
 
-ByteQuant is a privacy-first, installable web application containing 317 distinct browser-native tools plus backward-compatible canonical aliases. It supports Turkish, English, German, and Simplified Chinese, produces a fully static Next.js export, and is designed for GitHub Pages.
+ByteQuant is an interactive data and technology lab in Turkish, English, German and Simplified Chinese. Change a timing, a completion rate or a slow response to see how the conclusion changes. The worked guides explain the calculation and its limits. The supporting tools run in the browser.
+
+[Try the experiments](https://bytequant.org/en/) · [Compare rates and counts](https://bytequant.org/en/blog/yuzde-puan-ve-tamamlanma-orani/) · [Explore the guides](https://bytequant.org/en/blog/)
+
+The Next.js application exports static pages for GitHub Pages. The experiment link encodes only the experiment name and two bounded numbers in the URL fragment.
 
 **Live site:** [bytequant.org](https://bytequant.org)
 
 ## Product at a glance
 
-- 317 distinct working tools across ten typed categories, with established duplicate URLs preserved as `noindex, follow` canonical aliases so bookmarks and inbound links keep working
+- 342 distinct working tools across ten typed categories, with established duplicate URLs preserved as `noindex, follow` canonical aliases so bookmarks and inbound links keep working
 - Four localized home pages, tool catalogues, tool pages, legal/trust pages, FAQs, publishing standards, metadata, hreflang declarations, and JSON-LD
-- 96 long-form editorial guides in Turkish and English, including 68 editorially localized German and Simplified Chinese workflow editions
+- 119 guides each in Turkish and English, with 91 guides each in German and Simplified Chinese. The two latter indexes also link to the remaining 28 English originals with language labels.
 - Installable Progressive Web App with same-origin application-shell caching and an explicit no-input-caching boundary
-- ByteQuant AI 6.0 combines instant, explainable tool planning with explicit opt-in Qwen3 0.6B, 1.7B, and 4B profiles running through WebGPU in a Web Worker. It includes bounded multilingual conversation memory, untrusted-attachment isolation, spoken responses, response-quality repair, user-approved local execution, visual flow handoff, and device-aware model guidance. WebLLM is pinned to the last verified stable runtime and every reviewed model and WebAssembly endpoint is fail-closed and immutable.
-- Lazy-loaded visual Workstation across all 317 distinct tools, with nineteen starter flows, a guided next-step view, complex-flow navigator and health cues, prepared Agent input, 40-step undo/redo, zoom/pan/minimap navigation, explicit tool handoff, encrypted IndexedDB projects, localized compressed recipe URLs, and manual WebRTC DataChannel rooms
+- ByteQuant AI 7.7 combines instant, explainable tool planning with explicit opt-in Qwen3 0.6B, 1.7B, and 4B profiles running through WebGPU in a Web Worker. It includes bounded multilingual conversation memory, untrusted-attachment isolation, spoken responses, response-quality repair, user-approved local execution, visual flow handoff, and device-aware model guidance. The app restricts model and WebAssembly downloads to a reviewed list of endpoints.
+- Lazy-loaded visual Workstation across all 342 distinct tools, with nineteen starter flows, a guided next-step view, complex-flow navigator and health cues, prepared Agent input, 40-step undo/redo, zoom/pan/minimap navigation, explicit tool handoff, encrypted IndexedDB projects, localized compressed recipe URLs, and manual WebRTC DataChannel rooms
 - On-device PDF/image operations, Web Crypto utilities, bounded Worker-based scans, and no remote inference or malware-scanning API; optional model assets are downloaded only after informed opt-in
 
-The optional model is distributed from disclosed Hugging Face and MLC endpoints over HTTPS. ByteQuant narrows WebLLM to one reviewed model record, but does not claim cryptographic SRI coverage for every mutable upstream weight on first download; Fast Agent remains the no-download path.
+Optional model files come from disclosed Hugging Face and MLC endpoints over HTTPS. The first download depends on these upstream hosts. Fast Agent runs without downloading a model.
 - Related tools, smart next-tool handoff, before/after review, batch mode for common text/data tasks, consent-gated favorites and usage shortcuts, command palette, responsive layouts, and accessible operation-state UI
 - Account-free Nostr community with device-encrypted identity, configurable public relays, global posts, replies, reactions, reposts, saves, profiles, source quotes, author-controlled edit/delete requests, local moderation controls, and a separate manually verified session-only P2P chat
 - A finite updates feed generated at build time from allowlisted official NASA, NIST, CISA, GOV.UK, NSF, NIH, ESA, NCSC, and NOAA feeds; short attributed feed descriptions are shown with source links, reading state, and a one-click Community quote flow
@@ -63,7 +67,7 @@ Next.js App Router (static export)
 ├─ Local Agent orchestration
 │  ├─ multilingual semantic scorer + versioned plan recipes
 │  ├─ optional Apache-2.0 Qwen3 WebGPU inference in a lazy Web Worker
-│  ├─ bounded context compression + tab-scoped bridge across all 317 tools
+│  ├─ bounded context compression + tab-scoped bridge across all 342 tools
 │  └─ no remote inference API, remote speech fallback, or exposed hidden chain-of-thought
 ├─ Visual Workstation (route-level lazy bundle)
 │  ├─ native HTML/SVG nodes + explicit tool bridge
@@ -85,9 +89,9 @@ No secret belongs in the client bundle. Source code is intentionally maintainabl
 
 ## Repository identity
 
-ByteQuant is an open-source, privacy-first browser workbench: 317 distinct local tools, a hybrid explainable/generative on-device Agent, an encrypted visual Workstation, four-language guides, and a source-transparent updates desk. The repository intentionally avoids remote inference APIs, hidden telemetry, fake community metrics, and server-side processing of tool input.
+ByteQuant connects data experiments to worked guides, source-linked updates and community discussion. Its 342 supporting tools, on-device AI and visual Workstation let readers test examples locally.
 
-Recommended GitHub About description: `Privacy-first browser workbench with 317 local tools, opt-in on-device AI, encrypted visual workflows, and four-language guides.`
+Short description — Interactive data experiments, four-language technology guides and 342 browser tools with optional on-device AI.
 
 Recommended topics: `privacy-tools`, `browser-tools`, `nextjs`, `typescript`, `pwa`, `local-first`, `web-crypto`, `developer-tools`, `workflow-automation`, `i18n`, `static-site`, `open-source`.
 
