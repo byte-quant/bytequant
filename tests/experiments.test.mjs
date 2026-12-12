@@ -78,3 +78,15 @@ test("discovery documents identify the shipped agent and tool collection", async
     assert.ok(text.includes(experiments.rate.guide));
   }
 });
+
+test("main pushes and daily updates share one checked deployment pipeline", async () => {
+  const push = await readFile(".github/workflows/publish.yml", "utf8");
+  const deploy = await readFile(".github/workflows/deploy.yml", "utf8");
+  assert.match(push, /push:\s+branches: \[main\]/);
+  assert.match(push, /uses: \.\/\.github\/workflows\/deploy\.yml/);
+  assert.doesNotMatch(push, /schedule:|secrets:|pull_request/);
+  assert.match(deploy, /workflow_call:/);
+  assert.match(deploy, /schedule:/);
+  assert.doesNotMatch(deploy, /^  push:/m);
+  assert.match(deploy, /needs: build/);
+});

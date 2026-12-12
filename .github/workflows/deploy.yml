@@ -1,8 +1,7 @@
 name: Deploy ByteQuant to GitHub Pages
 
 on:
-  push:
-    branches: [main]
+  workflow_call:
   schedule:
     - cron: "18 4 * * *"
   workflow_dispatch:

@@ -3,7 +3,7 @@
 [![Website](https://img.shields.io/badge/website-bytequant.org-08747c)](https://bytequant.org)
 [![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=next.js)](https://nextjs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript)](https://www.typescriptlang.org/)
-[![Build and deploy](https://github.com/byte-quant/bytequant/actions/workflows/deploy.yml/badge.svg?branch=main)](https://github.com/byte-quant/bytequant/actions/workflows/deploy.yml)
+[![Build and deploy](https://github.com/byte-quant/bytequant/actions/workflows/publish.yml/badge.svg?branch=main)](https://github.com/byte-quant/bytequant/actions/workflows/publish.yml)
 [![License](https://img.shields.io/badge/license-MIT-3657ff)](LICENSE)
 
 ByteQuant is an interactive data and technology lab in Turkish, English, German and Simplified Chinese. Change a timing, a completion rate or a slow response to see how the conclusion changes. The worked guides explain the calculation and its limits. The supporting tools run in the browser.
@@ -95,7 +95,7 @@ Short description — Interactive data experiments, four-language technology gui
 
 Recommended topics: `privacy-tools`, `browser-tools`, `nextjs`, `typescript`, `pwa`, `local-first`, `web-crypto`, `developer-tools`, `workflow-automation`, `i18n`, `static-site`, `open-source`.
 
-The build badge above maps directly to the pinned, least-privilege Pages workflow in `.github/workflows/deploy.yml`. A passing badge means lint, license audit, production build, application tests, static-output, AdSense, canonical-content, editorial-depth, publisher-trust, tool-inventory, and final release-readiness audits all completed before deployment.
+The badge tracks pushes to main through `.github/workflows/publish.yml`. Pushes, daily refreshes and manual runs use the same build and deployment jobs in `.github/workflows/deploy.yml`. A passing badge means lint, license audit, production build, application tests, static-output, AdSense, canonical-content, editorial-depth, publisher-trust, tool-inventory, and final release-readiness audits all completed before deployment.
 
 ## Local development
 
