@@ -1,6 +1,6 @@
 "use client";
 
-import { sanitizeVisualSettings, VISUAL_MAX_FILE_BYTES, VISUAL_MAX_PIXELS, type VisualOutputMime, type VisualSettings } from "./visual-studio";
+import { visualFrame, sanitizeVisualSettings, VISUAL_MAX_FILE_BYTES, VISUAL_MAX_PIXELS, type VisualOutputMime, type VisualSettings } from "./visual-studio";
 
 export type VisualProcessResult = { blob: Blob; width: number; height: number };
 const supportedTypes = new Set(["image/png", "image/jpeg", "image/webp"]);
@@ -14,10 +14,10 @@ function validateFile(file: File) {
 async function processOnMainThread(file: File, settings: VisualSettings, outputMime: VisualOutputMime, quality: number): Promise<VisualProcessResult> {
   const bitmap = await createImageBitmap(file);
   if (bitmap.width * bitmap.height > VISUAL_MAX_PIXELS) { bitmap.close(); throw new Error("image-pixel-limit"); }
-  const ratio = bitmap.width / bitmap.height;
-  const width = settings.width ?? (settings.height ? Math.round(settings.height * ratio) : bitmap.width);
-  const height = settings.height ?? (settings.width ? Math.round(settings.width / ratio) : bitmap.height);
-  const swap = settings.rotation === 90 || settings.rotation === 270;
+  const {width,height,swap} = (() => {
+    try { return visualFrame(bitmap,settings); }
+    catch (error) { bitmap.close(); throw error; }
+  })();
   const canvas = document.createElement("canvas"); canvas.width = swap ? height : width; canvas.height = swap ? width : height;
   const context = canvas.getContext("2d", { alpha: outputMime !== "image/jpeg" });
   if (!context) { bitmap.close(); throw new Error("canvas-unavailable"); }

@@ -67,7 +67,26 @@ export function directAnswer(input: string, locale: Locale, previous?: Prior): A
   const separator = text.search(/[:：\n]/u);
   const head = fold(separator < 0 ? text : text.slice(0,separator)).trim();
   if (head.length > 180 || /(?:yapma\b|istemiyorum|silme\b|kaldirma\b|don't|do not|nicht\b|不要)/u.test(head)) return;
-  if (separator < 0) {
+  if (separator < 0 && !/ve sonra|ardindan|then|danach|然后/u.test(head)) {
+    const packs = [...head.matchAll(/(\d+(?:[.,]\d+)?)\s*(kg|gram|gr|g|ml|litre|liter|l|公斤|克|毫升|升)\s*(?:icin|for|fur|=|→|\/|,)?\s*(\d+(?:[.,]\d+)?)\s*(tl|₺|eur|€|usd|\$|元)/gu)];
+    if (packs.length===2 && /ucuz|avantaj|uygun|hesapli|cheaper|better deal|gunstig|billig|便宜|划算/u.test(head)) {
+      const clarify = {tool:"birim-fiyat-karsilastirici",answer:l("Her paket için miktarı ve fiyatı aynı para birimiyle yazın. Örnek: 750 g 60 TL mi, 1 kg 85 TL mi daha ucuz?", "Use the same currency for both prices. Which is cheaper, 750 g 6 EUR or 1 kg 8.50 EUR?", "Beide Preise in derselben Währung angeben. Was ist günstiger, 750 g 6 EUR oder 1 kg 8,50 EUR?", "请使用同一货币。例如，750克6元和1公斤8.50元哪个更划算？")};
+      const prices = packs.map(([,amount,unit,price,money])=>{
+        const base = /^(ml|litre|liter|l|毫升|升)$/.test(unit) ? "L" : "kg";
+        const size = Number(amount.replace(",",".")) / (/^(gram|gr|g|ml|克|毫升)$/.test(unit)?1000:1);
+        const value = Number(price.replace(",","."));
+        return {base, size, value, cost:value/size, currency:({tl:"₺",eur:"€",usd:"$"} as Record<string,string>)[money]??money};
+      });
+      const [a,b]=prices;
+      if (a.base!==b.base || a.currency!==b.currency || prices.some(x=>x.size<=0 || !Number.isFinite(x.cost)) ||
+          head.match(values)?.length!==4 || /[-−%]|[.,]\d{3}\b|kupon|indirim|discount|rabatt|折扣/u.test(head)) return clarify;
+      const f=new Intl.NumberFormat(locale,{maximumFractionDigits:6});
+      const same=f.format(a.cost)===f.format(b.cost);
+      const conclusion=same ? l("Birim fiyatlar gösterilen hassasiyette eşit.","Same unit price at this precision.","Gleicher Preis bei dieser Genauigkeit.","按显示精度计算单价相同。")
+        : a.cost<b.cost ? l("İlk paket daha ucuz.","The first pack costs less per unit.","Die erste Packung ist pro Einheit günstiger.","第一包单价更低。")
+        : l("İkinci paket daha ucuz.","The second pack costs less per unit.","Die zweite Packung ist pro Einheit günstiger.","第二包单价更低。");
+      return { tool:clarify.tool, answer:[conclusion,...prices.map(p=>f.format(p.value)+" ÷ "+f.format(p.size)+" = "+f.format(p.cost)+" "+p.currency+"/"+p.base)].join("\n") };
+    }
     const price = priceCalculation(head,locale,fold(prior));
     if (price) return price;
   }
@@ -103,6 +122,11 @@ export function directAnswer(input: string, locale: Locale, previous?: Prior): A
     }
   }
   if (separator >= 0) return;
+  if (/pdf/u.test(head) && /foto|jpg|jpeg|png|gorsel|resim|image|photo|bild|图片|照片/u.test(head) && !/ayir|split|bolme|compress|sikistir|拆分/u.test(head)) {
+    if (/pdf.{0,10}(?:jpg|jpeg|png|foto|resim|image|bild|图片)/u.test(head)) return {answer:l("PDF sayfalarını resme çevirmek mi, fotoğraflardan tek PDF yapmak mı istiyorsunuz?", "Do you want pictures from a PDF or one PDF from pictures?", "Bilder aus einem PDF oder ein PDF aus Bildern?", "需要将 PDF 转成图片，还是把图片合成 PDF？")};
+    if (/(?:foto|jpg|jpeg|png|gorsel|resim|image|photo|bild|图片|照片).*pdf/u.test(head))
+      return {tool:"gorselden-pdf",answer:l("Fotoğrafları sayfa sırasıyla ekleyin. Özellikle yatay çekilen sayfaları kontrol edin. PDF’yi açıp küçük yazıları yakınlaştırın ve son sayfayı sayın.","Add photos in page order. Check landscape images. Reopen the PDF, zoom in on small print and verify the page count.","Fotos in Seitenfolge hinzufügen. Querformat prüfen. Im fertigen PDF Kleingedrucktes vergrößern und Seiten zählen.","按页序添加照片，检查横版图片。重新打开 PDF，放大小字并核对页数。")};
+  }
   if (/^(?:bu )?(?:pdf|pdfi|pdf'i|pdf'yi|pdf dosyasi)(?: duzelt|i duzelt| yap| hazirla)?[?!. ]*$/u.test(head))
     return { answer:l("PDF ile hangi işlemi yapalım? “PDF birleştir” veya “PDF böl” yazabilirsiniz.", "Which PDF action? Try “merge PDFs” or “split PDF”.", "Was soll mit der PDF passieren? „PDF verbinden“ oder „PDF teilen“ eingeben.", "要对 PDF 做什么？请输入“合并 PDF”或“拆分 PDF”。") };
   if (/pdf/u.test(head) && /sayfa ayir|pdf.*(?:bol\b|ayir|parcala)|split|trennen|teilen|拆分/u.test(head) && !/birlestir|merge|verbinden|合并/u.test(head))

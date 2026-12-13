@@ -1,8 +1,8 @@
+import { toolName } from "./guide-tool-links";
 import type { Locale } from "./site";
 import { dataCleaningExample } from "./data-cleaning-example";
 import type { ArticleSection, Post } from "./posts";
 import type { LocalizedGuide } from "./localized-guides";
-import { getTool } from "./tools";
 
 type L = Record<Locale, string>;
 type Guide = { slug: string; relatedTools: string[]; title: L; excerpt: L; category: L; scenario: L; checks: Record<Locale, string[]> };
@@ -17,6 +17,25 @@ const guides: Guide[] = [
   { slug: "liste-csv-json-cihazda-temizleme", relatedTools: ["e-posta-listesi-temizleyici", "csv-sutun-secici", "json-yol-listeleyici"], title: l("Liste, CSV ve JSON Verisini Cihazda Temizleme", "Clean Lists, CSV, and JSON on Your Device", "Listen, CSV und JSON direkt auf dem Gerät bereinigen", "在设备上清理列表、CSV 与 JSON"), excerpt: l("Tekrarları, gereksiz sütunları ve iç içe alanları ham veriyi yüklemeden güvenli bir zincirle yönetin.", "Handle duplicates, unnecessary columns, and nested fields in a safe chain without uploading raw data.", "Duplikate, unnötige Spalten und verschachtelte Felder ohne Upload sicher bearbeiten.", "无需上传原始数据，安全处理重复项、不必要列和嵌套字段。"), category: l("Veri temizliği", "Data cleaning", "Datenbereinigung", "数据清理"), scenario: l("Bir e-posta dışa aktarımından adresleri çıkarmak, tekrarları ayıklamak, CSV’de yalnızca gerekli sütunları bırakmak ve JSON yol listesini teslim kaydına eklemek.", "Extract addresses from an email export, remove duplicates, retain required CSV columns, and attach a JSON path list to the delivery record.", "Adressen extrahieren, Duplikate entfernen, nötige CSV-Spalten behalten und JSON-Pfade dokumentieren.", "从邮件导出中提取地址、去重、保留必要 CSV 列，并记录 JSON 路径。"), checks: { tr: ["Ham kopya değiştirilmeden saklanıyor.", "Başlık ve satır sayısı çıktıdan önce doğrulanıyor.", "Hatalı veri sessizce atılmıyor."], en: ["The raw copy remains unchanged.", "Header and row counts are verified before handoff.", "Malformed data is never silently discarded."], de: ["Rohkopie bleibt unverändert.", "Kopf- und Zeilenzahl werden geprüft.", "Fehlerhafte Daten werden nicht still verworfen."], zh: ["原始副本保持不变。", "交付前核对表头和行数。", "错误数据不会被静默丢弃。"] } },
   { slug: "web-projesi-guvenlik-on-kontrolu", relatedTools: ["csp-direktif-birlestirici", "sri-hash-olusturucu", "http-durum-kodu-rehberi"], title: l("Web Projesi İçin Güvenlik Ön Kontrolü", "A Security Preflight for Web Projects", "Sicherheits-Vorprüfung für Webprojekte", "Web 项目安全预检"), excerpt: l("CSP, SRI, checksum, HTTP davranışı ve gizli bilgi riskini yayın öncesi açıklanabilir kontrollerle tarayın.", "Review CSP, SRI, checksums, HTTP behavior, and secret exposure with explainable pre-release checks.", "CSP, SRI, Prüfsummen, HTTP-Verhalten und Geheimnisse vor Release nachvollziehbar prüfen.", "在发布前以可解释方式检查 CSP、SRI、校验和、HTTP 行为和机密泄露。"), category: l("Kod güvenliği", "Code security", "Codesicherheit", "代码安全"), scenario: l("Bir statik sitenin üçüncü taraf kaynağı için SRI üretmek, iki CSP taslağını karşılaştırmak ve 404/429/500 hata yollarını kullanıcıya güvenli mesajlarla göstermek.", "Generate SRI for a static site's third-party resource, compare two CSP drafts, and present safe user messages for 404/429/500 paths.", "SRI für Drittressource erzeugen, CSP-Entwürfe vergleichen und sichere Meldungen für 404/429/500 zeigen.", "为静态站点第三方资源生成 SRI，比较两份 CSP 草案，并为 404/429/500 路径提供安全提示。"), checks: { tr: ["Gizli anahtar istemci paketinde bulunmuyor.", "CSP rapor modunda gerçek kaynaklarla deneniyor.", "Algoritma kontrolü güvenlik onayı olarak sunulmuyor."], en: ["No secret is present in the client bundle.", "CSP is tested in report-only mode with real resources.", "An algorithmic check is not presented as security approval."], de: ["Keine Geheimnisse im Client-Bundle.", "CSP im Report-Only-Modus mit echten Quellen testen.", "Algorithmusprüfung ist keine Sicherheitsfreigabe."], zh: ["客户端包中不含机密。", "使用真实资源在仅报告模式下测试 CSP。", "算法检查不等同于安全批准。"] } },
 ];
+
+const workedCases: Record<string,ArticleSection> = {
+  "sunucusuz-topluluk-guvenli-paylasim": {
+    heading: "Was verrät ein zugeschnittenes Bildschirmfoto?",
+    paragraphs: ["Ein Leser möchte zeigen, dass eine Tabelle die erste Null einer Postleitzahl verschluckt. Der Ausschnitt enthält nur zwei Zellen. Über der Tabelle ist aber noch der Name der Kundendatei zu sehen. Auch der Avatar in der Ecke würde das Arbeitskonto verraten.", "Für eine nachvollziehbare Frage reicht eine neu angelegte Datei. Schreiben Sie 00123 in die erste Spalte und 123 in die zweite, geben Sie den beiden Spalten die Namen Eingabe und Anzeige. Kopieren Sie diese zwei Zeilen als Text in den Entwurf. So können andere den Fehler nachstellen, ohne eine Datei zu öffnen. Prüfen Sie vor dem Senden auch den gewählten Profilnamen. Ein späteres Löschen des Entwurfs holt bereits verteilte Kopien nicht zurück."]
+  },
+  "resmi-gundem-kaynaklarini-dogrulama": {
+    heading: "Eine Ankündigung ist noch kein Starttermin",
+    paragraphs: ["Angenommen, die Überschrift vom Montag meldet eine neue Exportfunktion. Im verlinkten Änderungsprotokoll steht dagegen, dass die Verteilung am Mittwoch in der Testversion beginnt. Eine Person mit der stabilen Version findet am Freitag keinen neuen Menüpunkt. Alle drei Beobachtungen können gleichzeitig stimmen.", "Notieren Sie den genauen Namen der Ausgabe, die Versionsnummer und den Satz zum Beginn der Verteilung. Vergleichen Sie die Nummer mit der Anzeige in den Einstellungen. Wenn nur ein Testkanal genannt ist, lautet die belastbare Aussage zunächst, dass der Test begonnen hat. Einen Termin für alle Nutzer lässt die Quelle offen.", "Auch das Datum unter einer Meldung kann täuschen. Ein korrigierter Tippfehler ändert unter Umständen den Zeitstempel der Seite, aber weder die Versionsnummer noch den Kreis der Empfänger. Führen Sie Datum der Ankündigung und Datum der tatsächlichen Freigabe getrennt."]
+  },
+  "gunluk-hesaplamalari-e-tablo-olmadan": {
+    heading: "Wem gehört der letzte Cent?",
+    paragraphs: ["Eine Rechnung über 47,50 Euro soll einschließlich 4,50 Euro Trinkgeld auf drei Personen verteilt werden. Der Gesamtbetrag ist 52 Euro. Wer jeden Anteil einzeln auf 17,33 Euro rundet, kommt beim Addieren nur auf 51,99 Euro.", "Rechnen Sie für die Aufteilung in Cent. Bei 5200 geteilt durch drei bleiben nach drei Anteilen zu 1733 genau ein Cent übrig. Zwei Personen zahlen also 17,33 Euro und eine zahlt 17,34 Euro. Hat jemand bereits angezahlt, ziehen Sie die Anzahlung erst von dessen persönlichem Anteil ab."]
+  },
+  "web-projesi-guvenlik-on-kontrolu": {
+    heading: "Was zeigt eine Vorschau außerhalb des eigenen Kontos?",
+    paragraphs: ["Eine Vereinsseite zeigt im angemeldeten Browser einen Entwurf mit Bild und PDF. Vor dem Versand des Links öffnet die Redaktion ein privates Fenster ohne Anmeldung. Die Entwurfsseite verlangt wie erwartet eine Anmeldung. Die direkt verlinkte PDF lässt sich dort allerdings noch öffnen.", "Üben Sie diesen Vergleich ausschließlich an Ihrer eigenen Vorschau mit einer eigens dafür angelegten harmlosen Testdatei. Notieren Sie das erwartete Publikum für Seite und Anhang getrennt. Bleibt der Anhang trotz vorgesehener Beschränkung öffentlich, stellen Sie die Freigabe zurück. Lassen Sie die zuständige Person die Zugriffsrechte des Dateispeichers prüfen. Ein ausgeblendeter Downloadknopf allein ändert diese Rechte nicht."]
+  }
+};
 
 function sections(locale: Locale, guide: Guide): ArticleSection[] {
   const t = {
@@ -33,12 +52,12 @@ function sections(locale: Locale, guide: Guide): ArticleSection[] {
   };
   const scenario = guide.scenario[locale];
   const toolSteps = guide.relatedTools.map((slug, index) => {
-    const tool = getTool(slug);
-    const title = tool?.title[locale] ?? slug.replaceAll("-", " ");
+    const title = toolName(slug, locale);
     return locale === "de" ? `Schritt ${index + 1}: ${title}` : locale === "zh" ? `第 ${index + 1} 步：${title}` : locale === "tr" ? `${index + 1}. adım: ${title}` : `Step ${index + 1}: ${title}`;
   });
   const checksFor = (index: number) => [guide.checks[locale][index % guide.checks[locale].length]];
   return [
+    ...(locale === "de" && workedCases[guide.slug] ? [workedCases[guide.slug]] : []),
     ...(guide.slug === "liste-csv-json-cihazda-temizleme" ? [dataCleaningExample[locale]] : []),
     { heading: t.prepare, paragraphs: [paragraphs[locale][0], guide.excerpt[locale]], bullets: checksFor(0) },
     { heading: t.run, paragraphs: [scenario, paragraphs[locale][1]], bullets: toolSteps },

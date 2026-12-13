@@ -141,9 +141,9 @@ test("exports the complete four-language site", async () => {
     "https://bytequant.org/de/publishing-standards",
     "https://bytequant.org/zh/publishing-standards",
   ]) assert.match(llms, new RegExp(standardsUrl.replaceAll("/", "\\/")));
-  assert.match(home, /Araçlarda anında ara/);
-  assert.match(german, /Werkzeuge sofort durchsuchen/);
-  assert.match(chinese, /即时搜索工具/);
+  assert.match(home, /Rehberlerde ve araçlarda ara/);
+  assert.match(german, /Ratgeber und Werkzeuge suchen/);
+  assert.match(chinese, /搜索指南和工具/);
   for (const page of [home, english, german, chinese]) assert.doesNotMatch(page, /class="palette-trigger"/);
   assert.match(manifest, /standalone/);
   assert.match(manifest, /app-icon-maskable\.svg/);
@@ -258,7 +258,8 @@ test("tool pages explain local processing and expose structured data", async () 
   assert.match(page, /BreadcrumbList/);
   assert.match(page, /WebApplication/);
   assert.match(page, /tool-editorial-review/);
-  assert.match(page, /Bu araçla sık kullanılanlar/);
+  assert.match(page, /Hangi aracı seçmeliyim/);
+  assert.match(page, /id="compare-tasks"[^]*?href="\/araclar\/gizli-deger-redaksiyon-planlayici\//);
   assert.match(page, /Tamamen tarayıcıda çalışır/);
   const visibleDate = new Intl.DateTimeFormat("tr", { dateStyle: "long", timeZone: "UTC" }).format(new Date(`${TOOL_PAGE_UPDATED}T00:00:00Z`));
   assert.ok(page.includes(`dateTime="${TOOL_PAGE_UPDATED}"`));
@@ -435,7 +436,7 @@ test("exports bilingual local image and PDF converters", async () => {
     assert.match(page, /HowTo/);
     assert.match(page, /Örnek veri yükle|Load example/);
     assert.match(page, /active browser tab|etkin tarayıcı sekmesi/i);
-    assert.match(page, /Bu araçla sık kullanılanlar|Frequently used with this tool/);
+    assert.match(page, /Hangi aracı seçmeliyim|Which tool fits my task/);
     assert.doesNotMatch(page, /axios|upload\s+to\s+(?:our|the)\s+server/i);
   }
   assert.match(pages[0], /gerçek vektörleştirme|vectorize PNG/i);
@@ -651,8 +652,8 @@ test("exports instant search, live demo, and opt-in global community sharing", a
   const [home, englishHome, community, englishCommunity] = await Promise.all([
     read("index.html"), read("en/index.html"), read("topluluk/index.html"), read("en/community/index.html"),
   ]);
-  assert.match(home, /JSON, PDF, KVKK, regex/);
-  assert.match(englishHome, /JSON, PDF, privacy, regex/);
+  assert.match(home, /PDF birleştir, hesabı böl, fotoğraf küçült/);
+  assert.match(englishHome, /Merge PDFs, split a bill, shrink a photo/);
   assert.match(home, /TEK EKRANDA 4 CANLI DEMO/);
   assert.match(englishHome, /4 LIVE DEMOS IN ONE VIEW/);
   assert.match(community, /GLOBAL TOPLULUK/);

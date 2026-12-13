@@ -12,6 +12,12 @@ import { useRouter } from "next/navigation";
 export type HomeToolSummary = { slug: string; category: ToolCategory; mark: string; title: string; short: string; categoryLabel: string };
 
 const aliases: Record<string, string> = {
+  "birim-fiyat-karsilastirici": "hangisi daha ucuz kilo fiyatı hesapla market karşılaştır which cheaper grocery price per kg günstiger vergleichen 哪个更便宜 单价",
+  "bahsis-hesap-bolusturucu": "hesabı böl hesap paylaş yemek split a bill dinner rechnung teilen 分摊账单",
+  "kira-paylasim-hesaplayici": "ev arkadaşı kirayı böl shared flat split rent miete aufteilen 分摊房租",
+  "tarif-olceklendirici": "tarifi kişilik porsiyon değiştir kaç kişiye yeter adjust recipe portions rezept umrechnen 调整食谱",
+  "pomodoro-oturum-planlayici": "ders çalışma planı mola odaklan study timer lernzeit 学习计划",
+  "not-ortalamasi-hesaplayici": "sınav karne ortalama kaç puan grade average notenschnitt 平均分",
   "pdf-birlestirme": "pdf birleştir dosyaları tek dosya merge combine join zusammenfügen verbinden 合并",
   "pdf-bolme": "pdf ayır böl sayfa çıkar split extract seiten trennen 拆分",
   "gorsel-sikistirici": "resim fotoğraf küçült boyut sıkıştır image photo reduce size compress bild verkleinern 压缩图片",
@@ -26,17 +32,17 @@ const aliases: Record<string, string> = {
 export type GuideHit = { title: string; href: string; topic: string };
 export function HeroToolSearch({ locale, tools, placeholder, guides }: { guides?: GuideHit[]; locale: Locale; tools: HomeToolSummary[]; placeholder?: string }) {
   const t = {
-    tr: { label: "Araçlarda anında ara", placeholder: "JSON, PDF, KVKK, regex…", hint: "Yazmaya başlayın; sonuçlar cihazınızda anında filtrelenir.", all: "Tüm araçları göster", empty: "Sonuç bulunamadı. Daha kısa bir terim deneyin." },
-    en: { label: "Search tools instantly", placeholder: "JSON, PDF, privacy, regex…", hint: "Start typing; results are filtered instantly on your device.", all: "View every tool", empty: "No tool matched that phrase. Try a shorter term." },
-    de: { label: "Werkzeuge sofort durchsuchen", placeholder: "JSON, PDF, Datenschutz, Regex…", hint: "Einfach tippen; Ergebnisse werden sofort auf dem Gerät gefiltert.", all: "Alle Werkzeuge", empty: "Kein Werkzeug passt. Versuchen Sie einen kürzeren Begriff." },
-    zh: { label: "即时搜索工具", placeholder: "JSON、PDF、隐私、正则…", hint: "开始输入，结果会立即在设备上筛选。", all: "查看全部工具", empty: "没有匹配工具，请尝试更短的关键词。" },
+    tr: { label: "Rehberlerde ve araçlarda ara", placeholder: "JSON, PDF, KVKK, regex…", hint: "Yazmaya başlayın; sonuçlar cihazınızda anında filtrelenir.", all: "Tüm araçları göster", empty: "Sonuç bulunamadı. Daha kısa bir terim deneyin." },
+    en: { label: "Search guides and tools", placeholder: "JSON, PDF, privacy, regex…", hint: "Start typing; results are filtered instantly on your device.", all: "View every tool", empty: "No tool matched that phrase. Try a shorter term." },
+    de: { label: "Ratgeber und Werkzeuge suchen", placeholder: "JSON, PDF, Datenschutz, Regex…", hint: "Einfach tippen; Ergebnisse werden sofort auf dem Gerät gefiltert.", all: "Alle Werkzeuge", empty: "Kein Werkzeug passt. Versuchen Sie einen kürzeren Begriff." },
+    zh: { label: "搜索指南和工具", placeholder: "JSON、PDF、隐私、正则…", hint: "开始输入，结果会立即在设备上筛选。", all: "查看全部工具", empty: "没有匹配工具，请尝试更短的关键词。" },
   }[locale];
   const [query, setQuery] = useState("");
   const router = useRouter();
-  const matches = (value: string) => fold(query).trim().split(/\s+/u).every(term => fold(value).includes(term));
+  const matches = (value: string) => /[\p{L}\p{N}]/u.test(query) && fold(query).replace(/[?？!,。]/gu," ").trim().split(/\s+/u).every(term => fold(value).includes(term));
   const readings = query.trim() ? (guides ?? []).filter(g => matches(g.title + " " + g.topic)).slice(0, 3) : [];
   const results = useMemo(() => {
-    const terms = fold(query).trim().split(/\s+/u).filter(Boolean);
+    const terms = fold(query).replace(/[?？!,。]/gu," ").trim().split(/\s+/u).filter(Boolean);
     if (!terms.length) return [];
     return tools.map((tool) => {
       const title = fold(tool.title);

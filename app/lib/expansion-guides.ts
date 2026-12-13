@@ -1,3 +1,4 @@
+import { toolName } from "./guide-tool-links";
 import type { Locale } from "./site";
 import type { ArticleSection, Post } from "./posts";
 import type { LocalizedGuide } from "./localized-guides";
@@ -243,7 +244,7 @@ const specs: Spec[] = [
 ];
 
 function contextSentence(locale: Locale, spec: Spec, focus: string) {
-  const tools = spec.relatedTools.join(", ");
+  const tools = spec.relatedTools.map(slug=>toolName(slug,locale)).join(", ");
   return ({
     tr: `Bu kontrol “${spec.title.tr}” rehberindeki ${focus} adımına ve şu araçların ürettiği gözlenebilir kanıta uygulanır: ${tools}.`,
     en: `Apply this check to the ${focus} stage in “${spec.title.en}” and to observable evidence produced by: ${tools}.`,

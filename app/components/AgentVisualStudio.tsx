@@ -46,7 +46,7 @@ export function AgentVisualStudio({ locale, initialCommand = "", initialFile = n
   const [file, setFile] = useState<File | null>(seededFile);
   const [originalUrl, setOriginalUrl] = useState(() => seededFile ? URL.createObjectURL(seededFile) : "");
   const [command, setCommand] = useState(seededIntent.kind === "edit" ? initialCommand : "");
-  const [commandNote, setCommandNote] = useState(seededParse.changed.length ? `${c.understood}: ${seededParse.summary}` : "");
+  const [commandNote, setCommandNote] = useState(seededParse.summary ? `${c.understood}: ${seededParse.summary}` : "");
   const [settings, setSettings] = useState<VisualSettings>(seededParse.settings);
   const [outputMime, setOutputMime] = useState<VisualOutputMime>(seededParse.outputMime ?? "image/webp");
   const [quality, setQuality] = useState(seededParse.quality ?? 86);
@@ -63,7 +63,8 @@ export function AgentVisualStudio({ locale, initialCommand = "", initialFile = n
   useEffect(() => () => { if (originalUrl) URL.revokeObjectURL(originalUrl); }, [originalUrl]);
   useEffect(() => () => { if (result) URL.revokeObjectURL(result.url); }, [result]);
 
-  function clearResult() { setResult(null); setStatus("idle"); setError(""); }
+  const revision = useRef(0);
+  function clearResult() { revision.current++; setResult(null); setStatus("idle"); setError(""); }
   function chooseFile(next: File | null) {
     clearResult(); setCommandNote("");
     if (!next) { setFile(null); setOriginalUrl(""); return; }
@@ -73,20 +74,22 @@ export function AgentVisualStudio({ locale, initialCommand = "", initialFile = n
   }
   function interpretCommand() {
     const parsed = parseVisualInstruction(command, settings, locale);
-    if (!parsed.changed.length) { setCommandNote(c.noCommand); return; }
+    if (!parsed.summary) { setCommandNote(c.noCommand); return; }
     setSettings(parsed.settings); if (parsed.outputMime) setOutputMime(parsed.outputMime); if (parsed.quality) setQuality(parsed.quality); setCommandNote(`${c.understood}: ${parsed.summary}`); clearResult();
   }
   async function processImage() {
     if (!file || status === "processing") return;
     setError(""); clearResult(); setStatus("processing");
+    const request = revision.current;
     try {
       const { processVisualFile } = await import("../lib/visual-worker-client");
       const processed = await processVisualFile(file, settings, outputMime, quality / 100);
+      if (request !== revision.current) return;
       const extension = outputMime === "image/jpeg" ? "jpg" : outputMime.split("/")[1];
       const blob = processed.blob;
       setResult({ url: URL.createObjectURL(blob), blob, width: processed.width, height: processed.height, filename: `bytequant-visual.${extension}` });
       setStatus("ready");
-    } catch { setError(c.errorProcess); setStatus("error"); }
+    } catch { if (request !== revision.current) return; setError(c.errorProcess); setStatus("error"); }
   }
   function generateDraft() {
     if (!prompt.trim()) return;
@@ -117,11 +120,17 @@ export function AgentVisualStudio({ locale, initialCommand = "", initialFile = n
     {mode === "edit" ? <div className="agent-visual-layout"><div className="agent-visual-controls">
       <label className="agent-visual-upload"><span aria-hidden="true">＋</span><strong>{c.upload}</strong><small>{file ? `${file.name} · ${formatSize(file.size)}` : c.limit}</small><input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" onChange={(event) => chooseFile(event.target.files?.[0] ?? null)} /></label>
       <label className="field-label"><span>{c.editTitle}</span><textarea rows={3} value={command} placeholder={c.command} onChange={(event) => setCommand(event.target.value)} /></label><button type="button" className="secondary-button agent-visual-interpret" disabled={!command.trim()} onClick={interpretCommand}>✦ {c.understand}</button>{commandNote && <p className="agent-visual-command-note" role="status">{commandNote}</p>}
+      <div className="agent-visual-toggles">
+        {[640,1080,1920].map(width=><button key={width} type="button" aria-pressed={settings.width===width && !settings.height} onClick={()=>{
+          setSettings(current=>({...current,width,height:null}));
+          setCommandNote(""); clearResult();
+        }}>{c.width} · {width} px</button>)}
+      </div>
       <div className="agent-visual-sliders">{slider("brightness", c.brightness, -80, 80)}{slider("contrast", c.contrast, -80, 80)}{slider("saturation", c.saturation, -100, 100)}{slider("blur", c.blur, 0, 20)}</div>
       <div className="agent-visual-toggles"><button type="button" aria-pressed={settings.grayscale} onClick={() => { setSetting("grayscale", !settings.grayscale); clearResult(); }}>{c.grayscale}</button><button type="button" onClick={() => { setSetting("rotation", ((settings.rotation + 90) % 360) as VisualSettings["rotation"]); clearResult(); }}>{c.rotate} · {settings.rotation}°</button><button type="button" aria-pressed={settings.flipX} onClick={() => { setSetting("flipX", !settings.flipX); clearResult(); }}>{c.flipX}</button><button type="button" aria-pressed={settings.flipY} onClick={() => { setSetting("flipY", !settings.flipY); clearResult(); }}>{c.flipY}</button></div>
       <div className="agent-visual-fields"><label><span>{c.width}</span><input type="number" min="1" max="8192" value={settings.width ?? ""} placeholder="auto" onChange={(event) => { setSetting("width", event.target.value ? Number(event.target.value) : null); clearResult(); }} /></label><label><span>{c.height}</span><input type="number" min="1" max="8192" value={settings.height ?? ""} placeholder="auto" onChange={(event) => { setSetting("height", event.target.value ? Number(event.target.value) : null); clearResult(); }} /></label><label><span>{c.format}</span><select value={outputMime} onChange={(event) => { setOutputMime(event.target.value as VisualOutputMime); clearResult(); }}><option value="image/webp">WebP</option><option value="image/png">PNG</option><option value="image/jpeg">JPG</option></select></label><label><span>{c.quality} · {quality}</span><input type="range" min="40" max="100" value={quality} disabled={outputMime === "image/png"} onChange={(event) => { setQuality(Number(event.target.value)); clearResult(); }} /></label></div>
-      <div className="agent-visual-primary-actions"><button className="primary-button" type="button" disabled={!file || status === "processing"} onClick={() => void processImage()}>{status === "processing" ? c.processing : c.process}</button><button type="button" onClick={() => { setSettings(DEFAULT_VISUAL_SETTINGS); setCommand(""); setCommandNote(""); clearResult(); }}>{c.reset}</button></div>
-    </div><div className="agent-visual-preview"><div className="agent-visual-before-after"><figure><figcaption>{c.before}</figcaption>{originalUrl ? <img src={originalUrl} alt={c.before} /> : <div><span aria-hidden="true">◫</span>{c.upload}</div>}</figure><figure><figcaption>{c.after}</figcaption>{result ? <img src={result.url} alt={c.after} /> : <div><span aria-hidden="true">✦</span>{status === "processing" ? c.processing : c.empty}</div>}</figure></div>{error && <p className="error-block" role="alert">{error}</p>}{result && <div className="agent-visual-result-bar"><span><strong>✓ {c.ready}</strong><small>{resultMeta}</small></span><button type="button" onClick={download}>{c.download} ↓</button></div>}</div></div> : <div className="agent-visual-create"><div className="agent-visual-controls"><label className="field-label"><span>{c.prompt}</span><textarea rows={5} value={prompt} placeholder={c.prompt} maxLength={120} onChange={(event) => { setPrompt(event.target.value); clearResult(); }} /></label><div className="agent-visual-fields"><label><span>{c.style}</span><select value={draftStyle} onChange={(event) => { setDraftStyle(event.target.value as typeof draftStyle); clearResult(); }}><option value="soft">{c.soft}</option><option value="bold">{c.bold}</option><option value="mono">{c.mono}</option></select></label><label><span>{c.size}</span><select value={draftSize} onChange={(event) => { setDraftSize(event.target.value); clearResult(); }}><option value="1200x630">1200 × 630 · Social</option><option value="1080x1080">1080 × 1080 · Square</option><option value="1080x1350">1080 × 1350 · Portrait</option><option value="1920x1080">1920 × 1080 · Wide</option></select></label></div><button type="button" className="primary-button" disabled={!prompt.trim()} onClick={generateDraft}>✦ {c.generate}</button><p className="agent-visual-boundary">ⓘ {c.honest}</p></div><div className="agent-visual-preview agent-visual-draft-preview">{result ? <img src={result.url} alt={prompt} /> : <div><span aria-hidden="true">✦</span>{c.draftEmpty}</div>}{result && <div className="agent-visual-result-bar"><span><strong>✓ {c.ready}</strong><small>{resultMeta}</small></span><button type="button" onClick={download}>{c.download} ↓</button></div>}</div></div>}
+      <div className="agent-visual-primary-actions"><button className="primary-button" type="button" disabled={!file || status === "processing"} onClick={() => void processImage()}>{status === "processing" ? c.processing : c.process}</button><button type="button" onClick={() => { setSettings(DEFAULT_VISUAL_SETTINGS); setOutputMime("image/webp"); setQuality(86); setCommand(""); setCommandNote(""); clearResult(); }}>{c.reset}</button></div>
+    </div><div className="agent-visual-preview"><div className="agent-visual-before-after"><figure><figcaption>{c.before}</figcaption>{originalUrl ? <img src={originalUrl} alt={c.before} /> : <div><span aria-hidden="true">◫</span>{c.upload}</div>}</figure><figure><figcaption>{c.after}</figcaption>{result ? <img src={result.url} alt={c.after} /> : <div><span aria-hidden="true">✦</span>{status === "processing" ? c.processing : c.empty}</div>}</figure></div>{error && <p className="error-block" role="alert">{error}</p>}{result && <div className="agent-visual-result-bar"><span><strong>✓ {c.ready}</strong><small>{resultMeta}{file && file.size>0 && <> · {new Intl.NumberFormat(locale,{style:"percent",signDisplay:"exceptZero",maximumFractionDigits:1}).format(result.blob.size/file.size-1)}</>}</small></span><button type="button" onClick={download}>{c.download} ↓</button></div>}</div></div> : <div className="agent-visual-create"><div className="agent-visual-controls"><label className="field-label"><span>{c.prompt}</span><textarea rows={5} value={prompt} placeholder={c.prompt} maxLength={120} onChange={(event) => { setPrompt(event.target.value); clearResult(); }} /></label><div className="agent-visual-fields"><label><span>{c.style}</span><select value={draftStyle} onChange={(event) => { setDraftStyle(event.target.value as typeof draftStyle); clearResult(); }}><option value="soft">{c.soft}</option><option value="bold">{c.bold}</option><option value="mono">{c.mono}</option></select></label><label><span>{c.size}</span><select value={draftSize} onChange={(event) => { setDraftSize(event.target.value); clearResult(); }}><option value="1200x630">1200 × 630 · Social</option><option value="1080x1080">1080 × 1080 · Square</option><option value="1080x1350">1080 × 1350 · Portrait</option><option value="1920x1080">1920 × 1080 · Wide</option></select></label></div><button type="button" className="primary-button" disabled={!prompt.trim()} onClick={generateDraft}>✦ {c.generate}</button><p className="agent-visual-boundary">ⓘ {c.honest}</p></div><div className="agent-visual-preview agent-visual-draft-preview">{result ? <img src={result.url} alt={prompt} /> : <div><span aria-hidden="true">✦</span>{c.draftEmpty}</div>}{result && <div className="agent-visual-result-bar"><span><strong>✓ {c.ready}</strong><small>{resultMeta}</small></span><button type="button" onClick={download}>{c.download} ↓</button></div>}</div></div>}
     <footer><p><span aria-hidden="true">●</span>{c.privacy}</p><nav aria-label={c.related}><strong>{c.related}</strong><Link href={toolPath(locale, "gorsel-format-donusturucu")}>{c.converter}</Link><Link href={toolPath(locale, "gorsel-sikistirici")}>{c.compressor}</Link><Link href={toolPath(locale, "gorsel-boyutlandirici")}>{c.resizer}</Link><button type="button" onClick={openWorkflow}>{c.workflow}</button></nav></footer>
   </section>;
 }

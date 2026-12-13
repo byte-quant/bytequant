@@ -1,3 +1,4 @@
+import { toolName } from "./guide-tool-links";
 import type { Locale } from "./site";
 import type { ArticleSection, Post } from "./posts";
 import type { LocalizedGuide } from "./localized-guides";
@@ -106,28 +107,28 @@ function sections(locale: Locale, guide: Guide): ArticleSection[] {
     tr: [
       `Başarılı bir çalışma “hangi düğmeye basacağım?” sorusuyla değil, hangi kararın hangi kanıtla verileceğiyle başlar. Bu rehberdeki hedef şudur: ${guide.outcome.tr} Kabul ölçütünü, sorumlu kişiyi ve durdurma koşulunu girdi hazırlanırken yazın. Böylece sonucun cazip görünmesi yöntemin önüne geçmez.`,
       `Örnekleri sentetik veya açıkça kullanım izni olan verilerden seçin. Ham veriyi değiştirmeden saklayın; kolon, alan, birim, dil, tarih ve eksik değer kurallarını ayrı bir veri sözlüğünde belirtin. ${guide.boundary.tr}`,
-      `İşlemleri küçük ve geri alınabilir adımlara ayırın. Her araçtan önce beklenen girdiyi, araçtan sonra oluşması gereken şemayı ve hata durumunda yapılacak işlemi yazın. ${guide.relatedTools.join(", ")} araçlarını bir zincire eklerken önce tekil örneklerle, sonra sınır vakaları ve küçük toplu veriyle sınayın.`,
+      `İşlemleri küçük ve geri alınabilir adımlara ayırın. Her araçtan önce beklenen girdiyi, araçtan sonra oluşması gereken şemayı ve hata durumunda yapılacak işlemi yazın. ${guide.relatedTools.map(slug=>toolName(slug,locale)).join(", ")} araçlarını bir zincire eklerken önce tekil örneklerle, sonra sınır vakaları ve küçük toplu veriyle sınayın.`,
       `Doğrulama yalnızca “çıktı üretildi” demek değildir. Kaynak ve çıktı satır sayılarını, toplamları, boş değerleri, yinelenenleri ve değişen alanları karşılaştırın. İyi örneğin yanında boş, bozuk, çok uzun, beklenmeyen Unicode içeren ve kasıtlı olarak çelişkili girdiler kullanın.`,
       `Son kayıtta tarih, araç sürümü, girdi şeması, varsayımlar, bilinen sınırlar, kabul edilen istisnalar ve insan onayı bulunmalıdır. Çıktı hukuki, güvenlik, tıbbi veya mali etkiliyse yetkili uzmanın ve güncel birincil kaynağın bağımsız kontrolünü planlayın.`,
     ],
     en: [
       `Reliable work starts with the decision and evidence required—not the button to press. The outcome here is: ${guide.outcome.en} Define acceptance criteria, owner, and stop conditions while preparing input so an attractive output cannot outrun the method.`,
       `Use synthetic data or material whose reuse rights are clear. Preserve an unchanged raw copy and document fields, units, language, dates, and missing-value rules in a data dictionary. ${guide.boundary.en}`,
-      `Split work into small, reversible steps. Before each tool, state the expected input; after it, state the required output schema and failure response. Test ${guide.relatedTools.join(", ")} with one example, boundary cases, and a small batch before scaling.`,
+      `Split work into small, reversible steps. Before each tool, state the expected input; after it, state the required output schema and failure response. Test ${guide.relatedTools.map(slug=>toolName(slug,locale)).join(", ")} with one example, boundary cases, and a small batch before scaling.`,
       `Validation means more than receiving output. Reconcile source and output row counts, totals, missing values, duplicates, and changed fields. Test empty, malformed, oversized, unexpected-Unicode, and deliberately conflicting inputs alongside the happy path.`,
       `The final record should include date, tool version, input schema, assumptions, known limits, accepted exceptions, and human approval. For legal, security, medical, or financial impact, schedule independent review by a qualified person using current primary sources.`,
     ],
     de: [
       `Zuverlässige Arbeit beginnt mit Entscheidung und Beleg, nicht mit einer Schaltfläche. Das Ziel lautet: ${guide.outcome.de} Abnahmekriterien, Verantwortung und Stoppbedingungen werden bereits bei der Eingabe festgelegt.`,
       `Nutzen Sie synthetische Daten oder Inhalte mit eindeutigem Nutzungsrecht. Bewahren Sie eine unveränderte Rohkopie auf und dokumentieren Sie Felder, Einheiten, Sprache, Datum sowie fehlende Werte. ${guide.boundary.de}`,
-      `Zerlegen Sie die Arbeit in kleine, reversible Schritte. Vor jedem Werkzeug werden erwartete Eingabe, Ausgabeschema und Fehlerreaktion festgelegt. Testen Sie ${guide.relatedTools.join(", ")} zuerst einzeln, dann mit Grenzfällen und einem kleinen Batch.`,
+      `Zerlegen Sie die Arbeit in kleine, reversible Schritte. Vor jedem Werkzeug werden erwartete Eingabe, Ausgabeschema und Fehlerreaktion festgelegt. Testen Sie ${guide.relatedTools.map(slug=>toolName(slug,locale)).join(", ")} zuerst einzeln, dann mit Grenzfällen und einem kleinen Batch.`,
       `Validierung ist mehr als eine erzeugte Ausgabe. Gleichen Sie Zeilen, Summen, Leerwerte, Duplikate und geänderte Felder ab. Prüfen Sie leere, fehlerhafte, übergroße, ungewöhnliche Unicode- und bewusst widersprüchliche Eingaben.`,
       `Das Abschlussprotokoll enthält Datum, Werkzeugversion, Eingabeschema, Annahmen, Grenzen, akzeptierte Ausnahmen und menschliche Freigabe. Rechtliche, sicherheitskritische, medizinische oder finanzielle Folgen erfordern unabhängige Fachprüfung und aktuelle Primärquellen.`,
     ],
     zh: [
       `可靠工作先明确决策和所需证据，而不是先寻找按钮。本指南的目标是：${guide.outcome.zh} 在准备输入时就定义验收标准、负责人和停止条件，避免“看起来不错”的输出掩盖方法缺陷。`,
       `只使用合成数据或重用权明确的材料。保留不变的原始副本，并在数据字典中记录字段、单位、语言、日期和缺失值规则。${guide.boundary.zh}`,
-      `把工作拆分为小而可撤销的步骤。每个工具运行前写明预期输入，运行后写明所需输出结构和失败处理。先用单个示例测试 ${guide.relatedTools.join("、")}，再测试边界情况和小批量数据。`,
+      `把工作拆分为小而可撤销的步骤。每个工具运行前写明预期输入，运行后写明所需输出结构和失败处理。先用单个示例测试 ${guide.relatedTools.map(slug=>toolName(slug,locale)).join("、")}，再测试边界情况和小批量数据。`,
       `验证不等于“成功生成输出”。需要核对源数据与输出的行数、总计、缺失值、重复项和变更字段，并测试空值、格式错误、超长内容、异常 Unicode 和刻意冲突的输入。`,
       `最终记录应包含日期、工具版本、输入结构、假设、已知边界、接受的例外和人工批准。涉及法律、安全、医疗或财务影响时，应由合格人员结合最新一手来源独立复核。`,
     ],

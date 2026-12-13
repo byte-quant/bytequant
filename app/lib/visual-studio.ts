@@ -41,7 +41,7 @@ const normalizeRotation = (value: number): VisualSettings["rotation"] => {
 
 const visualNouns = /(?:görsel|resim|foto(?:ğraf)?|logo|afiş|kapa(?:k|ğ)|image|picture|photo|poster|cover|graphic|bild|foto|grafik|plakat|封面|图片|图像|照片|海报|徽标)/iu;
 const createVerbs = /(?:oluştur|üret|tasarla|çiz|hazırla|create|generate|design|draw|make|erstell|generier|gestalt|entwirf|zeichne|创建|生成|设计|绘制|制作)/iu;
-const editVerbs = /(?:düzenle|boyutlandır|küçült|büyüt|döndür|çevir|parlak|kontrast|doygun|bulan|siyah.?beyaz|edit|resize|rotate|flip|brightness|contrast|saturat|blur|grayscale|bearbeit|skalier|dreh|spiegel|hellig|kontrast|sättig|unschär|graustuf|编辑|调整大小|缩放|旋转|翻转|亮度|对比度|饱和度|模糊|灰度)/iu;
+const editVerbs = /(?:düzenle|boyutlandır|küçült|büyüt|döndür|çevir|aydınlat|karart|parlak|kontrast|doygun|bulan|siyah.?beyaz|edit|resize|rotate|flip|brighten|darken|brightness|contrast|saturat|blur|grayscale|bearbeit|skalier|dreh|spiegel|heller|dunkler|hellig|kontrast|sättig|unschär|graustuf|编辑|调整大小|缩放|旋转|翻转|亮度|对比度|饱和度|模糊|灰度)/iu;
 
 /** Detects only explicit visual work requests; ordinary uses of "show" or "create" stay in chat. */
 export function detectVisualIntent(instruction: string, hasImage = false): VisualIntent {
@@ -91,10 +91,14 @@ const labels = {
 
 function readAmount(text: string, words: string[], fallback: number) {
   const group = words.map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
-  const direct = text.match(new RegExp(`(?:${group})[^+\\-\\d]{0,12}([+\\-]?\\d{1,3})\\s*%?`, "iu"));
-  if (direct) return Number(direct[1]);
-  const reverse = text.match(new RegExp(`([+\\-]?\\d{1,3})\\s*%?[^a-zA-ZÀ-ž\u4e00-\u9fff]{0,6}(?:${group})`, "iu"));
-  return reverse ? Number(reverse[1]) : fallback;
+  // Keep sizes, export quality and rotation out of the adjustment amount.
+  const cleaned = text.replace(/\d+\s*[x×]\s*\d+|(?:quality|kalite|qualität|质量)\s*%?\s*\d+|\d+\s*(?:°|derece|deg|grad|度)/giu, "");
+  const part = cleaned.split(/[,，;。]|\s+(?:ve|and|und)\s+/iu).find(piece=>words.some(word=>piece.includes(word))) ?? cleaned;
+  const signed = (raw:string) => /azalt|düşür|kıs|karart|reduce|decrease|darken|senken|verringern|dunkler|降低|调低|变暗/u.test(part) ? -Math.abs(Number(raw)) : Number(raw);
+  const direct = part.match(new RegExp(`(?:${group})[^+\\-\\d]{0,12}([+\\-]?\\d{1,3})\\s*%?`, "iu"));
+  if (direct) return signed(direct[1]);
+  const reverse = part.match(new RegExp(`([+\\-]?\\d{1,3})\\s*%?[^a-zA-ZÀ-ž\u4e00-\u9fff]{0,6}(?:${group})`, "iu"));
+  return reverse ? signed(reverse[1]) : signed(String(fallback));
 }
 
 export function parseVisualInstruction(instruction: string, current: VisualSettings = DEFAULT_VISUAL_SETTINGS, locale: Locale = "tr") {
@@ -104,9 +108,17 @@ export function parseVisualInstruction(instruction: string, current: VisualSetti
   const update = <K extends keyof VisualSettings>(key: K, value: VisualSettings[K]) => { next[key] = value; if (!changed.includes(key)) changed.push(key); };
   const dimensions = text.match(/(?:^|\D)(\d{2,4})\s*[x×]\s*(\d{2,4})(?:\D|$)/u);
   if (dimensions) { update("width", Number(dimensions[1])); update("height", Number(dimensions[2])); }
+  else {
+    const width = text.match(/(?:genişlik|width|breite|宽度)\D{0,6}(\d{2,4})\b|(\d{2,4})\s*(?:px|piksel|pixels?|像素)?\s*(?:geniş|wide|breit|宽)/iu);
+    const height = text.match(/(?:yükseklik|height|höhe|高度)\D{0,6}(\d{2,4})\b|(\d{2,4})\s*(?:px|piksel|pixels?|像素)?\s*(?:yüksek|high|hoch|高)/iu);
+    if (width || height) {
+      update("width",width ? Number(width[1] ?? width[2]) : null);
+      update("height",height ? Number(height[1] ?? height[2]) : null);
+    }
+  }
   if (/(siyah.?beyaz|gri ton|grayscale|black.?and.?white|graustufen|schwarz.?wei[ßs]|灰度|黑白)/iu.test(text)) update("grayscale", true);
   if (/(rengi geri|renkli yap|remove grayscale|color again|farbe zurück|彩色)/iu.test(text)) update("grayscale", false);
-  if (/(parlak|brightness|hellig|亮度)/iu.test(text)) update("brightness", readAmount(text, ["parlaklık", "parlak", "brightness", "helligkeit", "heller", "亮度"], /(koyu|dark|dunkler|暗)/iu.test(text) ? -18 : 18));
+  if (/(parlak|aydınlat|karart|brightness|brighten|darken|hellig|heller|dunkler|变亮|变暗|亮度)/iu.test(text)) update("brightness", readAmount(text, ["parlaklık", "parlak", "aydınlat", "karart", "brighten", "darken", "dunkler", "变亮", "变暗", "brightness", "helligkeit", "heller", "亮度"], /(koyu|dark|dunkler|暗)/iu.test(text) ? -18 : 18));
   if (/(kontrast|contrast|对比度)/iu.test(text)) update("contrast", readAmount(text, ["kontrast", "contrast", "对比度"], 18));
   if (/(doygun|saturation|sättig|饱和度)/iu.test(text)) update("saturation", readAmount(text, ["doygunluk", "doygun", "saturation", "sättigung", "饱和度"], /(azalt|reduce|weniger|降低)/iu.test(text) ? -20 : 20));
   if (/(bulan|blur|unschär|模糊)/iu.test(text)) update("blur", readAmount(text, ["bulanıklık", "bulanık", "blur", "unschärfe", "模糊"], 4));
@@ -114,7 +126,9 @@ export function parseVisualInstruction(instruction: string, current: VisualSetti
   else if (/(sola döndür|rotate left|links drehen|向左旋转)/iu.test(text)) update("rotation", normalizeRotation(current.rotation - 90));
   else {
     const rotation = text.match(/(?:döndür|rotate|drehen|旋转)[^\d-]{0,8}(-?\d{1,3})/iu);
-    if (rotation) update("rotation", normalizeRotation(Number(rotation[1])));
+    const reverse = text.match(/(90|180|270)\s*(?:°|derece|grad|degrees?)\s*(?:döndür|drehen|rotate)/iu);
+    const angle = Number(rotation?.[1] ?? reverse?.[1]);
+    if (Number.isFinite(angle) && angle % 90 === 0) update("rotation", normalizeRotation(angle));
   }
   if (/(yatay (?:çevir|yansıt)|flip horizontal|horizontal spiegel|水平翻转)/iu.test(text)) update("flipX", !current.flipX);
   if (/(dikey (?:çevir|yansıt)|flip vertical|vertikal spiegel|垂直翻转)/iu.test(text)) update("flipY", !current.flipY);
@@ -127,7 +141,7 @@ export function parseVisualInstruction(instruction: string, current: VisualSetti
     if (key === "width" || key === "height") return names.size;
     return names[key];
   }).filter((item, index, all) => all.indexOf(item) === index).join(" · ") : "";
-  return { settings: sanitized, changed, summary, outputMime, quality };
+  return { settings: sanitized, changed, summary: [summary, outputMime?.split("/")[1].toUpperCase(), quality && quality + "%"].filter(Boolean).join(" · "), outputMime, quality };
 }
 
 function hashPrompt(value: string) {
@@ -153,4 +167,14 @@ export function createVisualDraftSvg(prompt: string, width = 1200, height = 630,
   const seedA = 18 + (hash % 44);
   const seedB = 24 + ((hash >>> 8) % 52);
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${safeWidth}" height="${safeHeight}" viewBox="0 0 ${safeWidth} ${safeHeight}" role="img" aria-labelledby="title desc"><title id="title">${title}</title><desc id="desc">Prompt-based abstract vector draft created locally by ByteQuant.</desc><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="hsl(${hue} ${chroma}% ${light}%)"/><stop offset="1" stop-color="hsl(${secondHue} ${chroma}% ${Math.max(28, light - 18)}%)"/></linearGradient><filter id="blur"><feGaussianBlur stdDeviation="${Math.round(safeWidth / 55)}"/></filter></defs><rect width="100%" height="100%" rx="${Math.round(safeWidth / 28)}" fill="#0c111b"/><circle cx="${seedA}%" cy="${seedB}%" r="${Math.round(safeWidth / 4.2)}" fill="url(#bg)" opacity=".96" filter="url(#blur)"/><circle cx="${100 - seedB}%" cy="${100 - seedA}%" r="${Math.round(safeWidth / 5.5)}" fill="hsl(${secondHue} ${chroma}% ${light}%)" opacity=".62" filter="url(#blur)"/><path d="M0 ${Math.round(safeHeight * .76)} C ${Math.round(safeWidth * .28)} ${Math.round(safeHeight * .52)}, ${Math.round(safeWidth * .62)} ${Math.round(safeHeight * .96)}, ${safeWidth} ${Math.round(safeHeight * .64)} V ${safeHeight} H0Z" fill="rgba(8,13,23,.62)"/><g fill="#fff" font-family="system-ui,-apple-system,Segoe UI,sans-serif"><text x="${Math.round(safeWidth * .08)}" y="${Math.round(safeHeight * .70)}" font-size="${Math.round(safeWidth / 24)}" font-weight="750">${lines[0] ?? ""}</text>${lines[1] ? `<text x="${Math.round(safeWidth * .08)}" y="${Math.round(safeHeight * .79)}" font-size="${Math.round(safeWidth / 24)}" font-weight="750">${lines[1]}</text>` : ""}<text x="${Math.round(safeWidth * .08)}" y="${Math.round(safeHeight * .90)}" font-size="${Math.round(safeWidth / 58)}" opacity=".72" letter-spacing="2">BYTEQUANT · LOCAL VISUAL DRAFT</text></g></svg>`;
+}
+
+// Size limits apply to the decoded source and the computed destination.
+export function visualFrame(source: {width:number;height:number}, settings:VisualSettings) {
+  const swap = settings.rotation===90 || settings.rotation===270;
+  const x = swap ? source.height : source.width, y = swap ? source.width : source.height;
+  const w = Math.max(1,Math.round(settings.width ?? (settings.height ? settings.height*x/y : x)));
+  const h = Math.max(1,Math.round(settings.height ?? (settings.width ? settings.width*y/x : y)));
+  if (!Number.isSafeInteger(w*h) || w*h>VISUAL_MAX_PIXELS || Math.max(w,h)>VISUAL_MAX_EDGE) throw new Error("image-pixel-limit");
+  return {swap,width:swap?h:w,height:swap?w:h};
 }

@@ -6,7 +6,11 @@
 [![Build and deploy](https://github.com/byte-quant/bytequant/actions/workflows/publish.yml/badge.svg?branch=main)](https://github.com/byte-quant/bytequant/actions/workflows/publish.yml)
 [![License](https://img.shields.io/badge/license-MIT-3657ff)](LICENSE)
 
-ByteQuant is an interactive data and technology lab in Turkish, English, German and Simplified Chinese. Change a timing, a completion rate or a slow response to see how the conclusion changes. The worked guides explain the calculation and its limits. The supporting tools run in the browser.
+ByteQuant helps people prepare files, compare everyday costs and understand their data. It pairs browser tools with practical guides in Turkish, English, German and Simplified Chinese.
+
+- [Merge PDF pages](https://bytequant.org/en/tools/pdf-birlestirme/) and check the page order before sharing.
+- [Compare two grocery prices](https://bytequant.org/en/tools/birim-fiyat-karsilastirici/) or ask [ByteQuant AI](https://bytequant.org/en/agent/) “Which is cheaper, 750 g 6 EUR or 1 kg 8.50 EUR?”
+- [Report a correction](https://bytequant.org/en/contact/) with the page, language and a small fictional example. Keep personal files and keys out of public issues.
 
 [Try the experiments](https://bytequant.org/en/) · [Compare rates and counts](https://bytequant.org/en/blog/yuzde-puan-ve-tamamlanma-orani/) · [Explore the guides](https://bytequant.org/en/blog/)
 
@@ -120,6 +124,7 @@ pnpm audit:static
 pnpm audit:adsense
 pnpm audit:content
 pnpm audit:editorial
+pnpm audit:publisher-surface
 pnpm audit:trust
 pnpm audit:inventory
 pnpm audit:release

@@ -196,8 +196,8 @@ export function buildToolGuidance(tool: GuidanceSource) {
   const steps: Record<Locale, string[]> = {
     tr: [`${details.input.tr} Hassas gerçek veri yerine önce sentetik bir örnekle biçimi doğrulayın.`, `Cihaz içi işlemi çalıştırın. ${details.method.tr}`, `Kabul kontrolü: ${details.verification.tr} ${details.boundary.tr}`],
     en: [`${details.input.en} Confirm the format with a synthetic example before using sensitive real data.`, `Run the on-device operation. ${details.method.en}`, `Acceptance check: ${details.verification.en} ${details.boundary.en}`],
-    de: [`${details.input.de} Prüfen Sie das Format zuerst mit einem synthetischen Beispiel statt mit sensiblen Echtdaten.`, `Lokale Verarbeitung starten. ${details.method.de}`, `Abnahmekriterium: ${details.verification.de} ${details.boundary.de}`],
-    zh: [`${details.input.zh}处理敏感真实数据前，请先用合成示例确认格式。`, `运行设备端处理。${details.method.zh}`, `验收检查：${details.verification.zh}${details.boundary.zh}`],
+    de: [`Eingabe: ${clean(details.input.de)}. Prüfen Sie das Format zuerst mit einem erfundenen Beispiel ohne persönliche Daten.`, `Lokale Verarbeitung starten. ${details.method.de}`, `Prüfen Sie danach Folgendes: ${clean(details.verification.de)}. ${details.boundary.de}`],
+    zh: [`输入：${clean(details.input.zh)}。处理敏感真实数据前，请先用合成示例确认格式。`, `运行设备端处理。${details.method.zh}`, `验收检查：${clean(details.verification.zh)}。${details.boundary.zh}`],
   };
   return { useCases, steps, details };
 }

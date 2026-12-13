@@ -24,7 +24,7 @@ The gate fails immediately if any protected value changes.
 | Indexable localized tool decision guides inspected | 1368 |
 | TR/EN editorial guides with applied tool-specific review | 238 |
 | DE/ZH editorial guides with applied tool-specific review | 182 |
-| Smallest TR/EN/DE/ZH tool decision guide | TR 130 · EN 145 · DE 129 · ZH 151 words |
+| Smallest TR/EN/DE/ZH tool decision guide | TR 39 · EN 53 · DE 41 · ZH 48 words |
 | Smallest TR/EN/DE/ZH applied guide review | TR 239 · EN 264 · DE 233 · ZH 293 words |
 
 ## Editorial repairs
