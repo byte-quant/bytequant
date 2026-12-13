@@ -21,7 +21,7 @@ export function KnowledgeStart({ locale, tools, guides }: { locale: Locale; tool
           <span className="desk-label">ByteQuant / {l("Dijital çalışma masası", "Digital workspace", "Digitaler Arbeitsplatz", "数字工作台")}</span>
           <h1>{l("Bugün ne yapmak istiyorsun?", "What do you want to do today?", "Was möchtest du heute erledigen?", "今天你想做什么？")}</h1>
           <p>{l("Dosyanı hazırla, verini anla veya bir sorunu adım adım çöz. Rehberlerde ve araçlarda birlikte ara.", "Prepare a file, understand your data or solve a problem step by step. Search guides and tools together.", "Dateien vorbereiten, Daten verstehen und Probleme Schritt für Schritt lösen. Durchsuche Ratgeber und Werkzeuge.", "准备文件、读懂数据、逐步解决问题。一起搜索指南与工具。")}</p>
-          <HeroToolSearch locale={locale} tools={tools} guides={guides} placeholder={l("PDF birleştir, hesabı böl, fotoğraf küçült…","Merge PDFs, split a bill, shrink a photo…","PDFs verbinden, Rechnung teilen, Foto verkleinern…","合并 PDF、分摊账单、压缩照片…")} />
+          <HeroToolSearch locale={locale} tools={tools} guides={guides} placeholder={l("PDF birleştir…","Merge PDFs…","PDFs verbinden…","合并 PDF…")} />
           <div className="desk-links">{[
             ["pdf-birlestirme", l("PDF birleştir","Merge PDFs","PDFs verbinden","合并 PDF")],
             ["gorsel-sikistirici", l("Fotoğraf küçült","Compress photo","Bild verkleinern","压缩图片")],

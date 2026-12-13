@@ -11,7 +11,7 @@ async function patchDirectory(directory, language) {
     if (!entry.isFile() || !entry.name.endsWith(".html")) return;
 
     const html = await readFile(path, "utf8");
-    const localized = html.replace('<html lang="tr"', `<html lang="${language}"`);
+    const localized = html.replace(/(<html\b[^>]*?\s)lang="tr"/i, `$1lang="${language}"`);
     if (localized !== html) await writeFile(path, localized, "utf8");
   }));
 }

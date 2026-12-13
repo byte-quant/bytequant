@@ -52,6 +52,7 @@ self.addEventListener("fetch", (event) => {
       const cached = await cache.match(request);
       // Fingerprinted resources never change. Avoid persisting empty CDN hits.
       const chunk = url.pathname.startsWith("/_next/static/");
+      const versioned = chunk && /^\?dpl=[a-z0-9-]+$/i.test(url.search);
       if (chunk && cached && cached.headers.get("Content-Length") !== "0") return cached;
       try {
         const response = await fetch(request);
@@ -60,7 +61,7 @@ self.addEventListener("fetch", (event) => {
           !(await response.clone().blob()).size)) {
           return fetch(request, { cache: "reload" });
         }
-        if (!url.search) await cache.put(request, response.clone()).catch(() => {});
+        if (!url.search || versioned) await cache.put(request, response.clone()).catch(() => {});
         return response;
       } catch {
         return cached || Response.error();

@@ -1,32 +1,40 @@
-"use client";
-
-import { useEffect, useState } from "react";
 import type { Locale } from "../lib/site";
 
-export function ThemeToggle({ locale }: { locale: Locale }) {
-  const [dark, setDark] = useState(false);
-
-  useEffect(() => {
-    let saved: string | null = null;
-    try { saved = window.localStorage.getItem("bq-theme"); } catch { /* Theme follows the system when storage is unavailable. */ }
-    const next = saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
-    const frame = window.requestAnimationFrame(() => {
-      setDark(next);
-      document.documentElement.dataset.theme = next ? "dark" : "light";
-    });
-    return () => window.cancelAnimationFrame(frame);
-  }, []);
-
-  function toggle() {
-    const next = !dark;
-    setDark(next);
-    document.documentElement.dataset.theme = next ? "dark" : "light";
-    try { window.localStorage.setItem("bq-theme", next ? "dark" : "light"); } catch { /* The visual change still applies for this page view. */ }
+// The theme remains usable before hydration and if a deferred script fails.
+const bootstrap = `(() => {
+  if (window.__bqThemeReady) return;
+  window.__bqThemeReady = true;
+  const root = document.documentElement;
+  const system = window.matchMedia("(prefers-color-scheme: dark)");
+  let chosen;
+  try { chosen = localStorage.getItem("bq-theme"); } catch {}
+  function apply() {
+    root.dataset.theme = chosen === "light" || chosen === "dark"
+      ? chosen : system.matches ? "dark" : "light";
   }
+  apply();
+  document.addEventListener("click", event => {
+    if (!event.target.closest?.("button[data-bq-theme]")) return;
+    chosen = root.dataset.theme === "dark" ? "light" : "dark";
+    apply();
+    try { localStorage.setItem("bq-theme", chosen); } catch {}
+  });
+  system.addEventListener("change", apply);
+  window.addEventListener("storage", event => {
+    if (event.key === "bq-theme" || event.key === null) {
+      chosen = event.newValue;
+      apply();
+    }
+  });
+})();`;
 
+export function ThemeToggle({ locale }: { locale: Locale }) {
   return (
-    <button className="icon-button" type="button" onClick={toggle} aria-label={{ tr: "Renk temasını değiştir", en: "Change color theme", de: "Farbschema ändern", zh: "切换颜色主题" }[locale]} title={{ tr: "Tema", en: "Theme", de: "Design", zh: "主题" }[locale]}>
-      <span aria-hidden="true">{dark ? "☀" : "◐"}</span>
-    </button>
+    <>
+      <script dangerouslySetInnerHTML={{__html:bootstrap}} />
+      <button className="icon-button" data-bq-theme="" type="button" aria-label={{ tr: "Renk temasını değiştir", en: "Change color theme", de: "Farbschema ändern", zh: "切换颜色主题" }[locale]} title={{ tr: "Tema", en: "Theme", de: "Design", zh: "主题" }[locale]}>
+        <span aria-hidden="true" className="theme-symbol" />
+      </button>
+    </>
   );
 }

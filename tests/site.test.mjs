@@ -29,10 +29,10 @@ test("exports the complete four-language site", async () => {
   assert.match(home, /Peki ne kadar zaman kazandın/);
   assert.match(english, /How much time did you save/);
   assert.match(home, /Yardımcı|yardımcı araçlar/);
-  assert.match(home, /<html lang="tr"/);
-  assert.match(english, /<html lang="en"/);
-  assert.match(german, /<html lang="de"/);
-  assert.match(chinese, /<html lang="zh-CN"/);
+  assert.match(home, /<html\b[^>]*\slang="tr"/);
+  assert.match(english, /<html\b[^>]*\slang="en"/);
+  assert.match(german, /<html\b[^>]*\slang="de"/);
+  assert.match(chinese, /<html\b[^>]*\slang="zh-CN"/);
   assert.match(german, /Hilfreiche Werkzeuge bei Bedarf/);
   assert.match(chinese, /按需使用辅助工具/);
   assert.match(home, /Sabitlenenler ve sık kullanılanlar/);
@@ -653,8 +653,8 @@ test("exports instant search, live demo, and opt-in global community sharing", a
   const [home, englishHome, community, englishCommunity] = await Promise.all([
     read("index.html"), read("en/index.html"), read("topluluk/index.html"), read("en/community/index.html"),
   ]);
-  assert.match(home, /PDF birleştir, hesabı böl, fotoğraf küçült/);
-  assert.match(englishHome, /Merge PDFs, split a bill, shrink a photo/);
+  assert.match(home, /placeholder="PDF birleştir…"/);
+  assert.match(englishHome, /placeholder="Merge PDFs…"/);
   assert.match(home, /TEK EKRANDA 4 CANLI DEMO/);
   assert.match(englishHome, /4 LIVE DEMOS IN ONE VIEW/);
   assert.match(community, /GLOBAL TOPLULUK/);

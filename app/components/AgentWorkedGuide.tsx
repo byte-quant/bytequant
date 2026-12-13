@@ -12,7 +12,7 @@ const copy = {
       ["Hesabı kısa bir yanıtla değiştir", "200'ün %15'i kaç?", "Peki %30?", "60", "İlk yanıt 30, ikinci yanıt 60 olmalıdır. İkinci istekte yalnız oran değişir; temel değer 200 olarak kalır. Hesap 200 × 30 ÷ 100'dür. Desteklenen bu kısa yüzde düzeltmesi, her türlü matematik probleminin çözülebildiği anlamına gelmez.", "yuzde-degisim-hesaplayici"],
     ],
     limits: "Hızlı katman genel amaçlı bir LLM değildir. Güncel internet araştırması, uzman değerlendirmesi ve belirsiz açık uçlu görevler için yeterli olmayabilir. Emin olunmayan araç eşleşmeleri otomatik çalıştırılmaz. İsteğinize girdi türünü ve beklenen çıktıyı ekleyin. Örnek yanıtlar sitede bakımı yapılan içerikten gelir; yeni bir kaynak araştırması yapılmış gibi sunulmaz.",
-    fields: "Daha kolay girdi: CAGR, ROAS/ROI, dosya sunum başlığı, PICO ve tarih ekleme araçlarında adlandırılmış alanları doldurun. CSV pivot ve JSON sıralama araçlarının kurallarını da alanlardan seçebilirsiniz. Ham girdi gelişmiş düzenlemede erişilebilir kalır. Yinelenen anahtar veya tanınmayan satır varsa alanlara tahminle aktarılmaz; özgün metin korunur.",
+    fields: "Gelişmiş düzenlemeyi açıp ham metne bakın. Aynı alan adı iki kez geçiyorsa hangi değeri kullanacağınızı seçin. Tanınmayan bir satır varsa metniniz korunur. Tarih, CSV pivot ve JSON sıralama gibi araçlarda değerleri ayrı alanlara da girebilirsiniz.",
     open: "İlgili aracı aç",
   },
   en: {
@@ -25,7 +25,7 @@ const copy = {
       ["Change a calculation with a short reply", "15% of 200", "What about 30%?", "60", "The first answer should be 30; the second should be 60. Only the percentage changes, while the base remains 200. The calculation is 200 × 30 ÷ 100. Support for this short percentage correction does not imply that arbitrary mathematical problems can be solved.", "yuzde-degisim-hesaplayici"],
     ],
     limits: "The fast layer is not a general-purpose LLM. It may be insufficient for current web research, expert assessment or ambiguous open-ended tasks. Uncertain tool matches do not execute automatically. Include the input type and desired output in your request. Worked answers come from maintained site content; they do not claim that fresh research was performed.",
-    fields: "Easier input: use named fields for CAGR, ROAS/ROI, Content-Disposition, PICO and date addition. CSV pivot and JSON sorting rules also have fields. Raw input remains available under advanced editing. Duplicate keys or unrecognised lines prevent guessed field mapping; your original text stays intact.",
+    fields: "Open advanced editing to inspect the original text. If a key occurs twice, choose the intended value. Unknown lines stay intact. You can enter dates, CSV pivot settings and JSON sorting rules in separate fields.",
     open: "Open the related tool",
   },
   de: {
@@ -38,7 +38,7 @@ const copy = {
       ["Berechnung mit kurzer Antwort ändern", "15% von 200", "Und 30%?", "60", "Die erste Antwort muss 30 und die zweite 60 sein. Nur der Prozentsatz ändert sich; der Grundwert bleibt 200. Gerechnet wird 200 × 30 ÷ 100. Diese gezielte Korrektur bedeutet nicht, dass beliebige mathematische Probleme gelöst werden können.", "yuzde-degisim-hesaplayici"],
     ],
     limits: "Die schnelle Schicht ist kein allgemeines LLM. Für aktuelle Webrecherche, fachliche Bewertungen oder mehrdeutige offene Aufgaben reicht sie möglicherweise nicht aus. Unsichere Werkzeugtreffer werden nicht automatisch ausgeführt. Eingabetyp und gewünschtes Ergebnis ergänzen. Ausgearbeitete Antworten stammen aus gepflegten Seiteninhalten und behaupten keine neue Recherche.",
-    fields: "Einfachere Eingabe: Benannte Felder für CAGR, ROAS/ROI, Content-Disposition, PICO und Datumsaddition ausfüllen. Auch Regeln für CSV-Pivot und JSON-Sortierung haben Felder. Die Roheingabe bleibt in der erweiterten Bearbeitung verfügbar. Doppelte Schlüssel oder unbekannte Zeilen werden nicht erraten; der Originaltext bleibt erhalten.",
+    fields: "Prüfe den ursprünglichen Text in der erweiterten Bearbeitung. Kommt ein Name zweimal vor, wähle den passenden Wert. Unbekannte Zeilen bleiben erhalten. Für Datumsangaben, CSV-Pivots und die JSON-Sortierung stehen eigene Felder bereit.",
     open: "Passendes Werkzeug öffnen",
   },
   zh: {
@@ -51,7 +51,7 @@ const copy = {
       ["用简短回复修改计算", "200的15%", "那30%呢？", "60", "第一个答案应为 30，第二个为 60。只修改百分比，基数仍是 200。计算过程为 200 × 30 ÷ 100。支持这种简短修正，并不意味着能够解决任意数学问题。", "yuzde-degisim-hesaplayici"],
     ],
     limits: "快速层不是通用大语言模型，可能无法完成实时网络研究、专业评估或含糊的开放任务。不确定的工具匹配不会自动执行。请说明输入类型和预期输出。示例回答来自网站维护的内容，不会声称进行了新的资料研究。",
-    fields: "更方便的输入：CAGR、ROAS/ROI、Content-Disposition、PICO 和日期加减工具提供具名字段，CSV 透视和 JSON 排序规则也可通过字段设置。高级编辑仍提供原始输入。若存在重复键或无法识别的行，不会猜测映射方式，而是保留原文。",
+    fields: "打开高级编辑查看原文。如果同一个字段出现两次，请选择要保留的值。未识别的行会保留。日期、CSV 透视和 JSON 排序规则也可以分别填写。",
     open: "打开相关工具",
   },
 };
@@ -64,6 +64,10 @@ export function AgentWorkedGuide({ locale }: { locale: Locale }) {
     <div className="agent-worked-grid">{text.cases.map(([title, first, next, output, explanation, slug]) => <article key={slug}>
       <h3>{title}</h3><dl><dt>{text.steps[0]}</dt><dd>{first}</dd><dt>{text.steps[1]}</dt><dd><pre>{next}</pre></dd><dt>{text.steps[2]}</dt><dd><code>{output}</code></dd></dl>
       <p>{explanation}</p><Link href={toolPath(locale, slug)}>{text.open} →</Link>
-    </article>)}</div><p>{text.fields}</p>
+    </article>)}</div>
+    <aside className="agent-input-note">
+      <h3>{{tr:"Alanlar boş kalırsa",en:"When fields stay empty",de:"Wenn Felder leer bleiben",zh:"字段未自动填入时"}[locale]}</h3>
+      <p>{text.fields}</p>
+    </aside>
   </div></section>;
 }

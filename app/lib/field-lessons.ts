@@ -154,13 +154,608 @@ export const fieldLessons: Record<string, Record<Locale,string[]>> = {
       "Wie viel muss ich von der großen Packung verbrauchen?",
       "Angenommen, die Ware wird nach dem Öffnen schnell trocken. Von der kleinen Packung verbrauchst du alles. Dort kostet ein Kilogramm 8 Euro. Teile den Preis der großen Packung von 9 Euro durch diesen Kilopreis. So findest du heraus, wie viel du mindestens nutzen musst, damit sich der Einkauf lohnt.",
       "Die Rechnung ergibt 1,125 Kilogramm. Bleiben von den ursprünglichen 1.200 Gramm genau 75 Gramm übrig, kosten beide Angebote pro verzehrtem Gramm gleich viel. Wirfst du dagegen 100 Gramm weg, hast du 9 Euro für 1,1 Kilogramm bezahlt. Damit steigt der tatsächliche Kilopreis auf rund 8,18 Euro.",
-      "Vielleicht teilst du die große Packung mit einem Nachbarn. Gib für deine Hälfte 600 Gramm und 4,50 Euro ein. So bleibt der günstigere Kilopreis erhalten und du bezahlst an der Kasse weniger als für die kleine Packung. Berücksichtige auch den Preis eines zusätzlichen Behälters, falls du dafür einen kaufen musst."
+      "Vielleicht teilst du die große Packung mit einem Nachbarn. Gib für deine Hälfte 600 Gramm und 4,50 Euro ein. So bleibt der günstigere Kilopreis erhalten und du bezahlst an der Kasse weniger als für die kleine Packung. Berücksichtige auch den Preis eines zusätzlichen Behälters, falls du dafür einen kaufen musst. Bei einem Pfandbehälter ziehst du das zurückgezahlte Pfand wieder vom Gesamtpreis ab."
     ],
     "zh": [
       "大包装至少要用掉多少才划算？",
       "假设食品开封后很快变干，小包装能全部吃完，每公斤花费 8 元。用大包装的总价 9 元除以这个单价，就能算出至少要吃掉多少才能持平。",
       "结果是 1.125 公斤。买来 1200 克，剩下 75 克时，两种包装按实际食用量计算的单价一样。如果浪费 100 克，实际吃到的只有 1.1 公斤，每公斤约为 8.18 元。",
       "如果和邻居平分大包装，试着输入自己承担的 4.50 元和分到的 600 克。既保留了较低的单价，实际支出也比买小包装少。需要另买分装盒时，记得计入成本。"
+    ]
+  },
+  "json-bicimlendirici": {
+    "tr": [
+      "İki farklı teslimat adresi tek satıra nasıl düşer?",
+      "Bir siparişte aynı nesnenin içinde iki kez “adres” anahtarı bulunduğunu düşün. İlk değer “Depo”, ikinci değer “Mağaza” olsun. Tarayıcı nesneyi okurken son değeri tutabilir. Düzenlenmiş çıktıda tek bir adres görmen, kaynakta da tek adres bulunduğu anlamına gelmez.",
+      "Deneme için {\"adres\":\"Depo\",\"adres\":\"Mağaza\"} metnini biçimlendir. İki konumu da korumak istiyorsan göndericiyle hangi yapıyı beklediğini konuş. Teslim ve fatura adreslerinin ayrı adları olmalı. Birden çok teslim noktası ise sıralı bir listeye daha uygun olabilir."
+    ],
+    "en": [
+      "Where did the warehouse address go?",
+      "Format {\"address\":\"Warehouse\",\"address\":\"Shop\"}. The browser may keep only the last value before indentation begins. Compare the original text with the result. An object containing just “Shop” can look perfectly tidy while losing the intended delivery location.",
+      "Use separate keys for billing and shipping. For multiple stops on a route, an ordered list preserves both addresses and their sequence. Check the receiving application's expected structure before changing the file."
+    ],
+    "de": [
+      "Warum fehlt das Lager im Ergebnis?",
+      "Formatiere {\"Adresse\":\"Lager\",\"Adresse\":\"Laden\"}. Beim Einlesen kann der zweite Wert den ersten überschreiben. Vergleiche die ursprüngliche Zeichenfolge mit dem eingerückten Objekt, bevor du die Quelldatei ersetzt.",
+      "Für Rechnung und Lieferung eignen sich getrennte Feldnamen. Soll der Fahrer beide Orte nacheinander anfahren, hält eine Liste auch die Reihenfolge fest. Kläre zuerst, welche Struktur der Empfänger einlesen kann."
+    ],
+    "zh": [
+      "仓库地址去哪了？",
+      "试着格式化 {\"地址\":\"仓库\",\"地址\":\"门店\"}。同一个对象中出现两次相同的键时，浏览器解析后可能只保留后面的门店。缩进整齐并不代表原文中的两个地点都被保留。",
+      "开票地址和配送地址可以分别命名。如果两个地点都是配送站点，可以用数组保留先后次序。修改之前先确认接收端支持哪种结构。"
+    ]
+  },
+  "gorsel-sikistirici": {
+    "tr": [
+      "Dosya sınırını geçtim, damga neden silik?",
+      "Fotoğrafta soluk bir kaşe varsa iki farklı kopya çıkar. İlkinde uzun kenarı koruyup kaliteyi biraz düşür. İkincisinde kaliteyi yükseltip uzun kenarı kısalt. Denemeyi aynı kaynaktan yap ve iki kopyada da kaşenin tarihindeki en ince rakama bak.",
+      "Birinde rakamın çevresi benekleniyor, diğerinde çizgi tamamen kayboluyorsa iki ayrı sorun görüyorsun. Beneklenme için sıkıştırmayı hafiflet. İnce çizgi kaybında daha çok piksel bırak. Belgenin köşeleri de görünmek zorundaysa boşluk kazanmak için kenarları kesme."
+    ],
+    "en": [
+      "Keeping a faint stamp legible",
+      "Compare two exports from the original scan. Keep the long edge in one and lower quality. Use a shorter edge at higher quality in the other. Inspect the thinnest digit in the date. Speckles suggest trying gentler compression. Missing strokes suggest retaining more pixels."
+    ],
+    "de": [
+      "Wenn der Stempel auf dem Scan verblasst",
+      "Erstelle aus der Originalaufnahme zwei Varianten. Behalte bei der ersten die lange Kante bei und reduziere die Qualität etwas. Wähle beim zweiten Versuch eine kürzere Kante mit höherer Qualität. Suche im Datum des Stempels nach der dünnsten Ziffer und vergleiche sie bei gleicher Anzeigegröße.",
+      "Sind um die Ziffer kleine Flecken zu sehen, probiere eine schwächere Kompression. Fehlt ein ganzer Strich, lass mehr Pixel stehen. Prüfe auch, ob alle vier Ecken des Dokuments sichtbar bleiben müssen, bevor du den Rand beschneidest."
+    ],
+    "zh": [
+      "文件达标了，印章却看不清怎么办？",
+      "从原图导出两份。一份保留长边并略降质量，另一份缩短长边并提高质量。对照印章日期里最细的笔画。数字旁出现杂点时可以减轻压缩，整条笔画消失时则要保留更多像素。"
+    ]
+  },
+  "pdf-birlestirme": {
+    "tr": [
+      "İçindekiler tablosu ile dosya sırasını eşleştirmek",
+      "Altı sayfalık bir raporun başına kapak ve iki sayfalık bir yazı ekliyorsun. Raporun kendi içinde “Ekler, sayfa 5” yazıyorsa birleşmiş dosyada aradığın yer artık sekizinci sayfa. Birleştirme işlemi basılı numaraları kendiliğinden düzeltmez.",
+      "Alıcıya kısa bir sayfa haritası göndermek çoğu zaman belgeyi yeniden dizmekten kolaydır. “Kapak 1, yazı 2–3, rapor 4–9” yaz. Raporun ilk tablosuna dosyanın sayfa kutusundan git ve bağlantı kullanan içindekiler satırlarını ayrıca dene."
+    ],
+    "en": [
+      "Give the reader a page map",
+      "A cover and a two-page letter shift the start of a six-page report to page four. Its printed page five now sits at position eight. Include a short map with the attachment and test any clickable contents entries separately."
+    ],
+    "de": [
+      "Wo beginnt der Anhang nach dem Zusammenfügen?",
+      "Vor einen sechsseitigen Bericht kommen ein Deckblatt und ein zweiseitiges Anschreiben. Seite fünf des ursprünglichen Berichts liegt jetzt an Position acht der Datei. Die gedruckten Seitenzahlen ändern sich dabei nicht.",
+      "Eine kurze Übersicht für den Empfänger reicht oft aus. Das Deckblatt steht auf Seite eins, das Anschreiben auf zwei bis drei und der Bericht auf vier bis neun. Probiere die Sprungziele im Inhaltsverzeichnis zusätzlich aus."
+    ],
+    "zh": [
+      "怎样让收件人快速找到附件？",
+      "在六页报告前加一页封面和两页说明，报告原来的第五页就位于合并文件的第八页。可以随信注明封面在第 1 页，说明在第 2 至 3 页，报告在第 4 至 9 页。目录中的跳转链接还要单独测试。"
+    ]
+  },
+  "csv-inceleyici": {
+    "tr": [
+      "Tabloda her satır üç sütunlu ama fiyatlar yanlış",
+      "Bir kafenin iki günlük satışını kontrol ediyorsun. Başlıklar sırasıyla ürün, adet ve birim fiyat. İlk kayıtta çay, 3 ve 12 var. İkinci kayıtta kahve, 40 ve 2 görünüyor. Sütun sayısı doğru olduğundan biçim denetimi bu iki satırı da geçirebilir.",
+      "Kasa fişinde iki kahve varsa ikinci kayıtta fiyat ve adet yer değiştirmiş olabilir. Buradaki tuzak, toplam tutarın yine doğru çıkması. Kırk kere iki de iki kere kırk da seksen eder. Yalnızca günlük ciroyu karşılaştırarak bu hatayı bulamazsın.",
+      "Önizlemede aynı ürünün başka bir günkü satırını bul. Birim fiyatın hangi sütunda sabit kaldığına bak. Ardından satılan ürün adedini stok çıkışıyla karşılaştır. İçe aktarmadan önce tek bir satır düzelteceksen sütunların tamamını değiştirme. Dosya birden çok şubeden geliyorsa başlık sırasının nerede değiştiğini araştır."
+    ],
+    "en": [
+      "Three columns, correct revenue, wrong stock",
+      "A café exports item, quantity and unit price. The row for coffee reads coffee,40,2. The receipt says two coffees at 40 each. A column count cannot detect that the numbers were reversed. Even the revenue check passes because both products equal 80.",
+      "Compare the price with another coffee sale, then reconcile the quantity with the stock movement. If files from two branches were combined, check where the header order changed before swapping an entire column."
+    ],
+    "de": [
+      "Drei Spalten, richtiger Umsatz und falscher Bestand",
+      "Ein Café exportiert Artikel, Menge und Einzelpreis. In einer Zeile steht Kaffee,40,2. Auf dem Kassenbon sind aber zwei Tassen zu je 40 vermerkt. Die Zeile hat genau drei Felder. Selbst der Umsatz stimmt, denn beide Rechnungen ergeben 80. Erst im Lager fehlen rechnerisch 38 weitere Portionen.",
+      "Suche einen zweiten Verkauf desselben Artikels und vergleiche die Spalte mit dem stabilen Einzelpreis. Gleiche die Menge anschließend mit dem tatsächlichen Verbrauch ab. Bei einer Datei aus mehreren Filialen lohnt sich ein Blick auf die erste Zeile nach jedem Wechsel der Quelle. Vielleicht liefert nur eine Kasse ihre Spalten in umgekehrter Reihenfolge."
+    ],
+    "zh": [
+      "列数和营业额都对，库存为什么不对？",
+      "咖啡店按品名、数量、单价导出数据。一行写着咖啡、40、2，小票却是两杯，每杯 40。两种算法都得到 80，核对总额发现不了问题。请对照同款咖啡的另一笔交易，找出单价稳定的那一列，再核对实际出库数量。"
+    ]
+  },
+  "retry-after-geri-cekilme-planlayici": {
+    "tr": [
+      "Saat farkı bekleme süresini nasıl değiştirir?",
+      "Sunucu yanıtını 14.00.00 GMT olarak tarihlemiş, sonraki denemeyi 14.01.30 GMT için istemiş olsun. Arada 90 saniye var. Bilgisayarın iki dakika ilerideyse ikinci tarih sana geçmiş gibi görünür. İki zamanı aynı saat kaynağından okumadan hemen yeniden deneme kararı verme."
+    ],
+    "en": [
+      "A deadline that appears to have passed",
+      "A response dated 14:00:00 GMT asks you to wait until 14:01:30 GMT. That is a 90-second interval. A laptop clock two minutes ahead makes the deadline look stale. Compare both timestamps against the same clock before deciding whether to retry."
+    ],
+    "de": [
+      "Warum liegt der nächste Versuch scheinbar in der Vergangenheit?",
+      "Die Antwort trägt im Feld Date den Zeitpunkt 14:00:00 GMT. Für den nächsten Versuch steht dort im Feld Retry-After die Uhrzeit 14:01:30 GMT. Zwischen den Angaben liegen 90 Sekunden. Geht die Uhr des Laptops zwei Minuten vor, scheint die Frist schon beim Empfang verstrichen zu sein. Vergleiche die beiden Zeitangaben aus derselben Antwort, bevor du die lokale Uhr als Bezugspunkt verwendest. Eine Angabe in Sekunden kannst du dagegen als Wartezeit ab Empfang lesen."
+    ],
+    "zh": [
+      "为什么重试时间似乎已经过去？",
+      "服务器在格林尼治时间 14:00:00 返回响应，要求等到 14:01:30。两者相差 90 秒。如果电脑快了两分钟，目标时间看起来已经过去。先用同一响应里的两个时间核对间隔。"
+    ]
+  },
+  "webhook-teslim-gunlugu-analizoru": {
+    "tr": [
+      "Son gelen kayıt en yeni olay olmayabilir",
+      "Saat 09.01’de adres güncellendi, 09.02’de paket hazırlandı. Adres bildirimi gecikip 09.04’te ulaşırsa teslim sırasını işlem sırası sanmak paketi yeniden hazırlanıyor durumuna döndürebilir. Olayın oluştuğu an ile alıcıya ulaştığı anı ayrı kaydet. Yalnızca geliş saati varsa hangi işlemin önce yapıldığını kesin olarak çıkaramazsın."
+    ],
+    "en": [
+      "The last row can describe an older event",
+      "An address changed at 09:01 and a parcel was packed at 09:02. The address notification only reached the receiver at 09:04. Sorting by arrival puts the edit last. Keep event time and receipt time separate before deciding whether the parcel needs to be reopened."
+    ],
+    "de": [
+      "Die letzte Zeile kann das ältere Ereignis enthalten",
+      "Um 09:01 Uhr wird eine Lieferadresse geändert. Um 09:02 Uhr verpackt das Lager die Bestellung. Die Meldung mit der neuen Adresse erreicht den Empfänger erst um 09:04 Uhr. Wer den Eingang mit der ursprünglichen Reihenfolge verwechselt, könnte den Status der fertigen Bestellung wieder auf „in Bearbeitung“ setzen.",
+      "Lege für jede Meldung zwei Zeitangaben nebeneinander. Die erste beschreibt die Änderung beim Absender, die zweite den Empfang beim Ziel. Vergleiche nur Werte mit derselben Zeitzone. Fehlt der Zeitpunkt der Änderung, lässt sich allein aus diesem Protokoll nicht entscheiden, ob das Paket schon das aktuelle Etikett trägt. Prüfe dazu die Adresse auf dem tatsächlich erzeugten Versandbeleg."
+    ],
+    "zh": [
+      "最后收到的记录可能更早发生",
+      "09:01 修改地址，09:02 包裹装箱，地址通知却到 09:04 才送达。按到达时间排序会把修改放在装箱之后。请分别记录发生时间和接收时间，必要时直接核对面单上的地址。"
+    ]
+  },
+  "sitemap-url-kume-analizoru": {
+    "tr": [
+      "Çevirinin eksik görünmesi her zaman bir yayın hatası mı?",
+      "Türkçe adres /araclar/ ile başlarken İngilizce karşılığı /en/tools/ altında olabilir. Yalnızca dil ön ekini kaldırarak iki yolu karşılaştırırsan çalışan bir çeviriyi kayıp sanabilirsin. Önce ilgili sayfada dili değiştir. Açılan sayfanın aynı işi yaptığını ve dil menüsünden ilk adrese geri dönebildiğini doğrula."
+    ],
+    "en": [
+      "An apparently missing translation",
+      "A Turkish path beginning with /araclar/ can have an English counterpart under /en/tools/. Removing the language prefix still leaves two different paths. Use the language switcher to check the destination and the return journey before adding another URL."
+    ],
+    "de": [
+      "Warum fehlt eine Übersetzung trotz veröffentlichter Seite?",
+      "In der türkischen Fassung beginnt der Pfad einer Werkzeugseite mit /araclar/. Auf Englisch steht an dieser Stelle /en/tools/. Entfernst du nur das Sprachkürzel, bleiben zwei verschiedene Verzeichnisse übrig. Ein Vergleich anhand der Pfade allein kann diese Seiten übersehen.",
+      "Wechsle auf der türkischen Seite über das Sprachmenü ins Englische. Prüfe, ob sich dort dieselbe Aufgabe lösen lässt und ob du wieder zur ursprünglichen Seite zurückkommst. Notiere die beiden vollständigen Adressen als zusammengehöriges Paar. Erst wenn eine davon tatsächlich in der eingereichten Liste fehlt, lohnt es sich, die Erzeugung der Sitemap zu untersuchen."
+    ],
+    "zh": [
+      "为什么已经发布的翻译仍显示缺失？",
+      "土耳其语工具地址以 /araclar/ 开头，英语版可能使用 /en/tools/。只删除语言前缀仍会留下不同的路径。先通过语言菜单切换过去，再切换回来，核对两个页面是否提供相同功能。"
+    ]
+  },
+  "robots-meta-politikasi-olusturucu": {
+    "tr": [
+      "Eski bir önizleme kararı yayına taşındı mı?",
+      "Bir atölyenin kayıt sayfası hazırlık sırasında arama sonuçlarına kapatılmış olsun. Kayıtlar başlayınca yönetim panelindeki kutuyu değiştirdin. Yayınlanan sayfayı oturum açmadan aç ve kaynakta robots ile googlebot adlarını ayrı ayrı ara. Eski tema ikinci bir etiket bırakmış olabilir.",
+      "Sayfayı ve bir alt sayfayı karşılaştır. Aynı beklenmedik değer ikisinde de varsa ortak düzeni incele. Yalnızca birinde görünüyorsa sayfaya özel ayarlardan başla."
+    ],
+    "en": [
+      "A draft setting that survived publication",
+      "Open the public registration page while signed out and inspect its source for both robots and googlebot. A theme can still supply a second tag after the editor setting changes. Compare a sibling page before choosing between a template fix and a page override."
+    ],
+    "de": [
+      "Eine Einstellung aus der Entwurfsphase bleibt bestehen",
+      "Die Anmeldeseite für einen Kurs war während der Vorbereitung von der Suche ausgeschlossen. Heute beginnt die Anmeldung. Im Redaktionssystem ist das Häkchen schon entfernt, im ausgelieferten Dokument steht aber noch eine alte Anweisung.",
+      "Öffne die veröffentlichte Adresse ohne Anmeldung und suche im Quelltext getrennt nach robots und googlebot. Schreibe zu jedem Treffer auf, für wen die Anweisung gedacht ist und welchen Inhalt sie hat. Prüfe zum Vergleich einen zweiten Kurs mit derselben Gestaltung. Taucht der Eintrag auf beiden Seiten auf, lohnt sich ein Blick in die gemeinsame Vorlage. Ist nur die erste Seite betroffen, beginne mit ihren individuellen Einstellungen.",
+      "Speichere nach der Korrektur eine neue Kopie der öffentlichen Antwort. So kannst du später unterscheiden, ob eine alte Fassung aus dem Zwischenspeicher kam oder ob der Eintrag erneut erzeugt wurde."
+    ],
+    "zh": [
+      "草稿中的限制是否带到了正式页？",
+      "报名开始后，在未登录的窗口打开公开页面，分别查找源代码中的 robots 和 googlebot。后台选项已取消，主题仍可能输出另一个标签。比较同一模板的另一门课程，再决定检查全站模板还是单页设置。"
+    ]
+  },
+  "eposta-konu-onizleme-denetleyici": {
+    "tr": [
+      "Önizleme metni neden “Tarayıcıda görüntüle” ile başlıyor?",
+      "Bir etkinliğin yeri değiştiğinde konuyu “Atölye yeni salonda” yaptın. Önizleme alanını boş bırakırsan bazı posta uygulamaları iletinin en üstündeki bağlantıyı gösterir. Okuyucuya hangi salona gideceğini söyleyebileceğin satırı kaybedersin.",
+      "“B blok, ikinci kat, 14.30” yazıp kendine bir deneme iletisi gönder. Gelen kutusunda gönderen adı, konu ve önizlemeyi birlikte oku. Salon adı iki yerde tekrarlanıyorsa birini ulaşım bilgisine ayır."
+    ],
+    "en": [
+      "Why does the preview say “View in browser”?",
+      "Some inboxes borrow the first line of the email when the preview is empty. For a venue change, try “Block B, second floor, 14:30”. Send yourself a test and read the sender, subject and preview together. Replace repeated venue names with directions."
+    ],
+    "de": [
+      "Warum steht in der Vorschau „Im Browser anzeigen“?",
+      "Die Veranstaltung findet kurzfristig in einem anderen Raum statt. Im Betreff steht bereits „Workshop zieht um“. Bleibt der Vorschautext leer, übernehmen manche Programme einfach den ersten Text aus der Nachricht. Bei einer Vorlage mit einem Link zur Webansicht geht damit genau die Zeile verloren, in der der neue Treffpunkt stehen könnte.",
+      "Probiere „Gebäude B, zweiter Stock, Beginn um 14:30 Uhr“ und schicke eine Testnachricht an dein eigenes Postfach. Lies Absender, Betreff und Vorschau zusammen, ohne die Nachricht zu öffnen. Steht der Gebäudename schon im Betreff, nutze die freie Stelle für den passenden Eingang. Prüfe die Darstellung auch in einer schmalen Nachrichtenliste mit eingeblendeter Uhrzeit."
+    ],
+    "zh": [
+      "预览为什么显示“在浏览器中查看”？",
+      "预览为空时，有些邮箱会借用邮件的第一行。活动换场地时，可以在预览中写“B 座二楼，14:30 开始”。给自己发送测试邮件，在收件箱里一起读发件人、主题和预览，避免重复场地名称。"
+    ]
+  },
+  "web-performans-butce-planlayici": {
+    "tr": [
+      "Toplam bütçe tutarken görsel bütçesi nasıl aşılır?",
+      "Görsellere 400 kB, betiklere 300 kB ayırdın. Ölçümde görseller 480 kB, betikler 190 kB çıktı. Toplam 670 kB ile sınırın 30 kB altındasın. Fakat görseller kendi payını 80 kB geçmiş durumda. Bir sonraki sürümde betikler beklenen boyuta dönerse toplam 780 kB olacak. Her iki sınırı da izlemek bu sürprizi erkenden gösterir."
+    ],
+    "en": [
+      "A surplus that hides an overrun",
+      "Allow 400 kB for images and 300 kB for scripts. At 480 and 190 kB the total still leaves 30 kB free. When scripts return to their allowance the page will weigh 780 kB. Track the image overrun separately."
+    ],
+    "de": [
+      "Die Seite bleibt im Budget, die Bilder liegen darüber",
+      "Für eine Produktseite sind 400 kB für Bilder und 300 kB für Skripte vorgesehen. Die Messung ergibt 480 kB und 190 kB. Insgesamt sind das 670 kB. Auf den ersten Blick bleiben 30 kB frei. Tatsächlich beanspruchen die Bilder bereits 80 kB mehr als vereinbart.",
+      "Stell dir vor, beim nächsten Update kommt die bisher fehlende Produktauswahl zurück. Die Skripte erreichen wieder die geplanten 300 kB. Bei unveränderten Bildern steigt der Gesamtwert damit auf 780 kB. Prüfe deshalb vor einer Freigabe, ob die kleine Skriptmenge dauerhaft ist. Wenn die neue Auswahl noch fehlt, reserviere deren Anteil, statt die scheinbar freien 30 kB für ein zusätzliches Foto auszugeben."
+    ],
+    "zh": [
+      "总量达标，图片为什么仍然超标？",
+      "图片预算 400 kB，脚本预算 300 kB。实际各用 480 和 190 kB，总共还剩 30 kB。等脚本恢复到计划的 300 kB，页面就会达到 780 kB。图片多用的 80 kB 值得单独记录。"
+    ]
+  },
+  "yedekleme-3-2-1-hazirlik-denetleyici": {
+    "tr": [
+      "Başarılı geri yükleme hedefi tutturdu mu?",
+      "Saat 10.00’da çalışma durdu. 10.15’te yedek bulundu, 10.40’ta dosyalar açıldı, 11.10’da ekip yeniden iş alabilir duruma geldi. Dosyaların kopyalanması yalnızca 25 dakika sürse de işin kesintisi 70 dakika oldu. Bir saatlik hedefi değerlendirirken hangi anı bitiş saydığını belirt.",
+      "Bir de açılan son siparişin zamanına bak. Saat 08.30’dan kalmışsa 90 dakikalık işlem kaydı eksik olabilir. Dosyanın ne kadar eski olduğu ile çalışmaya dönmenin ne kadar sürdüğünü ayrı izle."
+    ],
+    "en": [
+      "The copy finished in 25 minutes. Did recovery meet the goal?",
+      "Work stopped at 10:00. The team located the backup at 10:15, opened files at 10:40 and resumed orders at 11:10. Copying took 25 minutes but the outage lasted 70. Record the moment work resumed and the time of the newest restored order separately."
+    ],
+    "de": [
+      "Die Kopie war nach 25 Minuten fertig. War die Wiederherstellung rechtzeitig?",
+      "Um 10 Uhr nimmt ein Laden keine Bestellungen mehr an. Um 10:15 Uhr findet das Team die Sicherung. Um 10:40 Uhr lassen sich die Dateien öffnen. Erst um 11:10 Uhr kann die erste Bestellung wieder bearbeitet werden. Für das Kopieren waren 25 Minuten nötig. Der Betrieb stand aber 70 Minuten still. Wer nach einer Stunde wieder verkaufen wollte, hat das Ziel um zehn Minuten verfehlt.",
+      "Prüfe jetzt den Zeitstempel des jüngsten Auftrags in der zurückgespielten Datei. Stammt er von 08:30 Uhr, fehlen möglicherweise die letzten 90 Minuten vor dem Ausfall. Ein schnelleres Kopierverfahren würde daran nichts ändern. Dafür wären aktuellere Daten nötig. Notiere im Protokoll getrennt den Zeitpunkt des letzten vorhandenen Auftrags und die Uhrzeit, zu der das Team die Arbeit wieder aufnehmen konnte."
+    ],
+    "zh": [
+      "复制只用了 25 分钟，恢复达标了吗？",
+      "10:00 停止接单，10:15 找到备份，10:40 打开文件，11:10 才能再次接单。复制只用了 25 分钟，业务却中断了 70 分钟。再看恢复的最新订单时间。如果是 08:30，还可能缺少故障前 90 分钟的订单。"
+    ]
+  },
+  "surum-notu-degisiklik-derleyici": {
+    "tr": [
+      "Bir düzeltme eski dosyaları da düzeltiyor mu?",
+      "Bir tablo uygulamasında dışa aktarılan tarihler bir gün geriden geliyordu. Yeni sürümden sonra aynı tabloyu tekrar indirince tarih doğru görünüyor. Önceden kaydedilmiş dosya ise değişmedi. Sürüm notunda “Tarihler düzeltildi” yazarsan eski raporlara güvenen biri bu ayrımı kaçırabilir.",
+      "Daha açık bir not şöyle olabilir. “Bugünden itibaren oluşturulan raporlar seçilen günü koruyor. Geçen hafta indirdiğiniz raporu kullanacaksanız aynı dönemi yeniden dışa aktarın.” Bu ifadeyi yayımlamadan önce eski ve yeni dosyada aynı satırı kontrol et."
+    ],
+    "en": [
+      "Which exports does the fix cover?",
+      "Suppose new downloads now preserve the selected date but last week's copies still show the previous day. Say which files are affected and whether readers need to export again. Test the same row in an old file and a fresh one before promising a correction."
+    ],
+    "de": [
+      "Gilt die Korrektur auch für alte Dateien?",
+      "Beim Export einer Tabelle stand im Bericht jeweils das Datum des Vortags. Nach dem Update zeigt ein neuer Download den richtigen Tag. Die Datei, die eine Kollegin vor einer Woche auf ihrem Rechner gespeichert hat, enthält weiterhin den alten Wert. Der Satz „Datumsfehler behoben“ lässt ausgerechnet diese Frage offen.",
+      "Wähle für den Vergleich einen Eintrag, dessen Datum im ursprünglichen Kalender eindeutig ist. Öffne den alten Bericht und exportiere denselben Zeitraum erneut. Vergleiche in beiden Dateien die Zeile mit derselben Auftragsnummer. Erst danach kannst du die Auswirkung präzise beschreiben.",
+      "Eine mögliche Formulierung lautet „Neue Berichte behalten den ausgewählten Kalendertag bei. Wer einen bereits heruntergeladenen Bericht für die Abrechnung braucht, exportiert den betroffenen Zeitraum bitte erneut.“ Falls auch gespeicherte Berichte in der Anwendung aktualisiert wurden, erwähne diesen Unterschied ausdrücklich."
+    ],
+    "zh": [
+      "修复会改变以前下载的文件吗？",
+      "假设日期曾经提前一天，新下载已经正确，旧文件却仍然有误。发布前用同一订单号核对新旧报告。说明可以写成“新导出保留所选日期。若要使用上周下载的报告，请重新导出对应时间段。”"
+    ]
+  },
+  "content-disposition-olusturucu": {
+    "tr": [
+      "İndirilen iki rapor aynı ada dönüşüyorsa",
+      "Türkçe adlardan “Gül.pdf” ile “Gul.pdf” dosyalarını ayrı ayrı dene. Basitleştirilmiş adlar aynı çıkarsa yalnızca bu alanı okuyan bir alıcı dosyaları karıştırabilir.",
+      "Birini “Gül-41.pdf”, diğerini “Gul-42.pdf” olarak adlandır. İki başlıkta da ayırt edici numaranın ve uzantının kaldığını doğrula.",
+      "Tarayıcının ikinci kopyaya eklediği parantezli sayı kalıcı bir rapor numarası değildir. İndirme sırası değiştiğinde o da değişebilir."
+    ],
+    "en": [
+      "Two names collapse into one",
+      "Try Gül.pdf and Gul.pdf separately. A reader using only the simplified filename might present both reports under the same name.",
+      "Add a stable document number to each original. Check that both the plain and extended fields retain the number and extension.",
+      "Download the pair in reverse order. A suffix assigned by the browser follows download order and cannot identify a report reliably."
+    ],
+    "de": [
+      "Wenn zwei Berichte denselben Dateinamen bekommen",
+      "Erzeuge jeweils einen Header für Gül.pdf und Gul.pdf. Vergleiche nur die vereinfachten Namen im Feld filename. Ein Programm, das ausschließlich dieses Feld liest, könnte beide Dokumente gleich benennen.",
+      "Gib dem ersten Bericht die Kennung 41 und dem zweiten die Kennung 42. Prüfe nun, ob diese Kennungen sowohl im einfachen Namen als auch in der erweiterten Variante vor der Dateiendung erhalten bleiben.",
+      "Lade beide Dateien in umgekehrter Reihenfolge herunter. Ein vom Browser angehängter Zähler hängt von der Reihenfolge und vom Inhalt des Ordners ab. Für eine spätere Zuordnung eignet sich die feste Kennung besser."
+    ],
+    "zh": [
+      "两份报告下载后同名怎么办？",
+      "分别生成 Gül.pdf 和 Gul.pdf 的响应头。只读取简化文件名的程序可能把它们显示成同一个名字。",
+      "在原名中分别加入编号 41 和 42。检查普通字段和扩展字段中是否都保留编号和文件扩展名。",
+      "反过来下载两份文件。浏览器添加的括号编号取决于下载顺序，不能当成报告编号。"
+    ]
+  },
+  "tarih-ekle-cikar-hesaplayici": {
+    "tr": [
+      "Her ayın 31’inde yapılan bir iş martta hangi güne düşer?",
+      "31 Ocak 2027 tarihinden başlayıp şubat sonuna kadar ilerle. Şubatta 31 olmadığı için ay sonuna sabitlenen bir plan 28 Şubat’a gelir.",
+      "Bu kez 28 Şubat’tan bir ay ileri git. Başlangıç gününü unutan bir takvimde mart kaydı 28’ine kayabilir.",
+      "Amaç her ayın son günü ise her yeni tarihi ilk kuraldan üret. Mart sonunda 31, nisan sonunda 30 görmelisin."
+    ],
+    "en": [
+      "A monthly reminder that drifts",
+      "A reminder anchored to January 31 reaches February 28 in 2027 if you clamp missing dates to month end.",
+      "Using February 28 as the next starting point can move the March reminder three days earlier than intended.",
+      "For a last-day schedule, work from the original rule. Check for March 31 and April 30."
+    ],
+    "de": [
+      "Der Monatswechsel verschiebt die Erinnerung",
+      "Ein Termin am 31. Januar 2027 fällt bei einer Begrenzung auf das Monatsende im Februar auf den 28. Tag.",
+      "Nimmst du dieses Ergebnis als neuen Ausgangspunkt und addierst wieder einen Monat, kann der nächste Termin schon am 28. März liegen.",
+      "Soll der Termin immer am letzten Tag stattfinden, wende die ursprüngliche Regel auf jeden Zielmonat an. Prüfe den 31. März und den 30. April getrennt."
+    ],
+    "zh": [
+      "月底提醒为什么提前了三天？",
+      "从 2027 年 1 月 31 日开始，若目标月没有同一天就取月末，第一步会到 2 月 28 日。",
+      "用 2 月 28 日作为新的起点再加一个月，日期可能停在 3 月 28 日。",
+      "若约定是每月最后一天，就应按原规则分别计算。三月应是 31 日，四月应是 30 日。"
+    ]
+  },
+  "stok-yeniden-siparis-hesaplayici": {
+    "tr": [
+      "Raf sayımı ile açık siparişler farklı şeyler söylüyorsa",
+      "Bir kırtasiyede günde ortalama 12 defter satılıyor. Yeni malın gelmesi dört gün sürüyor. Derslerin başladığı hafta için ayrıca 18 defter ayırmayı planlıyorsun. Dört günlük satış 48 defter eder. Üzerine bu payı eklediğinde yeniden sipariş noktası 66 olur. Bu eşik her seferinde 66 defter alman gerektiği anlamına gelmez.",
+      "Rafta saydığın 72 defterin 15 tanesi bir sınıf adına ayrılmış ve henüz teslim alınmamış. Bu defterler serbest satışa açık olmadığı için elinde bugün kullanabileceğin 57 defter var. Fiziksel sayıya bakarsan sınırın altı adet üzerinde görünürsün. Ayrılanları düşünce dokuz adet altına inersin.",
+      "Dün verdiğin 24 adetlik başka bir sipariş varsa önce hangi gün ulaşacağını kontrol et. Yarın kesin olarak gelecek bir koliyle beşinci gün çıkacak bir koli aynı boşluğu kapatmaz. İkinci kez sipariş vermeden önce takvime her günün başındaki miktarı, beklenen satışı ve gerçekten teslim edilecek koliyi yaz.",
+      "Burada bir ayrıntı daha var. Sınıfa ayrılan 15 defter zaten satış tahminindeki 48 adede dahilse aynı talebi iki kere hesaba katma. Tahmini hazırlayan kişiye bu siparişin hangi güne yazıldığını sor. Günlük 12 adet sadece yeni müşterilerin talebiyse ayırdığın defterleri serbest miktardan düşmek doğru olur.",
+      "Siparişi yalnızca pazartesi verebiliyorsan eşik salı günü aşıldığında altı gün daha bekleyeceksin. O günler için gereken defterleri de takvimde ayrı bir renkle işaretle."
+    ],
+    "en": [
+      "Does the shelf count include reserved notebooks?",
+      "A stationery shop sells twelve notebooks a day. Deliveries take four days and the owner wants eighteen left when the van arrives. The trigger is 48 plus 18, or 66 notebooks. That number tells the shop when to review stock. It does not specify how many notebooks to buy.",
+      "There are 72 on the shelf. A teacher has reserved fifteen for collection. Only 57 remain for other shoppers. The physical count puts the shop six above the trigger, yet the available count puts it nine below.",
+      "Another carton of 24 is on order. Mark the confirmed arrival on a calendar and subtract twelve at the end of each trading day. A carton arriving tomorrow can cover demand that one arriving next week cannot. Check that date before duplicating the order.",
+      "Finally, ask whether the sales forecast already included the class reservation. If those fifteen are part of the expected 48, counting them again as additional demand overstates the shortage. Keep the reservation and the forecast on the same basis."
+    ],
+    "de": [
+      "Welche Hefte sind noch frei verkäuflich?",
+      "Ein Schreibwarenladen verkauft täglich zwölf Hefte. Die Lieferung dauert vier Tage. Bei der Ankunft sollen noch 18 Hefte übrig sein. Der erwartete Verbrauch von 48 und die Reserve ergeben einen Meldebestand von 66 Heften. Daraus ergibt sich noch keine Bestellmenge.",
+      "Im Regal liegen 72 Hefte. Eine Lehrerin hat bereits 15 für ihre Klasse reserviert. Für andere Kunden sind damit nur 57 verfügbar. Wer alle Hefte zählt, liegt sechs über der Schwelle. Nach Abzug der Reservierung fehlen hingegen neun.",
+      "Eine weitere Kiste mit 24 Heften ist unterwegs. Trage den bestätigten Liefertermin in einen Kalender ein und ziehe für jeden Verkaufstag zwölf Hefte ab. Eine Lieferung am nächsten Morgen deckt einen anderen Bedarf als eine Lieferung in der kommenden Woche. Prüfe das vor einer zweiten Bestellung.",
+      "Kläre außerdem, ob die Absatzplanung die reservierten 15 Hefte bereits enthält. Sind sie Teil der erwarteten 48, würdest du dieselbe Nachfrage zweimal berücksichtigen. Verwende für die Rechnung entweder den gesamten Bedarf mit dem gesamten Bestand oder nur die frei verfügbaren Hefte mit der noch offenen Nachfrage."
+    ],
+    "zh": [
+      "货架上的本子都能卖吗？",
+      "文具店平均每天卖十二本，供货需要四天，希望到货时还剩十八本。四天用掉四十八本，加上预留量，补货点是六十六本。这是提醒检查库存的数量，不是每次应该购买的数量。",
+      "货架上有七十二本，其中十五本已经留给一个班级，尚未取走。实际可卖的只有五十七本。按实物计数比门槛多六本，按可售量计算却少了九本。",
+      "另有一箱二十四本在路上。把确认的到货日标在日历上，每个营业日减去十二本。明早送到和下周送到解决的缺口不同。再次下单前先核实到货日期。",
+      "最后确认销量预测是否已包含该班预订的十五本。若已包含，就不能在需求一侧再次加上这笔预订。"
+    ]
+  },
+  "base64-kodlayici": {
+    "tr": [
+      "Tek harf değişmediği hâlde son iki işaret neden farklı?",
+      "Önce yalnızca büyük A harfini yaz. Kodlanmış metin QQ== olur. Şimdi aynı harfin sonuna bir boşluk koyup tekrar kodla. Bu kez QSA= görürsün. İki metin ekranda neredeyse aynı görünse de ikincisinin sonunda fazladan bir bayt var. Bir formdan kopyaladığın değer beklediğin sonuçtan farklıysa harfleri değiştirmeden önce seçimin nerede bittiğini kontrol et.",
+      "Sondaki eşittir işaretleri kaynak metne yazılmış karakterler değildir. Base64 üç baytlık gruplarla çalışır. Son grupta yalnızca bir bayt kalırsa iki, iki bayt kalırsa bir dolgu işareti görürsün. Üçüncü denemede ABC yaz. Bu kez üç bayt da dolduğu için QUJD çıktısının sonunda eşittir bulunmaz.",
+      "Türkçe bir harfle deneyi değiştir. Büyük Ç tek harftir ama UTF-8 içinde iki bayt kaplar. Bu yüzden w4c= sonucu tek dolgu işaretiyle biter. Dolgu sayısından metnin kaç harf içerdiğini çıkaramazsın.",
+      "Sana gönderilen bir metinde farkın boşluktan mı yoksa satır sonundan mı kaynaklandığını anlamak için QQo= değerini çöz. İmleci çıktının sonuna götür. A harfinden sonra yeni satıra geçtiğini fark edeceksin. Bu ayrım özellikle imzalanmış metinleri ve satır yapısına göre okunan kayıtları karşılaştırırken önem taşır.",
+      "Windows satır sonunu iki bayt olarak kaydeden bir metin düzenleyicisinde aynı örnek QQ0K sonucunu da verebilir."
+    ],
+    "en": [
+      "Why a single letter can produce three different strings",
+      "Encode an uppercase A by itself. The result is QQ==. Add one trailing space and the result becomes QSA=. The two inputs may look identical in a narrow field. Decoding QQo= reveals a third version, an A followed by a line feed.",
+      "Base64 groups bytes in threes. When only one byte remains, two equals signs complete the output. With two bytes left there is one equals sign. Try ABC to fill an entire group. The result QUJD needs no padding.",
+      "Now try Ç. This single letter occupies two bytes in UTF-8, so w4c= ends with one equals sign. Padding can help explain the byte count, but it cannot tell you how many letters someone typed. Check the selection boundary before trimming a value whose spaces matter.",
+      "A Windows-style carriage return followed by a line feed gives QQ0K after the same letter A."
+    ],
+    "de": [
+      "Warum kann ein einzelner Buchstabe drei Ergebnisse liefern?",
+      "Gib zuerst nur ein großes A ein. Die Ausgabe lautet QQ==. Hänge ein Leerzeichen an und wiederhole den Versuch. Jetzt erscheint QSA=. Beide Eingaben sehen in einem schmalen Feld fast gleich aus. Decodiere anschließend QQo=. Hinter dem A beginnt eine neue Zeile.",
+      "Base64 verarbeitet Gruppen aus jeweils drei Bytes. Bleibt am Ende ein Byte übrig, schließen zwei Gleichheitszeichen die Ausgabe ab. Bei zwei Bytes genügt eines. Probiere ABC aus. Diese drei Bytes ergeben QUJD ganz ohne Füllzeichen.",
+      "Ein einzelnes Ç benötigt in UTF-8 dagegen zwei Bytes. Deshalb endet w4c= mit genau einem Gleichheitszeichen. An der Anzahl der Füllzeichen lässt sich die Zahl der Buchstaben also nicht ablesen. Prüfe beim Kopieren auch den Bereich rechts vom letzten sichtbaren Zeichen, bevor du einen Unterschied der Codierung zuschreibst. Bei einem Zeilenende aus Wagenrücklauf und Zeilenvorschub entsteht nach dem Buchstaben A die Folge QQ0K."
+    ],
+    "zh": [
+      "看似相同的 A，为什么编码不同？",
+      "只输入大写 A，结果是 QQ==。末尾加一个空格就变成 QSA=。再解码 QQo=，光标会落到下一行。",
+      "Base64 每组三个字节。末组剩一个字节时补两个等号，剩两个字节时补一个。输入 ABC 刚好填满一组，得到 QUJD。",
+      "字母 Ç 在 UTF-8 中占两个字节，所以 w4c= 只有一个等号。不能根据等号数量判断原文有几个字。"
+    ]
+  },
+  "url-kodlayici": {
+    "tr": [
+      "Bağlantının bir parçası mı, aramanın kendisi mi?",
+      "Bir müzik arşivinde “C# & F” başlığını aramak istediğini düşün. Arama kutusuna yazarken bu ifadeyi olduğu gibi kullanırsın. Fakat aynı ifadeyi q adlı parametrenin değeri olarak doğrudan adres çubuğuna eklersen kare işaretinden sonraki bölüm sayfa içi hedef olarak yorumlanabilir. İlk denemede yalnızca C harfinin arandığını görebilirsin.",
+      "Kutuda sadece C# & F yazısını kodla. Sonuç C%23%20%26%20F olmalı. q= kısmını sonradan başa getir. Böylece eşittir işareti parametre adını değerinden ayırmaya devam ederken başlığın içindeki ve işareti yeni bir parametre başlatmaz.",
+      "Şimdi çıktıyı yanlışlıkla bir daha kodladığını varsay. Başta C%2523 görünür. Yüzde işaretinin kendisi %25 olarak yazıldığı için bir kez çözdüğünde kare işaretine henüz ulaşamazsın. Hedefte başlığın içinde %23 görüyorsan bağlantıyı hazırlayan uygulamanın zaten otomatik kodlama yapıp yapmadığını kontrol et.",
+      "Son olarak arşivde adı gerçekten “%23” olan bir etiket bulunduğunu düşün. Burada aranan üç karakterin korunması gerekir. Bu kez %2523 doğru sonuçtur. Bir adreste %25 görmek tek başına hatayı kanıtlamaz. Önce kullanıcının arama kutusuna yazdığı özgün değere bak.",
+      "İki olasılığı karşılaştırmak için önce tek bir kare işareti, sonra yüzde işaretiyle başlayan üç karakteri ayrı satırlarda not et ve sonuçları tek tek çöz."
+    ],
+    "en": [
+      "Searching for a literal hash sign",
+      "Suppose the title of a music lesson is C# & F. Appending that phrase directly after q= may turn everything after the hash into a fragment. The search service might only receive C.",
+      "Encode the title alone. You should get C%23%20%26%20F. Add q= afterwards so the equals sign still separates the name from its value. The encoded ampersand stays inside the title.",
+      "If the result starts with C%2523, decode it once. Seeing C%23 at this stage suggests another layer encoded the percent sign. Check whether your link builder already handles escaping. There is one important exception. If the user literally searched for the three characters %23, then %2523 is exactly what you want."
+    ],
+    "de": [
+      "Ein Kreuz im Titel einer Musikstunde",
+      "Gesucht ist der Titel C# & F. Hängst du den Text direkt hinter q= an, kann das Zeichen # einen Sprung innerhalb der Seite einleiten. Beim Suchdienst kommt dann möglicherweise nur das C an.",
+      "Codiere zunächst den Titel allein. Das Ergebnis lautet C%23%20%26%20F. Setze q= erst anschließend davor. Das Gleichheitszeichen trennt damit weiterhin Name und Wert. Das kaufmännische Und bleibt Teil des Titels.",
+      "Beginnt der Wert mit C%2523, decodiere ihn einmal. Bleibt C%23 stehen, hat womöglich bereits die Anwendung das Prozentzeichen codiert. Prüfe den ursprünglichen Suchbegriff, bevor du eine zweite Schicht entfernst. Wer ausdrücklich nach den drei Zeichen %23 sucht, braucht tatsächlich den Wert %2523 in der Adresse. Der gleiche Ausschnitt kann also je nach Ausgangstext richtig oder falsch sein."
+    ],
+    "zh": [
+      "曲名里的井号怎么传给搜索框？",
+      "曲名是 C# & F。直接拼到 q= 后面，井号可能被当成页面片段的起点，搜索服务只收到 C。",
+      "只编码曲名，得到 C%23%20%26%20F，再把 q= 放到前面。这样等号仍能分隔参数名和值。",
+      "若看到 C%2523，先解码一次，检查生成链接的程序是否已经自动编码。不过用户若确实搜索 %23 这三个字符，%2523 就是正确结果。"
+    ]
+  },
+  "pdf-bolme": {
+    "tr": [
+      "Bir toplantı tutanağından yalnızca kararları göndermek",
+      "On iki sayfalık bir dosyada karar listesi üçüncü sayfada başlıyor ve beşinci sayfanın ortasında bitiyor. Maliyet tablosu dokuzuncu sayfada. İlk bakışta 3-5,9 seçmek yeterli görünüyor. Bu seçimden dört sayfa beklemelisin. Yeni dosyanın son sayfası özgün belgenin dokuzuncu sayfası olacak.",
+      "Göndermeden önce beşinci sayfanın alt yarısına özellikle bak. Bir sonraki gündem maddesi altında katılımcıların özel telefonları yer alıyorsa sayfa ayırma bu bilgiyi de taşır. Araç yalnızca sayfa sınırlarını bilir. Sayfanın üst yarısını alıp alttaki satırları güvenle silmiş olmazsın. Böyle bir durumda paylaşılabilir bir karar özeti iste veya kaynak belgeden ayrı bir sürüm oluştur.",
+      "Tablonun başında sadece rakamlar varsa bir önceki sayfaya dön. Para birimi, tarih veya sütun başlıkları sekizinci sayfada kalmış olabilir. Sekizinci sayfanın tamamı paylaşıma uygunsa 3-5,8-9 seçimiyle beş sayfalık bir çıktı oluştur. İlk seçime göre neyin değiştiğini sayfa küçük resimlerinden kontrol et.",
+      "Yeni dosyayı indirip özgün belgeyi kapat. Karar metninde “aşağıdaki ekte” ifadesini gördüğünde ilgili tabloyu yalnızca elindeki kopyayla bulmaya çalış. Bunu yapamıyorsan sayfa seçimi teknik olarak doğru olsa bile alıcı için eksik kalmış demektir.",
+      "Son bir ayrıntı da dosya boyutu. On iki sayfadan dördünü almak her zaman üçte bir boyutta dosya üretmez. Seçtiğin sayfalarda taranmış büyük görseller bulunabilir. E-posta sınırı varsa göndereceğin kopyanın boyutunu yeniden ölç ve asıl belgeyi ayrı tut.",
+      "Kararların farklı tarihlerde yeniden gönderilmesi gerekiyorsa dosya adına toplantı gününü ve seçilen sayfaları ekle. Alıcı geçen ayın kararlarıyla bu ayın eklerini karıştırmadan doğru kopyayı bulabilir."
+    ],
+    "en": [
+      "Sharing just the decisions from a meeting",
+      "The decisions occupy pages three to five of a twelve-page report. A cost table appears on page nine. Select 3-5,9 and expect four pages. The last page in the new file should match the ninth page in the original.",
+      "Read the bottom half of page five. If a list of private telephone numbers begins below the last decision, that list travels with the page. Splitting cannot remove a few lines from the lower half. Ask for a shareable extract or prepare a separate version from the source document.",
+      "Now inspect the cost table. If the first row contains only numbers, look back at page eight for the currency and column labels. When that whole page is suitable for sharing, change the selection to 3-5,8-9. This time the output should contain five pages.",
+      "Close the original. Follow the first reference to an appendix using only the new copy. Can you identify what each amount represents and when the decision took effect? A correct page count can still leave the recipient guessing.",
+      "Finally, check the attachment size. Four pages out of twelve can occupy considerably more than a third of the original file when those pages contain the largest scanned images."
+    ],
+    "de": [
+      "Nur die Beschlüsse einer Sitzung weitergeben",
+      "In einem zwölfseitigen Protokoll beginnen die Beschlüsse auf der dritten Seite. Der letzte Beschluss endet in der Mitte von Seite fünf. Die Kostenübersicht steht auf Seite neun. Mit der Auswahl 3-5,9 erhältst du vier Seiten. Die letzte davon sollte mit der neunten Seite des Originals übereinstimmen.",
+      "Lies zuerst die untere Hälfte der fünften Seite. Vielleicht beginnt dort schon die Teilnehmerliste mit privaten Telefonnummern. Diese Liste würde zusammen mit dem letzten Beschluss kopiert. Das Werkzeug trennt nur ganze Seiten voneinander. Für einen Auszug ohne die Liste brauchst du eine eigens dafür freigegebene Fassung aus dem ursprünglichen Dokument.",
+      "Sieh dir nun die erste Zeile der Kostentabelle an. Stehen dort nur Zahlen, findest du die Spaltennamen und die Währung vielleicht am Ende von Seite acht. Darf die gesamte achte Seite mitgeschickt werden, ändere die Auswahl auf 3-5,8-9. Jetzt hat die neue Datei fünf Seiten.",
+      "Schließe die Ausgangsdatei und folge nur mit der neuen Kopie dem ersten Verweis auf den Anhang. Kannst du erkennen, für welchen Zeitraum der Betrag gilt und welchem Beschluss er zugeordnet ist? Die richtige Seitenzahl allein sagt darüber noch wenig aus.",
+      "Prüfe zuletzt die tatsächliche Größe des Anhangs. Vier von zwölf Seiten ergeben nicht zwingend ein Drittel der ursprünglichen Dateigröße. Gerade die ausgewählten Seiten können hochauflösende Scans enthalten, während der übrige Teil des Protokolls fast nur aus Text besteht. Bewahre das vollständige Protokoll getrennt von der Versandfassung auf."
+    ],
+    "zh": [
+      "只发送会议纪要中的决议和费用表",
+      "一份十二页的纪要，决议从第三页开始，到第五页中间结束。费用表在第九页。输入 3-5,9 应得到四页，新文件的最后一页应与原件第九页一致。",
+      "先检查第五页的下半部分。如果下一项议程下面列着参会者的私人电话号码，整页复制时这些信息也会带过去。拆分工具不能只删除下半页的几行。应从源文档单独制作可分享的决议摘要。",
+      "再看费用表的第一行。如果只有数字，币种和列标题可能在第八页。确认整张第八页都允许分享后，改用 3-5,8-9。这次应有五页。",
+      "关闭原件，只看新文件。读到“见附件”时，能否找到对应表格，并说明金额属于哪段时间、对应哪项决议？页数正确也可能遗漏理解表格所需的上下文。",
+      "最后检查文件大小。十二页中取出四页，体积未必只有原来的三分之一。如果最大的扫描图片恰好都在这几页，邮件附件仍可能超过限制。"
+    ]
+  },
+  "metin-farki-diff": {
+    "tr": [
+      "Bir paragraf taşındı mı, silindi mi?",
+      "Bir tarifin eski halinde “Sosu servis etmeden hemen önce ekleyin” cümlesi üçüncü satırda duruyor. Yeni tarifte aynı cümle en sona alınmış. İki sürümü satır satır karşılaştırdığında bir silme ve bir ekleme görebilirsin. Değişiklik sayısını doğrudan kayıp cümle sayısı olarak okumak bu yüzden yanıltıcı olur.",
+      "Önce silinmiş görünen cümleden yalnızca “servis etmeden” bölümünü seç. Yeni metinde aynı sözcükleri bulup iki yanındaki talimatı oku. Sosu eklemeden önce soğutma adımı gelmişse cümle aynı kalmasına rağmen tarifin uygulanışı değişmiş olabilir.",
+      "Bir de yeni sürümde “hemen” sözcüğünü kaldırıp kelime karşılaştırmasını dene. Bu kez konum değişikliği ile sürenin belirsizleşmesi iki ayrı editör kararıdır. İnceleme notuna ikisini ayrı yaz. Birinci değişikliği kabul eden aşçı ikinciyi geri almak isteyebilir. Çok uzun bir tarifte önce aynı bölümün iki kopyasını karşılaştırmak bu kararı kolaylaştırır."
+    ],
+    "en": [
+      "Was the instruction deleted or moved?",
+      "In the original recipe, line three says “Add the sauce immediately before serving.” In a revision that sentence appears at the end. A line comparison can show a deletion and an insertion even though every word survived.",
+      "Find “before serving” in the new text and read the instruction just above it. If cooling now comes first, the timing of the sauce has changed without a single word changing in the sentence itself.",
+      "Remove “immediately” from the revision and compare by word. Moving the sentence and relaxing its timing are separate decisions. Record them separately so the cook can accept one and reverse the other."
+    ],
+    "de": [
+      "Wurde die Anweisung gestrichen oder nur verschoben?",
+      "In der alten Fassung eines Rezepts steht in der dritten Zeile „Die Soße unmittelbar vor dem Servieren hinzufügen“. In der Überarbeitung steht genau derselbe Satz am Schluss. Ein zeilenweiser Vergleich kann eine Löschung und eine Ergänzung anzeigen, obwohl alle Wörter erhalten geblieben sind.",
+      "Suche in der neuen Fassung nach „vor dem Servieren“. Lies die beiden Arbeitsschritte vor und nach dieser Stelle. Muss das Gericht jetzt vor dem Hinzufügen der Soße abkühlen, hat sich der Ablauf geändert, obwohl die Anweisung selbst unverändert geblieben ist.",
+      "Entferne im neuen Text probeweise das Wort „unmittelbar“ und vergleiche die Fassungen auf Wortebene. Halte die Verschiebung und die weniger genaue Zeitangabe als zwei verschiedene Entscheidungen fest. Wer das Rezept prüft, möchte womöglich die neue Reihenfolge behalten, aber die genaue Zeitangabe wieder einsetzen. Bei einem langen Kochbuch hilft es, nur die beiden Fassungen des betreffenden Rezepts miteinander zu vergleichen."
+    ],
+    "zh": [
+      "这句说明被删了，还是移到了别处？",
+      "旧食谱第三行写着“上桌前立即淋酱”，新版把它放到了最后。按行比较可能显示一次删除和一次新增。找到新版的“上桌前”，看看前面是否多了冷却步骤。即使字句相同，操作顺序也可能变了。",
+      "再把“立即”删掉，改用逐词比较。移动位置和放宽时间要求是两个独立决定，审稿时可以只撤销其中一个。"
+    ]
+  },
+  "markdown-onizleyici": {
+    "tr": [
+      "Bir eğitim yazısında yıldızları nasıl görünür tutarsın?",
+      "El işi atölyesi için yazdığın notta iki yıldız arasına alınan bir kelimenin nasıl vurgulandığını anlatıyorsun. Örnek satıra **iplik** yazdığında önizleme sözcüğü kalın gösteriyor. Okuyucu sonucu görüyor ama klavyede hangi işaretleri kullanacağını göremiyor.",
+      "Bu kez örneğin başına ve sonuna birer ters tırnak koy. Görünümde iki taraftaki yıldızlar da kalmalı. Hemen altındaki satıra ters tırnak kullanmadan aynı örneği yaz. Artık ilk satır kopyalanacak yazımı, ikincisi beklenen görünümü anlatıyor.",
+      "HTML çıktısında iki satırın hangi etiketler içinde yer aldığına bak. İlkinde code, ikincisinde strong görmeyi beklersin. İkisinin metnini ayrı ayrı kopyalayıp boş bir düzenleyiciye taşı. Görünürde benzer duran sözcüklerin neden farklı sayıda karakter içerdiğini böylece kontrol edebilirsin.",
+      "Birden çok satır örnek vereceksen her satırı tek tek işaretlemek yerine kod bloğuna al. Bloğu kapattıktan sonra kısa bir açıklama yaz. Açıklama da örnekle aynı zeminde görünüyorsa kapanış işaretinin kendi satırında olup olmadığını incele.",
+      "Telefondan yazıyorsan klavyenin ters tırnağı kesme işaretine dönüştürmediğini de denetle. Bu iki işaret aynı görevi görmez."
+    ],
+    "en": [
+      "Showing the stars in a formatting lesson",
+      "Type **yarn** in a workshop handout. The preview shows a bold word. A beginner can see the result but cannot tell which characters to type.",
+      "Put a backtick on each side of the example. The stars should now remain visible. On the next line repeat the example without backticks. The first line teaches the spelling and the second shows the effect.",
+      "Compare the HTML. Look for code around the literal example and strong around the formatted word. Copy each into a plain text editor to check what a reader would actually paste.",
+      "For several lines, use a fenced block. Add a sentence after the closing fence. If it still looks like code, check that the closing fence sits on its own line."
+    ],
+    "de": [
+      "Sternchen in einer Anleitung sichtbar machen",
+      "Ein Handzettel für einen Strickkurs soll erklären, wie man ein Wort hervorhebt. Gib **Wolle** ein. In der Vorschau erscheint das Wort fett. Wer Markdown zum ersten Mal verwendet, sieht zwar das Ergebnis, aber nicht die Zeichen, die dafür nötig waren.",
+      "Setze vor und hinter das gesamte Beispiel jeweils einen Backtick. Jetzt sollten die Sternchen sichtbar bleiben. Wiederhole das Beispiel in der nächsten Zeile ohne Backticks. Die erste Zeile zeigt die Schreibweise zum Kopieren und die zweite das gewünschte Ergebnis.",
+      "Suche im erzeugten HTML nach den Elementen code und strong. Kopiere die Beispiele einzeln aus der Vorschau in einen einfachen Texteditor. So erkennst du, welche Zeichen die Kursteilnehmer beim Einfügen tatsächlich erhalten.",
+      "Verwende für mehrere Beispielzeilen einen zusammenhängenden Codeblock. Schreibe hinter die abschließende Markierung einen normalen Satz. Erscheint auch dieser Satz noch als Code, prüfe die letzte Zeile des Blocks. Die schließende Markierung sollte auf einer eigenen Zeile stehen."
+    ],
+    "zh": [
+      "教程里的星号为什么不见了？",
+      "输入 **毛线** 时，预览会把文字加粗。初学者看到了效果，却看不到要输入的符号。",
+      "在整个示例两端各加一个反引号，星号就会保留。下一行去掉反引号，读者就可以对照写法和效果。",
+      "在 HTML 中比较 code 和 strong 两个元素。再把预览中的两段文字分别复制到纯文本编辑器，确认读者实际复制了什么。"
+    ]
+  },
+  "csv-birlestirme-simulatoru": {
+    "tr": [
+      "İki ödeme ve üç paket nasıl altı satır üretir?",
+      "Bir mağaza siparişi iki taksitte ödenmiş. Ödemeler tablosunda S17 koduyla bir kez 80, bir kez 40 lira görüyorsun. Kargo tablosunda ise aynı sipariş üç ayrı pakete bölünmüş. Kutuların adları K1, K2 ve K3. Her dosyayı kendi başına incelediğinde kayıtlar doğru görünüyor.",
+      "İki tabloyu sadece sipariş numarası üzerinden eşleştir. İlk ödeme üç kutunun her biriyle eşleşir. İkinci ödeme için de üç sonuç çıkar. Böylece tek siparişi anlatan altı satır üretilir. Tutar sütununu bu aşamada toplarsan gerçekte 120 lira tahsil edilmişken karşına 360 lira çıkar.",
+      "Sipariş başına bir satır istiyorsan ödeme dosyasını önce sipariş bazında topla. Kargo dosyasında her siparişin farklı kutularını say. Sonra bu iki özeti eşleştir. S17 için tek kayıtta 120 lira ve üç kutu görmeyi bekle. Bu yöntem herhangi bir ödemenin hangi kutuyla ilişkili olduğunu söylemez.",
+      "Amacın kutu başına tahsilat göstermekse iki dosyadaki bilgiler eksik. 120 lirayı üçe bölmek her kutuya aynı değer verilmiş gibi bir varsayım ekler. Kutu tutarlarını gösteren başka bir kayıt ara veya dağıtım kuralını raporda açıkça belirt. Birleştirme türünü değiştirmek eksik ilişkiyi kendiliğinden kurmaz.",
+      "Bu deneyi gerçek veriye taşımadan önce tek bir sipariş seçip ödeme toplamını ve paket sayısını iki özgün dosyayla ayrı ayrı karşılaştır. Kontrolü eşleştirmeden önce not etmek sonradan aynı hatalı toplamı iki kez doğrulamanı önler."
+    ],
+    "en": [
+      "How two payments and three parcels turn into six rows",
+      "Order S17 was paid in two instalments of 80 and 40. The shipping file lists three boxes for S17, labelled K1, K2 and K3. Each file looks fine on its own.",
+      "Join on order number alone. Each payment matches all three parcels. The result has six rows, and summing the payment column now gives 360 even though the shop collected only 120.",
+      "For a report with one row per order, sum payments by order number first. Count distinct parcels in the shipping file separately. Join the two summaries. The row for S17 should show 120 and three parcels.",
+      "What if the reader wants the value of each individual box? Neither file tells you how payments are distributed. Dividing by three silently assumes equal value. Find a packing record with amounts or document the allocation rule. Changing the join type cannot supply that missing information.",
+      "Pick a single order and write down its totals from the two original files before checking a larger export. That gives you an independent reference."
+    ],
+    "de": [
+      "Wie zwei Zahlungen und drei Pakete sechs Zeilen ergeben",
+      "Die Bestellung S17 wurde in zwei Raten zu 80 und 40 Euro bezahlt. In der Versandliste stehen für S17 drei Pakete mit den Nummern K1, K2 und K3. Für sich genommen ist jede Liste plausibel.",
+      "Verbinde beide Tabellen nur über die Bestellnummer. Jede Zahlung trifft auf alle drei Pakete. Dadurch entstehen sechs Zeilen. Die Summe der Zahlungsspalte beträgt nun 360 Euro, obwohl der Laden nur 120 Euro erhalten hat.",
+      "Für einen Bericht mit einer Zeile je Bestellung addierst du zuerst die Zahlungen pro Bestellung. Zähle in der Versandliste die unterschiedlichen Pakete je Auftrag. Verbinde anschließend beide Zusammenfassungen. Für S17 erwartest du eine Zeile mit 120 Euro und drei Paketen.",
+      "Den Wert eines einzelnen Pakets kannst du daraus noch nicht ableiten. Wer den Betrag einfach durch drei teilt, setzt stillschweigend gleiche Warenwerte voraus. Suche nach den Positionen auf dem Lieferschein oder halte den verwendeten Verteilungsschlüssel fest. Ein anderer Verbindungstyp liefert diese fehlende Zuordnung nicht.",
+      "Notiere für eine Bestellung die beiden ursprünglichen Summen, bevor du den vollständigen Export prüfst. So bleibt der Vergleich unabhängig vom Ergebnis der Verknüpfung."
+    ],
+    "zh": [
+      "两次付款和三个包裹为什么变成六行？",
+      "订单 S17 分两次付款，分别为 80 元和 40 元。物流表中同一订单有三个包裹，编号 K1、K2 和 K3。单看两张表都没有问题。",
+      "只按订单号连接时，每次付款都会匹配三个包裹。结果共有六行。直接汇总金额会得到 360 元，实际只收了 120 元。",
+      "若希望每个订单只占一行，先在付款表按订单求和，在物流表另行统计不同包裹的数量。再连接两个汇总表，S17 应显示 120 元和三个包裹。",
+      "若要知道每个包裹的价值，还需要装箱明细。直接除以三等于假设每个包裹价值相同。改变连接方式无法补上缺失的对应关系。"
+    ]
+  },
+  "api-sayfalama-planlayici": {
+    "tr": [
+      "Bir sayfa ilerleyince ürün nasıl kaybolur?",
+      "Altı ürünün en yeniden eskiye A, B, C, D, E, F olarak sıralandığı bir mağaza düşün. Her istekte üç ürün alıyorsun. İlk yanıt A, B ve C. İkinci isteği yapmadan önce satıcı B ürününü kaldırıyor. Liste artık beş üründen oluşuyor.",
+      "İkinci istekte ilk üç kaydı atla dersen sunucu güncel listedeki A, C ve D ürünlerini atlar. Sana sadece E ile F ulaşır. D hiçbir zaman görüntülenmedi. Sonuçlarda yinelenen kayıt olmaması bütün ürünleri aldığın anlamına gelmiyor.",
+      "Denemeyi bu kez silme yerine başa yeni ürün ekleyerek yap. Önceki sayfanın son ürünü olan C ikinci sayfanın başında tekrar görünür. Aynı kimliği iki kere yazmamak bu ikinci sorunu çözebilir ama ilk deneydeki kayıp D ürününü geri getirmez.",
+      "Servis sabit bir liste sürümü sunuyorsa tüm isteklerde aynı sürümü kullan. Devam işareti döndürüyorsa işareti değiştirmeden sakla ve hangi sıralamaya ait olduğunu kaydet. Sıralama ölçütünü değiştirince önceki aramadan kalan işaretle devam etmek yerine yeni bir liste başlat. İkinci istekte yine aynı devam işareti gelirse otomatik döngüyü durdur ve son başarılı sayfanın kimliklerini kaydet."
+    ],
+    "en": [
+      "A missing item without a single duplicate",
+      "Six items are ordered newest first, A through F. A page holds three items. You receive A, B and C. Before the next request the seller removes B.",
+      "Skipping three rows now skips A, C and D. Only E and F arrive. No item appears twice, yet the export never received D. Counting duplicates alone cannot establish completeness.",
+      "Repeat the experiment by inserting an item at the front instead of deleting B. Now C appears on both pages. Deduplication can remove the second C but it could not recover the missing D in the previous experiment.",
+      "Use a consistent snapshot when available. If the service supplies a continuation token, keep it with the original sort order and filters. Start a fresh sequence when those settings change. A token alone does not promise a frozen data set."
+    ],
+    "de": [
+      "Ein fehlender Artikel ohne doppelte Einträge",
+      "Sechs Artikel stehen in der Reihenfolge A, B, C, D, E, F im Shop. Die erste Seite enthält A, B und C. Vor dem nächsten Abruf entfernt der Händler den Artikel B.",
+      "Beim Überspringen der ersten drei Einträge fallen jetzt A, C und D weg. Nur E und F kommen an. Keine Kennung taucht doppelt auf, trotzdem fehlt D im Export.",
+      "Füge beim zweiten Versuch einen Artikel am Anfang ein, statt B zu entfernen. Nun steht C auf beiden Seiten. Eine Prüfung auf doppelte Kennungen entfernt das zweite C, hätte aber das fehlende D im ersten Versuch niemals gefunden.",
+      "Bietet der Dienst einen festen Datenstand an, verwende ihn für alle Abrufe. Speichere eine Fortsetzungsmarke zusammen mit der ursprünglichen Sortierung und den Filtern. Beginne bei geänderter Suche von vorn. Die Marke allein garantiert noch keinen unveränderten Datenbestand."
+    ],
+    "zh": [
+      "为什么没有重复，商品还是少了一件？",
+      "商店有 A 到 F 六件商品，每页三件。第一页返回 A、B、C。第二次请求之前，商家删除了 B。",
+      "现在跳过前三条会跳过 A、C、D，只能拿到 E、F。结果没有任何重复编号，却始终缺少 D。",
+      "换个实验，不删除 B，改在最前面插入一件商品。这次 C 会在两页重复。去重能消除第二个 C，却无法找回前一次漏掉的 D。",
+      "如果服务支持固定快照，所有请求都使用同一版本。保存继续标记时也记下排序方式和筛选条件。搜索条件改变后请重新开始，标记本身并不保证数据静止。"
+    ]
+  },
+  "kaynak-guvenilirlik-matrisi": {
+    "tr": [
+      "Beş haber tek bir deneye dayanıyorsa",
+      "Yeni bir kulaklığın tek şarjla kırk saat çalıştığını söyleyen beş yazı buldun. Üçünde aynı cümle geçiyor, dördüncü yazı ilkini kaynak gösteriyor. Beşinci yazıda ise deneyin nasıl yapıldığını gösteren bir tablo var. Önce kaç ayrı ölçüm bulunduğunu say.",
+      "İlk dört yazının izi üreticinin tek duyurusuna çıkıyorsa hepsini dört bağımsız deneme olarak sayma. Üretici hangi kullanım biçimi için kırk saat vadettiğini açıklayan en doğrudan kaynak olabilir. Senin yolculuğunda ne olacağını öngörmek için farklı bir soruya cevap gerekiyor.",
+      "Tablodaki ses düzeyi, gürültü engelleme ayarı ve bağlantı biçimine bak. Dışarıdaki sesleri bastırma açıkken yirmi sekiz saat ölçülmüş olması, kapalıyken kırk saat iddiasıyla çelişmek zorunda değildir. İki sonucu aynı satıra yazmadan önce koşulları yanlarına ekle.",
+      "Kendi kararını bir cümleyle sınırla. “Benim kullandığım ayarlarla yapılan tek denemede yirmi sekiz saat görülmüş.” İkinci bir ölçüm bulana kadar cihazlar arasındaki farkı bilmediğini de not düş. Kaynağın güçlü olduğu konuyla hâlâ belirsiz olan soruyu böylece ayrı tutarsın."
+    ],
+    "en": [
+      "Five articles, how many battery tests?",
+      "Five reviews say a headset lasts forty hours. Three quote identical wording and a fourth links to the first. Only the fifth includes a table describing a test. Trace the numbers back to the people who measured them.",
+      "If the first four lead to one manufacturer announcement, record one origin. The manufacturer may be the best source for the advertised settings. That still leaves your commute to consider.",
+      "Compare volume, connection type and noise cancellation. A test measuring 28 hours with cancellation enabled can coexist with a 40-hour claim made with it off.",
+      "Write the narrowest conclusion the evidence supports. One unit lasted 28 hours under the settings you use. Without another measurement you do not know how much individual units vary."
+    ],
+    "de": [
+      "Fünf Artikel und wie viele Akkutests?",
+      "Fünf Artikel versprechen vierzig Stunden Laufzeit für denselben Kopfhörer. Drei verwenden denselben Satz, der vierte verweist auf den ersten. Nur der fünfte enthält eine Tabelle zum Versuchsaufbau. Suche zuerst nach dem Ursprung jeder Messung.",
+      "Gehen die ersten vier Texte auf eine einzige Mitteilung des Herstellers zurück, ergibt das eine Quelle für das Werbeversprechen. Der Hersteller kann besonders gut erklären, für welche Einstellungen seine Angabe gilt. Für deine tägliche Zugfahrt brauchst du eine weitere Information.",
+      "Vergleiche Lautstärke, Verbindungsart und Geräuschunterdrückung. Eine gemessene Laufzeit von 28 Stunden bei eingeschalteter Geräuschunterdrückung kann mit den beworbenen 40 Stunden bei ausgeschalteter Funktion vereinbar sein.",
+      "Formuliere die Aussage so genau wie möglich. Ein einzelnes Gerät hielt unter den von dir verwendeten Bedingungen 28 Stunden durch. Wie groß die Unterschiede zwischen mehreren Exemplaren sind, bleibt offen. Halte diese Frage fest, statt sie durch die Anzahl der veröffentlichten Artikel zu beantworten."
+    ],
+    "zh": [
+      "五篇文章究竟做了几次续航测试？",
+      "五篇文章都说耳机能用四十小时。三篇措辞相同，第四篇引用第一篇，只有第五篇列出测试表格。先追查是谁测量了这些数字。",
+      "若前四篇都来自厂商同一则公告，就只有一个数据来源。厂商能说明宣传采用的设置，但通勤时的实际情况还要另看。",
+      "比较音量、连接方式和降噪开关。开启降噪测得二十八小时，与关闭降噪宣称四十小时未必矛盾。",
+      "结论可以限定为“在我使用的设置下，一台样机运行了二十八小时”。没有更多独立测量，就无法判断不同设备之间的差异。"
+    ]
+  },
+  "pomodoro-oturum-planlayici": {
+    "tr": [
+      "Kesintiye uğrayan bir yazı oturumunu yeniden kurmak",
+      "Kütüphanede saat 14.00 ile 15.30 arasında yer ayırttın. Üç tane 25 dakikalık çalışma ve arada iki tane beş dakikalık mola toplam 85 dakika tutuyor. Planın sonunda notları toparlayıp çıkmak için beş dakika kalıyor. Her çalışma dilimine farklı bir sonuç yaz. İlkinde kaynakları seç, ikincisinde giriş paragrafını yaz, sonuncuda alıntıları kontrol et.",
+      "İlk oturumun onuncu dakikasında sekiz dakikalık bir telefon geldi. Sayacı durdurduysan ilk çalışma 14.33’te biter. Molaların uzunluğunu koruyup kalan iki bölümü aynen bırakırsan son kontrol 15.33’e sarkar. Yer ayırttığın süreyi üç dakika aşmış olursun.",
+      "Bitişi değiştiremiyorsan programı 14.33’ten itibaren yeniden çiz. Beş dakika dinlen, 14.38 ile 15.03 arasında giriş paragrafını tamamla. İkinci moladan sonra 15.08 ile 15.25 arasında on yedi dakikan kalıyor. Bu süreyi en kritik iki alıntıya ayırabilirsin.",
+      "Daha kısa kalan son bölümü tam oturum olarak işaretlemek yerine kontrol ettiğin alıntıların yanına sayfa numarasını koy. Sonraki çalışmaya başlarken hangi satırda kaldığını görürsün. Böylece çizelgeyi günün gerçekte nasıl geçtiğini anlatan bir kayıt olarak da kullanabilirsin.",
+      "Molaları takvimde ayrı renklerle gösteriyorsan telefon görüşmesini de ayrı kaydet. Konuşurken dinlenmediysen onu ilk molanın yerine sayma."
+    ],
+    "en": [
+      "Recovering a writing session after a call",
+      "Your library desk is booked from 14:00 to 15:30. Three 25-minute writing blocks and two five-minute breaks leave five minutes to pack. Assign a result to each block. Select sources, draft the introduction, then check quotations.",
+      "Ten minutes in, you pause for an eight-minute phone call. The first block now ends at 14:33. Keeping both breaks and both remaining blocks would push the finish to 15:33.",
+      "Take a break until 14:38. Draft until 15:03 and return at 15:08. That leaves seventeen minutes to check the two most important quotations before packing at 15:25.",
+      "Mark each verified quotation with its page number instead of counting the shortened block as a complete round. When you return, you can resume at the first unmarked line without rereading everything. The plan now records what was finished as well as how much time elapsed."
+    ],
+    "de": [
+      "Nach einem Anruf wieder ins Schreiben finden",
+      "Dein Platz in der Bibliothek ist von 14:00 bis 15:30 Uhr reserviert. Drei Arbeitsphasen von je 25 Minuten und zwei Pausen von je fünf Minuten lassen fünf Minuten zum Einpacken. Plane für jede Phase ein Ergebnis. Wähle die Quellen aus, schreibe die Einleitung und prüfe zum Schluss die Zitate.",
+      "Nach zehn Minuten hältst du die Uhr für ein achtminütiges Telefonat an. Die erste Arbeitsphase endet nun um 14:33 Uhr. Mit unveränderten Pausen und zwei vollständigen Arbeitsphasen würdest du erst um 15:33 Uhr fertig.",
+      "Mach bis 14:38 Uhr Pause und schreibe die Einleitung bis 15:03 Uhr. Nach der zweiten Pause ist es 15:08 Uhr. Bis zum Einpacken um 15:25 Uhr bleiben genau 17 Minuten. Wähle dafür die zwei wichtigsten Zitate aus.",
+      "Notiere neben jedem geprüften Zitat die Seitenzahl. Beim nächsten Besuch beginnst du mit der ersten noch offenen Stelle. Das ist aussagekräftiger als ein Häkchen für eine vollständige Arbeitsphase, die nach der Unterbrechung gar nicht mehr in die Reservierung passte."
+    ],
+    "zh": [
+      "电话打断写作后怎么重新安排？",
+      "图书馆座位从 14:00 预订到 15:30。三段各 25 分钟，中间休息两次各 5 分钟，最后留 5 分钟收拾。",
+      "开始十分钟后暂停接听八分钟电话，第一段延至 14:33 结束。照原计划完成后两段会到 15:33，超过预约时间。",
+      "休息到 14:38，写引言到 15:03。第二次休息后是 15:08，到 15:25 还剩 17 分钟，可以核对最关键的两条引文。",
+      "在核对过的引文旁写页码。下次从第一处没有页码的位置继续，比把缩短的时段记作完整一轮更有用。"
     ]
   }
 };
