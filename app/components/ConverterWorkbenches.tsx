@@ -103,9 +103,10 @@ function canvasBlob(canvas: HTMLCanvasElement, type: ImageMime, quality: number)
   return new Promise<Blob>((resolve, reject) => canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error("image encoding failed")), type, quality));
 }
 
-async function convertImage(file: File, type: ImageMime, quality: number, maxDimension?: number) {
+async function convertImage(file: File, type: ImageMime, quality: number, maxDimension?: number, limit = 0) {
   if (file.size > MAX_IMAGE_BYTES) throw new Error("image too large");
   const image = await loadImage(file);
+  const render = (maxDimension?: number) => {
   const scale = maxDimension ? Math.min(1, maxDimension / Math.max(image.naturalWidth, image.naturalHeight)) : 1;
   const width = Math.max(1, Math.round(image.naturalWidth * scale));
   const height = Math.max(1, Math.round(image.naturalHeight * scale));
@@ -116,7 +117,34 @@ async function convertImage(file: File, type: ImageMime, quality: number, maxDim
   if (!context) throw new Error("canvas unavailable");
   if (type === "image/jpeg") { context.fillStyle = "#ffffff"; context.fillRect(0, 0, width, height); }
   context.drawImage(image, 0, 0, width, height);
-  return { blob: await canvasBlob(canvas, type, quality), width, height };
+  return {canvas,width,height};
+  };
+  let frame = render(maxDimension);
+  const encode = async (q:number) => {
+    const blob = await canvasBlob(frame.canvas,type,q);
+    if (blob.type !== type) throw new Error("image encoding failed");
+    return {blob,width:frame.width,height:frame.height};
+  };
+  const initial = await encode(quality);
+  if (!limit || initial.blob.size <= limit) return initial;
+  for (let step = 0; step < 6; step++) {
+    let low = .35, high = quality;
+    let best = await encode(low);
+    if (best.blob.size <= limit) {
+      for (let i=0;i<7 && high-low>.005;i++) {
+        const mid=(low+high)/2;
+        const trial=await encode(mid);
+        if (trial.blob.size <= limit) { low=mid; best=trial; }
+        else high=mid;
+      }
+      return best;
+    }
+    const edge = Math.max(frame.width,frame.height);
+    if (edge<=64) break;
+    frame.canvas.width=0;
+    frame=render(Math.max(64,Math.floor(edge*.92*Math.sqrt(limit/best.blob.size))));
+  }
+  throw new Error("size-limit");
 }
 
 async function makeDemoImage(locale: Locale) {
@@ -191,6 +219,7 @@ function ImageCompressorWorkbench({ locale }: { locale: Locale }) {
   const [files, setFiles] = useState<File[]>([]);
   const [type, setType] = useState<ImageMime>("image/webp");
   const [quality, setQuality] = useState(76);
+  const [limit,setLimit]=useState(0);
   const [maxDimension, setMaxDimension] = useState(1920);
   const [notice, setNotice] = useState<ToolNoticeData | null>(null);
   const [busy, setBusy] = useState(false);
@@ -198,9 +227,9 @@ function ImageCompressorWorkbench({ locale }: { locale: Locale }) {
   const updateFiles = (next: File[]) => { setFiles(next.slice(0, 1)); clearResult(); setNotice(null); };
   const run = async () => {
     const file = files[0]; if (!file) return;
-    setBusy(true); setNotice(null);
+    clearResult(); setBusy(true); setNotice(null);
     try {
-      const converted = await convertImage(file, type, quality / 100, maxDimension);
+      const converted = await convertImage(file, type, quality / 100, maxDimension, limit);
       const extension = type === "image/jpeg" ? "jpg" : "webp";
       setResult(converted.blob, `${file.name.replace(/\.[^.]+$/, "")}-compressed.${extension}`);
       const change = Math.round((1 - converted.blob.size / file.size) * 100);
@@ -209,7 +238,10 @@ function ImageCompressorWorkbench({ locale }: { locale: Locale }) {
     finally { setBusy(false); }
   };
   const clear = () => { setFiles([]); clearResult(); setNotice(null); };
-  return <Frame locale={locale} busy={busy} onDemo={async () => updateFiles([await makeDemoImage(locale)])} onClear={clear}><div className="converter-grid"><section className="converter-controls"><FilePicker locale={locale} files={files} accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" onFiles={updateFiles} hint={isTr ? "PNG, JPG veya WebP · en fazla 25 MB / 40 MP" : "PNG, JPG, or WebP · max 25 MB / 40 MP"} /><div className="form-pair"><label className="field-label"><span>{isTr ? "Çıktı" : "Output"}</span><select value={type} onChange={(event) => setType(event.target.value as ImageMime)}><option value="image/webp">WebP</option><option value="image/jpeg">JPG</option></select></label><label className="field-label"><span>{isTr ? "En uzun kenar" : "Longest edge"}</span><select value={maxDimension} onChange={(event) => setMaxDimension(Number(event.target.value))}><option value="3840">3840 px</option><option value="2560">2560 px</option><option value="1920">1920 px</option><option value="1280">1280 px</option><option value="800">800 px</option></select></label></div><label className="field-label"><span>{isTr ? "Kalite" : "Quality"} · {quality}%</span><input type="range" min="35" max="95" value={quality} onChange={(event) => setQuality(Number(event.target.value))} /></label><button className="primary-button converter-run" type="button" disabled={!files.length || busy} onClick={() => void run()}>{busy ? (isTr ? "Sıkıştırılıyor…" : "Compressing…") : (isTr ? "Görseli sıkıştır" : "Compress image")}</button><ToolNotice notice={notice} locale={locale} /></section><ResultPanel locale={locale} result={result} preview>{result && files[0] && <p className="result-comparison">{isTr ? "Önce" : "Before"}: {sizeLabel(files[0].size)} · {isTr ? "Sonra" : "After"}: {sizeLabel(result.blob.size)}</p>}</ResultPanel></div></Frame>;
+  return <Frame locale={locale} busy={busy} onDemo={async () => updateFiles([await makeDemoImage(locale)])} onClear={clear}><div className="converter-grid"><section className="converter-controls"><FilePicker locale={locale} files={files} accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" onFiles={updateFiles} hint={isTr ? "PNG, JPG veya WebP · en fazla 25 MB / 40 MP" : "PNG, JPG, or WebP · max 25 MB / 40 MP"} /><label className="field-label"><span>{{tr:"Hedef dosya boyutu",en:"Target file size",de:"Zieldateigröße",zh:"目标文件大小"}[locale]}</span><select disabled={busy} value={limit} onChange={event=>{setLimit(Number(event.target.value));clearResult();setNotice(null);}}>
+<option value={0}>{{tr:"Sınırsız",en:"No limit",de:"Ohne Limit",zh:"不限"}[locale]}</option>
+{[100,200,500,1000,2000,5000].map(k=><option key={k} value={k*1000}>≤ {k>=1000?k/1000+" MB":k+" KB"}</option>)}</select>
+{limit>0 && <small>{{tr:"Önce kalite, gerekirse çözünürlük düşer. 1 MB = 1.000.000 bayt.",en:"Quality drops first, then resolution if needed. 1 MB = 1,000,000 bytes.",de:"Zuerst sinkt die Qualität, dann bei Bedarf die Auflösung. 1 MB = 1.000.000 Bytes.",zh:"先降低质量，必要时再缩小尺寸。1 MB = 1,000,000 字节。"}[locale]}</small>}</label><div className="form-pair"><label className="field-label"><span>{isTr ? "Çıktı" : "Output"}</span><select disabled={busy} value={type} onChange={(event) => {clearResult();setNotice(null);setType(event.target.value as ImageMime)}}><option value="image/webp">WebP</option><option value="image/jpeg">JPG</option></select></label><label className="field-label"><span>{isTr ? "En uzun kenar" : "Longest edge"}</span><select disabled={busy} value={maxDimension} onChange={(event) => {clearResult();setNotice(null);setMaxDimension(Number(event.target.value))}}><option value="3840">3840 px</option><option value="2560">2560 px</option><option value="1920">1920 px</option><option value="1280">1280 px</option><option value="800">800 px</option></select></label></div><label className="field-label"><span>{isTr ? "Kalite" : "Quality"} · {quality}%</span><input type="range" min="35" max="95" disabled={busy} value={quality} onChange={(event) => {clearResult();setNotice(null);setQuality(Number(event.target.value))}} /></label><button className="primary-button converter-run" type="button" disabled={!files.length || busy} onClick={() => void run()}>{busy ? (isTr ? "Sıkıştırılıyor…" : "Compressing…") : (isTr ? "Görseli sıkıştır" : "Compress image")}</button><ToolNotice notice={notice} locale={locale} /></section><ResultPanel locale={locale} result={result} preview>{result && files[0] && <p className="result-comparison">{isTr ? "Önce" : "Before"}: {sizeLabel(files[0].size)} · {isTr ? "Sonra" : "After"}: {sizeLabel(result.blob.size)} ({result.blob.size} B)</p>}</ResultPanel></div></Frame>;
 }
 
 async function imageAsPngBytes(file: File) {

@@ -56,19 +56,20 @@ export function ToolPage({ tool, locale }: { tool: Tool; locale: Locale }) {
   const tip = fileCheck(tool.slug, locale);
   const answer = tool.description[locale].startsWith(tool.short[locale]) ? tool.description[locale] : tool.short[locale];
   const privacyAnswer = localized(
-    "Araç girdisi etkin sekmede işlenir. İş İstasyonu’na kaydetme veya başka bir araca aktarma ayrı bir seçimdir. Tarayıcı eklentileri ve paylaşılan cihazlar ayrıca değerlendirilmelidir; gizlilik sayfası reklam ve ağ bağlantılarını açıklar.",
-    "Tool input is processed in the active tab. Saving to the Workstation or transferring to another tool is a separate choice. Consider browser extensions and shared devices separately; the privacy page explains advertising and network connections.",
-    "Werkzeugeingaben werden im aktiven Tab verarbeitet. Speichern in der Workstation oder Übergabe an ein anderes Werkzeug erfolgt nach eigener Auswahl. Browser-Erweiterungen und gemeinsam genutzte Geräte gesondert prüfen; die Datenschutzseite erklärt Werbung und Netzwerkverbindungen.",
-    "工具输入在当前标签页处理。保存到工作站或传递到其他工具需另行选择。请另外考虑浏览器扩展和共享设备；隐私页面说明广告和网络连接。",
+    "Girdi bu sekmede işlenir. Kaydetme ve aktarma senin seçimine bağlıdır.",
+    "Input stays in this tab unless you choose to save or transfer it.",
+    "Eingaben bleiben im Tab, bis du sie speicherst oder überträgst.",
+    "输入在此标签页处理，保存和传输由你选择。"
   );
   const answers = taskAnswers(tool,locale);
+  const hasDemo = "worked" in answers;
   const faq = [
-    [localized(`${tool.title.tr} hangi girdiyi kabul eder?`, `What input does ${tool.title.en} accept?`, `Welche Eingabe akzeptiert ${tool.title.de}?`, `${tool.title.zh}接受什么输入？`), answers.input],
+    [hasDemo ? localized("Nasıl bir girdi deneyebilirim?", "What input can I try?", "Welche Beispieleingabe kann ich testen?", "可以尝试什么输入？") : localized(`${tool.title.tr} hangi girdiyi kabul eder?`, `What input does ${tool.title.en} accept?`, `Welche Eingabe akzeptiert ${tool.title.de}?`, `${tool.title.zh}接受什么输入？`), answers.input],
     [localized(`${tool.title.tr} çıktısında ne görürüm?`, `What does ${tool.title.en} return?`, `Was liefert ${tool.title.de}?`, `${tool.title.zh}会输出什么？`), answers.output],
     [localized(`${tool.title.tr} çıktısını nasıl doğrulamalıyım?`, `How should I validate ${tool.title.en} output?`, `Wie prüfe ich die Ausgabe von ${tool.title.de}?`, `如何核验${tool.title.zh}的输出？`), answers.verification],
-    [localized("Nasıl çalışır?", "How does it work?", "Wie funktioniert es?", "如何运作？"), guidance.method[locale]],
+    [localized("Nasıl çalışır?", "How does it work?", "Wie funktioniert es?", "如何运作？"), hasDemo ? tool.description[locale] : guidance.method[locale]],
     [localized(`${tool.title.tr} girdiyi bir sunucuya gönderir veya kaydeder mi?`, `Does ${tool.title.en} send or store input on a server?`, `Sendet oder speichert ${tool.title.de} Eingaben auf einem Server?`, `${tool.title.zh}会向服务器发送或保存输入吗？`), privacyAnswer],
-  ].filter(([,answer])=>!tool.steps[locale].some(step=>step.includes(answer.replace(/[.!?。！？]+$/u,""))));
+  ];
   const schema = [
     { "@context": "https://schema.org", "@type": "WebPage", "@id": `${pageUrl}#page`, name: tool.title[locale], description: tool.short[locale], url: pageUrl, inLanguage: currentLanguage, dateModified: schemaDate(toolPageDate(tool.slug)), isPartOf: { "@id": websiteId }, primaryImageOfPage: { "@type": "ImageObject", url: absoluteUrl("/og.png") }, mainEntity: { "@id": `${pageUrl}#application` }, breadcrumb: { "@id": `${pageUrl}#breadcrumb` } },
     { "@context": "https://schema.org", "@type": "WebApplication", "@id": `${pageUrl}#application`, name: tool.title[locale], description: tool.description[locale], url: pageUrl, mainEntityOfPage: { "@id": `${pageUrl}#page` }, applicationCategory: "UtilitiesApplication", operatingSystem: "Any current standards-based browser", browserRequirements: "JavaScript enabled; secure context required for Web Crypto and PWA installation", inLanguage: currentLanguage, isAccessibleForFree: true, dateModified: schemaDate(CONTENT_REVIEW_DATE), featureList: [tool.short[locale]], offers: { "@type": "Offer", price: "0", priceCurrency: "USD" }, creator: { "@id": organizationId }, isPartOf: { "@id": websiteId }, privacyPolicy: absoluteUrl(pathFor(locale, "privacy")) },
@@ -96,14 +97,12 @@ export function ToolPage({ tool, locale }: { tool: Tool; locale: Locale }) {
       </div>
       {guideLinks.length > 0 && <section className="container task-reading" data-guide-links="editorial">
         <h2>{localized("Rehberlerden seçmeler", "From the guides", "Aus den Ratgebern", "指南选读")}</h2>
-        {guideLinks.map(guide=><details key={guide.slug}>
-          <summary><strong>{guide.title}</strong><span>{guide.excerpt}</span></summary>
-          <div>{readingNotes(guide,tool,locale).map(note=><article key={note.heading}>
-            <h3>{note.heading}</h3>
-            {note.paragraphs.map(p=><p key={p}>{p}</p>)}
-          </article>)}
-          <Link className="text-link" href={postPath(locale, guide.slug)}>{localized("Rehberin tamamını oku","Read the full guide","Zum vollständigen Ratgeber","阅读全文")} →</Link></div>
-        </details>)}
+        {guideLinks.map(guide=><article key={guide.slug}>
+          <h3><Link href={postPath(locale,guide.slug)}>{guide.title} →</Link></h3>
+          <ul>{readingNotes(guide,tool,locale).map(note=><li key={note.anchor}>
+            <Link href={postPath(locale,guide.slug)+"#"+note.anchor}>{note.heading}</Link>
+          </li>)}</ul>
+        </article>)}
       </section>}
       {relatedReference && relatedReferenceCopy && <section className="container tool-reference-link"><div><span className="kicker">{localized("HIZLI BAŞVURU", "QUICK REFERENCE", "SCHNELLREFERENZ", "快速参考")}</span><h2>{relatedReferenceCopy.title}</h2><p>{relatedReferenceCopy.description}</p></div><Link className="secondary-button" href={referencePath(locale, relatedReference.slug)} hrefLang={locale}>{localized("Cheat sheet’i aç", "Open cheat sheet", "Cheat-Sheet öffnen", "打开速查表")} →</Link></section>}
       <section className="container task-compare" id="compare-tasks">
@@ -114,7 +113,6 @@ export function ToolPage({ tool, locale }: { tool: Tool; locale: Locale }) {
         {adjacent.slice(0,4).map(item=><details key={item.slug}>
           <summary><strong>{item.title[locale]}</strong><span>{item.short[locale]}</span></summary>
           <div><code dir="ltr">{checkpoints[item.slug]}</code>
-          {item.description[locale].startsWith(item.short[locale]) ? <span>{getToolGuidanceDetails(item).output[locale]}</span> : <p>{item.description[locale]}</p>}
           <Link className="text-link" href={toolPath(locale,item.slug)}>{item.title[locale]} →</Link></div>
         </details>)}
       </section>

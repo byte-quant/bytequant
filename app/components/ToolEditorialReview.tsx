@@ -1,3 +1,5 @@
+import verified from "../lib/verified-examples.json";
+const results: Record<string, Record<string,{input:string[][];output:string}>>=verified;
 import { practiceNotes } from "../lib/practice-notes";
 import { checkpoints } from "../lib/task-checks";
 import { EditorialExample } from "./EditorialExample";
@@ -26,6 +28,15 @@ const copy = {
 } as const;
 export function taskAnswers(tool: Tool, locale: Locale) {
   const guidance = getToolGuidanceDetails(tool);
+  if (results[tool.slug] && tool.slug!=="yanit-suresi-yuzdelik-hesaplayici") {
+    const {input}=results[tool.slug][locale];
+    return {
+      worked:true,
+      input:input.map(([label,value])=>label ? label+" · "+value : value).join("\n"),
+      output:tool.short[locale],
+      verification:checkpoints[tool.slug]
+    };
+  }
   return {input: guidance.input[locale], output: guidance.output[locale], verification: guidance.verification[locale]};
 }
 
@@ -33,6 +44,7 @@ export function ToolEditorialReview({ tool, locale }: { tool: Tool; locale: Loca
   const t = copy[locale];
   const guidance = getToolGuidanceDetails(tool);
   const deepDive = getToolDeepDive(tool.slug);
+  const demo = results[tool.slug]?.[locale];
   const notes = practiceNotes(tool.slug,locale);
   const example = getEditorialExample(tool.slug);
   return (
@@ -51,6 +63,14 @@ export function ToolEditorialReview({ tool, locale }: { tool: Tool; locale: Loca
         <ol>{tool.steps[locale].map((step, index) => <li id={`how-to-step-${index + 1}`} key={index}>{step}</li>)}</ol>
       </div>
       {!tool.steps[locale].some(step=>step.includes(guidance.boundary[locale])) && <aside className="task-limit"><strong>{t.boundary}</strong>{guidance.boundary[locale]}</aside>}
+      {demo && <details className="task-demo">
+        <summary>{{tr:"Örnek veriyi ve hesaplanan sonucu incele",en:"Inspect sample data and computed result",de:"Beispieldaten und Ergebnis ansehen",zh:"查看示例输入与实际结果"}[locale]}</summary>
+        <div><section><h3>{{tr:"Örnek girdi",en:"Sample input",de:"Beispieleingabe",zh:"输入示例"}[locale]}</h3>{demo.input.map(([label,value],i)=><pre key={i} dir="auto">{label && <b>{label} · </b>}{value}</pre>)}</section>
+        <section><h3>{{tr:"Araç sonucu",en:"Tool result",de:"Ergebnis",zh:"运行结果"}[locale]}</h3><pre dir="auto">{demo.output}</pre></section></div>
+      </details>}
+      {tool.slug==="gorsel-sikistirici" && <article className="task-story"><h3>{{tr:"Başvuru formu 1 MB istiyorsa",en:"When an upload form allows 1 MB",de:"Wenn das Formular 1 MB erlaubt",zh:"上传限制为 1 MB 时"}[locale]}</h3>
+        <p>{{tr:"Telefon fotoğrafında 1 MB sınırını ve formun kabul ettiği dosya türünü seçin. 1 MB burada tam 1.000.000 bayttır. Ekranda 1,0 MB görünen 1.018.000 baytlık bir dosya yine de reddedilebilir. Karşılaştırmada parantez içindeki gerçek boyuta bakın.",en:"Choose the 1 MB cap and a file format the form accepts. Here 1 MB means exactly 1,000,000 bytes. A 1,018,000-byte image might display as 1.0 MB yet fail the upload. Read the exact byte count in parentheses.",de:"Wähle 1 MB und ein erlaubtes Dateiformat. Die Grenze liegt bei 1.000.000 Bytes. Auch 1.018.000 Bytes können gerundet als 1,0 MB erscheinen. Entscheidend ist die Bytezahl in Klammern.",zh:"请选择表单允许的格式并将上限设为 1 MB，即 1,000,000 字节。1,018,000 字节的图片可能显示为 1.0 MB，上传仍会失败。请查看括号内的准确字节数。"}[locale]}</p>
+        <p>{{tr:"Belgede küçük yazı varsa indirilen kopyayı gerçek boyutta açın. Noktalar ve rakamlar birbirine giriyorsa daha yüksek kaliteyle deneyin. Boyut hedefi çözünürlüğü de düşürebilir. Form sabit piksel ölçüsü istiyorsa sonucu yüklemeden önce ölçüyü denetleyin.",en:"Open the downloaded copy at actual size. If digits or punctuation blur together, try a higher quality setting. Meeting the cap can also reduce resolution, so check dimensions when a form specifies an exact pixel size.",de:"Prüfe den Download in Originalgröße. Verschwimmen Zahlen, erhöhe die Qualität. Das Größenlimit kann auch die Auflösung senken. Kontrolliere deshalb feste Pixelvorgaben vor dem Hochladen.",zh:"按原尺寸打开下载文件。若数字和标点模糊，请提高质量。为达到大小上限，工具还可能降低分辨率。若表单规定像素尺寸，请上传前核实。"}[locale]}</p></article>}
       {notes.length>0 && <article className="task-story"><h3>{{tr:"Günlük hayattan bir örnek",en:"An everyday example",de:"Ein Beispiel aus dem Alltag",zh:"生活中的例子"}[locale]}</h3>{notes.map(note=><p key={note}>{note}</p>)}</article>}
       {example ? <EditorialExample example={example} locale={locale} /> : null}
       {deepDive ? <section className="tool-worked-example" id="worked-example" aria-labelledby={`worked-${tool.slug}`}>

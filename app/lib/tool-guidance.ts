@@ -135,13 +135,13 @@ const specificBoundaries: Partial<Record<string, L>> = {
 
 function choose(tool: GuidanceSource): Profile {
   const slug = tool.slug;
-  if (/(pdf|gorsel|resim|image|png|jpe?g|webp|heic|exif|dosya|file|zip|favicon)/.test(slug)) return profiles.file;
+  if (/(pdf|gorsel|resim|image|png|jpe?g|webp|heic|exif|dosya-hash|dosya-risk|zip)/.test(slug)) return profiles.file;
   if (/(renk|color|kontrast|css|svg|en-boy|aspect|piksel|pixel)/.test(slug)) return profiles.visual;
   if (/(regex|desen|pattern)/.test(slug)) return profiles.pattern;
   if (/(csv|tsv|tablo|pivot|sutun|kolon|satir.*(?:tekil|sirala|sec)|spreadsheet)/.test(slug)) return profiles.table;
   if (/(json|yaml|xml|ini|properties|graphql|sql|schema|toml|ndjson|jsonl)/.test(slug)) return profiles.structured;
   if (/(url|http|curl|api|header|csp|cookie|robots|hreflang|sitemap|utm|domain|dns|html|uri|webhook|openapi)/.test(slug)) return profiles.web;
-  if (/(tarih|saat|zaman|time|date|cron|epoch|unix|takvim|calendar|sure|duration)/.test(slug)) return profiles.temporal;
+  if (/(tarih|saat|zaman|time|date|cron|epoch|unix-zaman|takvim|calendar|sure-mesai|duration)/.test(slug)) return profiles.temporal;
   if (tool.category === "prompt" || tool.category === "ai" || /(prompt|ajan|agent|token|model|llm|few-shot|persona|konusma)/.test(slug)) return profiles.prompt;
   if (tool.category === "security" || tool.category === "codeSecurity" || /(guvenlik|risk|zararli|virus|hash|sha|jwt|sifre|parola|secret|izin|permission)/.test(slug)) return profiles.security;
   if (tool.category === "calculation" || /(hesap|oran|yuzde|ortalama|gpa|yatirim|kredi|faiz|not-|birim|olcu|bmi)/.test(slug)) return profiles.calculation;
@@ -186,7 +186,19 @@ export function buildToolGuidance(tool: GuidanceSource) {
   const workflow = encodingWorkflows[tool.slug as keyof typeof encodingWorkflows] ?? specific?.workflow ?? p.workflow;
   const goal = { tr: clean(tool.short.tr), en: lowerFirst(clean(tool.short.en), "en"), de: clean(tool.short.de), zh: clean(tool.short.zh) } satisfies L;
   const boundary = specific?.boundary ?? specificBoundaries[tool.slug] ?? boundaries[tool.category];
-  const details = encodingToolGuidance[tool.slug] ?? reviewedToolGuidance[tool.slug] ?? { input, method, output, verification, boundary };
+  const details = tool.slug==="unix-izin-hesaplayici" ? {
+    input:l("Üç basamaklı sekizlik izin veya dokuz karakterlik rwx dizisi.","Three octal permission digits or nine rwx characters.","Drei oktale Ziffern oder neun Zeichen in rwx-Schreibweise.","输入三位八进制权限值或九个字符表示的读写执行权限。"),
+    method:l("Her üçlüde okuma 4, yazma 2 ve çalıştırma 1 değerini alır.","In each triplet read contributes 4, write 2 and execute 1.","Je Gruppe zählt Lesen 4, Schreiben 2 und Ausführen 1.","每组按读取 4、写入 2、执行 1 相加。"),
+    output:l("Sahip, grup ve diğerlerinin izinlerini sayısal ve simgesel biçimde gösterir.","Numeric and symbolic permissions for owner, group and others.","Oktale und symbolische Rechte für Eigentümer, Gruppe und andere.","分别列出所有者、用户组和其他用户的数字与符号权限。"),
+    verification:l("640 için grup yalnızca okuyabilir, diğerleri hiçbir izin almaz.","At 640 the group can only read and others get no permissions.","Bei 640 darf die Gruppe nur lesen, andere haben keine Rechte.","权限为 640 时，组用户只能读取，其他用户没有权限。"),
+    boundary:l("Dönüştürme dosyanızın erişim haklarını değiştirmez.","Conversion leaves actual file permissions unchanged.","Die Berechnung verändert keine Dateiberechtigungen.","转换仅展示权限表示方式，不会修改文件的实际权限。")
+  } : tool.slug==="yanit-suresi-yuzdelik-hesaplayici" ? {
+    input:l("Her yanıt süresini milisaniye olarak ayrı satıra yazın. Virgül de değerleri ayırır.","Enter positive durations in milliseconds, one per line or separated by commas.","Positive Messwerte in Millisekunden zeilenweise oder durch Kommas trennen.","输入正数毫秒值，每行一个或用英文逗号分隔。"),
+    output:l("p50 ile p99 arasındaki yüzdelikler, ortalama, uçlar ve IQR ile belirlenen aykırı adayları.","Latency percentiles from p50 to p99, mean, extremes and potential IQR outliers.","Perzentile von p50 bis p99, Mittelwert, Extremwerte und mögliche IQR-Ausreißer.","显示 p50 至 p99 分位数、平均值、极值及四分位距筛出的潜在异常值。"),
+    method:l("Süreler küçükten büyüğe dizilir. p95 için ölçüm sayısının %95’i yukarı yuvarlanır ve o sıradaki süre alınır.","Sort times in ascending order. For p95, round 0.95 times the count up and read that one-based position.","Zeiten aufsteigend sortieren. Für p95 die Anzahl mit 0,95 multiplizieren und auf den nächsten ganzen Rang aufrunden.","耗时升序排列。p95 取样本数乘以 0.95 后向上取整的位次，从一开始计数。"),
+    verification:l("80, 95, 120, 140, 900 için p50 üçüncü değer olan 120 ms, p95 ise 900 ms olmalı.","For 80, 95, 120, 140, 900 expect p50 of 120 ms at rank three and p95 of 900 ms at rank five.","Bei 80, 95, 120, 140, 900 muss p50 bei 120 ms und p95 bei 900 ms liegen.","输入 80, 95, 120, 140, 900，核对 p50 为 120 毫秒，p95 为 900 毫秒。"),
+    boundary:l("Saniye ve milisaniye karışmışsa önce birimleri eşitleyin. Beş ölçümde p95 yalnızca en yavaş yanıttır.","Convert seconds to milliseconds before pooling samples. With five readings p95 is just the slowest response.","Sekunden zuerst in Millisekunden umrechnen. Bei fünf Messungen entspricht p95 der langsamsten Antwort.","先统一为毫秒。只有五次测量时，p95 就是最慢的一次。")
+  } : encodingToolGuidance[tool.slug] ?? reviewedToolGuidance[tool.slug] ?? { input, method, output, verification, boundary };
   const useCases: Record<Locale, string[]> = {
     tr: [`İhtiyaç: ${goal.tr}`, `${workflow.tr} öncesinde ${details.output.tr}`, details.verification.tr],
     en: [`Use ${tool.title.en} when you need to ${goal.en}`, `Before ${workflow.en}, ${details.output.en}`, details.verification.en],

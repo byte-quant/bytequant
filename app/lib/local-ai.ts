@@ -1420,7 +1420,7 @@ function scheduleIdleDisposal() {
     pooledHandle = null;
     pooledProfileId = null;
     void disposeHandle(handle);
-  }, LOCAL_AI_IDLE_TTL_MS);
+  }, pooledProfileId === "advanced" || (typeof document !== "undefined" && document.hidden) ? 60_000 : LOCAL_AI_IDLE_TTL_MS);
 }
 
 function startPooledInitialization(profileId: LocalAIProfileId) {

@@ -1,6 +1,12 @@
+import { getToolGuidanceDetails } from "../lib/tool-guidance";
 import type { Locale } from "../lib/site";
 import type { Tool } from "../lib/tools";
-import { getToolGuidanceDetails } from "../lib/tool-guidance";
+import { checkpoints } from "../lib/task-checks";
+
+function expected(tool:Tool,locale:Locale) {
+  const guidance=getToolGuidanceDetails(tool);
+  return tool.slug==="yanit-suresi-yuzdelik-hesaplayici" ? guidance.output[locale] : tool.short[locale];
+}
 
 const copy = {
   tr: {
@@ -11,8 +17,6 @@ const copy = {
     run: "Uygulama",
     verify: "Kabul kontrolü",
     expected: "Beklenen çıktı",
-    stopTitle: "Ne zaman durmalısınız?",
-    stopBody: (tool: string, boundary: string) => `${tool} için şu sınır geçerlidir: ${boundary} Bu koşul karşılanmıyorsa çıktıyı zincirin sonraki adımına aktarmayın.`,
     recordTitle: "Denetim kaydı",
     recordBody: (guide: string, useCase: string) => `“${guide}” kaydında hassas içeriği değil; araç adını, seçilen ayarı, tarayıcı sürümünü ve “${useCase}” için kabul/red gerekçesini tutun. Böylece kontrol gerçek veriyi çoğaltmadan tekrarlanabilir.`,
   },
@@ -24,8 +28,6 @@ const copy = {
     run: "Apply",
     verify: "Acceptance check",
     expected: "Expected output",
-    stopTitle: "When should you stop?",
-    stopBody: (tool: string, boundary: string) => `Apply this boundary to ${tool}: ${boundary} If that condition is not met, do not pass the output to the next workflow step.`,
     recordTitle: "Review record",
     recordBody: (guide: string, useCase: string) => `For “${guide}”, record the tool, selected setting, browser version, and acceptance or rejection reason for “${useCase}”—not the sensitive content. This keeps the review repeatable without copying real data.`,
   },
@@ -37,8 +39,6 @@ const copy = {
     run: "Durchführung",
     verify: "Abnahmekontrolle",
     expected: "Erwartete Ausgabe",
-    stopTitle: "Wann müssen Sie abbrechen?",
-    stopBody: (tool: string, boundary: string) => `Für ${tool} gilt folgende Grenze: ${boundary} Ist diese Bedingung nicht erfüllt, darf die Ausgabe nicht an den nächsten Arbeitsschritt übergeben werden.`,
     recordTitle: "Prüfprotokoll",
     recordBody: (guide: string, useCase: string) => `Dokumentieren Sie für „${guide}“ Werkzeug, Einstellung, Browserversion und den Abnahme- oder Ablehnungsgrund für „${useCase}“ – nicht den sensiblen Inhalt. So bleibt die Prüfung ohne Echtdaten wiederholbar.`,
   },
@@ -50,8 +50,6 @@ const copy = {
     run: "执行",
     verify: "验收检查",
     expected: "预期输出",
-    stopTitle: "何时应停止？",
-    stopBody: (tool: string, boundary: string) => `${tool}适用以下边界：${boundary} 如果未满足该条件，请勿把输出传递到工作流的下一步。`,
     recordTitle: "检查记录",
     recordBody: (guide: string, useCase: string) => `落实《${guide}》时，请记录工具名称、所选设置、浏览器版本，以及“${useCase}”的接受或拒绝理由，而不是敏感内容。这样既能重复检查，也不会复制真实数据。`,
   },
@@ -60,10 +58,9 @@ const copy = {
 function buildValidationContent(guideTitle: string, guideSummary: string, locale: Locale, tools: Tool[]) {
   const t = copy[locale];
   const primary = tools[0];
-  const primaryGuidance = primary ? getToolGuidanceDetails(primary) : null;
   return {
     intro: t.intro(guideTitle, tools.length, guideSummary),
-    stop: primary && primaryGuidance ? t.stopBody(primary.title[locale], primaryGuidance.boundary[locale]) : "",
+    stop: primary ? checkpoints[primary.slug] : "",
     record: primary ? t.recordBody(guideTitle, primary.useCases[locale][0]) : "",
   };
 }
@@ -72,8 +69,7 @@ export function guideValidationText(guideTitle: string, guideSummary: string, lo
   if (!tools.length) return "";
   const content = buildValidationContent(guideTitle, guideSummary, locale, tools);
   return [content.intro, ...tools.flatMap((tool) => {
-    const guidance = getToolGuidanceDetails(tool);
-    return [tool.title[locale], ...tool.steps[locale], `${guidance.output[locale]}. ${tool.short[locale]}`];
+    return [tool.title[locale], ...tool.steps[locale], expected(tool,locale)];
   }), content.stop, content.record].join(" ");
 }
 
@@ -95,13 +91,13 @@ export function GuideValidationLab({ guideTitle, guideSummary, locale, tools }: 
               <div><dt>{t.prepare}</dt><dd>{tool.steps[locale][0]}</dd></div>
               <div><dt>{t.run}</dt><dd>{tool.steps[locale][1] ?? tool.steps[locale][0]}</dd></div>
               <div><dt>{t.verify}</dt><dd>{tool.steps[locale][2] ?? tool.steps[locale][tool.steps[locale].length - 1]}</dd></div>
-              <div><dt>{t.expected}</dt><dd>{getToolGuidanceDetails(tool).output[locale]}. {tool.short[locale]}</dd></div>
+              <div><dt>{t.expected}</dt><dd>{expected(tool,locale)}</dd></div>
             </dl>
           </article>
         ))}
       </div>
       <div className="guide-validation-notes">
-        <article><strong>{t.stopTitle}</strong><p>{content.stop}</p></article>
+        <article><strong>{tools[0].title[locale]}</strong><span>{content.stop}</span></article>
         <article><strong>{t.recordTitle}</strong><p>{content.record}</p></article>
       </div>
     </section>

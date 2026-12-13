@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { learningGuides } from "../lib/learning-guides";
-import { newsGeneratedAt, newsItems } from "../lib/generated-news";
+import { newsGeneratedAt, newsItems as feed } from "../lib/generated-news";
 import { absoluteUrl, languageTag, organizationId, pathFor, postPath, type Locale } from "../lib/site";
 import { NewsFeedClient } from "./NewsFeedClient";
 import { SchemaScript } from "./SchemaScript";
@@ -37,12 +37,20 @@ const regionalSources = [
 export function NewsPage({ locale }: { locale: Locale }) {
   const t = copy[locale];
   const url = absoluteUrl(pathFor(locale, "news"));
+  const newsItems=feed.filter(item=>item.summaryOrigin==="feed" && item.sourceSummary.length>=65 &&
+    !/image-article|image-of-the-day|earth-observatory|beginner.s?-guide|multimedia|\/gallery\//i.test(item.url) &&
+    !/^(?:APOD:|Week in images|Podcast:)|beginner.s? guide|full replay/i.test(item.title));
   const sourceCount = new Set(newsItems.map((item) => item.source)).size;
   const schema = { "@context": "https://schema.org", "@type": "CollectionPage", name: t.title, description: t.intro, url, inLanguage: languageTag(locale), isPartOf: { "@id": `${absoluteUrl(pathFor(locale, "home"))}#website` }, publisher: { "@id": organizationId }, mainEntity: { "@type": "ItemList", itemListElement: newsItems.slice(0, 20).map((item, index) => ({ "@type": "ListItem", position: index + 1, url: item.url, name: item.title })) } };
   return <SiteShell locale={locale} alternateHref={pathFor(locale === "tr" ? "en" : "tr", "news")} languageHrefs={{ tr: pathFor("tr", "news"), en: pathFor("en", "news"), de: pathFor("de", "news"), zh: pathFor("zh", "news") }}>
     <SchemaScript data={schema} />
     <div className="news-page">
       <section className="desk-head"><div className="container"><div><h1>{({tr:"Bilim ve teknoloji gündemi",en:"Science & technology updates",de:"Wissenschaft und Technik",zh:"科技动态"})[locale]}</h1><p>{sourceCount} {t.sources} · {newsItems.length} {t.records} · {t.direct}</p></div><time dateTime={newsGeneratedAt}>{t.update}: {new Date(newsGeneratedAt).toLocaleDateString(locale, { year: "numeric", month: "long", day: "numeric" })}</time></div></section>
+      <article className="container task-reading">
+        <h2>{{tr:"Bir model hataları yarıya indirdi. Peki kaç hata kaldı?",en:"A model halved errors. How many were left?",de:"Ein Modell halbiert Fehler. Wie viele bleiben?",zh:"模型错误减半，还剩多少？"}[locale]}</h2>
+        <p>{{tr:"Örnek hesap • 1.000 denemede 20 hata yapan bir sistem güncellemeden sonra 10 hata yapıyor. Göreli azalma %50. Aynı sonucu başarı oranıyla anlatınca %98’den %99’a çıkıyoruz. İki ifade de doğru, fakat günlük 100 işlem yapan biri için beklenen fark yalnızca bir işlem.",en:"Worked example • A system makes 20 mistakes in 1,000 trials and ten after an update. Errors fell 50%, while accuracy rose from 98% to 99%. Both headlines describe the same experiment. For someone running 100 tasks a day the expected difference is one task.",de:"Rechenbeispiel • Von 1.000 Versuchen scheitern erst 20, nach einem Update zehn. Die Fehlerzahl sinkt um 50 %, die Trefferquote steigt von 98 auf 99 %. Bei 100 Vorgängen täglich entspricht das im Mittel einem Fehler weniger.",zh:"演算示例 • 1,000 次测试中，更新前出错 20 次，更新后出错 10 次。错误数下降 50%，准确率则由 98% 上升至 99%。两种标题说的是同一组数据。每天处理 100 次任务，平均只少一次错误。"}[locale]}</p>
+        <p>{{tr:"Şimdi ikinci testten en zor 100 örneğin çıkarıldığını düşün. Yeni oranı eskisiyle doğrudan kıyaslayamazsın. Bir duyuruyu açınca önce test kümesinin adını ve sürümünü, ardından kaç örneğin dışarıda bırakıldığını ara. Ortak 900 örnekte eski sonuç açıklanmıyorsa güncellemenin etkisini ayıramazsın.",en:"Now imagine the hardest 100 cases were dropped from the second test. Look for the dataset version and exclusions in the announcement. Without the old score on the same 900 cases, you cannot isolate the effect of the update.",de:"Fehlen im zweiten Test die 100 schwierigsten Fälle? Prüfe Version und Ausschlüsse des Datensatzes. Ohne das frühere Ergebnis für dieselben 900 Fälle bleibt offen, wie viel das Update bewirkt hat.",zh:"假如第二轮剔除了最难的 100 个案例，请先查看公告中的数据集版本和排除条件。没有旧模型在相同 900 个案例上的成绩，就无法判断改进来自更新还是题目变简单。"}[locale]}</p>
+      </article>
       <section className="section news-feed-section"><div className="container"><NewsFeedClient locale={locale} items={newsItems} /></div></section>
       <aside className="knowledge-news-reading"><div className="container"><p>{({ tr: "Bir başlıktaki iddiayı, ölçümü ve yorumu ayırmak için: ", en: "To separate a headline's claim, measurement, and interpretation: ", de: "Behauptung, Messung und Interpretation einer Meldung trennen: ", zh: "区分标题中的主张、测量与解读：" })[locale]}<Link href={postPath(locale, learningGuides[0].slug)}>{learningGuides[0].copy[locale].title} →</Link></p></div></aside>
       <section className="section news-regional"><div className="container"><div className="section-heading split-heading"><div><span className="kicker">OFFICIAL SOURCES</span><h2>{t.desk}</h2></div><p>{t.deskIntro}</p></div><div className="news-regional-grid">{regionalSources.map((source) => <a key={source.code} href={source.url} target="_blank" rel="noreferrer noopener"><span>{source.code}</span><div><strong>{source.name}</strong><p>{source.descriptions[locale]}</p></div><b>↗</b></a>)}</div></div></section>

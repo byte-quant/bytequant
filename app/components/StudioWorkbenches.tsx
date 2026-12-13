@@ -26,7 +26,7 @@ const ui = {
   zh: { local: "仅在当前标签页处理", demo: "加载示例", clear: "清空", run: "在设备端检查", running: "检查中…", result: "结果", idle: "填写字段并运行检查。", copy: "复制", download: "下载", done: "已完成", error: "需要修正输入", privacy: "此操作完全在您的设备上完成；输入未发送到 ByteQuant 服务器。" },
 } as const;
 
-const definitions: Record<string, Definition> = {
+export const definitions: Record<string, Definition> = {
   ...insightDefinitions,
   "retry-after-geri-cekilme-planlayici": { fields: [
     { key: "method", label: l("HTTP yöntemi", "HTTP method", "HTTP-Methode", "HTTP 方法"), type: "select", options: [["GET", l("GET · güvenli", "GET · safe", "GET · sicher", "GET · 安全")], ["PUT", l("PUT · idempotent", "PUT · idempotent", "PUT · idempotent", "PUT · 幂等")], ["POST", l("POST · koşullu", "POST · conditional", "POST · bedingt", "POST · 需条件")]] },

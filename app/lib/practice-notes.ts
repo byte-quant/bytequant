@@ -63,7 +63,7 @@ const cases:Case[] = [
     zh: ["这里的词由音节组合而成，并非从词典中选取。每段有四对辅音和元音，五段共四十个字母，分隔符另计。"],
   } },
   {
-    tools: ["cumle-paragraf-bolucu","cumle-sadelestirici","kapsayici-dil-inceleyici","ton-tutarliligi-inceleyici","baslik-varyasyon-laboratuvari","paragraf-ana-hat-cikarici","cumle-uzunluk-dagilimi","kisaltma-sozluk-cikarici","sade-dil-kontrolu","paragraf-gecis-analizoru","baslik-hiyerarsisi-denetleyici"],
+    tools: ["cumle-sadelestirici"],
     copy: {
       tr: ["“Başvuru gerçekleştirildikten sonra tarafınıza SMS ile bilgilendirme yapılacaktır.” Bu cümlede kim ne yapıyor? “Başvurunuzu alınca size kısa mesaj göndereceğiz” aynı sözü daha açık veriyor. “Başvurunuzu onayladık” ise anlamı değiştiriyor. Teslim almak ve onay vermek iki ayrı işlem.","Bir arkadaşınıza yalnızca ilk satırı gösterin. Ona göre artık beklemek mi gerekiyor, bir belge daha mı göndermek? Sonraki adımı farklı anladıysa sözcük sayısına bakmadan önce eylemi ve zamanını düzeltin."],
       en: ["“You will be notified by SMS following submission of your application.” Who does what? “We’ll text you when we receive your application” makes the promise clear. “We’ve approved your application” changes it. Receipt and approval are two different events.","Show someone only the first line. Should they wait, or do they still need to send a document? If they infer the wrong next step, fix the action and timing before worrying about word count."],
@@ -72,7 +72,7 @@ const cases:Case[] = [
     }
   },
   {
-    tools: ["prompt-varsayim-haritasi","prompt-varyasyon-laboratuvari","prompt-surum-degisiklik-ozeti","baglam-oncelik-planlayici","prompt-degisken-tip-denetleyici","prompt-cikti-belirlilik-denetleyici","prompt-ornek-denge-analizoru","prompt-bagimlilik-grafi-cikarici","prompt-rubrik-puanlayici","prompt-tutarlilik-senaryo-testi"],
+    tools: ["prompt-cikti-belirlilik-denetleyici"],
     copy: {
       tr: ["“Teslimat gününü yaz” isteğini üç notla deneyin. İlkinde “Salı”, ikincisinde “Salı olabilir”, üçüncüsünde “Henüz belli değil” yazsın. Üç yanıtın da Salı olması tutarlılık gibi görünebilir. Oysa ikinci not olasılık, sonuncusu bilgi eksikliği bildiriyor.","Gün ve kesinlik için ayrı alan isteyin. Örneğin ikinci yanıt “Salı, tahmini” olmalı. Ardından yalnızca “olabilir” sözcüğünü silip yeniden deneyin. Gün sabit kalırken kesinlik değişmelidir. Deney sırasında kaynak metnin başka bir bölümünü değiştirirseniz farkın nedenini ayıramazsınız."],
       en: ["Try “Give the delivery day” with three notes. One says “Tuesday”, one “Possibly Tuesday”, the last “Undecided”. Three identical answers may look consistent. The second note expresses uncertainty and the last one gives no day at all.","Ask for separate day and certainty fields. Expect “Tuesday, tentative” for the second. Remove only “possibly” and repeat. The day should stay the same while certainty changes. If you also edit the source elsewhere you lose the ability to isolate the cause."],
@@ -81,7 +81,7 @@ const cases:Case[] = [
     }
   },
   {
-    tools: ["toplanti-notu-yapilandirici","smart-hedef-olusturucu","gundem-olusturucu","vardiya-plani-formatlayici","toplanti-maliyeti-hesaplayici","vardiya-kapsama-hesaplayici","zaman-bloklama-plani","pomodoro-oturum-planlayici","etkinlik-kontrol-listesi-olusturucu"],
+    tools: ["pomodoro-oturum-planlayici"],
     copy: {
       tr: ["Saat dokuzda başlayıp on birde çıkmanız gerekiyor. Dört kez 25 dakika çalışmak 100 dakika sürer. Aradaki üç kısa mola 15 dakika daha alır. Son oturum 10.55’te biter. Çıkmadan dosyaları göndermek için sadece beş dakikanız kalır.","Ekip arkadaşınız son 20 dakikada dosyayı okuyacaksa planı geriye doğru kurun. İlk taslağı 10.40’ta teslim edeceğinizi yazın. Son okuma sürerken metni değiştirmeyin. İki ayrı kopya dolaşırsa kişinin hangi sürümü okuduğunu anlamak, ayırdığınız beş dakikayı tek başına tüketebilir."],
       en: ["You start at nine and must leave at eleven. Four 25-minute sessions take 100 minutes. The three short breaks add 15 minutes. You finish at 10:55, leaving only five minutes to send your files.","If a colleague needs the last 20 minutes for review, plan backwards. Hand over the draft at 10:40. Freeze that copy while it is being read. If two versions circulate, identifying the reviewed file alone can take your last five minutes."],
@@ -90,7 +90,7 @@ const cases:Case[] = [
     }
   },
   {
-    tools: ["atif-yer-tutucu-denetleyici","halusinasyon-risk-kontrol-listesi","rag-kaynak-kalite-puanlayici","kaynak-guvenilirlik-matrisi","arastirma-sorusu-ayristirici","kanit-sentez-tablosu","pico-arastirma-sorusu-olusturucu","boolean-arama-stratejisi-olusturucu","kaynak-guncellik-takipcisi","literatur-eleme-karar-gunlugu","icerik-guncellik-portfoyu-planlayici"],
+    tools: ["kaynak-guvenilirlik-matrisi"],
     copy: {
       tr: ["“Katılım iki katına çıktı” haberinin kaynağında geçen yıl 30 kişiden 6’sı, bu yıl 80 kişiden 12’si kayıt olmuş. Kayıt sayısı gerçekten ikiye katlanmış. Kayıt oranı ise yüzde 20’den yüzde 15’e düşmüş. Haberi hangi soruya yanıt olarak kullanıyorsunuz?","Salon için sandalye ayıran kişi sayı, davetin işe yarayıp yaramadığını inceleyen kişi oran arar. İkisi de kaç kişinin gerçekten geldiğini henüz bilmiyor. Kaynağın hangi sütunu ölçtüğünü kaydedin. Aynı duyuruyu aktaran üç haber tek gözleme dayanır."],
       en: ["“Participation doubled” refers to 6 signups among 30 invitees last year and 12 among 80 this year. The count doubled, but the rate fell from 20% to 15%. Which question are you trying to answer with that headline?","Someone arranging chairs needs a count. Someone reviewing the invitation may want a rate. Neither knows actual attendance yet. Record which column the source measured. Three reports quoting the same announcement still describe a single observation."],
@@ -99,7 +99,7 @@ const cases:Case[] = [
     }
   },
   {
-    tools: ["gizlilik-bildirimi-bosluk-tarayicisi","veri-saklama-suresi-planlayici","gizlilik-risk-kaydi-olusturucu","veri-minimizasyonu-karar-matrisi","riza-kaydi-sablonu","dpia-on-eleme-sihirbazi","redaksiyon-tutarlilik-denetleyici","veri-siniflandirma-etiketleyici","ihlal-bildirim-zaman-cizelgesi","cerez-envanteri-risk-siniflandirici"],
+    tools: ["veri-minimizasyonu-karar-matrisi"],
     copy: {
       tr: ["Bir atölyeye katılanlara saat değişikliğini bildirmek için e-posta toplandığını düşünün. Toplantı bitince aynı adresleri aylık bülten listesine kopyalamak, ilk bildirimin kapsamını değiştirir. Formu dolduran kişinin hangi ifadeyi gördüğünü ve hangi seçimi yaptığını ayırt edebiliyor musunuz?","Bir deneme adresini kayıt formundan dışa aktarılan tabloya kadar izleyin. Formdan çıkarılan alan eski bir indirmede kalabilir. Ortak klasörü ve e-posta ekini de kontrol edin. Her kopya için kimin erişebildiğini ve hangi olay üzerine silineceğini yazın. Denemede gerçek katılımcı bilgisi kullanmayın."],
       en: ["A workshop collects email addresses to announce schedule changes. Copying them to a monthly newsletter changes the purpose. Can you establish which wording a participant saw and which option they selected?","Follow a fictional address from the form to the exported spreadsheet. Removing a field from the form leaves old downloads intact. Check shared folders and attachments too. For each copy identify who can read it and what event triggers removal. Use invented details throughout."],
@@ -108,7 +108,7 @@ const cases:Case[] = [
     }
   },
   {
-    tools: ["yatirim-getiri-simulatoru","kredi-odeme-hesaplayici","bilesik-faiz-hesaplayici","birikim-hedefi-planlayici","kredi-amortisman-tahminleyici","enflasyon-satin-alma-gucu","basabas-noktasi-hesaplayici","marj-kar-orani-hesaplayici","maas-saatlik-ucret-donusturucu","abonelik-maliyeti-planlayici"],
+    tools: ["abonelik-maliyeti-planlayici"],
     copy: {
       tr: ["100 liralık bir hizmet için her ay 10 lira ödediğinizde on ay sonunda tutarlar eşitlenir. Kullanmayacağınız ayları duraklatabiliyorsanız karşılaştırmayı takvim ayıyla yapmak yanıltır. Yalnızca altı ay kullanacaksanız aylık seçenek 60 lira tutar.","İlk ödeme ve son ödeme gününü ayrı yazın. İlk ayın bugün ödenmesi ile ilk ödemenin ay sonunda yapılması toplam aynı olsa bile ilk gün gereken parayı değiştirir."],
       en: ["At 10 per month a subscription matches a one-time price of 100 after ten months. If you can pause it, calendar months can mislead. Six active months would only cost 60.","Write down the first and last payment dates. Paying the first instalment today instead of at month end changes the money needed today even when the total stays constant."],
@@ -117,7 +117,7 @@ const cases:Case[] = [
     }
   },
   {
-    tools: ["paket-birim-maliyet-karsilastirici","calisma-ucreti-esdegerlik-hesaplayici","nakit-pisti-hesaplayici","stok-yeniden-siparis-hesaplayici"],
+    tools: ["stok-yeniden-siparis-hesaplayici"],
     copy: {
       tr: ["Bir atölye her gün 20 kutu tüketiyor. Tedarikçi beş gün sonra teslim ediyorsa beklerken 100 kutu kullanılacak. Otuz kutuyu yedekte tutmak için eldeki kullanılabilir stok 130’a indiğinde sipariş vermek gerekir. Bu sayı sipariş miktarını söylemez.","Büyük pakette 200 kutu 300 lira, küçük pakette 80 kutu 136 lira. Bir kutu için 1,50 yerine 1,70 ödemek ilk bakışta pahalı. Ancak 200 kutunun yalnızca 150’si kullanılabilirse kullanılan kutu başına maliyet 2 liraya çıkar. Faturayı ödemek için gereken süreyi hesaplarken de brüt ücretle harcanabilir ücreti karıştırmayın."],
       en: ["A workshop uses 20 boxes a day. Five days of delivery time consumes 100 boxes. With a reserve of 30, reorder when usable stock falls to 130. This figure does not tell you how many to buy.","A pack of 200 costs 300 and a pack of 80 costs 136. Paying 1.70 rather than 1.50 per box looks expensive. If only 150 of the larger pack are usable, each usable box actually costs 2. When translating the invoice into hours of work, distinguish gross from spendable pay."],
@@ -126,7 +126,7 @@ const cases:Case[] = [
     }
   },
   {
-    tools: ["sql-bicimlendirici-analizoru","csv-sutun-profilleyici","csv-birlestirme-simulatoru","e-posta-listesi-temizleyici","csv-pivot-ozeti","csv-sutun-yeniden-adlandirici","csv-ayirac-tespit-araci","sql-parametre-listesi-olusturucu","csv-eksik-veri-deseni-analizoru","csv-satir-fark-uzlastirici"],
+    tools: ["csv-birlestirme-simulatoru"],
     copy: {
       tr: ["Üye numarası 007 olan kişi pazartesi ve salı iki ayrı derse katılmış. Üye numarasına göre tekrarları silerseniz bir ders kaybolur. Önce her satırın kişiyi mi, katılımı mı gösterdiğini belirleyin. E-posta adresini tekilleştirmek için yapacağınız işlem katılım tablosu için doğru olmayabilir.","“007;Pazartesi;12,50” satırındaki son virgül ondalık işaretidir. Üç sütun bekleyin ve ilkini metin olarak alın. Aynı kayıt iki kez içe aktarıldıysa tarih ve üye numarasına ek olarak sınıfı da karşılaştırın. Aynı gün iki farklı sınıfa girilmiş olabilir."],
       en: ["Member 007 attended two classes on different days. Removing duplicates by member ID loses a class. Decide whether each row represents a person or a visit. Deduplicating a mailing list and counting visits require different keys.","In “007;Monday;12,50” the comma is decimal punctuation. Expect three columns and import the first as text. If the row appears twice, compare the class as well as the date and ID. Two classes can take place on the same day."],
@@ -135,7 +135,7 @@ const cases:Case[] = [
     }
   },
   {
-    tools: ["env-dosyasi-denetleyici","semver-karsilastirici","guvenlik-kontrol-listesi-olusturucu","paket-manifestosu-denetleyici","npm-script-risk-tarayicisi","dockerfile-guvenlik-on-kontrolu","github-actions-izin-denetleyici","paket-adi-benzerlik-tarayicisi","ssh-yetkili-anahtar-inceleyici","pem-blok-inceleyici","git-diff-sir-tarayicisi","api-anahtari-format-on-kontrolu"],
+    tools: ["git-diff-sir-tarayicisi"],
     copy: {
       tr: ["Bir proje klasörünü paylaşmadan önce dağıtılacak arşivi boş bir klasörde açın. Kısa bir dosya listesi hazırlayın. Ayar örneği ile gerçek ortam dosyasının adları birbirine çok benzer. Projeyi çalıştırmadan da bu farkı görebilirsiniz.","Başkasıyla değerlendirme yapacaksanız yalnızca dosya adını ve sorunlu alanın adını verin. Özel anahtarları veya erişim değerlerini ekran görüntüsüne almayın. Belgelerdeki sürüm ile paketin içindeki sürüm uyuşmuyorsa hangi kopyanın incelendiği belirsiz kalır."],
       en: ["Open the archive in an empty folder before sharing a project. List the files. An example configuration and a live settings file can have very similar names. You can spot that difference without running the project.","Share only a filename and field name when requesting a review. Keep private keys and access values out of screenshots. If the version in the notes differs from the packaged version, the reviewed copy is unclear."],
@@ -144,7 +144,7 @@ const cases:Case[] = [
     }
   },
   {
-    tools: ["json-patch-olusturucu","json-anahtar-esleme-donusturucu","json-ornek-veri-uretici","ndjson-toplu-dogrulayici","json-nesne-birlestirme-stratejisi","json-dizi-sayfalama-planlayici","graphql-islem-envanteri","http-link-basligi-ayristirici","veri-alani-sozlugu-olusturucu"],
+    tools: ["json-patch-olusturucu"],
     copy: {
       tr: ["Adres defterinde “kat” alanı üç farklı şekilde gelebilir. Eski kayıtta alan hiç yoktur. İkinci kayıtta boş bırakılmıştır. Üçüncü kayıtta ise 0 yazılıdır. Sıfırı eksik bilgi saymak giriş katındaki kişilerin adresini değiştirir.","Üç kaydı ayrı ayrı kaydedip tekrar açın. Bir değişiklikte alan gönderilmediyse önceki değerin korunmasını mı bekliyorsunuz? Alanı silmek isteyen kişi ne göndermeli? Bu iki soruya yanıt vermeden tek bir örnekten bütün kayıtlar için kural çıkarmayın."],
       en: ["The floor field in an address book may be absent, blank or zero. Treating zero as missing changes the addresses of people living on the ground floor.","Save and reopen each record. If an update omits a field, should the old value survive? What would a user send to erase it? Answer both before deriving a rule from a single example."],
@@ -153,7 +153,7 @@ const cases:Case[] = [
     }
   },
   {
-    tools: ["api-sayfalama-planlayici","http-durum-kodu-gezgini","jwt-sure-zaman-cizelgesi","cookie-ozellik-denetleyici","oauth-yonlendirme-uri-denetleyici","etag-karsilastirici","jwt-claim-politikasi-denetleyici","http-vary-cache-anahtari-denetleyici","api-oran-siniri-kapasite-planlayici","api-hata-zarfi-dogrulayici","kuyruk-kapasite-planlayici"],
+    tools: ["api-sayfalama-planlayici"],
     copy: {
       tr: ["Bir oturum açıkken hazırladığınız listedeki ilk 25 satırı görüyorsunuz. İkinci sayfa boş dönüyor. Bunu listenin sonu olarak yorumlamadan önce isteğin sonucunu inceleyin. Süresi dolan oturumla gelen hata ile gerçekten boş olan bir liste aynı ekranda benzer görünebilir.","Sahte verili bir denemede 26 kayıt oluşturun. İkinci sayfada yalnızca son kayıt görünmeli. Oturum kapandığında ise boş sonuç yazmak yerine yeniden giriş istenmeli. Sekmeyi yenilediğinizde ilk sayfanın önbellekten tekrar gösterilmediğini son kaydın kimliğiyle kontrol edin."],
       en: ["You see the first 25 rows of a list. The next page looks empty. Check the request status before assuming the list ends here. An expired session and an empty response can look identical on screen.","Try 26 fictional entries. Page two should show the last one. When signed out, expect a sign-in request. Reload and check the last ID to make sure the first page was not served again from cache."],
@@ -162,7 +162,7 @@ const cases:Case[] = [
     }
   },
   {
-    tools: ["renk-kontrast-denetleyici","baslik-hiyerarsisi-denetleyici","csv-html-tablo-donusturucu","markdown-baglanti-butunluk-denetleyici","aria-erisebilir-ad-envanteri","html-dil-baslik-yapisi-denetleyici","css-z-index-katman-haritasi","ozellik-bayragi-yayin-planlayici","dokunma-hedefi-boyut-denetleyici","adr-karar-kaydi-olusturucu"],
+    tools: ["aria-erisebilir-ad-envanteri"],
     copy: {
       tr: ["Bir rezervasyon sayfasında “Devam” düğmesini değiştirdiğinizi düşünün. Eski sürümde düğme gri, yeni sürümde mavi. Hangisinin daha iyi olduğunu anlamak için yalnızca tıklamaları sayarsanız yanlışlıkla ikinci kez dokunanları da başarı sayarsınız.","Formu bir kez dar ekranda, bir kez klavyeyle tamamlayın. Odak düğmeye gelince etiketi okuyabiliyor musunuz? Hata mesajından sonra hangi alana döneceğiniz belli mi? Önceki sürüme dönerseniz yarım kalmış başvurunun korunup korunmadığına bakın."],
       en: ["A booking page changes its Continue button from grey to blue. Counting clicks alone treats accidental second taps as successes.","Finish once on a narrow screen and once with a keyboard. Can you read the focused label? Does the error message identify where to go back? Check whether the unfinished booking survives a return to the previous version."],
@@ -171,7 +171,7 @@ const cases:Case[] = [
     }
   },
   {
-    tools: ["gizli-deger-redaksiyon-planlayici","takma-adlandirma-haritasi","checksum-karsilastirici","base32-kodlayici","hex-metin-donusturucu","roma-rakami-donusturucu","buyuk-tamsayi-taban-donusturucu","ical-etkinlik-olusturucu","vcard-kisi-karti-olusturucu"],
+    tools: ["gizli-deger-redaksiyon-planlayici"],
     copy: {
       tr: ["Bir kopyada isimler kaldırılmış ama dosya adında kişinin adı kalmış olabilir. İçerik kontrolü ile dosyanın birebir aynı olup olmadığını kontrol etmek farklı soruları yanıtlar. Sadece satır sonunu değiştirmek bile aynı görünen iki metnin baytlarını değiştirebilir.","Aktarım için uydurma bir isim, İstanbul sözcüğü ve 0042 koduyla küçük bir deneme oluşturun. İkinci cihazda yeniden açın. Büyük İ harfi, baştaki sıfırlar ve alanların sırası korunmuş mu? Sadece ekranda bir onay işareti görmek bu ayrıntıların korunduğunu göstermez."],
       en: ["A copy may omit names but reveal one in the filename. Comparing visible text and checking identical bytes answer different questions. Even a line ending can change the bytes without changing the appearance.","Use a fictional name, the word İstanbul and code 0042 for a transfer test. Reopen on the receiving device and check the dotted capital I, initial zeros and field order."],
@@ -180,7 +180,7 @@ const cases:Case[] = [
     }
   },
   {
-    tools: ["oran-arastirmasi-orneklem-planlayici","guven-araligi-hesaplayici","veri-alani-sozlugu-olusturucu","kisaltma-sozluk-cikarici"],
+    tools: ["guven-araligi-hesaplayici"],
     copy: {
       tr: ["Yüz kişilik bir ankette “NA” değerini veren on kişi var. Bu kısaltma “yanıt yok” anlamındaysa 60 olumlu yanıtı 90 geçerli yanıta bölmek makul olabilir. “Hiçbiri” seçeneğini temsil ediyorsa on yanıtı silmek sonuçları değiştirir.","Oranı paylaşırken payı ve paydayı yanına yazın. 60/90 ile 60/100 arasındaki fark yuvarlamadan kaynaklanmıyor. Hangi yanıtların hesaba girdiğini açıklayan tek bir satır, yüzde işaretinden sonraki fazladan iki basamaktan daha fazla bilgi verir."],
       en: ["Ten of 100 responses are coded NA. If that means no answer, 60 positive responses might be compared with 90 valid answers. If it means none of the above, dropping ten responses changes the result.","Publish numerator and denominator together. The difference between 60/90 and 60/100 is not rounding. A sentence naming included answers tells readers more than two extra decimals."],
@@ -189,7 +189,7 @@ const cases:Case[] = [
     }
   },
   {
-    tools: ["kelime-sikligi-ngram-analizi","kapsayici-dil-inceleyici","ton-tutarliligi-inceleyici","cumle-uzunluk-dagilimi","sade-dil-kontrolu","terim-tutarlilik-denetleyici","paragraf-gecis-analizoru"],
+    tools: ["terim-tutarlilik-denetleyici"],
     copy: {
       tr: ["Bir eğitim duyurusunda ilk paragraf “öğrenci”, ikinci paragraf “aday” diyor. Kayıt henüz tamamlanmadıysa bu iki kelime farklı aşamalara işaret edebilir. Her iki yerde aynı kişiyi kastediyorsanız tek bir terim seçin. Okurun değiştiğini düşünmesini istemediğiniz bir kurala ikinci bir ad vermeyin."],
       en: ["An invitation calls the reader a student, then an applicant. Those words may describe different stages of enrolment. If the person has not changed, choose one term. If the status really changes, explain when it changes and how the reader will know."],
@@ -198,7 +198,7 @@ const cases:Case[] = [
     }
   },
   {
-    tools: ["prompt-varyasyon-laboratuvari","prompt-surum-degisiklik-ozeti","prompt-cikti-belirlilik-denetleyici","prompt-bagimlilik-grafi-cikarici"],
+    tools: ["prompt-surum-degisiklik-ozeti"],
     copy: {
       tr: ["İki sürümde “en fazla 20” ve “20’den az” yazıyorsa deneme için 19, 20 ve 21 seçin. Yalnızca 20’nin kabul durumu değişmeli. 19 da farklı sonuç veriyorsa başka bir kural etkili olmuş olabilir."],
       en: ["Compare “at most 20” with “under 20” using 19, 20 and 21. Only 20 should change its acceptance status. If 19 behaves differently, look for a second rule."],
@@ -207,7 +207,7 @@ const cases:Case[] = [
     }
   },
   {
-    tools: ["dosya-adi-guvenli-donusturucu","json-nesne-birlestirme-stratejisi"],
+    tools: ["dosya-adi-guvenli-donusturucu"],
     copy: {
       tr: ["İki özgün ad tek bir ada dönüşürse önce çakışmayı çözün. Son yazılan değeri saklamak önceki bilgiyi geri alınamaz biçimde ezebilir."],
       en: ["When two names collapse into one, resolve the conflict first. Keeping the last value may overwrite earlier information."],
@@ -216,7 +216,7 @@ const cases:Case[] = [
     }
   },
   {
-    tools: ["gizlilik-risk-kaydi-olusturucu","riza-kaydi-sablonu","dpia-on-eleme-sihirbazi","cerez-envanteri-risk-siniflandirici"],
+    tools: ["riza-kaydi-sablonu"],
     copy: {
       tr: ["Kayıt zamanını ve tercih değişikliğini ayrı olaylar olarak saklayın. Deneme adresiyle seçimi geri aldığınızda bir sonraki gönderim listesinde hâlâ görünüp görünmediğine bakın."],
       en: ["Separate signup time from later changes of preference. Withdraw the choice for a test address and check whether it still appears on the next mailing list."],
@@ -225,7 +225,7 @@ const cases:Case[] = [
     }
   },
   {
-    tools: ["nakit-pisti-hesaplayici","stok-yeniden-siparis-hesaplayici"],
+    tools: ["stok-yeniden-siparis-hesaplayici"],
     copy: {
       tr: ["Bir haftalık teslimat gecikmesini ayrıca hesaplayın. Yedi gün boyunca günde yirmi kutu daha gerekir. Otuz kutuluk yedek yalnızca bir buçuk gün kazandırır."],
       en: ["Test a one-week delay. Seven extra days require 140 boxes. A reserve of 30 covers only a day and a half."],
@@ -234,7 +234,7 @@ const cases:Case[] = [
     }
   },
   {
-    tools: ["toplanti-maliyeti-hesaplayici","pomodoro-oturum-planlayici","etkinlik-kontrol-listesi-olusturucu"],
+    tools: ["toplanti-maliyeti-hesaplayici"],
     copy: {
       tr: ["Dört kişinin yarım saatlik toplantısı takvimde tek bir blok kaplar ama iki kişi-saat sürer. Görüşmeyi on beş dakika kısaltınca toplam bir saat kazanılır. O saatin tek parça halinde kimsenin takvimine eklenmediğine dikkat edin."],
       en: ["A half-hour meeting of four people occupies one calendar slot but takes two person-hours. Cutting it by fifteen minutes saves one hour in total. Nobody receives a full hour on their own calendar."],

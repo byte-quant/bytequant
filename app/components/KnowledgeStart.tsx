@@ -26,8 +26,10 @@ export function KnowledgeStart({ locale, tools, guides }: { locale: Locale; tool
             ["pdf-birlestirme", l("PDF birleştir","Merge PDFs","PDFs verbinden","合并 PDF")],
             ["gorsel-sikistirici", l("Fotoğraf küçült","Compress photo","Bild verkleinern","压缩图片")],
             ["birim-fiyat-karsilastirici", l("Hangisi ucuz?","Which is cheaper?","Was ist günstiger?","哪个更便宜？")],
+            ["gorselden-pdf",l("Fotoğrafları PDF yap","Photos to PDF","Fotos als PDF","照片转 PDF")],
+            ["bahsis-hesap-bolusturucu",l("Hesabı böl","Split a bill","Rechnung teilen","分账")],
             ["csv-inceleyici", l("CSV aç","Open CSV","CSV öffnen","打开 CSV")],
-          ].map(([slug,label]) => <Link key={slug} href={toolPath(locale,slug)}>{label} ↗</Link>)}</div>
+          ].map(([slug,label]) => <Link key={slug} href={toolPath(locale,slug)+"#tool-workbench"}>{label} ↗</Link>)}</div>
         </div>
         <QuickWork locale={locale} />
       </div>

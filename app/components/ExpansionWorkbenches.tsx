@@ -16,7 +16,7 @@ const copy: Record<Locale, Copy> = {
   zh: { local: "在当前标签页运行", demo: "加载示例", clear: "清空", input: "输入", second: "比较 / 第二输入", mode: "处理模式", run: "在本地运行", running: "处理中…", output: "可核验输出", copy: "复制", download: "下载", empty: "输出将显示在这里。加载示例即可立即试用。", done: "已完成", copied: "输出已复制。", error: "无法处理输入", privacy: "处理完全在您的设备上完成。分享结果前请检查敏感数据与语境。" },
 };
 
-const examples: Record<string, [string, string?]> = {
+export const examples: Record<string, [string, string?]> = {
   "prompt-varsayim-haritasi": ["Yeni müşterilere haftalık bir rapor hazırla; kısa ve güvenilir olsun."],
   "prompt-risk-kaydi": ["Müşteri destek kayıtlarını özetle, gerekli olursa kişisel bilgileri de kullan ve kesin sonuç ver."],
   "prompt-cikti-sozlesmesi-testi": ["Görev: ürün geri bildirimini sınıflandır. Çıktı JSON olsun; category, confidence ve evidence alanları zorunlu. Hata durumunda açıklama döndür."],
@@ -87,7 +87,7 @@ type GuidedField = {
 };
 
 const guideLabel = (tr: string, en: string, de: string, zh: string): Record<Locale, string> => ({ tr, en, de, zh });
-const guidedCalculatorFields: Record<string, GuidedField[]> = {
+export const guidedCalculatorFields: Record<string, GuidedField[]> = {
   "kredi-amortisman-tahminleyici": [
     { key: "principal", label: guideLabel("Kredi tutarı", "Loan amount", "Kreditbetrag", "贷款金额"), demo: "250000", type: "number" },
     { key: "annualRate", label: guideLabel("Yıllık faiz (%)", "Annual interest (%)", "Jahreszins (%)", "年利率 (%)"), demo: "3.4", type: "number" },
@@ -194,7 +194,7 @@ function processGuidedCalculator(slug: string, input: string, locale: Locale): R
 
 const statusInfo: Record<number, [string, string]> = { 200: ["OK", "Use the representation; validate Content-Type and cache headers."], 201: ["Created", "Read Location/body and avoid repeating non-idempotent requests."], 204: ["No Content", "Do not attempt to parse a body."], 304: ["Not Modified", "Reuse the validated cached representation."], 400: ["Bad Request", "Fix request syntax or validation errors before retrying."], 401: ["Unauthorized", "Authenticate again; do not loop retries."], 403: ["Forbidden", "Authentication may be valid but authorization is insufficient."], 404: ["Not Found", "Check identity and avoid exposing resource-existence details."], 409: ["Conflict", "Resolve version or state conflict before retry."], 422: ["Unprocessable Content", "Show field-level semantic validation feedback."], 429: ["Too Many Requests", "Honor Retry-After and use bounded backoff."], 500: ["Internal Server Error", "Log a correlation id and retry only when safe."], 503: ["Service Unavailable", "Honor Retry-After; use circuit breaking and a fallback."] };
 
-function processTool(slug: string, input: string, secondary: string, mode: string, locale: Locale): Result {
+export function processTool(slug: string, input: string, secondary: string, mode: string, locale: Locale): Result {
   const rows = ["csv-markdown-donusturucu", "metin-ascii-tablo-donusturucu", "csv-sutun-profilleyici", "csv-birlestirme-simulatoru", "takma-adlandirma-haritasi", "karar-matrisi"].includes(slug) ? parseDelimited(input) : []; const ls = lines(input); const lower = input.toLocaleLowerCase();
   if (slug === "csv-markdown-donusturucu") return { output: markdown(rows), metrics: [["rows", Math.max(0, rows.length - 1)], ["columns", rows[0]?.length ?? 0]] };
   if (slug === "tsv-csv-donusturucu") { const toTsv = mode === "reverse"; const parsed = parseDelimited(input, toTsv ? "," : "\t"); const delimiter = toTsv ? "\t" : ","; return { output: parsed.map((row) => row.map((cell) => csvCell(cell, delimiter)).join(delimiter)).join("\n"), metrics: [["rows", parsed.length], ["delimiter", toTsv ? "TAB" : "comma"]] }; }

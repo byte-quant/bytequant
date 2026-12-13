@@ -899,7 +899,7 @@ export const posts: Post[] = [
     relatedTools: ["unicode-normalizasyon-inceleyici", "satir-siralayici-tekillestirici", "kelime-sikligi-ngram-analizi", "yuzde-degisim-hesaplayici", "kdv-indirim-hesaplayici", "sure-mesai-hesaplayici", "rastgele-secici-takim-karistirici"],
     date: "2026-07-18", readTime: { tr: "12 dk", en: "12 min" },
     title: { tr: "Metin ve Günlük Hesaplarda Görünmeyen Hataları Önleme", en: "Preventing Hidden Errors in Text and Everyday Calculations" },
-    excerpt: { tr: "Unicode, tekilleştirme, n-gram, yüzde, vergi, süre ve rastgele seçim araçlarını denetlenebilir biçimde kullanın.", en: "Use Unicode, deduplication, n-gram, percentage, tax, duration, and randomization tools audibly." },
+    excerpt: { tr: "Unicode, tekilleştirme, n-gram, yüzde, vergi, süre ve rastgele seçim araçlarını denetlenebilir biçimde kullanın.", en: "Use Unicode, deduplication, n-gram, percentage, tax, duration, and randomization tools with reproducible checks." },
     description: { tr: "Kopyalanan metin, listeler ve günlük sayısal senaryolarda normalizasyon, formül, saat dilimi ve rastgelelik sınırlarını açıklayan rehber.", en: "A guide to normalization, formulas, time zones, and randomness boundaries in copied text, lists, and everyday numeric scenarios." },
     category: { tr: "Üretkenlik ve kalite", en: "Productivity and quality" }, visualSuggestion: { tr: "Girdi normalizasyonundan doğrulanmış çıktıya kontrol kapıları.", en: "Validation gates from normalized input to verified output." },
     sections: {

@@ -124,7 +124,7 @@ for (const record of records) {
   const minimumHeadings = ["tool", "guide", "reference", "product", "home"].includes(record.family) ? 3 : 1;
   if (record.headings < minimumHeadings) failures.push(`${record.route}: shallow heading hierarchy`);
 }
-for (const [paragraph, owners] of duplicates) if (owners.length >= 24) {
+for (const [paragraph, owners] of duplicates) {
   const finding = `repeated paragraph appears on ${owners.length} pages: ${paragraph.slice(0, 90)}…`;
   if (sharedInstructions.has(paragraph)) reviewSignals.push(finding);
   else failures.push(finding);

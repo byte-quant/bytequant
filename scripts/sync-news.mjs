@@ -32,6 +32,9 @@ const sourceCounts = new Map();
 const seenUrls = new Set();
 const seenTitles = new Set();
 const items = settled.flatMap((result) => result.status === "fulfilled" ? result.value : []).sort((a, b) => b.date.localeCompare(a.date)).filter((item) => {
+  if (item.summaryOrigin !== "feed" || item.sourceSummary.length < 65 ||
+      /image-article|image-of-the-day|earth-observatory|beginner.s?-guide|multimedia|\/gallery\//i.test(item.url) ||
+      /^(?:APOD:|Week in images|Podcast:)|beginner.s? guide|full replay/i.test(item.title)) return false;
   const titleKey = normalizedTitle(item.title);
   const count = sourceCounts.get(item.source) ?? 0;
   if (seenUrls.has(item.url) || seenTitles.has(titleKey) || count >= 14) return false;
