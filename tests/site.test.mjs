@@ -147,7 +147,8 @@ test("exports the complete four-language site", async () => {
   for (const page of [home, english, german, chinese]) assert.doesNotMatch(page, /class="palette-trigger"/);
   assert.match(manifest, /standalone/);
   assert.match(manifest, /app-icon-maskable\.svg/);
-  assert.match(worker, /bytequant-shell-v13/);
+  assert.match(worker, /bytequant-shell-v14/);
+  assert.match(worker, /Content-Length.+=== "0"/);
   assert.match(worker, /\/en\/agent\//);
   assert.match(worker, /\/en\/workstation\//);
   assert.doesNotMatch(worker, /localStorage/i);

@@ -29,6 +29,22 @@ export function SiteShell({ children, locale, alternateHref, languageHrefs, incl
   };
   return (
     <div className="site-shell experience-v2 experience-v3 desk">
+      {/* Keep basic navigation and text usable even if an edge returns an empty stylesheet.
+          Unlayered application CSS wins whenever it is available. */}
+      <style>{`@layer shellFallback {
+        body{margin:0;color:#212035;background:#fff;font:1rem/1.55 system-ui,sans-serif}
+        .container{width:min(1120px,92%);margin-inline:auto}
+        .header-inner,.main-nav,.header-actions,.brand,.desk-links,.tool-answer-card nav{display:flex;align-items:center;gap:1rem}.desk-links,.tool-answer-card nav{flex-wrap:wrap}
+        .site-header{border-bottom:1px solid #ddd}
+        .header-inner{justify-content:space-between}
+        .mobile-menu{display:none}.skip-link:not(:focus){position:absolute;left:-9999px}main>canvas{position:absolute;width:0;height:0}
+        .desk-lead,.tool-answer-card,.tool-editorial-review,.desk-quick{padding-block:1rem}
+        .desk-quick,.case-reading,.tool-card,.desk-category{border:1px solid #dad9ea;border-radius:1rem;padding:1rem;margin-block:1rem}
+        .desk main :where(p,h1,h2,h3,pre,code){overflow-wrap:anywhere}
+        textarea,input,select,button,img{max-width:100%;box-sizing:border-box}
+        textarea,button,input,select{font:inherit}
+        @media(max-width:850px){.main-nav{display:none}.mobile-menu{display:block}.mobile-menu-panel a{display:block;padding:.5rem}}
+      }`}</style>
       {includeGlobalSchema ? <SchemaScript data={globalSchema} /> : null}
       <a className="skip-link" href="#main-content">{localized("İçeriğe geç", "Skip to content", "Zum Inhalt", "跳到内容")}</a>
       <header className="site-header">

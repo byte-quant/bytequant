@@ -4614,3 +4614,14 @@ main{isolation:isolate}
   .desk main .desk-category summary{align-items:flex-start}
   .desk main .model-sources li strong{width:100%}
 }
+
+.desk .tool-answer-card nav a:not(.primary-button){display:inline-flex;align-items:center;min-height:44px;line-height:1.45;text-decoration:underline;text-underline-offset:.24em}
+.desk .desk-find .desk-links,.desk .desk-catalog>.desk-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10.5rem),1fr));align-items:stretch}
+.desk :is(.desk-find,.desk-catalog) .desk-links a{display:flex;align-items:center;justify-content:space-between;overflow-wrap:anywhere}
+.desk main .case-reading{max-width:82ch;margin-inline:auto;padding:clamp(1rem,3vw,2rem)}
+.desk main .case-reading h3{font-size:clamp(1.16rem,2vw,1.5rem);margin-top:0;line-height:1.35}
+@media(max-width:420px){
+ .desk .desk-quick .desk-fields,.desk .tool-answer-card nav{display:grid;grid-template-columns:minmax(0,1fr)}
+ .desk .tool-answer-card nav{gap:.25rem}
+ .desk .tool-answer-card nav a{justify-content:center}
+}

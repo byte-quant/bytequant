@@ -11,6 +11,15 @@ const invalidSchemas = new Set();
 const localeCanonicalErrors = new Set();
 const documentQualityErrors = new Set();
 let schemaBlocks = 0;
+const chunks = new Set();
+for (const file of files) {
+  const name = path.relative(root, file).replaceAll("\\", "/");
+  if (!/^_next\/static\/.+\.(css|js)$/.test(name)) continue;
+  const bytes = readFileSync(file);
+  assert.ok(bytes.length && bytes.equals(readFileSync(path.join(".next", name.slice(6)))), "Damaged export: "+name);
+  chunks.add("/"+name);
+}
+assert.ok(chunks.size, "No exported assets");
 
 function localTargetExists(href) {
   const pathname = decodeURI(href.split("#")[0].split("?")[0]);
@@ -21,6 +30,9 @@ function localTargetExists(href) {
 
 for (const file of htmlFiles) {
   const html = readFileSync(file, "utf8");
+  for (const [,asset] of html.matchAll(/(?:src|href)="(\/_next\/static\/[^"?]+\.(?:css|js))[?"]/g)) {
+    assert.ok(chunks.has(asset), file+" missing "+asset);
+  }
   const relativeFile = path.relative(root, file).replaceAll("\\", "/");
   const expectedLang = relativeFile === "offline.html" ? "en" : relativeFile.startsWith("de/") ? "de" : relativeFile.startsWith("zh/") ? "zh-CN" : relativeFile.startsWith("en/") ? "en" : "tr";
   const htmlLang = /<html[^>]+lang="([^"]+)"/i.exec(html)?.[1];

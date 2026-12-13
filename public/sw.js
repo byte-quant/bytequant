@@ -1,6 +1,6 @@
 /* ByteQuant service worker: same-origin application shell caching only.
    Tool inputs and generated outputs are never persisted by this worker. */
-const CACHE = "bytequant-shell-v13";
+const CACHE = "bytequant-shell-v14";
 const SHELL = ["/", "/en/", "/de/", "/zh/", "/ajan/", "/en/agent/", "/de/agent/", "/zh/agent/", "/is-istasyonu/", "/en/workstation/", "/de/workstation/", "/zh/workstation/", "/workspace/", "/offline.html", "/favicon.png", "/app-icon.svg", "/app-icon-maskable.svg", "/manifest.webmanifest"];
 
 self.addEventListener("install", (event) => {
@@ -8,7 +8,7 @@ self.addEventListener("install", (event) => {
     caches.open(CACHE)
       .then((cache) => Promise.allSettled(SHELL.map(async (path) => {
         const response = await fetch(path, { cache: "reload" });
-        if (response.ok) await cache.put(path, response);
+        if (response.ok && response.headers.get("Content-Length") !== "0") await cache.put(path, response);
       })))
       .then(() => self.skipWaiting())
   );
@@ -33,7 +33,7 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          if (response.ok) {
+          if (response.ok && response.headers.get("Content-Length") !== "0") {
             const copy = response.clone();
             // Store only the path. Query strings can contain sensitive values
             // and must never become persistent cache keys.
@@ -47,14 +47,24 @@ self.addEventListener("fetch", (event) => {
   }
 
   if (["script", "style", "image", "font"].includes(request.destination)) {
-    event.respondWith(
-      caches.match(request).then((cached) => {
-        const update = fetch(request).then((response) => {
-          if (response.ok) caches.open(CACHE).then((cache) => cache.put(request, response.clone()));
-          return response;
-        }).catch(() => cached);
-        return cached || update;
-      })
-    );
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE);
+      const cached = await cache.match(request);
+      // Fingerprinted resources never change. Avoid persisting empty CDN hits.
+      const chunk = url.pathname.startsWith("/_next/static/");
+      if (chunk && cached && cached.headers.get("Content-Length") !== "0") return cached;
+      try {
+        const response = await fetch(request);
+        if (!response.ok || response.status === 206) return cached || response;
+        if (chunk && (response.headers.get("Content-Length") === "0" ||
+          !(await response.clone().blob()).size)) {
+          return fetch(request, { cache: "reload" });
+        }
+        if (!url.search) await cache.put(request, response.clone()).catch(() => {});
+        return response;
+      } catch {
+        return cached || Response.error();
+      }
+    })());
   }
 });
