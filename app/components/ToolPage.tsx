@@ -1,3 +1,4 @@
+import { PackStory } from "./PackStory";
 import { taskChoices, checkpoints } from "../lib/task-checks";
 import { fileCheck } from "../lib/file-checks";
 import { ExperimentLab } from "./ExperimentLab";
@@ -6,7 +7,7 @@ import { getEditorialExample } from "../lib/editorial-examples";
 import { toolPageDate } from "../lib/editorial-release";
 import Link from "next/link";
 import { categories, getRelatedTools, getTool, publicTools as tools, type Tool } from "../lib/tools";
-import { absoluteUrl, languageTag, organizationId, pathFor, postPath, schemaDate, toolPath, websiteId, type Locale } from "../lib/site";
+import { contactEmail, absoluteUrl, languageTag, organizationId, pathFor, postPath, schemaDate, toolPath, websiteId, type Locale } from "../lib/site";
 import { SchemaScript } from "./SchemaScript";
 import { SiteShell } from "./SiteShell";
 import { ToolUsageTracker } from "./ToolUsage";
@@ -41,7 +42,16 @@ export function ToolPage({ tool, locale }: { tool: Tool; locale: Locale }) {
     ? localizedGuides.map(g=>({slug:g.slug, relatedTools:g.relatedTools, ...g.copy[locale]}))
     : posts.map(p=>({slug:p.slug, relatedTools:p.relatedTools, title:p.title[locale], excerpt:p.excerpt[locale], sections:p.sections[locale]}));
   const focused = rankToolGuides(tool,library.filter(g=>g.relatedTools.includes(tool.slug)),getTool);
-  const guideLinks = Array.from(new Set([...focused.map(g=>g.slug), ...reading]))
+  const recommendations: Record<string,string[]> = {
+    "kelime-sayaci":["unicode-text-percentage-time-productivity-workflow","inclusive-tone-headline-review"],
+    "birim-fiyat-karsilastirici":["gunluk-hesaplamalari-e-tablo-olmadan"],
+    "pdf-bolme":["pdf-birlestirme-bolme-gizlilik-guvenlik","gorsellerden-pdf-olusturma-tarayici-rehberi"],
+    "gorselden-pdf":["gorsellerden-pdf-olusturma-tarayici-rehberi","pdf-birlestirme-bolme-gizlilik-guvenlik"],
+    "gorsel-boyutlandirici":["webp-png-jpg-gorsel-format-optimizasyonu","gorsellerden-pdf-olusturma-tarayici-rehberi"],
+    "gorsel-format-donusturucu":["webp-png-jpg-gorsel-format-optimizasyonu","gorsellerden-pdf-olusturma-tarayici-rehberi"],
+  };
+  const curated = recommendations[tool.slug]?.filter(slug=>library.some(g=>g.slug===slug));
+  const guideLinks = Array.from(new Set(curated?.length ? curated : [...focused.map(g=>g.slug), ...reading]))
     .flatMap(slug=>library.filter(g=>g.slug===slug)).slice(0,2);
   const tip = fileCheck(tool.slug, locale);
   const answer = tool.description[locale].startsWith(tool.short[locale]) ? tool.description[locale] : tool.short[locale];
@@ -61,7 +71,7 @@ export function ToolPage({ tool, locale }: { tool: Tool; locale: Locale }) {
   ].filter(([,answer])=>!tool.steps[locale].some(step=>step.includes(answer.replace(/[.!?。！？]+$/u,""))));
   const schema = [
     { "@context": "https://schema.org", "@type": "WebPage", "@id": `${pageUrl}#page`, name: tool.title[locale], description: tool.short[locale], url: pageUrl, inLanguage: currentLanguage, dateModified: schemaDate(toolPageDate(tool.slug)), isPartOf: { "@id": websiteId }, primaryImageOfPage: { "@type": "ImageObject", url: absoluteUrl("/og.png") }, mainEntity: { "@id": `${pageUrl}#application` }, breadcrumb: { "@id": `${pageUrl}#breadcrumb` } },
-    { "@context": "https://schema.org", "@type": "WebApplication", "@id": `${pageUrl}#application`, name: tool.title[locale], description: tool.description[locale], url: pageUrl, mainEntityOfPage: { "@id": `${pageUrl}#page` }, applicationCategory: "UtilitiesApplication", operatingSystem: "Any current standards-based browser", browserRequirements: "JavaScript enabled; secure context required for Web Crypto and PWA installation", inLanguage: currentLanguage, isAccessibleForFree: true, dateModified: schemaDate(CONTENT_REVIEW_DATE), featureList: tool.useCases[locale], offers: { "@type": "Offer", price: "0", priceCurrency: "USD" }, creator: { "@id": organizationId }, isPartOf: { "@id": websiteId }, privacyPolicy: absoluteUrl(pathFor(locale, "privacy")) },
+    { "@context": "https://schema.org", "@type": "WebApplication", "@id": `${pageUrl}#application`, name: tool.title[locale], description: tool.description[locale], url: pageUrl, mainEntityOfPage: { "@id": `${pageUrl}#page` }, applicationCategory: "UtilitiesApplication", operatingSystem: "Any current standards-based browser", browserRequirements: "JavaScript enabled; secure context required for Web Crypto and PWA installation", inLanguage: currentLanguage, isAccessibleForFree: true, dateModified: schemaDate(CONTENT_REVIEW_DATE), featureList: [tool.short[locale]], offers: { "@type": "Offer", price: "0", priceCurrency: "USD" }, creator: { "@id": organizationId }, isPartOf: { "@id": websiteId }, privacyPolicy: absoluteUrl(pathFor(locale, "privacy")) },
     { "@context": "https://schema.org", "@type": "BreadcrumbList", "@id": `${pageUrl}#breadcrumb`, itemListElement: [{ "@type": "ListItem", position: 1, name: localized("Ana sayfa", "Home", "Startseite", "首页"), item: absoluteUrl(pathFor(locale, "home")) }, { "@type": "ListItem", position: 2, name: localized("Araçlar", "Tools", "Werkzeuge", "工具"), item: absoluteUrl(pathFor(locale, "tools")) }, { "@type": "ListItem", position: 3, name: tool.title[locale], item: pageUrl }] },
     { "@context": "https://schema.org", "@type": "HowTo", "@id": `${pageUrl}#how-to`, name: localized(`${tool.title[locale]} nasıl kullanılır?`, `How to use ${tool.title[locale]}`, `${tool.title[locale]} verwenden`, `如何使用${tool.title[locale]}`), description: tool.short[locale], inLanguage: currentLanguage, isPartOf: { "@id": `${pageUrl}#application` }, tool: [{ "@type": "HowToTool", name: localized("Güncel bir web tarayıcısı", "A current web browser", "Ein aktueller Webbrowser", "现代网页浏览器") }], step: tool.steps[locale].map((text, index) => ({ "@type": "HowToStep", position: index + 1, name: localized(`${index + 1}. adım`, `Step ${index + 1}`, `Schritt ${index + 1}`, `第 ${index + 1} 步`), text, url: `${pageUrl}#how-to-step-${index + 1}` })) },
     { "@context": "https://schema.org", "@type": "FAQPage", "@id": `${pageUrl}#faq`, inLanguage: currentLanguage, mainEntity: faq.map(([question, answer]) => ({ "@type": "Question", name: question, acceptedAnswer: { "@type": "Answer", text: answer } })) },
@@ -78,7 +88,12 @@ export function ToolPage({ tool, locale }: { tool: Tool; locale: Locale }) {
       </section>
       <div className="container tool-workbench-stack tool-runtime-first" id="tool-workbench" data-stage-three-ready="true" data-tool-quality-contract="catalog-v2" data-input-output-contract="guided-v4" data-tool-slug={tool.slug} data-input-profile={guidance.input[locale]}><WorkspaceToolBridge slug={tool.slug} locale={locale} /><AgentToolBridge slug={tool.slug} locale={locale} /><div id={`run-${tool.slug}`} className="tool-runtime-anchor"><ToolWorkbench slug={tool.slug} locale={locale} /></div><ToolExperience slug={tool.slug} title={tool.title[locale]} locale={locale} compare={compareOutput} related={related.map((item) => ({ slug: item.slug, title: item.title[locale] }))} /></div>
       {(tool.slug === experiments.rate.tool || tool.slug === experiments.delay.tool) && <div className="container"><ExperimentLab locale={locale} initial={tool.slug === experiments.rate.tool ? "rate" : "delay"} embedded="tool" /></div>}
+      {tool.slug==="birim-fiyat-karsilastirici" && <PackStory locale={locale} embedded />}
       <div id="how-to"><ToolEditorialReview tool={tool} locale={locale} /></div>
+      <div className="container task-feedback">
+        <a href={"mailto:"+contactEmail+"?subject="+encodeURIComponent(tool.title[locale]+" ("+locale+")")}>{localized("Hatalı sonuç bildir","Report an incorrect result","Falsches Ergebnis melden","反馈结果错误")} ↗</a>
+        <span>{localized("Beklediğin ve gördüğün sonucu uydurma bir örnekle anlat. Özel dosya gönderme.","Describe expected and actual results with made-up data. Keep private files out.","Soll und Ist mit erfundenen Daten erklären. Keine privaten Dateien senden.","请用虚构数据说明预期和实际结果，不要发送私人文件。")}</span>
+      </div>
       {guideLinks.length > 0 && <section className="container task-reading" data-guide-links="editorial">
         <h2>{localized("Rehberlerden seçmeler", "From the guides", "Aus den Ratgebern", "指南选读")}</h2>
         {guideLinks.map(guide=><details key={guide.slug}>

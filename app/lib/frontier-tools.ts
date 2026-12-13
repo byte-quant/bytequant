@@ -1,3 +1,4 @@
+import { taskExamples } from "./operation-checks";
 import type { Locale } from "./site";
 import type { ToolCategory } from "./tools";
 import type { BaseTool } from "./tool-locales";
@@ -20,12 +21,6 @@ const categoryBoundary: Record<ToolCategory, L> = {
   research: l("Kaynaklara ağ isteği yapılmaz; doğruluk, erişilebilirlik ve kaliteyi birincil kaynaktan doğrulayın.", "No source is fetched; verify accuracy, availability, and quality at the primary source.", "Quellen werden nicht abgerufen; Richtigkeit und Qualität an der Primärquelle prüfen.", "工具不会联网获取来源；请在第一手来源核验准确性、可用性与质量。"),
 };
 
-const useCases: Record<Locale, string[]> = {
-  tr: ["Yayın öncesi denetlenebilir kalite kontrolü", "Tekrarlanabilir ekip iş akışı", "Hata ve sınır durumlarını erken görünür kılma"],
-  en: ["Auditable pre-publication quality control", "Repeatable team workflows", "Exposing errors and edge cases early"],
-  de: ["Prüfbare Qualitätskontrolle vor Veröffentlichung", "Wiederholbare Teamabläufe", "Fehler und Grenzfälle früh erkennen"],
-  zh: ["发布前可审计质量检查", "可重复的团队工作流", "尽早发现错误与边界情况"],
-};
 
 const steps: Record<Locale, string[]> = {
   tr: ["Güvenli örneği yükleyin veya kendi verinizi girin.", "İşlemi cihazınızda çalıştırıp hata, uyarı ve ölçümleri inceleyin.", "Çıktıyı hedef ortam ve sınır vakalarıyla doğrulayın."],
@@ -123,7 +118,7 @@ function toTool(spec: Spec): BaseTool {
       de: `${spec.purpose.de} ${boundary.de}`,
       zh: `${spec.purpose.zh}${boundary.zh}结果会同时展示输入假设、处理步骤、错误与边界情况，便于您在导出或继续工作流前完成复核并保留可重复的检查记录。`,
     },
-    useCases,
+    useCases: taskExamples(spec.slug,spec.purpose),
     steps,
   };
 }

@@ -600,8 +600,12 @@ function GenericToolWorkbench({ slug, locale }: { slug: string; locale: Locale }
         }
         case "kelime-sayaci": {
           const paragraphs = input.trim().split(/\n\s*\n/).filter(Boolean).length;
-          const readMinutes = Math.max(1, Math.ceil(list.length / 200));
-          setResult(ui(locale, { tr: `Tahmini okuma süresi ${readMinutes} dakika. Uzunluk tek başına kalite göstergesi değildir; içeriğin amacı ve okuyucunun ihtiyacıyla birlikte değerlendirin.`, en: `Estimated reading time is ${readMinutes} minute${readMinutes === 1 ? "" : "s"}. Length alone does not indicate quality; evaluate it against purpose and reader needs.`, de: `Geschätzte Lesezeit: ${readMinutes} Minute${readMinutes === 1 ? "" : "n"}. Länge allein ist kein Qualitätsmerkmal; berücksichtigen Sie Zweck und Bedarf der Lesenden.`, zh: `预计阅读时间为 ${readMinutes} 分钟。篇幅本身不代表质量，请结合内容目的和读者需求判断。` }), [{ label: ui(locale, { tr: "Kelime", en: "Words", de: "Wörter", zh: "词/分段" }), value: list.length }, { label: ui(locale, { tr: "Karakter", en: "Characters", de: "Zeichen", zh: "字符" }), value: input.length }, { label: ui(locale, { tr: "Cümle", en: "Sentences", de: "Sätze", zh: "句子" }), value: sentenceCount(input) }, { label: ui(locale, { tr: "Paragraf", en: "Paragraphs", de: "Absätze", zh: "段落" }), value: paragraphs }]);
+          const readMinutes = Math.ceil(list.length / 200);
+          let characters = 0;
+          if (typeof Intl.Segmenter==="function") {
+            for (const part of new Intl.Segmenter(locale,{ granularity:"grapheme" }).segment(input)) if (part.segment) characters++;
+          } else characters = Array.from(input).length;
+          setResult(ui(locale, { tr: `Tahmini okuma süresi ${readMinutes} dakika. Uzunluk tek başına kalite göstergesi değildir; içeriğin amacı ve okuyucunun ihtiyacıyla birlikte değerlendirin.`, en: `Estimated reading time is ${readMinutes} minute${readMinutes === 1 ? "" : "s"}. Length alone does not indicate quality; evaluate it against purpose and reader needs.`, de: `Geschätzte Lesezeit: ${readMinutes} Minute${readMinutes === 1 ? "" : "n"}. Länge allein ist kein Qualitätsmerkmal; berücksichtigen Sie Zweck und Bedarf der Lesenden.`, zh: `预计阅读时间为 ${readMinutes} 分钟。篇幅本身不代表质量，请结合内容目的和读者需求判断。` }), [{ label: ui(locale, { tr: "Kelime", en: "Words", de: "Wörter", zh: "词/分段" }), value: list.length }, { label: ui(locale, { tr: "Karakter", en: "Characters", de: "Zeichen", zh: "字符" }), value: characters }, { label: ui(locale, { tr: "Satır", en: "Lines", de: "Zeilen", zh: "行" }), value: input.split(/\r\n?|\n/).length }, { label: ui(locale, { tr: "Cümle", en: "Sentences", de: "Sätze", zh: "句子" }), value: sentenceCount(input) }, { label: ui(locale, { tr: "Paragraf", en: "Paragraphs", de: "Absätze", zh: "段落" }), value: paragraphs }]);
           break;
         }
         case "json-bicimlendirici": {

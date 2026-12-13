@@ -1,3 +1,4 @@
+import { PackStory } from "./PackStory";
 import { QuickWork } from "./QuickWork";
 import { HeroToolSearch, type HomeToolSummary, type GuideHit } from "./HeroToolSearch";
 import { validatedNews } from "../lib/validated-news";
@@ -31,6 +32,7 @@ export function KnowledgeStart({ locale, tools, guides }: { locale: Locale; tool
         <QuickWork locale={locale} />
       </div>
     </div>
+    <PackStory locale={locale} />
     <PracticalCases locale={locale} />
 
     <section className="section knowledge-readings" aria-labelledby="knowledge-readings-title">

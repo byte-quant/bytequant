@@ -1,3 +1,4 @@
+import { comparePacks } from "./everyday-math";
 import { fold } from "./search-text";
 import { processText, quickRequest } from "./quick-work";
 import type { Locale } from "./site";
@@ -68,24 +69,29 @@ export function directAnswer(input: string, locale: Locale, previous?: Prior): A
   const head = fold(separator < 0 ? text : text.slice(0,separator)).trim();
   if (head.length > 180 || /(?:yapma\b|istemiyorum|silme\b|kaldirma\b|don't|do not|nicht\b|不要)/u.test(head)) return;
   if (separator < 0 && !/ve sonra|ardindan|then|danach|然后/u.test(head)) {
-    const packs = [...head.matchAll(/(\d+(?:[.,]\d+)?)\s*(kg|gram|gr|g|ml|litre|liter|l|公斤|克|毫升|升)\s*(?:icin|for|fur|=|→|\/|,)?\s*(\d+(?:[.,]\d+)?)\s*(tl|₺|eur|€|usd|\$|元)/gu)];
-    if (packs.length===2 && /ucuz|avantaj|uygun|hesapli|cheaper|better deal|gunstig|billig|便宜|划算/u.test(head)) {
+    // A pack may be written as "500 g €4" or "500 g 4 EUR".
+    const normalized = head.replace(/(₺|€|\$|¥)\s*(\d+(?:[.,]\d+)?)(?![\d.,]|\s*(?:kg|g|ml|l)\b)/gu,"$2 $1");
+    const packs = [...normalized.matchAll(/(\d+(?:[.,]\d+)?)\s*(kg|kilogram|kilo|grams?|gr|g|ml|litres?|liters?|l|公斤|千克|克|毫升|升|adet|pieces?|pcs|stuck|件|个)\s*(?:icin|for|fur|=|→|\/|,)?\s*(\d+(?:[.,]\d+)?)\s*(tl|₺|eur|€|usd|\$|元|¥)/gu)];
+    if (packs.length===2 && /ucuz|avantaj|uygun|hesapli|karsilastir|cheaper|better deal|compare|gunstig|billig|vergleiche|便宜|划算|比较/u.test(head)) {
       const clarify = {tool:"birim-fiyat-karsilastirici",answer:l("Her paket için miktarı ve fiyatı aynı para birimiyle yazın. Örnek: 750 g 60 TL mi, 1 kg 85 TL mi daha ucuz?", "Use the same currency for both prices. Which is cheaper, 750 g 6 EUR or 1 kg 8.50 EUR?", "Beide Preise in derselben Währung angeben. Was ist günstiger, 750 g 6 EUR oder 1 kg 8,50 EUR?", "请使用同一货币。例如，750克6元和1公斤8.50元哪个更划算？")};
-      const prices = packs.map(([,amount,unit,price,money])=>{
-        const base = /^(ml|litre|liter|l|毫升|升)$/.test(unit) ? "L" : "kg";
-        const size = Number(amount.replace(",",".")) / (/^(gram|gr|g|ml|克|毫升)$/.test(unit)?1000:1);
-        const value = Number(price.replace(",","."));
-        return {base, size, value, cost:value/size, currency:({tl:"₺",eur:"€",usd:"$"} as Record<string,string>)[money]??money};
+      const packsWithUnits = packs.map(([,amount,unit,price,money])=>{
+        const measure = /^(ml|毫升)$/.test(unit) ? "ml" : /^(litres?|liters?|l|升)$/.test(unit) ? "L" :
+          /^(grams?|gr|g|克)$/.test(unit) ? "g" : /^(kg|kilogram|kilo|公斤|千克)$/.test(unit) ? "kg" : "item";
+        return { measure, size:Number(amount.replace(",",".")), price:Number(price.replace(",",".")), currency:({tl:"₺",eur:"€",usd:"$"} as Record<string,string>)[money]??money };
       });
-      const [a,b]=prices;
-      if (a.base!==b.base || a.currency!==b.currency || prices.some(x=>x.size<=0 || !Number.isFinite(x.cost)) ||
-          head.match(values)?.length!==4 || /[-−%]|[.,]\d{3}\b|kupon|indirim|discount|rabatt|折扣/u.test(head)) return clarify;
-      const f=new Intl.NumberFormat(locale,{maximumFractionDigits:6});
+      const [first, second] = packsWithUnits;
+      const comparison = comparePacks(first.price,first.size,first.measure,second.price,second.size,second.measure);
+      if (!comparison || first.currency!==second.currency || head.match(values)?.length!==4 ||
+          /[-−%]|[.,]\d{3}\b|kupon|indirim|discount|rabatt|折扣|kargo|shipping|versand|运费|taksit|kdv|tax|vat\b|mwst|税/u.test(head)) return clarify;
+      const {a,b,matchPrice} = comparison;
+      const f=new Intl.NumberFormat(locale,{maximumSignificantDigits:10});
       const same=f.format(a.cost)===f.format(b.cost);
       const conclusion=same ? l("Birim fiyatlar gösterilen hassasiyette eşit.","Same unit price at this precision.","Gleicher Preis bei dieser Genauigkeit.","按显示精度计算单价相同。")
         : a.cost<b.cost ? l("İlk paket daha ucuz.","The first pack costs less per unit.","Die erste Packung ist pro Einheit günstiger.","第一包单价更低。")
         : l("İkinci paket daha ucuz.","The second pack costs less per unit.","Die zweite Packung ist pro Einheit günstiger.","第二包单价更低。");
-      return { tool:clarify.tool, answer:[conclusion,...prices.map(p=>f.format(p.value)+" ÷ "+f.format(p.size)+" = "+f.format(p.cost)+" "+p.currency+"/"+p.base)].join("\n") };
+      const unit = a.base==="item" ? l("adet","item","Stück","件") : a.base;
+      const threshold = l("İkinci paket bu fiyatta ilkiyle eşitlenir","Break-even price for the second pack","Gleichstand beim zweiten Preis","第二包单价持平时的总价");
+      return {tool:clarify.tool,answer:[conclusion,...[a,b].map(p=>f.format(p.price)+" ÷ "+f.format(p.size)+" = "+f.format(p.cost)+" "+first.currency+"/"+unit),threshold+" · "+f.format(matchPrice)+" "+first.currency].join("\n")};
     }
     const price = priceCalculation(head,locale,fold(prior));
     if (price) return price;

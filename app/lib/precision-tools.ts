@@ -1,3 +1,4 @@
+import { taskExamples } from "./operation-checks";
 import type { Locale } from "./site";
 import type { ToolCategory } from "./tools";
 import type { BaseTool } from "./tool-locales";
@@ -18,12 +19,6 @@ const categoryDetail: Record<ToolCategory, L> = {
   research: { tr: "İddia, kaynak ve belirsizliği ayırır; doğruluk ve kaynak güvenilirliği yine elle doğrulanmalıdır.", en: "It separates claims, sources, and uncertainty; accuracy and source reliability still require manual verification.", de: "Trennt Aussagen, Quellen und Unsicherheit; Richtigkeit und Quellenqualität müssen manuell geprüft werden.", zh: "区分主张、来源与不确定性；准确性和来源可靠性仍需人工核验。" },
 };
 
-const commonUseCases: Record<Locale, string[]> = {
-  tr: ["Yayın öncesi kalite kontrolü", "Tekrarlanabilir ekip iş akışı", "Hata ve sınır durumlarını görünür kılma"],
-  en: ["Pre-publication quality checks", "Repeatable team workflows", "Making errors and edge cases visible"],
-  de: ["Qualitätsprüfung vor Veröffentlichung", "Wiederholbare Teamabläufe", "Fehler und Grenzfälle sichtbar machen"],
-  zh: ["发布前质量检查", "可重复的团队工作流", "明确显示错误与边界情况"],
-};
 const commonSteps: Record<Locale, string[]> = {
   tr: ["Hazır örneği yükleyin veya kendi verinizi girin.", "Yerel işlemi çalıştırıp uyarı ve ölçümleri inceleyin.", "Sonucu hedef ortamda ve sınır durumlarıyla doğrulayın."],
   en: ["Load the safe demo or enter your own data.", "Run the local operation and inspect warnings and metrics.", "Validate the result in the target environment and with edge cases."],
@@ -33,7 +28,7 @@ const commonSteps: Record<Locale, string[]> = {
 
 function tool(spec: Spec): BaseTool {
   const detail = categoryDetail[spec.category];
-  return { ...spec, description: { tr: `${spec.short.tr} ${detail.tr}`, en: `${spec.short.en} ${detail.en}`, de: `${spec.short.de} ${detail.de}`, zh: `${spec.short.zh}${detail.zh}` }, useCases: commonUseCases, steps: commonSteps };
+  return { ...spec, description: { tr: `${spec.short.tr} ${detail.tr}`, en: `${spec.short.en} ${detail.en}`, de: `${spec.short.de} ${detail.de}`, zh: `${spec.short.zh}${detail.zh}` }, useCases: taskExamples(spec.slug,spec.short), steps: commonSteps };
 }
 
 const specs: Spec[] = [

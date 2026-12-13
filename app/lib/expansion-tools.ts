@@ -1,3 +1,4 @@
+import { taskExamples } from "./operation-checks";
 import type { Locale } from "./site";
 import type { ToolCategory } from "./tools";
 import type { BaseTool } from "./tool-locales";
@@ -5,55 +6,45 @@ import type { BaseTool } from "./tool-locales";
 type L = Record<Locale, string>;
 type Spec = { slug: string; category: ToolCategory; mark: string; title: L; short: L };
 
-const common: Record<ToolCategory, { detail: L; useCases: Record<Locale, string[]>; steps: Record<Locale, string[]> }> = {
+const common: Record<ToolCategory, { detail: L; steps: Record<Locale, string[]> }> = {
   prompt: {
     detail: { tr: "Şeffaf kurallarla cihazınızda çalışır; üretilen taslağı hedef model ve gerçek örneklerle doğrulamanız gerekir.", en: "It runs on-device with transparent rules; validate the draft against the target model and real examples.", de: "Die Verarbeitung erfolgt lokal mit transparenten Regeln; prüfen Sie den Entwurf am Zielmodell und an echten Beispielen.", zh: "工具以透明规则在设备端运行；请结合目标模型和真实示例核验草稿。" },
-    useCases: { tr: ["Prompt tasarım incelemesi", "Ekip standardı oluşturma", "Yayın öncesi kalite kontrolü"], en: ["Prompt design review", "Team standardization", "Pre-release quality checks"], de: ["Prompt-Entwurfsprüfung", "Teamstandards", "Qualitätsprüfung vor Freigabe"], zh: ["提示词设计审查", "团队标准化", "发布前质量检查"] },
     steps: { tr: ["Hedefi ve mevcut talimatı girin.", "Yerel analizi çalıştırıp gerekçeleri inceleyin.", "Taslağı gerçek test vakalarıyla doğrulayın."], en: ["Enter the goal and current instruction.", "Run the local analysis and review its reasons.", "Validate the draft with real test cases."], de: ["Ziel und Anweisung eingeben.", "Lokale Analyse und Begründungen prüfen.", "Entwurf mit realen Testfällen validieren."], zh: ["输入目标和当前指令。", "运行本地分析并查看理由。", "使用真实测试用例验证草稿。"] },
   },
   text: {
     detail: { tr: "Metni uzak bir servise göndermeden açıklanabilir dil kuralları uygular; bağlam ve anlam için son insan kontrolü gerekir.", en: "It applies explainable language rules without sending text to a remote service; final human review remains necessary for context and meaning.", de: "Erklärbare Sprachregeln werden ohne Upload angewandt; Kontext und Bedeutung erfordern eine abschließende menschliche Prüfung.", zh: "无需上传即可应用可解释的语言规则；语境与含义仍需人工最终审核。" },
-    useCases: { tr: ["Yayın öncesi metin kontrolü", "Toplu içerik düzenleme", "Ekip dili tutarlılığı"], en: ["Pre-publication review", "Batch content editing", "Consistent team language"], de: ["Prüfung vor Veröffentlichung", "Stapelbearbeitung", "Einheitliche Teamsprache"], zh: ["发布前审核", "批量内容编辑", "团队语言一致性"] },
     steps: { tr: ["Metni girin veya örneği yükleyin.", "Analizi çalıştırıp işaretlenen yerleri inceleyin.", "Önerileri bağlama göre düzenleyip çıktıyı alın."], en: ["Enter text or load the example.", "Run the analysis and inspect highlighted items.", "Adapt suggestions to context and export the result."], de: ["Text eingeben oder Beispiel laden.", "Analyse starten und Markierungen prüfen.", "Vorschläge kontextbezogen anpassen und exportieren."], zh: ["输入文本或加载示例。", "运行分析并检查标记项。", "结合语境调整建议并导出结果。"] },
   },
   data: {
     detail: { tr: "Girdiyi yerel olarak doğrular ve dönüşüm varsayımlarını görünür kılar; üretim şemaları gerçek veri çeşitleriyle sınanmalıdır.", en: "It validates input locally and exposes transformation assumptions; production schemas should be tested against real data variants.", de: "Eingaben werden lokal validiert und Annahmen offengelegt; Produktionsschemata müssen mit realen Varianten getestet werden.", zh: "在本地验证输入并公开转换假设；生产 Schema 应使用真实数据变体测试。" },
-    useCases: { tr: ["API ve veri hazırlığı", "Şema incelemesi", "Hata ayıklama"], en: ["API and data preparation", "Schema review", "Debugging"], de: ["API- und Datenvorbereitung", "Schemaprüfung", "Fehlersuche"], zh: ["API 与数据准备", "Schema 审查", "调试"] },
     steps: { tr: ["Veriyi yapıştırın veya güvenli örneği yükleyin.", "Dönüşümü çalıştırıp uyarıları inceleyin.", "Sonucu hedef sisteminizde doğrulayın."], en: ["Paste data or load the safe example.", "Run the transformation and inspect warnings.", "Validate the result in the target system."], de: ["Daten einfügen oder Beispiel laden.", "Verarbeitung starten und Warnungen prüfen.", "Ergebnis im Zielsystem validieren."], zh: ["粘贴数据或加载安全示例。", "运行处理并检查警告。", "在目标系统中验证结果。"] },
   },
   converter: {
     detail: { tr: "Dönüşümü etkin sekmede yapar, orijinali değiştirmez ve çıktı biçiminin sınırlarını açıkça gösterir.", en: "Conversion happens in the active tab, never overwrites the original, and exposes output-format limits.", de: "Die Konvertierung erfolgt im aktiven Tab, überschreibt nie das Original und nennt Formatgrenzen.", zh: "转换在当前标签页完成，不覆盖原文件，并明确说明输出格式限制。" },
-    useCases: { tr: ["Yerel format dönüşümü", "Dokümantasyon çıktısı", "Paylaşım öncesi hazırlık"], en: ["Local format conversion", "Documentation output", "Pre-sharing preparation"], de: ["Lokale Formatkonvertierung", "Dokumentationsausgabe", "Vorbereitung zum Teilen"], zh: ["本地格式转换", "文档输出", "分享前准备"] },
     steps: { tr: ["Kaynak içeriği girin.", "Hedef biçimi seçip dönüşümü çalıştırın.", "Önizlemeyi doğrulayıp çıktıyı indirin."], en: ["Enter the source content.", "Choose the target format and run conversion.", "Verify the preview and download the output."], de: ["Quellinhalt eingeben.", "Zielformat wählen und konvertieren.", "Vorschau prüfen und Ausgabe laden."], zh: ["输入源内容。", "选择目标格式并运行转换。", "核对预览并下载输出。"] },
   },
   security: {
     detail: { tr: "Sonuç açıklanabilir bir ön kontroldür; kimlik, mevzuat uyumu, güvenlik veya kötü amaçsızlık garantisi değildir.", en: "The result is an explainable pre-check, not a guarantee of identity, compliance, security, or harmlessness.", de: "Das Ergebnis ist eine nachvollziehbare Vorprüfung, keine Garantie für Identität, Compliance, Sicherheit oder Unschädlichkeit.", zh: "结果仅为可解释的预检查，不保证身份、合规、安全或无害。" },
-    useCases: { tr: ["Gizlilik ön kontrolü", "Paylaşım öncesi temizlik", "Risk kayıt hazırlığı"], en: ["Privacy pre-check", "Pre-sharing cleanup", "Risk-register preparation"], de: ["Datenschutz-Vorprüfung", "Bereinigung vor Freigabe", "Risikoregister"], zh: ["隐私预检查", "分享前清理", "风险登记准备"] },
     steps: { tr: ["Yalnızca inceleme yetkiniz olan içeriği girin.", "Sınırlı yerel taramayı çalıştırın.", "Kritik bulguları bağımsız olarak doğrulayın."], en: ["Enter only content you are authorized to inspect.", "Run the bounded local scan.", "Independently verify critical findings."], de: ["Nur autorisierte Inhalte eingeben.", "Begrenzte lokale Prüfung starten.", "Kritische Befunde unabhängig verifizieren."], zh: ["仅输入有权检查的内容。", "运行受限的本地扫描。", "独立核验关键发现。"] },
   },
   calculation: {
     detail: { tr: "Formülü, birimi ve varsayımları gösteren bir senaryo hesabıdır; profesyonel finans, hukuk veya bilim tavsiyesi değildir.", en: "This is a scenario calculation with visible formula, units, and assumptions; it is not professional financial, legal, or scientific advice.", de: "Dies ist eine Szenariorechnung mit sichtbarer Formel, Einheiten und Annahmen; keine professionelle Finanz-, Rechts- oder Wissenschaftsberatung.", zh: "这是展示公式、单位与假设的情景计算，不构成专业财务、法律或科学建议。" },
-    useCases: { tr: ["Senaryo karşılaştırma", "Hızlı ön hesap", "Varsayım belgeleme"], en: ["Scenario comparison", "Quick estimation", "Assumption documentation"], de: ["Szenariovergleich", "Schnelle Schätzung", "Annahmen dokumentieren"], zh: ["情景比较", "快速估算", "记录假设"] },
     steps: { tr: ["Değerleri ve birimleri girin.", "Formülle birlikte sonucu hesaplayın.", "Önemli kararlar için resmî yöntemi doğrulayın."], en: ["Enter values and units.", "Calculate and inspect the formula.", "Verify the official method for important decisions."], de: ["Werte und Einheiten eingeben.", "Ergebnis samt Formel berechnen.", "Für wichtige Entscheidungen die offizielle Methode prüfen."], zh: ["输入数值和单位。", "计算并检查公式。", "重要决策请核验官方方法。"] },
   },
   general: {
     detail: { tr: "Düzenlenebilir bir başlangıç çıktısı üretir ve bilgileri cihazınızda tutar; resmî belge veya uzman onayı yerine geçmez.", en: "It creates an editable starting output and keeps data on-device; it does not replace an official document or expert approval.", de: "Erstellt einen bearbeitbaren Ausgangsentwurf und hält Daten lokal; ersetzt kein offizielles Dokument oder eine fachliche Freigabe.", zh: "生成可编辑的起始结果并将数据保留在设备端；不能替代正式文件或专家批准。" },
-    useCases: { tr: ["Günlük planlama", "Yeniden kullanılabilir taslak", "Ekip hazırlığı"], en: ["Everyday planning", "Reusable drafts", "Team preparation"], de: ["Alltagsplanung", "Wiederverwendbare Entwürfe", "Teamvorbereitung"], zh: ["日常规划", "可复用草稿", "团队准备"] },
     steps: { tr: ["İhtiyaç duyulan bilgileri girin.", "Yerel taslağı oluşturun.", "Düzenleyip doğruladıktan sonra dışa aktarın."], en: ["Enter the required information.", "Generate the local draft.", "Edit, verify, and export it."], de: ["Benötigte Angaben eingeben.", "Lokalen Entwurf erzeugen.", "Bearbeiten, prüfen und exportieren."], zh: ["输入所需信息。", "生成本地草稿。", "编辑、核验后导出。"] },
   },
   ai: {
     detail: { tr: "Uzak modele bağlanmadan açıklanabilir bir hazırlık ve değerlendirme sunar; model çıktısını üretmez veya doğrulamaz.", en: "It provides explainable preparation and evaluation without calling a remote model; it neither generates nor verifies model output.", de: "Bietet nachvollziehbare Vorbereitung ohne Remote-Modell; Modellantworten werden weder erzeugt noch verifiziert.", zh: "无需调用远程模型即可进行可解释的准备和评估；不会生成或验证模型输出。" },
-    useCases: { tr: ["AI iş akışı hazırlığı", "Bağlam ve risk planlama", "Çıktı değerlendirme"], en: ["AI workflow preparation", "Context and risk planning", "Output evaluation"], de: ["KI-Ablaufvorbereitung", "Kontext- und Risikoplanung", "Ausgabebewertung"], zh: ["AI 工作流准备", "上下文与风险规划", "输出评估"] },
     steps: { tr: ["Hedefi ve kısıtları girin.", "Yerel değerlendirmeyi çalıştırın.", "Sonucu gerçek model ve kaynaklarla sınayın."], en: ["Enter the goal and constraints.", "Run the local evaluation.", "Test the result against the real model and sources."], de: ["Ziel und Grenzen eingeben.", "Lokale Bewertung starten.", "Ergebnis am echten Modell und Quellen testen."], zh: ["输入目标与约束。", "运行本地评估。", "结合真实模型与来源测试结果。"] },
   },
   codeSecurity: {
     detail: { tr: "Kod çalıştırmadan açıklanabilir desenleri tarar; tam SAST, antivirüs, paket itibarı veya sömürülebilirlik kanıtı değildir.", en: "It scans explainable patterns without executing code; it is not complete SAST, antivirus, package reputation, or proof of exploitability.", de: "Prüft erklärbare Muster ohne Codeausführung; kein vollständiges SAST, Antivirus, Paket-Reputation oder Exploit-Nachweis.", zh: "不执行代码，仅扫描可解释模式；不等同于完整 SAST、杀毒、包信誉或可利用性证明。" },
-    useCases: { tr: ["Kod inceleme öncesi tarama", "Yapılandırma sıkılaştırma", "Risk önceliklendirme"], en: ["Pre-review scanning", "Configuration hardening", "Risk prioritization"], de: ["Prüfung vor Code-Review", "Konfigurationshärtung", "Risikopriorisierung"], zh: ["代码审查前扫描", "配置加固", "风险排序"] },
     steps: { tr: ["Yetkili kod veya yapılandırmayı girin.", "Sınırlı yerel ön taramayı çalıştırın.", "Bulguları bağlam ve resmî dokümantasyonla doğrulayın."], en: ["Enter authorized code or configuration.", "Run the bounded local pre-scan.", "Verify findings against context and official documentation."], de: ["Autorisierten Code eingeben.", "Begrenzte lokale Vorprüfung starten.", "Befunde mit Kontext und offizieller Doku prüfen."], zh: ["输入获授权的代码或配置。", "运行受限的本地预扫描。", "结合语境和官方文档核验发现。"] },
   },
   research: {
     detail: { tr: "İddia, kaynak ve belirsizliği ayrı tutan bir çalışma tablosu üretir; doğruluğu veya kaynak güvenilirliğini otomatik olarak garanti etmez.", en: "It builds a worksheet that separates claims, sources, and uncertainty; it cannot automatically guarantee accuracy or source reliability.", de: "Erstellt eine Arbeitsmatrix für Aussagen, Quellen und Unsicherheit; Richtigkeit oder Quellenverlässlichkeit werden nicht garantiert.", zh: "生成区分主张、来源与不确定性的工作表；无法自动保证准确性或来源可靠性。" },
-    useCases: { tr: ["Masa başı araştırma", "Kaynak karşılaştırma", "Kanıt sentezi"], en: ["Desk research", "Source comparison", "Evidence synthesis"], de: ["Desk Research", "Quellenvergleich", "Evidenzsynthese"], zh: ["案头研究", "来源比较", "证据综合"] },
     steps: { tr: ["Soruyu, iddiaları veya kaynak notlarını girin.", "Yerel matrisi oluşturun.", "Birincil kaynakları ve karşı kanıtları elle doğrulayın."], en: ["Enter the question, claims, or source notes.", "Generate the local matrix.", "Manually verify primary sources and counterevidence."], de: ["Frage, Aussagen oder Quellenhinweise eingeben.", "Lokale Matrix erzeugen.", "Primärquellen und Gegenbelege manuell prüfen."], zh: ["输入问题、主张或来源笔记。", "生成本地矩阵。", "人工核验一手来源与反证。"] },
   },
 };
@@ -63,7 +54,7 @@ function define(spec: Spec): BaseTool {
   return {
     slug: spec.slug, category: spec.category, mark: spec.mark, title: spec.title, short: spec.short,
     description: { tr: `${spec.short.tr} ${copy.detail.tr}`, en: `${spec.short.en} ${copy.detail.en}`, de: `${spec.short.de} ${copy.detail.de}`, zh: `${spec.short.zh}${copy.detail.zh}` },
-    useCases: copy.useCases, steps: copy.steps,
+    useCases: taskExamples(spec.slug,spec.short), steps: copy.steps,
   };
 }
 

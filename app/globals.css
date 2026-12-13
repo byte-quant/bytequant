@@ -4526,3 +4526,16 @@ main{isolation:isolate}
 .desk .task-compare .section-heading>*{margin:0}
 .desk .field-label .frontier-format,.desk .field-label .frontier-format span,.desk .field-label .frontier-format code{font-size:.87rem;line-height:1.55;letter-spacing:normal;text-transform:none;font-weight:500;overflow-wrap:anywhere}
 .desk .field-label .frontier-format code{display:block;margin-top:6px}
+.desk .pack-story{display:grid;grid-template-columns:1.15fr 1fr;gap:clamp(1rem,4vw,4rem);align-items:center;margin-block:2.5rem;line-height:1.65;overflow-wrap:anywhere}
+.desk .pack-story h2{font-size:clamp(1.45rem,2.7vw,2.1rem);line-height:1.16;letter-spacing:-.03em;margin:.7rem 0}
+.desk .pack-story p{margin-top:1rem;max-width:65ch}
+.desk .pack-story>div+div{min-width:0;padding:clamp(.9rem,3vw,2rem);background:var(--surface);border:1px solid var(--line);border-radius:20px}
+.desk .pack-story :is(label,.pack-stops),.desk .task-feedback{display:flex;flex-wrap:wrap;align-items:baseline;gap:.5rem;justify-content:space-between}
+.desk .pack-story input{width:100%;accent-color:var(--teal);height:44px;cursor:pointer}
+.desk .pack-stops button{font:inherit;font-size:.88rem;color:inherit;padding:.4rem;min-height:44px;border-radius:.6rem;border:1px solid var(--line);background:transparent;cursor:pointer;flex:auto}
+.desk .pack-stops [aria-pressed=true]{border-color:var(--teal);font-weight:700}
+.desk .pack-story output{display:block;padding:1rem 0;font-variant-numeric:tabular-nums}
+.desk .pack-story output strong{display:block;font-size:1.12rem;margin-top:.6rem}
+.desk .task-feedback{justify-content:flex-start;color:var(--muted);font-size:.91rem;line-height:1.55;margin-block:1rem;gap:.5rem 1rem}
+.desk .task-feedback a{color:var(--teal);text-decoration:underline;text-underline-offset:.2em;font-weight:650}
+@media(max-width:780px){.desk .pack-story{grid-template-columns:minmax(0,1fr)}}

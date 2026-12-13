@@ -1,3 +1,4 @@
+import { operationChecks, translatedChecks } from "./operation-checks";
 import type { Locale } from "./site";
 import type { Tool, ToolCategory } from "./tools";
 import { buildToolGuidance } from "./tool-guidance";
@@ -438,6 +439,19 @@ export function localizeTool(base: BaseTool): Tool {
   // Appending the title and a category paragraph to every step hid useful copy.
   const useCases = { tr: base.useCases.tr, en: base.useCases.en, de: base.useCases.de ?? guidance.useCases.de, zh: base.useCases.zh ?? guidance.useCases.zh };
   const steps = { tr: base.steps.tr, en: base.steps.en, de: base.steps.de ?? guidance.steps.de, zh: base.steps.zh ?? guidance.steps.zh };
+  const check = operationChecks[base.slug];
+  if (check) {
+    for (const locale of ["tr","en","de","zh"] as const) {
+      steps[locale] = [...steps[locale].slice(0,2),check[locale]];
+
+    }
+  }
+  const extra = translatedChecks[base.slug];
+  if (extra) {
+    for (const locale of ["de","zh"] as const) {
+      steps[locale] = [steps[locale][0], steps[locale][1]+" "+extra[locale], steps[locale][2]];
+    }
+  }
   return { ...localized, useCases, steps };
 }
 
