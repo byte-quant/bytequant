@@ -24,8 +24,8 @@ function decodeEntities(value) {
   return value
     .replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(Number(code)))
     .replace(/&#x([\da-f]+);/gi, (_, code) => String.fromCodePoint(Number.parseInt(code, 16)))
-    .replaceAll("&amp;", "&").replaceAll("&quot;", '"').replaceAll("&#39;", "'")
-    .replaceAll("&lt;", "<").replaceAll("&gt;", ">").replaceAll("&nbsp;", " ");
+    .replaceAll("&quot;", '"').replaceAll("&#39;", "'")
+    .replaceAll("&lt;", "<").replaceAll("&gt;", ">").replaceAll("&nbsp;", " ").replaceAll("&amp;", "&");
 }
 const attr = (tag, name) => new RegExp(`${name}="([^"]*)"`, "i").exec(tag)?.[1];
 const canonicalFrom = (html) => [...html.matchAll(/<link\b[^>]*>/gi)].map((match) => match[0]).find((tag) => /\brel="canonical"/i.test(tag))?.match(/href="([^"]+)"/i)?.[1];
@@ -155,7 +155,9 @@ for (const [url, alternates] of sitemapEntries) {
       for (const type of types.filter(Boolean)) schemaTypes.add(type);
       if (types.includes("Organization")) organizationPages += 1;
       if (types.includes("FAQPage")) for (const question of item.mainEntity ?? []) {
-        assert.ok(text.includes(normalize(question.name)), `FAQ schema is not visibly represented: ${url}`);
+        // JSON-LD is already decoded. Literal HTML entities are part of some coding exercises.
+        assert.ok(text.includes(question.acceptedAnswer.text.replace(/\s+/g, " ").trim()), `FAQ answer is not visibly represented: ${url}`);
+        assert.ok(text.includes(question.name.replace(/\s+/g, " ").trim()), `FAQ schema is not visibly represented: ${url}`);
         faqItems += 1;
       }
       if (types.includes("HowTo")) for (const step of item.step ?? []) {

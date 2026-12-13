@@ -42,7 +42,8 @@ test("tool pages expose tool-specific limits and the acceptance marker", async (
   assert.match(editorial, /guidance\.boundary\[locale\]/);
   assert.doesNotMatch(toolPage, /Automated output is a preliminary assessment/);
   assert.match(editorial, /data-tool-acceptance="three-scenario"/);
-  assert.match(editorial, /guidance\.verification\[locale\]/);
+  assert.match(editorial, /checkpoints\[tool\.slug\]/);
+  assert.match(editorial, /problems\[tool\.slug\]/);
   assert.match(workbench, /legacyGenericSamples\[slug\]\?\.\[locale\]/);
 });
 

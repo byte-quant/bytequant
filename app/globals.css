@@ -4571,3 +4571,46 @@ main{isolation:isolate}
 .desk :is(main section,main article,main details,.task-study)[id]{scroll-margin-top:96px}
 .search-rescue{padding:14px}
 .search-rescue button{margin:4px}
+
+/* Catalog comparison and readable editorial surfaces */
+.desk :is(.tool-picker,.model-sources,.tool-questions>details){
+  margin-block:1rem;padding:clamp(.9rem,2vw,1.5rem);border:1px solid var(--line);
+  background:var(--surface);border-radius:1rem;min-width:0;overflow-wrap:anywhere
+}
+.desk :is(.tool-picker,.model-sources,.tool-questions) summary{cursor:pointer;font-weight:700;line-height:1.55;color:var(--teal)}
+.desk .picker-filter,.desk .model-sources li{display:flex;flex-wrap:wrap;align-items:center;gap:.8rem;margin-block:1rem}
+.desk .model-sources ul{padding:0}
+.desk .model-sources a{text-decoration:underline;text-underline-offset:4px;color:var(--teal)}
+.desk .picker-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:1rem}
+.desk .picker-pair section{display:flex;flex-direction:column;min-width:0;padding:1rem;background:var(--surface-soft);border-radius:12px}
+.desk .picker-pair code{display:block;white-space:pre-wrap;margin:.6rem 0 1rem}
+.desk .picker-pair a,.desk .tool-grid .tool-card>.text-link{margin-top:auto}
+.desk .tool-picker :is(select,button,input){min-width:0;max-width:100%;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:.6rem;min-height:44px;padding:.6rem}
+.desk .tool-picker select{display:block;width:100%;margin:.5rem 0 1rem}
+.desk .picker-filter input{flex:1 1 15rem}
+.desk .tool-questions{grid-column:1/-1;margin-top:2rem}
+.desk .reason-check details{margin-top:.8rem}
+.desk .reason-check details code{margin-block:.75rem}
+.desk main :is(h1,h2,h3,h4,summary,.text-link,.category-label,.breadcrumbs,.tool-card-top){overflow-wrap:anywhere;white-space:normal;min-width:0}
+.desk main :is(h1,h2,h3){text-wrap:balance;line-height:1.24}
+.desk main :is(.tool-card,.news-grid article,.agent-scenario-grid article,.desk-category summary>span,.desk-quick a,.tool-title-row>div,.agent-how-grid article){min-width:0;overflow-wrap:anywhere;height:auto}
+.desk main :is(.tool-card,.news-grid article,.desk-quick a,.agent-scenario-grid article,.agent-how-grid article,.agent-starter-grid button) :is(p,h3,small){
+  max-height:none;height:auto;white-space:normal;overflow:visible;display:block;-webkit-line-clamp:unset;overflow-wrap:anywhere
+}
+.desk main .tool-card-top{flex-wrap:wrap;gap:.5rem}
+.desk main .tool-card{display:flex;flex-direction:column;gap:.75rem}
+.desk main .tool-card :is(h3,p){margin:0}
+.desk main .tool-card p{font-size:.97rem;line-height:1.62}
+.desk main :is(.article-body,.info-content,.case-reading,.task-story,.model-sources,.tool-questions,.picker-pair,.faq-list details,.tool-editorial-review) p{
+  font-size:1rem;max-inline-size:72ch;line-height:1.75;margin-block:.9em;overflow-wrap:anywhere;text-wrap:pretty
+}
+.desk main :is(.article-body,.info-content,.case-reading,.task-story,.tool-editorial-review) :is(h2,h3):not(:first-child){margin-block-start:1.6em}
+.desk main :is(.tool-editorial-review,.info-content,.article-body) li{max-inline-size:75ch;line-height:1.7}
+.desk main :is(.desk-category,.tool-questions,.tool-picker,.model-sources,.reason-check) :focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+@media(max-width:540px){
+  .desk main .tool-editorial-review{padding:1rem}
+  .desk main .tool-grid,.desk main .task-demo>div{grid-template-columns:minmax(0,1fr)}
+  .desk main .desk-category .tool-grid{padding:.6rem}
+  .desk main .desk-category summary{align-items:flex-start}
+  .desk main .model-sources li strong{width:100%}
+}

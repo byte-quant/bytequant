@@ -12,9 +12,11 @@ test("tool pages expose visible answer-first content that matches richer structu
   assert.match(source, /className="container tool-answer-card"/);
   assert.match(source, /id="tool-workbench"/);
   assert.match(source, /id="how-to"/);
-  assert.match(source, /id="tool-faq"/);
   const editorial = await read("app/components/ToolEditorialReview.tsx");
-  for (const field of ["input", "output", "verification"]) assert.ok(editorial.includes(`guidance.${field}[locale]`));
+  assert.match(editorial, /id="tool-faq"/);
+  assert.match(source,/faq=\{faq\}/);
+  assert.match(source,/mainEntity: faq\.map/);
+  assert.match(editorial,/faq\.slice/);
 });
 
 test("home discovery schema stays useful without serializing the full catalog twice", async () => {
@@ -69,4 +71,36 @@ test("German and Chinese guide indexes publish their own social URL and locale",
   ]);
   assert.match(german, /localizedSocialMetadata\("de", title, description, "\/de\/blog"\)/);
   assert.match(chinese, /localizedSocialMetadata\("zh", title, description, "\/zh\/blog"\)/);
+});
+
+test("tool questions are specific across the catalog and preserve literal markup",async()=>{
+  const {publicTools}=await import("../app/lib/tools.ts");
+  const {toolQuestions}=await import("../app/lib/tool-questions.ts");
+  for(const locale of ["tr","en","de","zh"]){
+    const questions=new Set();
+    for(const {slug} of publicTools){
+      const entries=toolQuestions(slug,locale);
+      assert.ok(entries.length);
+      for(const [question,answer] of entries){
+        assert.ok(question.trim() && answer.trim(),slug);
+        assert.ok(!questions.has(question),slug);
+        questions.add(question);
+      }
+    }
+    assert.match(toolQuestions("html-varlik-kodlayici",locale).at(-1)[0],/&lt;i&gt;/);
+  }
+});
+
+test("all public model notices identify original licenses and download packages",async()=>{
+  for(const lang of ["","en/","de/","zh/"]){
+    for(const path of lang?["agent","about","privacy","faq"]:["ajan","hakkimizda","gizlilik-politikasi","sss"]){
+      const html=(await read("out/"+lang+path+"/index.html")).split("</main>")[0];
+      assert.match(html,/Apache-2\.0/);
+      assert.doesNotMatch(html,/Qwen ?3(?!\.5)/);
+      for(const size of ["0.8B","2B","4B"]){
+        assert.ok(html.includes("Qwen/Qwen3.5-"+size+"/blob/main/LICENSE"));
+        assert.ok(html.includes("mlc-ai/Qwen3.5-"+size+"-q4f16_1-MLC"));
+      }
+    }
+  }
 });

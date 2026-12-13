@@ -1,3 +1,5 @@
+import { ToolPicker } from "./ToolPicker";
+import { checkpoints } from "../lib/task-checks";
 import { posts } from "../lib/posts";
 import { localizedGuides } from "../lib/localized-guides";
 import Link from "next/link";
@@ -102,6 +104,7 @@ export function ToolLibraryPage({ locale }: { locale: Locale }) {
       <div className="container desk-catalog">
         <HeroToolSearch locale={locale} tools={searchTools} guides={guides} placeholder={t.search} />
         <div className="desk-links">{["pdf-birlestirme","gorsel-sikistirici","gorselden-pdf","metin-temizleyici","json-bicimlendirici","csv-inceleyici"].map(slug => <Link key={slug} href={toolPath(locale,slug)}>{searchTools.find(t => t.slug === slug)?.title} ↗</Link>)}</div>
+        <ToolPicker locale={locale} items={searchTools.map(({slug,title,short})=>({slug,title,short,check:checkpoints[slug],href:toolPath(locale,slug)}))} />
       </div>
       <section className="section tool-library-content" id="categories">
         <div className="container">

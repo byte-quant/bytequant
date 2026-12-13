@@ -102,5 +102,65 @@ export const fieldLessons: Record<string, Record<Locale,string[]>> = {
       "下载 .vcf 并只导入测试联系人，确认特殊字符没有变化。",
       "通讯录可能合并同名记录。手机里显示旧号码并不表示新文件也包含它，请检查实际导出的文件。"
     ]
+  },
+  "yanit-suresi-yuzdelik-hesaplayici": {
+    "tr": [
+      "On iki istekte p95 neden p99 ile aynı?",
+      "Örnekteki 12 isteğin altıncısı 110 ms, yedincisi 118 ms sürüyor. Bu araç en yakın üst sırayı kullandığından p50 için altıncı kaydı okur. İki orta değerin ortalamasını veren bir tabloda 114 ms görebilirsin. İki hesap farklı birer tanım kullanıyor.",
+      "p95 için 12 ile 0,95’i çarp. 11,4 sonucunu yukarı yuvarladığında on ikinci kayda ulaşırsın. p99 için de 11,88 aynı sıraya çıkar. Her ikisinde 410 ms görmen bir ölçüm hatası anlamına gelmez.",
+      "Şimdi yalnızca son ölçümü 410 yerine 1410 yap. p50 değişmezken p95 tam bir saniye artar. Birkaç isteğin çok gecikmesi, ekranın çoğu kişiye hızlı geldiği gerçeğiyle bağdaşabilir.",
+      "410 değerini sırf aykırı işareti aldığı için silme. Zaman damgasına dön ve ilk bağlantı, yeniden deneme veya farklı bir işlem olup olmadığına bak. Ayrı bir işlemse kendi grubunda değerlendir.",
+      "İki güne ait p95 değerlerini toplayıp ikiye bölmek haftanın p95’ini vermez. Mümkünse ham süreleri birleştirip yeniden sırala. Ham kayıtlar yoksa günleri istek sayılarıyla ayrı göster."
+    ],
+    "en": [
+      "Why do p95 and p99 both read 410 ms?",
+      "The sample contains twelve requests. Positions six and seven take 110 and 118 ms. This calculator uses nearest rank, so it reports the sixth observation for p50. A spreadsheet that averages the middle pair will report 114 ms instead.",
+      "Multiply twelve by 0.95 and round 11.4 up to position twelve. The same step at 0.99 gives 11.88, again selecting the last request. With this little data the two percentiles cannot distinguish different parts of the tail.",
+      "Replace 410 with 1410 and leave the other samples alone. The median stays at 110 ms while p95 jumps by a second. This is one way a service can feel fast most of the time yet frustrate a few people.",
+      "Before discarding the flagged observation, check its timestamp against the request log. A first connection and a retry can be valid experiences. Group them separately if they represent different operations.",
+      "Two daily p95 values cannot tell you the combined percentile. Merge the original timings and rank them again. When only summaries survive, show each day alongside its request count."
+    ],
+    "de": [
+      "Warum zeigen p95 und p99 beide 410 ms an?",
+      "Im Beispiel stehen zwölf Anfragen nach Dauer sortiert. Die sechste dauert 110 ms, die siebte 118 ms. Dieses Werkzeug verwendet das Verfahren Nearest Rank und liest für p50 den sechsten Wert ab. Eine Tabellenkalkulation kann stattdessen den Mittelwert der beiden mittleren Einträge bilden und 114 ms anzeigen.",
+      "Für p95 multiplizierst du zwölf mit 0,95. Aufgerundet ergibt 11,4 den zwölften Platz. Auch 11,88 für p99 führt zum letzten Eintrag. Bei so wenigen Messungen lassen sich die langsamsten Anfragen mit diesen beiden Kennzahlen noch nicht auseinanderhalten.",
+      "Ersetze nur die letzte Dauer von 410 durch 1410 ms. Der mittlere Rang bleibt bei 110 ms, während p95 um eine volle Sekunde steigt. Wer nur den typischen Aufruf betrachtet, übersieht diese Verzögerung.",
+      "Ein markierter Ausreißer kann eine echte Wartezeit sein. Suche im Protokoll nach dem Zeitpunkt und prüfe, ob die Verbindung gerade erst aufgebaut wurde oder ob eine Wiederholung nötig war. Solche Fälle verdienen eine eigene Auswertung.",
+      "Aus den beiden Tageswerten für p95 lässt sich der gemeinsame Wert nicht durch Mitteln berechnen. Sortiere die Einzelmessungen beider Tage zusammen. Fehlen die Rohdaten, gib je Tag den Messwert und die Anzahl der Anfragen an."
+    ],
+    "zh": [
+      "为什么 p95 和 p99 都是 410 毫秒？",
+      "示例中的十二次请求已按耗时排列。第六次是 110 毫秒，第七次是 118 毫秒。这里用最近秩法，所以 p50 取第六个值。有些电子表格会取中间两项的平均值，得到 114 毫秒。",
+      "计算 p95 时，12 乘以 0.95 得到 11.4，向上取整后是第十二项。计算 p99 得到 11.88，仍然落在第十二项。样本太少，无法用这两个指标区分最慢的几次请求。",
+      "把最后一项从 410 改成 1410，其他数字保持不变。p50 仍是 110 毫秒，p95 却增加了整整一秒。只看典型耗时，就会漏掉少数用户遇到的长时间等待。",
+      "标记为异常的值也可能是真实体验。根据时间戳查看日志，确认它是否来自首次连接或重试。若操作类型不同，可以分组计算，别直接删除。",
+      "要比较两天合计的 p95，请合并原始耗时后重新排序。不能把两天的 p95 相加再除以二。如果只保留了汇总数据，分别列出每天的数值和请求次数。"
+    ]
+  },
+  "birim-fiyat-karsilastirici": {
+    "tr": [
+      "Ucuz görünen büyük paketin ne kadarı kullanılmalı?",
+      "Açıldıktan sonra hızla bayatlayan bir ürün düşün. Küçük paketin tamamını tüketebiliyorsun. Kilosu 8 liraya gelen 750 gramlık küçük pakete karşı 9 liralık büyük paketin tüketilmesi gereken başa baş miktarını bulmak için 9’u 8’e böl.",
+      "Sonuç 1,125 kg. Büyük paketin 1.200 gramından 75 gramı kaldığında iki seçeneğin kullanılan gram başına maliyeti aynı olur. Kalan 100 gramsa tükettiğin 1,1 kiloya 9 lira ödersin. Kilo maliyeti yaklaşık 8,18 liraya çıkar.",
+      "Büyük paketi komşunla paylaşabiliyorsan hesabı bu kez kendi payınla yap. 600 gram için 4,50 ödediğinde küçük paketten daha az para harcayarak aynı birim avantajını korursun. Paylaşım için ayrıca ambalaj alıyorsan kendi maliyetine ekle."
+    ],
+    "en": [
+      "How much of the large pack must you use?",
+      "Imagine the contents go stale soon after opening. You can finish the small pack at 8 per kilogram. Divide the large pack’s price of 9 by that rate to find the quantity you must actually eat to break even.",
+      "That works out to 1.125 kg. You can leave 75 grams of the 1,200 unused before the saving disappears. Waste 100 grams and you have paid 9 for 1.1 kg, or about 8.18 per usable kilogram.",
+      "If you split the pack evenly with a neighbour, enter your share as 600 grams for 4.50. You keep the lower unit cost while spending less up front. Include any extra container you need to buy."
+    ],
+    "de": [
+      "Wie viel muss ich von der großen Packung verbrauchen?",
+      "Angenommen, die Ware wird nach dem Öffnen schnell trocken. Von der kleinen Packung verbrauchst du alles. Dort kostet ein Kilogramm 8 Euro. Teile den Preis der großen Packung von 9 Euro durch diesen Kilopreis. So findest du heraus, wie viel du mindestens nutzen musst, damit sich der Einkauf lohnt.",
+      "Die Rechnung ergibt 1,125 Kilogramm. Bleiben von den ursprünglichen 1.200 Gramm genau 75 Gramm übrig, kosten beide Angebote pro verzehrtem Gramm gleich viel. Wirfst du dagegen 100 Gramm weg, hast du 9 Euro für 1,1 Kilogramm bezahlt. Damit steigt der tatsächliche Kilopreis auf rund 8,18 Euro.",
+      "Vielleicht teilst du die große Packung mit einem Nachbarn. Gib für deine Hälfte 600 Gramm und 4,50 Euro ein. So bleibt der günstigere Kilopreis erhalten und du bezahlst an der Kasse weniger als für die kleine Packung. Berücksichtige auch den Preis eines zusätzlichen Behälters, falls du dafür einen kaufen musst."
+    ],
+    "zh": [
+      "大包装至少要用掉多少才划算？",
+      "假设食品开封后很快变干，小包装能全部吃完，每公斤花费 8 元。用大包装的总价 9 元除以这个单价，就能算出至少要吃掉多少才能持平。",
+      "结果是 1.125 公斤。买来 1200 克，剩下 75 克时，两种包装按实际食用量计算的单价一样。如果浪费 100 克，实际吃到的只有 1.1 公斤，每公斤约为 8.18 元。",
+      "如果和邻居平分大包装，试着输入自己承担的 4.50 元和分到的 600 克。既保留了较低的单价，实际支出也比买小包装少。需要另买分装盒时，记得计入成本。"
+    ]
   }
 };

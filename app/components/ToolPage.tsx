@@ -18,7 +18,8 @@ import { localizedGuides } from "../lib/localized-guides";
 import { AgentToolBridge } from "./AgentToolBridge";
 import { WorkspaceToolBridge } from "./WorkspaceToolBridge";
 import { ToolExperience } from "./ToolExperience";
-import { ToolEditorialReview, taskAnswers } from "./ToolEditorialReview";
+import { toolQuestions } from "../lib/tool-questions";
+import { ToolEditorialReview } from "./ToolEditorialReview";
 import { getToolGuidanceDetails } from "../lib/tool-guidance";
 import { getToolDeepDive } from "../lib/tool-deep-dives";
 import { rankToolGuides } from "../lib/guide-relevance";
@@ -54,21 +55,7 @@ export function ToolPage({ tool, locale }: { tool: Tool; locale: Locale }) {
     .flatMap(slug=>library.filter(g=>g.slug===slug)).slice(0,2);
   const tip = fileCheck(tool.slug, locale);
   const answer = tool.description[locale].startsWith(tool.short[locale]) ? tool.description[locale] : tool.short[locale];
-  const privacyAnswer = localized(
-    "Girdi bu sekmede işlenir. Kaydetme ve aktarma senin seçimine bağlıdır.",
-    "Input stays in this tab unless you choose to save or transfer it.",
-    "Eingaben bleiben im Tab, bis du sie speicherst oder überträgst.",
-    "输入在此标签页处理，保存和传输由你选择。"
-  );
-  const answers = taskAnswers(tool,locale);
-  const hasDemo = "worked" in answers;
-  const faq = [
-    [hasDemo ? localized("Nasıl bir girdi deneyebilirim?", "What input can I try?", "Welche Beispieleingabe kann ich testen?", "可以尝试什么输入？") : localized(`${tool.title.tr} hangi girdiyi kabul eder?`, `What input does ${tool.title.en} accept?`, `Welche Eingabe akzeptiert ${tool.title.de}?`, `${tool.title.zh}接受什么输入？`), answers.input],
-    [localized(`${tool.title.tr} çıktısında ne görürüm?`, `What does ${tool.title.en} return?`, `Was liefert ${tool.title.de}?`, `${tool.title.zh}会输出什么？`), answers.output],
-    [localized(`${tool.title.tr} çıktısını nasıl doğrulamalıyım?`, `How should I validate ${tool.title.en} output?`, `Wie prüfe ich die Ausgabe von ${tool.title.de}?`, `如何核验${tool.title.zh}的输出？`), answers.verification],
-    ...(!hasDemo ? [[localized("Nasıl çalışır?", "How does it work?", "Wie funktioniert es?", "如何运作？"), guidance.method[locale]]] : []),
-    [localized(`${tool.title.tr} girdiyi bir sunucuya gönderir veya kaydeder mi?`, `Does ${tool.title.en} send or store input on a server?`, `Sendet oder speichert ${tool.title.de} Eingaben auf einem Server?`, `${tool.title.zh}会向服务器发送或保存输入吗？`), privacyAnswer],
-  ];
+  const faq = toolQuestions(tool.slug,locale);
   const schema = [
     { "@context": "https://schema.org", "@type": "WebPage", "@id": `${pageUrl}#page`, name: tool.title[locale], description: tool.short[locale], url: pageUrl, inLanguage: currentLanguage, dateModified: schemaDate(toolPageDate(tool.slug)), isPartOf: { "@id": websiteId }, primaryImageOfPage: { "@type": "ImageObject", url: absoluteUrl("/og.png") }, mainEntity: { "@id": `${pageUrl}#application` }, breadcrumb: { "@id": `${pageUrl}#breadcrumb` } },
     { "@context": "https://schema.org", "@type": "WebApplication", "@id": `${pageUrl}#application`, name: tool.title[locale], description: tool.description[locale], url: pageUrl, mainEntityOfPage: { "@id": `${pageUrl}#page` }, applicationCategory: "UtilitiesApplication", operatingSystem: "Any current standards-based browser", browserRequirements: "JavaScript enabled; secure context required for Web Crypto and PWA installation", inLanguage: currentLanguage, isAccessibleForFree: true, dateModified: schemaDate(toolPageDate(tool.slug)), featureList: [tool.short[locale]], isRelatedTo: adjacent.slice(0,4).map(item=>({ "@id": absoluteUrl(toolPath(locale,item.slug))+"#application" })), subjectOf: guideLinks.map(guide=>({ "@id": absoluteUrl(postPath(locale,guide.slug))+"#article" })), offers: { "@type": "Offer", price: "0", priceCurrency: "USD" }, creator: { "@id": organizationId }, isPartOf: { "@id": websiteId }, privacyPolicy: absoluteUrl(pathFor(locale, "privacy")) },
@@ -84,12 +71,12 @@ export function ToolPage({ tool, locale }: { tool: Tool; locale: Locale }) {
       <section className="tool-hero"><div className="container"><div className="tool-title-row"><span className={`tool-mark tool-mark-xl category-${tool.category}`}>{tool.mark}</span><div><span className="kicker">{categories[tool.category].label[locale]}</span><h1>{tool.title[locale]}</h1></div></div><div className="tool-assurances"><span>✓ {localized("Ücretsiz", "Free", "Kostenlos", "免费")}</span><span>✓ {localized("Üyelik yok", "No account", "Kein Konto", "无需账户")}</span><span>✓ {localized("Tarayıcı içinde", "In-browser", "Im Browser", "浏览器内")}</span></div></div></section>
       <section className="container tool-answer-card" data-tool-intent="specific" aria-labelledby="tool-answer-title">
         <div className="tool-answer-copy"><span className="kicker">{localized("KISA CEVAP", "QUICK ANSWER", "KURZANTWORT", "简短回答")}</span><h2 id="tool-answer-title">{localized("Bu araç ne yapar?", "What does this tool do?", "Was macht dieses Werkzeug?", "这个工具能做什么？")}</h2><p>{answer}</p>{tip && <details><summary>{localized("Sık karşılaşılan bir sorun ve çözümü", "Common issue and fix", "Häufiges Problem und Lösung", "常见问题与解决办法")}</summary><p>{tip}</p></details>}</div>
-        <nav aria-label={localized("Araç içi hızlı bağlantılar", "Tool quick links", "Werkzeug-Schnelllinks", "工具快捷链接")}><a className="primary-button" href="#tool-workbench">{localized("Aracı kullan", "Use the tool", "Werkzeug nutzen", "使用工具")} →</a>{(example || deepDive) ? <a href={example ? `#editorial-example-${tool.slug}` : "#worked-example"}>{localized("Çözümlü örnek", "Worked example", "Praxisbeispiel", "实践示例")}</a> : null}{(tool.slug === experiments.rate.tool || tool.slug === experiments.delay.tool) && <a href="#lab">{localized("Canlı deney", "Experiment", "Experiment", "互动实验")}</a>}<a href="#how-to">{localized("Kullanım adımları", "Usage steps", "Anleitung", "使用步骤")}</a><a href="#task-study">{localized("Kendini dene","Test yourself","Selbsttest","自测")}</a><a href="#tool-faq">{localized("Sık sorulanlar", "FAQ", "Häufige Fragen", "常见问题")}</a></nav>
+        <nav aria-label={localized("Araç içi hızlı bağlantılar", "Tool quick links", "Werkzeug-Schnelllinks", "工具快捷链接")}><a className="primary-button" href="#tool-workbench">{localized("Aracı kullan", "Use the tool", "Werkzeug nutzen", "使用工具")} →</a>{(example || deepDive) ? <a href={example ? `#editorial-example-${tool.slug}` : "#worked-example"}>{localized("Çözümlü örnek", "Worked example", "Praxisbeispiel", "实践示例")}</a> : null}{(tool.slug === experiments.rate.tool || tool.slug === experiments.delay.tool) && <a href="#lab">{localized("Canlı deney", "Experiment", "Experiment", "互动实验")}</a>}<a href="#how-to">{localized("Kullanım adımları", "Usage steps", "Anleitung", "使用步骤")}</a><a href="#tool-faq">{localized("Kendini dene","Test yourself","Selbsttest","自测")}</a></nav>
       </section>
       <div className="container tool-workbench-stack tool-runtime-first" id="tool-workbench" data-stage-three-ready="true" data-tool-quality-contract="catalog-v2" data-input-output-contract="guided-v4" data-tool-slug={tool.slug} data-input-profile={guidance.input[locale]}><WorkspaceToolBridge slug={tool.slug} locale={locale} /><AgentToolBridge slug={tool.slug} locale={locale} /><div id={`run-${tool.slug}`} className="tool-runtime-anchor"><ToolWorkbench slug={tool.slug} locale={locale} /></div><ToolExperience slug={tool.slug} title={tool.title[locale]} locale={locale} compare={compareOutput} related={related.map((item) => ({ slug: item.slug, title: item.title[locale] }))} /></div>
       {(tool.slug === experiments.rate.tool || tool.slug === experiments.delay.tool) && <div className="container"><ExperimentLab locale={locale} initial={tool.slug === experiments.rate.tool ? "rate" : "delay"} embedded="tool" /></div>}
       {tool.slug==="birim-fiyat-karsilastirici" && <PackStory locale={locale} embedded />}
-      <div id="how-to"><ToolEditorialReview tool={tool} locale={locale} /></div>
+      <div id="how-to"><ToolEditorialReview tool={tool} locale={locale} faq={faq} /></div>
       <div className="container task-feedback">
         <a href={"mailto:"+contactEmail+"?subject="+encodeURIComponent(tool.title[locale]+" ("+locale+")")}>{localized("Hatalı sonuç bildir","Report an incorrect result","Falsches Ergebnis melden","反馈结果错误")} ↗</a>
         <span>{localized("Beklediğin ve gördüğün sonucu uydurma bir örnekle anlat. Özel dosya gönderme.","Describe expected and actual results with made-up data. Keep private files out.","Soll und Ist mit erfundenen Daten erklären. Keine privaten Dateien senden.","请用虚构数据说明预期和实际结果，不要发送私人文件。")}</span>
@@ -115,7 +102,7 @@ export function ToolPage({ tool, locale }: { tool: Tool; locale: Locale }) {
           <Link className="text-link" href={toolPath(locale,item.slug)}>{item.title[locale]} →</Link></div>
         </details>)}
       </section>
-      <section className="section compact-faq" id="tool-faq"><div className="container"><div className="section-heading centered"><span className="kicker">{localized("ARAÇ HAKKINDA", "ABOUT THIS TOOL", "ÜBER DIESES WERKZEUG", "关于此工具")}</span><h2>{localized("Sık sorulan sorular", "Frequently asked questions", "Häufig gestellte Fragen", "常见问题")}</h2></div><div className="faq-list narrow">{faq.map(([question, answer]) => <details key={question}><summary>{question}<span>+</span></summary><div className="task-answer">{answer}</div></details>)}</div></div></section>
+
     </SiteShell>
   );
 }

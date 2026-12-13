@@ -22,9 +22,11 @@ test("tool decision guidance is specific, multilingual, and scenario based", asy
   assert.match(source, /data-content-depth="task-specific"/);
   assert.match(source, /tool\.steps\[locale\]\.map/);
   assert.doesNotMatch(source, /should return the same result/);
-  assert.match(source, /guidance\.input\[locale\]/);
-  assert.match(source, /guidance\.output\[locale\]/);
-  assert.match(source, /guidance\.verification\[locale\]/);
+  assert.match(source, /demo\.input\.map/);
+  assert.match(source, /demo\.output/);
+  assert.match(source, /checkpoints\[tool\.slug\]/);
+  assert.match(source, /problems\[tool\.slug\]/);
+  assert.doesNotMatch(source,/output: tool\.short\[locale\]/);
   assert.match(source, /guidance\.boundary\[locale\]/);
   assert.doesNotMatch(source, /nextBody/);
   assert.match(source, /id=\{`how-to-step-/);
