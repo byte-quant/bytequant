@@ -24,7 +24,7 @@ The Next.js application exports static pages for GitHub Pages. The experiment li
 - Four localized home pages, tool catalogues, tool pages, legal/trust pages, FAQs, publishing standards, metadata, hreflang declarations, and JSON-LD
 - 119 guides each in Turkish and English, with 91 guides each in German and Simplified Chinese. The two latter indexes also link to the remaining 28 English originals with language labels.
 - Installable Progressive Web App with same-origin application-shell caching and an explicit no-input-caching boundary
-- ByteQuant AI 7.7 combines instant, explainable tool planning with explicit opt-in Qwen3 0.6B, 1.7B, and 4B profiles running through WebGPU in a Web Worker. It includes bounded multilingual conversation memory, untrusted-attachment isolation, spoken responses, response-quality repair, user-approved local execution, visual flow handoff, and device-aware model guidance. The app restricts model and WebAssembly downloads to a reviewed list of endpoints.
+- ByteQuant AI 7.7 combines instant, explainable tool planning with explicit opt-in Qwen3.5 0.8B, 2B, and 4B profiles running through WebGPU in a Web Worker. It includes bounded multilingual conversation memory, untrusted-attachment isolation, spoken responses, response-quality repair, user-approved local execution, visual flow handoff, and device-aware model guidance. The app restricts model and WebAssembly downloads to a reviewed list of endpoints.
 - Lazy-loaded visual Workstation across all 342 distinct tools, with nineteen starter flows, a guided next-step view, complex-flow navigator and health cues, prepared Agent input, 40-step undo/redo, zoom/pan/minimap navigation, explicit tool handoff, encrypted IndexedDB projects, localized compressed recipe URLs, and manual WebRTC DataChannel rooms
 - On-device PDF/image operations, Web Crypto utilities, bounded Worker-based scans, and no remote inference or malware-scanning API; optional model assets are downloaded only after informed opt-in
 
@@ -70,7 +70,7 @@ Next.js App Router (static export)
 ├─ Shared typed tool catalogue and localized metadata
 ├─ Local Agent orchestration
 │  ├─ multilingual semantic scorer + versioned plan recipes
-│  ├─ optional Apache-2.0 Qwen3 WebGPU inference in a lazy Web Worker
+│  ├─ optional Apache-2.0 Qwen3.5 WebGPU inference in a lazy Web Worker
 │  ├─ bounded context compression + tab-scoped bridge across all 342 tools
 │  └─ no remote inference API, remote speech fallback, or exposed hidden chain-of-thought
 ├─ Visual Workstation (route-level lazy bundle)

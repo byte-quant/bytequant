@@ -36,7 +36,7 @@ test("review dates are synchronized across sitemap, visible tools, and schema", 
   ]);
   assert.match(review, /CONTENT_REVIEW_DATE = "2026-08-24"/);
   assert.match(sitemap, /CONTENT_REVIEW_DATE_TIME/);
-  assert.match(toolPage, /schemaDate\(CONTENT_REVIEW_DATE\)/);
+  assert.equal(toolPage.match(/dateModified: schemaDate\(toolPageDate\(tool.slug\)\)/g)?.length, 2, "WebPage and WebApplication must use the same update date");
   assert.match(experience, /dateTime=\{toolPageDate\(slug\)\}/);
   assert.match(toolPage, /schemaDate\(toolPageDate\(tool.slug\)\)/);
 });

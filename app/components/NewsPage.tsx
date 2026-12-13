@@ -1,3 +1,4 @@
+import { editorialNews } from "../lib/validated-news";
 import Link from "next/link";
 import { learningGuides } from "../lib/learning-guides";
 import { newsGeneratedAt, newsItems as feed } from "../lib/generated-news";
@@ -37,11 +38,9 @@ const regionalSources = [
 export function NewsPage({ locale }: { locale: Locale }) {
   const t = copy[locale];
   const url = absoluteUrl(pathFor(locale, "news"));
-  const newsItems=feed.filter(item=>item.summaryOrigin==="feed" && item.sourceSummary.length>=65 &&
-    !/image-article|image-of-the-day|earth-observatory|beginner.s?-guide|multimedia|\/gallery\//i.test(item.url) &&
-    !/^(?:APOD:|Week in images|Podcast:)|beginner.s? guide|full replay/i.test(item.title));
+  const newsItems=editorialNews(feed);
   const sourceCount = new Set(newsItems.map((item) => item.source)).size;
-  const schema = { "@context": "https://schema.org", "@type": "CollectionPage", name: t.title, description: t.intro, url, inLanguage: languageTag(locale), isPartOf: { "@id": `${absoluteUrl(pathFor(locale, "home"))}#website` }, publisher: { "@id": organizationId }, mainEntity: { "@type": "ItemList", itemListElement: newsItems.slice(0, 20).map((item, index) => ({ "@type": "ListItem", position: index + 1, url: item.url, name: item.title })) } };
+  const schema = { "@context": "https://schema.org", "@type": "CollectionPage", name: t.title, description: t.intro, url, inLanguage: languageTag(locale), isPartOf: { "@id": `${absoluteUrl(pathFor(locale, "home"))}#website` }, publisher: { "@id": organizationId }, mainEntity: { "@type": "ItemList", itemListElement: newsItems.slice(0, 12).map((item, index) => ({ "@type": "ListItem", position: index + 1, url: item.url, name: item.title })) } };
   return <SiteShell locale={locale} alternateHref={pathFor(locale === "tr" ? "en" : "tr", "news")} languageHrefs={{ tr: pathFor("tr", "news"), en: pathFor("en", "news"), de: pathFor("de", "news"), zh: pathFor("zh", "news") }}>
     <SchemaScript data={schema} />
     <div className="news-page">

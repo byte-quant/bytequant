@@ -1,4 +1,5 @@
-import { taskExamples } from "./operation-checks";
+import { chineseCases } from "./frontier-cases-zh";
+import { operationChecks, taskExamples } from "./operation-checks";
 import type { Locale } from "./site";
 import type { ToolCategory } from "./tools";
 import type { BaseTool } from "./tool-locales";
@@ -109,6 +110,7 @@ const specs: Spec[] = [
 
 function toTool(spec: Spec): BaseTool {
   const boundary = categoryBoundary[spec.category];
+  const check=operationChecks[spec.slug] ?? boundary;
   return {
     ...spec,
     short: spec.purpose,
@@ -116,7 +118,7 @@ function toTool(spec: Spec): BaseTool {
       tr: `${spec.purpose.tr} ${boundary.tr}`,
       en: `${spec.purpose.en} ${boundary.en}`,
       de: `${spec.purpose.de} ${boundary.de}`,
-      zh: `${spec.purpose.zh}${boundary.zh}结果会同时展示输入假设、处理步骤、错误与边界情况，便于您在导出或继续工作流前完成复核并保留可重复的检查记录。`,
+      zh: `${spec.purpose.zh}${chineseCases[spec.slug]}${check.zh}${boundary.zh}`,
     },
     useCases: taskExamples(spec.slug,spec.purpose),
     steps,

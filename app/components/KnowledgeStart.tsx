@@ -1,7 +1,7 @@
 import { PackStory } from "./PackStory";
 import { QuickWork } from "./QuickWork";
 import { HeroToolSearch, type HomeToolSummary, type GuideHit } from "./HeroToolSearch";
-import { validatedNews } from "../lib/validated-news";
+import { editorialNews } from "../lib/validated-news";
 import { newsItems } from "../lib/generated-news";
 import { toolPath } from "../lib/site";
 import { ExperimentLab } from "./ExperimentLab";
@@ -12,7 +12,7 @@ import { pathFor, postPath, type Locale } from "../lib/site";
 
 export function KnowledgeStart({ locale, tools, guides }: { locale: Locale; tools: HomeToolSummary[]; guides: GuideHit[] }) {
   const l = (tr: string, en: string, de: string, zh: string) => ({ tr, en, de, zh })[locale];
-  const headlines = validatedNews(newsItems);
+  const headlines = editorialNews(newsItems);
   const digest = headlines.filter((item, i) => headlines.findIndex(n => n.source === item.source) === i).slice(0, 3);
   return <div className="knowledge-start">
     <div className="desk-cover">

@@ -32,7 +32,7 @@ function readFavorites() {
 
 function firstInput(scope: HTMLElement | null) {
   return scope?.querySelector<HTMLTextAreaElement>("textarea:not([readonly]):not([disabled])")
-    ?? scope?.querySelector<HTMLInputElement>('input:not([type="file"]):not([type="password"]):not([type="hidden"]):not([readonly]):not([disabled])')
+    ?? scope?.querySelector<HTMLInputElement>('input:is([type="text"],[type="search"],[type="url"],[type="email"],:not([type])):not([readonly]):not([disabled])')
     ?? null;
 }
 
@@ -79,7 +79,7 @@ export function ToolExperience({ slug, title, locale, related, compare }: { slug
       if (output) {
         setState("complete"); setAfter(output);
         const input = firstInput(scope)?.value.trim(); if (input) setBefore(input);
-      } else { setBefore(""); setAfter(""); }
+      } else { if (!scope.querySelector('[aria-busy="true"]')) setState("ready"); setBefore(""); setAfter(""); }
     };
     const onClick = (event: Event) => {
       const button = (event.target as Element | null)?.closest("button");

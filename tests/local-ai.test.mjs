@@ -39,21 +39,21 @@ import { publicTools } from "../app/lib/tools.ts";
 import { createAgentPlan } from "../app/lib/agent-core.ts";
 
 test("local AI runtime uses a pinned permissive multilingual model", () => {
-  assert.equal(LOCAL_AI_MODEL_ID, "Qwen3-0.6B-q4f16_1-MLC");
+  assert.equal(LOCAL_AI_MODEL_ID, "Qwen3.5-0.8B-q4f16_1-MLC");
   assert.equal(LOCAL_AI_MODEL_LICENSE, "Apache-2.0");
-  assert.equal(LOCAL_AI_MODEL_REVIEWED_AT, "2026-09-02");
+  assert.equal(LOCAL_AI_MODEL_REVIEWED_AT, "2026-12-13");
   assert.match(LOCAL_AI_MODEL_LIB_REVISION, /^[a-f0-9]{40}$/);
   assert.match(LOCAL_AI_MODEL_LIB_URL, new RegExp(`/binary-mlc-llm-libs/${LOCAL_AI_MODEL_LIB_REVISION}/`));
   assert.doesNotMatch(LOCAL_AI_MODEL_LIB_URL, /\/main\//);
-  assert.equal(LOCAL_AI_RUNTIME_PACKAGE_VERSION, "0.2.82");
+  assert.equal(LOCAL_AI_RUNTIME_PACKAGE_VERSION, "0.2.89");
   const packageManifest = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
   assert.equal(packageManifest.dependencies["@mlc-ai/web-llm"], LOCAL_AI_RUNTIME_PACKAGE_VERSION);
-  assert.equal(LOCAL_AI_RUNTIME_MODEL_VERSION, "v0_2_80");
-  assert.equal(LOCAL_AI_PROFILES.advanced.modelId, "Qwen3-4B-q4f16_1-MLC");
-  assert.equal(LOCAL_AI_PROFILES.advanced.vramRequiredMB, 3431.59);
+  assert.equal(LOCAL_AI_RUNTIME_MODEL_VERSION, "v0_2_87/base");
+  assert.equal(LOCAL_AI_PROFILES.advanced.modelId, "Qwen3.5-4B-q4f16_1-MLC");
+  assert.equal(LOCAL_AI_PROFILES.advanced.vramRequiredMB, 3867.82);
 });
 
-test("device-adaptive profiles stay on the reviewed Qwen3 allowlist", () => {
+test("device-adaptive profiles stay on the reviewed Qwen3.5 allowlist", () => {
   const balanced = LOCAL_AI_PROFILES.balanced;
   const source = {
     modelVersion: LOCAL_AI_RUNTIME_MODEL_VERSION,
@@ -69,7 +69,7 @@ test("device-adaptive profiles stay on the reviewed Qwen3 allowlist", () => {
   };
   const config = buildAllowlistedLocalAIAppConfig(source, "balanced");
   assert.equal(config.model_list.length, 1);
-  assert.equal(config.model_list[0].model_id, "Qwen3-1.7B-q4f16_1-MLC");
+  assert.equal(config.model_list[0].model_id, "Qwen3.5-2B-q4f16_1-MLC");
   const upstreamSource = {
     ...source,
     modelLibURLPrefix: LOCAL_AI_UPSTREAM_MODEL_LIB_PREFIX,
@@ -90,12 +90,12 @@ test("local AI runtime fails closed unless the reviewed single-model allowlist m
     prebuiltAppConfig: {
       model_list: [
         { model_id: "another-model", model: "https://example.invalid/model", model_lib: "https://example.invalid/model.wasm" },
-        { model_id: LOCAL_AI_MODEL_ID, model: LOCAL_AI_MODEL_BASE_URL, model_lib: LOCAL_AI_MODEL_LIB_URL, vram_required_MB: 1403.34 },
+        { model_id: LOCAL_AI_MODEL_ID, model: LOCAL_AI_MODEL_BASE_URL, model_lib: LOCAL_AI_MODEL_LIB_URL, vram_required_MB: 1629.49 },
       ],
     },
   };
   const appConfig = buildAllowlistedLocalAIAppConfig(source);
-  assert.equal(appConfig.useIndexedDBCache, false);
+  assert.equal(appConfig.cacheBackend, "cache");
   assert.equal(appConfig.model_list.length, 1);
   assert.equal(appConfig.model_list[0].model_id, LOCAL_AI_MODEL_ID);
   assert.throws(
@@ -408,4 +408,15 @@ test("identical local prompts reuse the bounded in-memory response cache", async
   assert.deepEqual(updates, ["Cached answer"]);
   assert.equal(getLocalAIResponseCacheSize(), 1);
   clearLocalAIResponseCache();
+});
+
+test("the installed WebLLM package resolves all three pinned WebGPU profiles", async()=>{
+  const runtime=await import("@mlc-ai/web-llm");
+  for(const [id,profile] of Object.entries(LOCAL_AI_PROFILES)){
+    const [model]=buildAllowlistedLocalAIAppConfig(runtime,id).model_list;
+    assert.equal(model.model_lib,profile.modelLibUrl);
+    assert.equal(model.vram_required_MB,profile.vramRequiredMB);
+    assert.equal(model.overrides.context_window_size,4096);
+    assert.equal(model.overrides.max_history_size,1);
+  }
 });

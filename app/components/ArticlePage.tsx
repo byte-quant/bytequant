@@ -1,3 +1,4 @@
+import { guideModified } from "../lib/guide-cases";
 import { ExperimentLab } from "./ExperimentLab";
 import { experiments } from "../lib/experiments";
 import { GuideExamples, guideExampleText } from "./EditorialExample";
@@ -44,7 +45,7 @@ export function ArticlePage({ post, locale }: { post: Post; locale: EditorialLoc
     year: "numeric",
     timeZone: "UTC",
   }).format(new Date(`${post.date}T00:00:00.000Z`));
-  const modifiedDate = post.updated ?? post.date;
+  const modifiedDate = guideModified(post.slug,locale,post.updated ?? post.date);
   const formattedModifiedDate = new Intl.DateTimeFormat(currentLanguage, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${modifiedDate}T00:00:00.000Z`));
   const visibleArticleText = [guideExampleText(post.slug, locale), post.title[locale], post.description[locale], post.excerpt[locale], ...post.sections[locale].flatMap((section) => [section.heading, ...section.paragraphs, ...(section.bullets ?? [])]), guideValidationText(post.title[locale], post.description[locale], locale, relatedTools)].join(" ");
   const wordCount = visibleArticleText.trim().split(/\s+/).length;
@@ -77,7 +78,7 @@ export function ArticlePage({ post, locale }: { post: Post; locale: EditorialLoc
               <span>{post.category[locale]}</span><span>·</span>
               <time dateTime={post.date}>{formattedDate}</time><span>·</span>
               <span>{post.readTime[locale]}</span>
-              {post.updated && <><span>·</span><time dateTime={post.updated}>{ui.updated} {formattedModifiedDate}</time></>}
+              {modifiedDate !== post.date && <><span>·</span><time dateTime={modifiedDate}>{ui.updated} {formattedModifiedDate}</time></>}
             </div>
             <h1>{post.title[locale]}</h1>
             <p>{post.excerpt[locale]}</p>

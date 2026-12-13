@@ -6,7 +6,7 @@ import type { ToolCategory } from "../lib/tools";
 import { pathFor, toolPath, type Locale } from "../lib/site";
 import { ToolIcon } from "./ToolIcon";
 
-import { fold, taskForQuery } from "../lib/search-text";
+import { fold, taskForQuery, relevance, searchTerms } from "../lib/search-text";
 import { useRouter } from "next/navigation";
 
 export type HomeToolSummary = { slug: string; category: ToolCategory; mark: string; title: string; short: string; categoryLabel: string };
@@ -39,28 +39,40 @@ export function HeroToolSearch({ locale, tools, placeholder, guides }: { guides?
   }[locale];
   const [query, setQuery] = useState("");
   const router = useRouter();
-  const matches = (value: string) => /[\p{L}\p{N}]/u.test(query) && fold(query).replace(/[?？!,。]/gu," ").trim().split(/\s+/u).every(term => fold(value).includes(term));
-  const readings = query.trim() ? (guides ?? []).filter(g => matches(g.title + " " + g.topic)).slice(0, 3) : [];
+  const terms=useMemo(()=>searchTerms(query),[query]);
+  const readings=(guides ?? []).map(g=>({g,rank:relevance(terms,fold(g.title),fold(g.topic))}))
+    .filter(item=>item.rank>=0).sort((a,b)=>b.rank-a.rank).slice(0,3).map(item=>item.g);
+  const index=useMemo(()=>tools.map(tool=>({
+    tool,title:fold(tool.title),keywords:fold([aliases[tool.slug],tool.slug,tool.short,tool.categoryLabel].join(" "))
+  })),[tools]);
   const results = useMemo(() => {
-    const terms = fold(query).replace(/[?？!,。]/gu," ").trim().split(/\s+/u).filter(Boolean);
     if (!terms.length) return [];
     const task=taskForQuery(query);
-    return tools.map((tool) => {
-      const title = fold(tool.title);
-      const haystack = `${fold(aliases[tool.slug] ?? "")} ${title} ${fold(tool.slug)} ${fold(tool.short)} ${fold(tool.categoryLabel)}`;
-      const exact = terms.every((term) => haystack.includes(term)) ? terms.reduce((score, term) => score + (title.startsWith(term) ? 8 : title.includes(term) ? 5 : 2), 0) : -1;
-      return { tool, score: tool.slug===task ? 1000 : exact };
+    return index.map(({tool,title,keywords})=>{
+      return { tool, score: tool.slug===task ? 1000 : relevance(terms,title,keywords) };
     }).filter((item) => item.score >= 0).sort((a, b) => b.score - a.score || a.tool.title.localeCompare(b.tool.title)).slice(0, 7);
-  }, [query, tools]);
+  }, [query, terms, index]);
+  function move(event: React.KeyboardEvent) {
+    if(event.nativeEvent.isComposing) return;
+    const root=event.currentTarget;
+    const input=root.querySelector("input");
+    if(event.key==="Escape"){setQuery("");input?.focus();return;}
+    if(!["ArrowUp","ArrowDown"].includes(event.key))return;
+    const links=Array.from(root.querySelectorAll<HTMLAnchorElement>(".hero-tool-results a"));
+    if(!links.length)return;
+    event.preventDefault();
+    const i=links.indexOf(document.activeElement as HTMLAnchorElement);
+    if(event.key==="ArrowUp"&&i===0)input?.focus();
+    else links[event.key==="ArrowDown"?(i+1)%links.length:i<0?links.length-1:i-1].focus();
+  }
   const active = query.trim().length > 0;
-  return <div className="hero-tool-search" role="search">
+  return <div className="hero-tool-search" role="search" onKeyDown={move}>
     <label><span aria-hidden="true">⌕</span><span className="sr-only">{t.label}</span><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder={placeholder ?? t.placeholder} autoComplete="off" aria-controls={active ? "hero-tool-results" : undefined}
       onKeyDown={(event) => {
         if (event.nativeEvent.isComposing) return;
-        if (event.key === "Escape") setQuery("");
         if (event.key === "Enter" && (results[0] || readings.length)) router.push(results.length ? toolPath(locale, results[0].tool.slug) : readings[0].href);
       }} />{active && (results.length > 0 || !!readings.length) && <kbd>↵</kbd>}</label>
     <small>{t.hint}</small>
-    {active && <div className="hero-tool-results" id="hero-tool-results" aria-live="polite">{results.length || readings.length ? <>{results.map(({ tool }) => <Link key={tool.slug} href={toolPath(locale, tool.slug)}><ToolIcon tool={tool} size="sm" /><span><strong>{tool.title}</strong><small>{tool.categoryLabel}</small></span><b>→</b></Link>)}{readings.map(g => <Link key={g.href} href={g.href}><b>↳</b><span><strong>{g.title}</strong><small>{({tr:"Rehber",en:"Guide",de:"Ratgeber",zh:"指南"})[locale]} · {g.topic}</small></span></Link>)}<Link className="hero-search-all" href={pathFor(locale, "tools")}>{t.all} · {tools.length} →</Link></> : <p>{t.empty}</p>}</div>}
+    {active && <div className="hero-tool-results" id="hero-tool-results" aria-live="polite">{results.length || readings.length ? <>{results.map(({ tool }) => <Link key={tool.slug} href={toolPath(locale, tool.slug)}><ToolIcon tool={tool} size="sm" /><span><strong>{tool.title}</strong><small>{tool.short}</small></span><b>→</b></Link>)}{readings.map(g => <Link key={g.href} href={g.href}><b>↳</b><span><strong>{g.title}</strong><small>{({tr:"Rehber",en:"Guide",de:"Ratgeber",zh:"指南"})[locale]} · {g.topic}</small></span></Link>)}<Link className="hero-search-all" href={pathFor(locale, "tools")}>{t.all} · {tools.length} →</Link></> : <div className="search-rescue"><p>{t.empty}</p>{["pdf","csv","json","webp"].map(term=><button type="button" key={term} onClick={()=>setQuery(term)}>{term.toUpperCase()}</button>)}</div>}</div>}
   </div>;
 }

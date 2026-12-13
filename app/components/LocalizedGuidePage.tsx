@@ -1,3 +1,4 @@
+import { guideModified } from "../lib/guide-cases";
 import { ExperimentLab } from "./ExperimentLab";
 import { experiments } from "../lib/experiments";
 import { GuideExamples, guideExampleText } from "./EditorialExample";
@@ -26,9 +27,10 @@ export function LocalizedGuidePage({ guide, locale }: { guide: LocalizedGuide; l
   const articleText = [guideExampleText(guide.slug, locale), copy.title, copy.description, copy.excerpt, ...copy.sections.flatMap((section) => [section.heading, ...section.paragraphs, ...(section.bullets ?? [])]), guideValidationText(copy.title, copy.description, locale, tools)].join(" ");
   const wordCount = articleWordCount(articleText, locale);
   const published = new Intl.DateTimeFormat(languageTag(locale), { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${guide.date}T00:00:00Z`));
-  const updated = new Intl.DateTimeFormat(languageTag(locale), { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${guide.updated ?? guide.date}T00:00:00Z`));
+  const modifiedDate=guideModified(guide.slug,locale,guide.updated ?? guide.date);
+  const updated = new Intl.DateTimeFormat(languageTag(locale), { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${modifiedDate}T00:00:00Z`));
   const schema = [
-    { "@context": "https://schema.org", "@type": "BlogPosting", "@id": `${pageUrl}#article`, headline: copy.title, description: copy.description, url: pageUrl, datePublished: schemaDate(guide.date), dateModified: schemaDate(guide.updated ?? guide.date), inLanguage: languageTag(locale), isAccessibleForFree: true, articleSection: copy.category, wordCount, citation: guide.sources?.map((source) => source.url), mainEntityOfPage: { "@type": "WebPage", "@id": pageUrl }, isPartOf: { "@id": websiteId }, about: tools.map((tool) => ({ "@type": "WebApplication", name: tool.title[locale], url: absoluteUrl(toolPath(locale, tool.slug)) })), author: { "@type": "Organization", "@id": `${absoluteUrl("/")}#editorial`, name: "ByteQuant Editorial", url: absoluteUrl(pathFor(locale, "about")) }, publisher: { "@id": organizationId } },
+    { "@context": "https://schema.org", "@type": "BlogPosting", "@id": `${pageUrl}#article`, headline: copy.title, description: copy.description, url: pageUrl, datePublished: schemaDate(guide.date), dateModified: schemaDate(modifiedDate), inLanguage: languageTag(locale), isAccessibleForFree: true, articleSection: copy.category, wordCount, citation: guide.sources?.map((source) => source.url), mainEntityOfPage: { "@type": "WebPage", "@id": pageUrl }, isPartOf: { "@id": websiteId }, about: tools.map((tool) => ({ "@type": "WebApplication", name: tool.title[locale], url: absoluteUrl(toolPath(locale, tool.slug)) })), author: { "@type": "Organization", "@id": `${absoluteUrl("/")}#editorial`, name: "ByteQuant Editorial", url: absoluteUrl(pathFor(locale, "about")) }, publisher: { "@id": organizationId } },
     { "@context": "https://schema.org", "@type": "BreadcrumbList", "@id": `${pageUrl}#breadcrumb`, itemListElement: [{ "@type": "ListItem", position: 1, name: localized("Startseite", "首页"), item: absoluteUrl(pathFor(locale, "home")) }, { "@type": "ListItem", position: 2, name: localized("Ratgeber", "指南"), item: absoluteUrl(pathFor(locale, "blog")) }, { "@type": "ListItem", position: 3, name: copy.title, item: pageUrl }] },
   ];
 
@@ -47,7 +49,7 @@ export function LocalizedGuidePage({ guide, locale }: { guide: LocalizedGuide; l
             <h1>{copy.title}</h1>
             <p>{copy.excerpt}</p>
             <div className="byline"><BrandLogo /><div><Link href={pathFor(locale, "about")}><strong>ByteQuant Editorial</strong></Link><small>{localized("Technik- und Datenratgeber", "技术与数据指南")}</small></div></div>
-            {guide.updated && guide.updated !== guide.date ? <small className="article-updated"><time dateTime={guide.updated}>{localized(`Fachlich aktualisiert: ${updated}`, `内容更新：${updated}`)}</time></small> : null}
+            {modifiedDate !== guide.date ? <small className="article-updated"><time dateTime={modifiedDate}>{localized(`Fachlich aktualisiert: ${updated}`, `内容更新：${updated}`)}</time></small> : null}
           </div>
         </header>
 

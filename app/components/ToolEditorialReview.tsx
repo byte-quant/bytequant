@@ -1,3 +1,7 @@
+import { exportNotes } from "../lib/export-notes";
+import { fieldLessons } from "../lib/field-lessons";
+import { ReasoningCheck } from "./ReasoningCheck";
+import { problems } from "../lib/reasoning-problems";
 import verified from "../lib/verified-examples.json";
 const results: Record<string, Record<string,{input:string[][];output:string}>>=verified;
 import { practiceNotes } from "../lib/practice-notes";
@@ -45,6 +49,7 @@ export function ToolEditorialReview({ tool, locale }: { tool: Tool; locale: Loca
   const guidance = getToolGuidanceDetails(tool);
   const deepDive = getToolDeepDive(tool.slug);
   const demo = results[tool.slug]?.[locale];
+  const lesson=fieldLessons[tool.slug]?.[locale];
   const notes = practiceNotes(tool.slug,locale);
   const example = getEditorialExample(tool.slug);
   return (
@@ -53,16 +58,18 @@ export function ToolEditorialReview({ tool, locale }: { tool: Tool; locale: Loca
         <div><span className="kicker">{t.eyebrow}</span><h2 id={`editorial-${tool.slug}`}>{t.title(tool.title[locale])}</h2></div>
 
       </div>
-      <figure className="task-check">
+      <div className="task-study" id="task-study"><figure className="task-check">
         <figcaption>{{tr:"Kontrol örneği",en:"Check your reasoning",de:"Beispiel zum Nachvollziehen",zh:"核对示例"}[locale]}</figcaption>
         <code dir="ltr">{checkpoints[tool.slug]}</code>
-      </figure>
+      </figure><ReasoningCheck key={tool.slug} locale={locale} problem={problems[tool.slug]} /></div>
       {!tool.description[locale].startsWith(tool.short[locale]) && <p>{tool.description[locale]}</p>}
       <div className="tool-editorial-scenarios tool-editorial-grid" data-tool-acceptance="three-scenario">
         <h3>{({ tr: "Uygulama adımları", en: "Practical steps", de: "Praktische Schritte", zh: "实际操作步骤" })[locale]}</h3>
         <ol>{tool.steps[locale].map((step, index) => <li id={`how-to-step-${index + 1}`} key={index}>{step}</li>)}</ol>
       </div>
       {!tool.steps[locale].some(step=>step.includes(guidance.boundary[locale])) && <aside className="task-limit"><strong>{t.boundary}</strong>{guidance.boundary[locale]}</aside>}
+      {exportNotes[tool.slug] && <aside className="case-reading"><p>{exportNotes[tool.slug][locale]}</p></aside>}
+      {lesson && <article className="case-reading"><h3>{lesson[0]}</h3>{lesson.slice(1).map(text=><p key={text}>{text}</p>)}</article>}
       {demo && <details className="task-demo">
         <summary>{{tr:"Örnek veriyi ve hesaplanan sonucu incele",en:"Inspect sample data and computed result",de:"Beispieldaten und Ergebnis ansehen",zh:"查看示例输入与实际结果"}[locale]}</summary>
         <div><section><h3>{{tr:"Örnek girdi",en:"Sample input",de:"Beispieleingabe",zh:"输入示例"}[locale]}</h3>{demo.input.map(([label,value],i)=><pre key={i} dir="auto">{label && <b>{label} · </b>}{value}</pre>)}</section>

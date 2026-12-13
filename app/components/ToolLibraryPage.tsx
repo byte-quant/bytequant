@@ -1,6 +1,8 @@
+import { posts } from "../lib/posts";
+import { localizedGuides } from "../lib/localized-guides";
 import Link from "next/link";
 import { categories, publicTools, type ToolCategory } from "../lib/tools";
-import { absoluteUrl, languageTag, organizationId, pageLanguageHrefs, pathFor, toolPath, websiteId, type Locale } from "../lib/site";
+import { absoluteUrl, languageTag, organizationId, pageLanguageHrefs, pathFor, postPath, toolPath, websiteId, type Locale } from "../lib/site";
 import { HeroToolSearch } from "./HeroToolSearch";
 import { SchemaScript } from "./SchemaScript";
 import { SiteShell } from "./SiteShell";
@@ -65,6 +67,9 @@ export function ToolLibraryPage({ locale }: { locale: Locale }) {
   const t = text[locale];
   const language = languageTag(locale);
   const categoryKeys = Object.keys(categories) as ToolCategory[];
+  const guides=locale==="de" || locale==="zh"
+    ? localizedGuides.map(g=>({title:g.copy[locale].title,topic:g.copy[locale].category,href:postPath(locale,g.slug)}))
+    : posts.map(g=>({title:g.title[locale],topic:g.category[locale],href:postPath(locale,g.slug)}));
   const searchTools = publicTools.map((tool) => ({ slug: tool.slug, category: tool.category, mark: tool.mark, title: tool.title[locale], short: tool.short[locale], categoryLabel: categories[tool.category].label[locale] }));
   const schema = {
     "@context": "https://schema.org",
@@ -95,7 +100,7 @@ export function ToolLibraryPage({ locale }: { locale: Locale }) {
         <Link className="secondary-button" href={pathFor(locale,"agent")}>{t.agent} →</Link>
       </div></section>
       <div className="container desk-catalog">
-        <HeroToolSearch locale={locale} tools={searchTools} placeholder={t.search} />
+        <HeroToolSearch locale={locale} tools={searchTools} guides={guides} placeholder={t.search} />
         <div className="desk-links">{["pdf-birlestirme","gorsel-sikistirici","gorselden-pdf","metin-temizleyici","json-bicimlendirici","csv-inceleyici"].map(slug => <Link key={slug} href={toolPath(locale,slug)}>{searchTools.find(t => t.slug === slug)?.title} ↗</Link>)}</div>
       </div>
       <section className="section tool-library-content" id="categories">

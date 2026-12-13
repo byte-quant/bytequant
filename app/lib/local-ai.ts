@@ -5,52 +5,49 @@ import type { AppConfig } from "@mlc-ai/web-llm";
 import { percentageFollowUp, workedExampleAnswer } from "./agent-worked-answers";
 
 export const LOCAL_AI_MODEL_LICENSE = "Apache-2.0";
-/**
- * WebLLM 0.2.83/0.2.84 introduced a shape-cache regression which can dispose
- * live GPU objects during longer prompts. Keep the runtime and binary contract
- * on the last verified release until upstream ships and documents a fix.
- */
-export const LOCAL_AI_RUNTIME_PACKAGE_VERSION = "0.2.82";
-export const LOCAL_AI_RUNTIME_MODEL_VERSION = "v0_2_80";
+// Pin the release with independent ShapeTuple ownership (apache/tvm#20501).
+// The earlier eviction regression is tracked in mlc-ai/web-llm#844.
+export const LOCAL_AI_RUNTIME_PACKAGE_VERSION = "0.2.89";
+export const LOCAL_AI_RUNTIME_MODEL_VERSION = "v0_2_87/base";
 /** Date of the latest upstream compatibility and license review. */
-export const LOCAL_AI_MODEL_REVIEWED_AT = "2026-09-02";
+export const LOCAL_AI_MODEL_REVIEWED_AT = "2026-12-13";
 /**
  * Immutable upstream revision for the reviewed WebGPU binaries. Keeping the
  * revision explicit prevents a future change on the upstream default branch
  * from silently changing executable code downloaded by the browser.
  */
-export const LOCAL_AI_MODEL_LIB_REVISION = "025bcaf3780fa8254f5e5efd3bfea0a5397248f4";
+export const LOCAL_AI_MODEL_LIB_REVISION = "b8abdcc3cf23f1ad9ad72c865377d246961ffdc4";
 export const LOCAL_AI_MODEL_LIB_PREFIX = `https://raw.githubusercontent.com/mlc-ai/binary-mlc-llm-libs/${LOCAL_AI_MODEL_LIB_REVISION}/web-llm-models/`;
 export const LOCAL_AI_UPSTREAM_MODEL_LIB_PREFIX = "https://raw.githubusercontent.com/mlc-ai/binary-mlc-llm-libs/main/web-llm-models/";
 export type LocalAIProfileId = "lite" | "balanced" | "advanced";
 export const LOCAL_AI_PROFILES = {
   lite: {
     id: "lite",
-    modelId: "Qwen3-0.6B-q4f16_1-MLC",
-    modelUrl: "https://huggingface.co/mlc-ai/Qwen3-0.6B-q4f16_1-MLC",
-    modelLibUrl: `${LOCAL_AI_MODEL_LIB_PREFIX}v0_2_80/Qwen3-0.6B-q4f16_1-ctx4k_cs1k-webgpu.wasm`,
-    vramRequiredMB: 1403.34,
-    downloadLabel: "~0.4 GB",
+    modelId: "Qwen3.5-0.8B-q4f16_1-MLC",
+    modelUrl: "https://huggingface.co/mlc-ai/Qwen3.5-0.8B-q4f16_1-MLC",
+    modelLibUrl: `${LOCAL_AI_MODEL_LIB_PREFIX}v0_2_87/base/Qwen3.5-0.8B-q4f16_1_cs1k-webgpu.wasm`,
+    vramRequiredMB: 1629.49,
+    downloadLabel: "~0.45 GB",
     contextTokenBudget: 2_500,
     maxOutputTokens: 420,
   },
   balanced: {
     id: "balanced",
-    modelId: "Qwen3-1.7B-q4f16_1-MLC",
-    modelUrl: "https://huggingface.co/mlc-ai/Qwen3-1.7B-q4f16_1-MLC",
-    modelLibUrl: `${LOCAL_AI_MODEL_LIB_PREFIX}v0_2_80/Qwen3-1.7B-q4f16_1-ctx4k_cs1k-webgpu.wasm`,
-    vramRequiredMB: 2036.66,
-    downloadLabel: "~1.0 GB",
+    modelId: "Qwen3.5-2B-q4f16_1-MLC",
+    modelUrl: "https://huggingface.co/mlc-ai/Qwen3.5-2B-q4f16_1-MLC",
+    modelLibUrl: `${LOCAL_AI_MODEL_LIB_PREFIX}v0_2_87/base/Qwen3.5-2B-q4f16_1_cs1k-webgpu.wasm`,
+    vramRequiredMB: 2245.44,
+    downloadLabel: "~1.1 GB",
     contextTokenBudget: 2_900,
     maxOutputTokens: 620,
   },
   advanced: {
     id: "advanced",
-    modelId: "Qwen3-4B-q4f16_1-MLC",
-    modelUrl: "https://huggingface.co/mlc-ai/Qwen3-4B-q4f16_1-MLC",
-    modelLibUrl: `${LOCAL_AI_MODEL_LIB_PREFIX}v0_2_80/Qwen3-4B-q4f16_1-ctx4k_cs1k-webgpu.wasm`,
-    vramRequiredMB: 3431.59,
-    downloadLabel: "~2.3 GB",
+    modelId: "Qwen3.5-4B-q4f16_1-MLC",
+    modelUrl: "https://huggingface.co/mlc-ai/Qwen3.5-4B-q4f16_1-MLC",
+    modelLibUrl: `${LOCAL_AI_MODEL_LIB_PREFIX}v0_2_87/base/Qwen3.5-4B-q4f16_1_cs1k-webgpu.wasm`,
+    vramRequiredMB: 3867.82,
+    downloadLabel: "~2.4 GB",
     contextTokenBudget: 3_150,
     maxOutputTokens: 760,
   },
@@ -148,7 +145,7 @@ export function buildAllowlistedLocalAIAppConfig(source: LocalAIConfigSource, pr
   if (!record || record.model !== profile.modelUrl || record.model_lib !== expectedSourceLibrary) {
     throw new Error("local-ai-model-allowlist-mismatch");
   }
-  return { useIndexedDBCache: false, model_list: [{ ...record, model_lib: profile.modelLibUrl }] };
+  return { cacheBackend: "cache", model_list: [{ ...record, model_lib: profile.modelLibUrl }] };
 }
 
 const localeNames: Record<Locale, string> = {
@@ -1406,9 +1403,14 @@ function clearIdleTimer() {
 }
 
 async function disposeHandle(handle: LocalAIHandle) {
-  handle.engine.interruptGenerate();
-  await handle.engine.unload().catch(() => undefined);
-  handle.worker.terminate();
+  try {
+    handle.engine.interruptGenerate();
+    await handle.engine.unload();
+  } catch {
+    // Device loss can leave the engine unable to acknowledge an unload.
+  } finally {
+    handle.worker.terminate();
+  }
 }
 
 function scheduleIdleDisposal() {

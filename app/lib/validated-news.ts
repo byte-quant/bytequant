@@ -28,3 +28,9 @@ export function validatedNews(items: NewsItem[]) {
     ids.add(item.id); urls.add(normalizedUrl); titles.add(title); return true;
   }).sort((left, right) => Date.parse(right.date) - Date.parse(left.date) || left.source.localeCompare(right.source));
 }
+
+export function editorialNews(items: NewsItem[]) {
+  return validatedNews(items).filter(item=>item.summaryOrigin==="feed" && item.sourceSummary.trim().length>=65 &&
+    !/image-article|image-of-the-day|earth-observatory|beginner.s?-guide|multimedia|\/gallery\//i.test(item.url) &&
+    !/^(?:APOD:|Week in images|Podcast:)|beginner.s? guide|full replay/i.test(item.title));
+}

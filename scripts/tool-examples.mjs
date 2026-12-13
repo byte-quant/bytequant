@@ -34,7 +34,7 @@ function scenario(slug,lang) {
 }
 
 // Only public fixtures. Omit DOM-dependent, time-sensitive and generic checklist previews.
-const skip = new Set(["aria-erisebilir-ad-envanteri","html-dil-baslik-yapisi-denetleyici","adr-karar-kaydi-olusturucu","jwt-claim-politikasi-denetleyici","kaynak-guncellik-takipcisi","iddia-kanit-boslugu-inceleyici","ical-etkinlik-olusturucu","vcard-kisi-karti-olusturucu","json-ornek-veri-uretici","prompt-varsayim-haritasi","prompt-risk-kaydi","prompt-cikti-sozlesmesi-testi","ajan-gorev-ayristirici","halusinasyon-risk-kontrol-listesi","rag-kaynak-kalite-puanlayici","model-karsilastirma-rubrigi"]);
+const skip = new Set(["aria-erisebilir-ad-envanteri","html-dil-baslik-yapisi-denetleyici","adr-karar-kaydi-olusturucu","jwt-claim-politikasi-denetleyici","kaynak-guncellik-takipcisi","iddia-kanit-boslugu-inceleyici","ical-etkinlik-olusturucu","json-ornek-veri-uretici","prompt-varsayim-haritasi","prompt-risk-kaydi","prompt-cikti-sozlesmesi-testi","ajan-gorev-ayristirici","halusinasyon-risk-kontrol-listesi","rag-kaynak-kalite-puanlayici","model-karsilastirma-rubrigi"]);
 const results={};
 for (const {slug} of publicTools) {
   if (skip.has(slug)) continue;
