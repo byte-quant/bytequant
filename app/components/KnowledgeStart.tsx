@@ -45,7 +45,6 @@ export function KnowledgeStart({ locale, tools, guides }: { locale: Locale; tool
         </nav>
       </div>
     </div>
-    <PackStory locale={locale} />
     <PracticalCases locale={locale} />
     <details className="lab-more desk-quick-toggle">
       <summary>{l("Hızlı metin işlemleri: liste farkı, temizleme, görev çıkarma", "Quick text tasks: compare lists, clean text, extract tasks", "Textaufgaben: Listen vergleichen, Text bereinigen, Aufgaben extrahieren", "快速文本处理：比较列表、清理文本、提取任务")}</summary>
@@ -74,6 +73,10 @@ export function KnowledgeStart({ locale, tools, guides }: { locale: Locale; tool
         <p className="knowledge-policy">{l("Örnek, kaynak ve yorum birbirinden ayrılır. Bir hata bulduğunuzda düzeltme isteyebilirsiniz.", "Examples, sources, and interpretation are distinguished. You can request a correction when you find an error.", "Beispiele, Quellen und Einordnung bleiben unterscheidbar. Fehler können zur Korrektur gemeldet werden.", "区分示例、来源与解读。发现错误时，可以提出更正请求。")} <Link href={pathFor(locale, "standards")}>{l("Yayın ilkeleri", "Publishing standards", "Publikationsstandards", "发布标准")} →</Link></p>
       </div>
     </section>
+    <details id="pack-example" className="lab-more desk-quick-toggle">
+      <summary>{l("Alışveriş hesabı örneği: Büyük paket gerçekten daha ucuz mu?", "Shopping calculator example: Is the larger pack actually cheaper?", "Rechenbeispiel beim Einkauf: Ist die Großpackung wirklich günstiger?", "购物计算示例：大包装真的更便宜吗？")}</summary>
+      <PackStory locale={locale} />
+    </details>
     <details id="experiments" className="lab-more"><summary>{l("Hız, oran ve gecikme deneyleri","Speed, rate and latency experiments","Versuche zu Tempo, Anteil und Latenz","速度、比率与延迟实验")}</summary><ExperimentLab locale={locale} /></details>
   </div>;
 }
