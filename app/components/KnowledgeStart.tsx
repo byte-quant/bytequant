@@ -11,6 +11,13 @@ import Link from "next/link";
 import { learningGuides } from "../lib/learning-guides";
 import { pathFor, postPath, type Locale } from "../lib/site";
 
+const routeIcons = {
+  agent: "M10 2.5l1.7 5.8 5.8 1.7-5.8 1.7-1.7 5.8-1.7-5.8L2.5 10l5.8-1.7L10 2.5z",
+  tools: "M3 4h14v12H3zM7 8h6m-6 4h4",
+  news: "M3 4h14v12H3zM6 7h4v4H6zM12 7h2m-2 3h2m-8 3h8",
+  community: "M3 4.5h14v9H8l-4 3v-3H3zM6 8h8m-8 3h5",
+} as const;
+
 export function KnowledgeStart({ locale, tools, guides }: { locale: Locale; tools: HomeToolSummary[]; guides: GuideHit[] }) {
   const l = (tr: string, en: string, de: string, zh: string) => ({ tr, en, de, zh })[locale];
   const headlines = editorialNews(newsItems);
@@ -25,9 +32,9 @@ export function KnowledgeStart({ locale, tools, guides }: { locale: Locale; tool
     <div className="desk-cover">
       <div className="container desk-lead">
         <div className="desk-find">
-          <span className="desk-label">ByteQuant / {l("Dijital çalışma masası", "Digital workspace", "Digitaler Arbeitsplatz", "数字工作台")}</span>
+          <span className="desk-label">ByteQuant</span>
           <h1>{l("Bugün ne yapmak istiyorsun?", "What do you want to do today?", "Was möchtest du heute erledigen?", "今天你想做什么？")}</h1>
-          <p>{l("Dosyanı hazırla, verini anla veya bir sorunu adım adım çöz. Rehberlerde ve araçlarda birlikte ara.", "Prepare a file, understand your data or solve a problem step by step. Search guides and tools together.", "Dateien vorbereiten, Daten verstehen und Probleme Schritt für Schritt lösen. Durchsuche Ratgeber und Werkzeuge.", "准备文件、读懂数据、逐步解决问题。一起搜索指南与工具。")}</p>
+          <p>{l("Dosyanı düzenle, verini anla, bilim ve teknoloji gündemini takip et.", "Work with files, understand your data and follow science and technology.", "Dateien bearbeiten, Daten verstehen und Wissenschaft und Technik verfolgen.", "处理文件、读懂数据，关注科学与技术动态。")}</p>
           <HeroToolSearch locale={locale} tools={tools} guides={guides} placeholder={l("PDF birleştir…","Merge PDFs…","PDFs verbinden…","合并 PDF…")} />
           <div className="desk-links">{[
             ["pdf-birlestirme", l("PDF birleştir","Merge PDFs","PDFs verbinden","合并 PDF")],
@@ -39,7 +46,8 @@ export function KnowledgeStart({ locale, tools, guides }: { locale: Locale; tool
           <h2 id="desk-start-title">{l("Bir başlangıç seç", "Choose a starting point", "Wähle einen Einstieg", "选择一个入口")}</h2>
           <ul>{starts.map(({ path, title, description }) => <li key={path}>
             <Link href={pathFor(locale, path)}>
-              <span><strong>{title}</strong><small>{description}</small></span><span aria-hidden="true">→</span>
+              <svg className="desk-route-icon" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d={routeIcons[path]} fill="none" stroke="currentColor" strokeWidth="1.45" strokeLinecap="round" strokeLinejoin="round" /></svg>
+              <span className="desk-route-copy"><strong>{title}</strong><small>{description}</small></span><span className="desk-route-arrow" aria-hidden="true">→</span>
             </Link>
           </li>)}</ul>
         </nav>
@@ -66,7 +74,7 @@ export function KnowledgeStart({ locale, tools, guides }: { locale: Locale; tool
             <Link className="text-link" href={pathFor(locale,"news")}>{l("Gündemi filtrele","Filter updates","Meldungen filtern","筛选动态")} →</Link>
           </div>
           <div><h2>{l("Nerede takıldın?","Where are you stuck?","Wo hakt es?","遇到什么困难？")}</h2>
-            <p>{l("“Tablom bozuk” yerine küçük bir örnek ver. “0012 kodu Excel’de 12 oluyor. Baştaki sıfırları nasıl korurum?” sorusu, sütun türünü kontrol etmeyi akla getirir.", "Give a small example. “Excel turns 0012 into 12. How can I keep the leading zeros?” points readers towards checking the column type.", "Ein kleines Beispiel hilft. „Excel macht aus 0012 eine 12. Wie behalte ich die Nullen?“ lenkt den Blick auf den Spaltentyp.", "用小例子描述问题。“Excel 把 0012 变成 12，如何保留前导零？”能提示读者检查列类型。")}</p>
+            <p>{l("Bir soruyu önce taslak olarak yaz. Paylaşmadan önce örneğini ve kimlerin görebileceğini kontrol et.", "Draft a question first. Check the example and who can see it before sharing.", "Eine Frage erst entwerfen. Vor dem Teilen das Beispiel und die Sichtbarkeit prüfen.", "先起草问题。分享前检查示例和可见范围。")}</p>
             <Link className="primary-button" href={pathFor(locale,"community")+"#question-draft"}>{l("Sorumu hazırla","Draft a question","Frage vorbereiten","起草问题")} →</Link>
           </div>
         </div>
