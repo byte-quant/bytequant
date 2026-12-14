@@ -127,3 +127,18 @@ test("valid 7.6 sessions migrate without dropping work; malformed sessions do no
   assert.equal(readAgentSession(JSON.stringify(session)).preparedInput,"work in progress");
   assert.equal(readAgentSession(JSON.stringify({...session,plan:{...plan,steps:[{toolSlug:"malicious"}]}})),null);
 });
+
+test("explicit Turkish transformations keep natural wording and inline source data", () => {
+  const conversion = resolveAgentRequest("Bu CSV’yi JSON’a çevirir misin?\nVeri:\nid;name\n007;Ada", publicTools, "tr", null, false);
+  assert.equal(conversion.workflow, true);
+  assert.equal(conversion.plan.steps.at(-1).operation, "csv-to-json");
+  assert.deepEqual(JSON.parse(runAgentAutomation(conversion.plan, conversion.payload, "tr").output), [{ id: "007", name: "Ada" }]);
+  const plain = resolveAgentRequest("Bu CSV’yi JSON’a çevirir misin?", publicTools, "tr", null, false);
+  assert.equal(plain.workflow, true);
+  assert.equal(plain.payload, "");
+  const lines = resolveAgentRequest("Metindeki tekrar eden satırları çıkar ve alfabetik diz.\nVeri:\nZeynep\nAda\nZeynep", publicTools, "tr", null, false);
+  assert.equal(lines.workflow, true);
+  assert.equal(runAgentAutomation(lines.plan, lines.payload, "tr").output, "Ada\nZeynep");
+  assert.equal(resolveAgentRequest("CSV’yi JSON’a çevirmek ne demek?", publicTools, "tr", null, false).workflow, false);
+  assert.equal(resolveAgentRequest("Bana bugün İstanbul’a yağmur yağacak mı söyle.", publicTools, "tr", null, false).workflow, false);
+});
