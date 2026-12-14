@@ -1,0 +1,9 @@
+/* Keep a real starter visible and all optional workflow complexity available. */
+.workstation-first-run{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-block:0 12px}
+.workstation-first-run h2{margin:0;font-size:clamp(1.2rem,2vw,1.6rem);line-height:1.25}
+.workstation-first-run p{margin:.35rem 0 0;color:var(--muted);line-height:1.45}
+.workstation-first-run button{min-height:44px;flex:none}
+.workspace-other-templates>summary,.workstation-optional-guide>summary{cursor:pointer;line-height:1.45;overflow-wrap:anywhere}
+.workspace-other-templates>summary{padding-block:12px;font-weight:675;border-top:1px solid var(--line)}
+.workspace-other-templates[open]>summary{margin-bottom:10px}
+@media(max-width:620px){.workstation-first-run{display:grid;grid-template-columns:minmax(0,1fr)}.workstation-first-run button{width:100%;white-space:normal;text-align:start}}

@@ -43,3 +43,11 @@ test("public Workstation copy leads with outcomes instead of implementation jarg
   assert.doesNotMatch(page, /badges: \["No heavy canvas code on first load"/);
   assert.doesNotMatch(page, /badges: \["IndexedDB \+ Web Crypto"/);
 });
+
+test("fresh visual flows lead with one real template and keep help optional", () => {
+  assert.match(client, /className="workspace-first-run"[\s\S]*addTemplate\(templateDefinitions\[0\]\.slugs/);
+  assert.ok(client.indexOf('className="workspace-first-run"') < client.indexOf('className="workstation-toolbar"'));
+  assert.match(client, /<details className="workspace-other-templates">/);
+  assert.match(page, /<details className="lab-more workstation-optional-guide">/);
+  assert.match(page, /className="section workstation-boundaries"/);
+});

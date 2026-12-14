@@ -104,3 +104,23 @@ test("community safer view rejects warning-tagged events and supports local repo
   assert.match(styles, /\.community-social-v61 \.community-safety-live/);
   assert.match(styles, /\.community-social-v61 \.community-report-button/);
 });
+
+test("community makes public posting, offline examples and private drafts separate choices", async () => {
+  const [page, guide, scratch, style] = await Promise.all([
+    read("app/components/CommunityPage.tsx"), read("app/components/CommunityReadingGuide.tsx"),
+    read("app/components/CommunityDraftScratchpad.tsx"), read("app/components/CommunityEntry.css"),
+  ]);
+  assert.match(page, /href="#community-sharing-guide"/);
+  assert.match(page, /Herkese açık gönderi/);
+  assert.match(page, /<section className="community-entry-private" id="community-private-tools"/);
+  assert.match(page, /pathFor\(locale, "news"\)/);
+  assert.match(page, /pathFor\(locale, "tools"\)/);
+  assert.match(page, /pathFor\(locale, "agent"\)/);
+  assert.match(guide, /CommunityDraftScratchpad locale=\{locale\}/);
+  assert.match(guide, /<details key=\{item.slug\}/);
+  assert.match(scratch, /await navigator.clipboard.writeText\(input.current.value\)/);
+  assert.match(scratch, /onClick=\{\(\) => void copyDraft\(\)\}/);
+  assert.match(scratch, /input.current\?\.select\(\)/);
+  assert.doesNotMatch(scratch, /fetch\(|localStorage|sessionStorage|publishPost|WebSocket|location\.href|<form/);
+  assert.match(style, /@media\(max-width:680px\)/);
+});

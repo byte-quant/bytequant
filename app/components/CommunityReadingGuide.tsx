@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { toolPath, type Locale } from "../lib/site";
+import { CommunityDraftScratchpad } from "./CommunityDraftScratchpad";
 
 const copy = {
   tr: {
@@ -60,7 +61,11 @@ export function CommunityReadingGuide({ locale }: { locale: Locale }) {
   const t = copy[locale];
   return <section className="section community-reading-guide" id="community-sharing-guide" aria-labelledby="community-guide-title"><div className="container">
     <header className="section-heading"><span className="kicker">{t.label}</span><h2 id="community-guide-title">{t.title}</h2><p>{t.intro}</p></header>
-    <div className="community-guide-cases">{t.cases.map((item) => <article key={item.slug}><h3>{item.title}</h3><p>{item.body}</p><dl><dt>{t.input}</dt><dd><pre><code>{item.input}</code></pre></dd><dt>{t.result}</dt><dd><pre><code>{item.result}</code></pre></dd></dl><Link className="text-link" href={toolPath(locale, item.slug)}>{t.open} →</Link></article>)}</div>
-    <div className="community-guide-notes"><section><h3>{t.reportTitle}</h3><ol>{t.checklist.map((item) => <li key={item}>{item}</li>)}</ol></section><section><h3>{t.boundariesTitle}</h3><dl>{t.boundaries.map(([label, body]) => <div key={label}><dt>{label}</dt><dd>{body}</dd></div>)}</dl></section></div>
+    <div className="community-guide-first">
+      <section className="community-guide-check"><h3>{t.reportTitle}</h3><ol>{t.checklist.map((item) => <li key={item}>{item}</li>)}</ol></section>
+      <CommunityDraftScratchpad locale={locale} />
+    </div>
+    <div className="community-guide-cases">{t.cases.map((item) => <details key={item.slug} className="community-secondary-panel community-guide-example"><summary><strong>{item.title}</strong><b aria-hidden="true">+</b></summary><div className="community-secondary-panel-body"><p>{item.body}</p><dl><dt>{t.input}</dt><dd><pre><code>{item.input}</code></pre></dd><dt>{t.result}</dt><dd><pre><code>{item.result}</code></pre></dd></dl><Link className="text-link" href={toolPath(locale, item.slug)}>{t.open} →</Link></div></details>)}</div>
+    <details className="community-secondary-panel community-guide-boundary"><summary><strong>{t.boundariesTitle}</strong><b aria-hidden="true">+</b></summary><dl className="community-secondary-panel-body">{t.boundaries.map(([label, body]) => <div key={label}><dt>{label}</dt><dd>{body}</dd></div>)}</dl></details>
   </div></section>;
 }

@@ -7,6 +7,7 @@ import { CommunityNetwork } from "./CommunityNetwork";
 import { CommunityP2PChat } from "./CommunityP2PChat";
 import { SchemaScript } from "./SchemaScript";
 import { SiteShell } from "./SiteShell";
+import "./CommunityEntry.css";
 
 const copy = {
   tr: {
@@ -104,10 +105,18 @@ const communityValueCopy = {
   zh: [["◎", "无需账号即可阅读", "创建资料前先浏览全球动态。"], ["✦", "准备好后再参与", "发布资料只在您的设备上加密。"], ["◇", "始终由您掌控", "可断开连接、锁定资料，或单独保留设备归档。"]],
 } as const;
 
+const communityEntry = {
+  tr: ["Taslak hazırla", "Herkese açık gönderi", "İlgili ByteQuant alanları", "Gündem", "Araçlar", "Yapay zekâ asistanı", "Konu bul, örneği test et veya notlarını düzenle. Bu bağlantılar hiçbir taslağı bir yere göndermez.", "Bu cihaz", "Birebir", "Herkese açık paylaşım için ayrı bir adımda profilinizle imzalamanız gerekir."],
+  en: ["Prepare a draft", "Public post", "Related ByteQuant areas", "Updates", "Tools", "AI assistant", "Find a topic, test an example or organize your notes. These links do not transfer any draft.", "This device", "One-to-one", "Public posting requires a separate signing step with your profile."],
+  de: ["Entwurf vorbereiten", "Öffentlicher Beitrag", "Verwandte ByteQuant-Bereiche", "Aktuelles", "Werkzeuge", "KI-Assistent", "Thema finden, Beispiel prüfen oder Notizen ordnen. Diese Links übertragen keinen Entwurf.", "Dieses Gerät", "Zu zweit", "Öffentliches Teilen muss separat mit Ihrem Profil signiert werden."],
+  zh: ["准备草稿", "公开发帖", "ByteQuant 相关区域", "动态资讯", "工具", "AI 助手", "查找话题、测试示例或整理笔记。这些链接不会传送草稿。", "本设备", "一对一", "公开发布需要使用个人资料另行签名。"],
+} as const;
+
 export function CommunityPage({ locale }: { locale: Locale }) {
   const c = copy[locale];
   const hero = { ...networkHero[locale], ...pageExperienceCopy[locale] };
   const values = communityValueCopy[locale];
+  const [draft, publish, links, news, tools, ai, context, local, live, warning] = communityEntry[locale];
   const pageUrl = absoluteUrl(pathFor(locale, "community"));
   const title = ({tr:"ByteQuant Topluluğu",en:"ByteQuant Community",de:"ByteQuant Community",zh:"ByteQuant 社区"})[locale];
   const intro = ({
@@ -126,14 +135,23 @@ export function CommunityPage({ locale }: { locale: Locale }) {
   ];
   return <SiteShell locale={locale} alternateHref={pathFor(locale === "tr" ? "en" : "tr", "community")} languageHrefs={{ tr: pathFor("tr", "community"), en: pathFor("en", "community"), de: pathFor("de", "community"), zh: pathFor("zh", "community") }}>
     <SchemaScript data={schema} />
-    <section className="desk-head"><div className="container"><div><h1>{title}</h1><p>{intro}</p></div><div className="desk-links"><a href="#community-feed">{hero.read} ↓</a><a href="#community-compose">{hero.publish} →</a></div></div></section>
+    <section className="desk-head"><div className="container"><div><h1>{title}</h1><p>{intro}</p></div><nav className="desk-links community-entry-actions" aria-label={title}><a href="#community-feed">{hero.read}</a><a href="#community-sharing-guide">{draft}</a><a href="#community-compose">{publish}</a></nav></div></section>
     <section className="section community-network-section community-x-network-section" id="global-community"><div className="container wide-container"><CommunityNetwork locale={locale} /></div></section>
     <CommunityReadingGuide locale={locale} />
     <section className="section community-secondary-tools community-x-secondary-tools"><div className="container">
-      <details className="community-secondary-panel" id="community-private-tools"><summary><span>◇</span><div><strong>{hero.advancedTitle}</strong><small>{hero.advancedBody}</small></div><b aria-hidden="true">+</b></summary><div className="community-secondary-panel-body">
-        <details className="community-secondary-panel" id="community-local"><summary><span>▣</span><div><strong>{hero.archiveTitle}</strong><small>{hero.archiveBody}</small></div><b aria-hidden="true">+</b></summary><div className="community-secondary-panel-body"><CommunityComposer locale={locale} /><details className="community-local-archive"><summary><span>▤</span><div><strong>{hero.records}</strong><small>{hero.recordsHelp}</small></div><b aria-hidden="true">+</b></summary><div><CommunityFeed locale={locale} /></div></details></div></details>
-        <details className="community-secondary-panel" id="community-live"><summary><span>◉</span><div><strong>{hero.p2pTitle}</strong><small>{hero.p2pBody}</small></div><b aria-hidden="true">+</b></summary><div className="community-secondary-panel-body"><CommunityP2PChat locale={locale} /></div></details>
-      </div></details>
+      <section className="community-entry-private" id="community-private-tools" aria-labelledby="community-private-heading">
+        <header><h2 id="community-private-heading">{hero.advancedTitle}</h2><p>{hero.advancedBody}</p></header>
+        <details className="community-secondary-panel" id="community-local"><summary><div><small>{local}</small><strong>{hero.archiveTitle}</strong><small>{hero.archiveBody}</small></div><b aria-hidden="true">+</b></summary>
+          <div className="community-secondary-panel-body"><CommunityComposer locale={locale} /><details className="community-local-archive"><summary><span>▤</span><div><strong>{hero.records}</strong><small>{hero.recordsHelp}</small></div><b aria-hidden="true">+</b></summary><div><CommunityFeed locale={locale} /></div></details></div>
+        </details>
+        <details className="community-secondary-panel" id="community-live"><summary><div><small>{live}</small><strong>{hero.p2pTitle}</strong><small>{hero.p2pBody}</small></div><b aria-hidden="true">+</b></summary><div className="community-secondary-panel-body"><CommunityP2PChat locale={locale} /></div></details>
+        <p className="community-entry-notice">{warning}</p>
+      </section>
+      <nav className="community-entry-related" aria-label={links}><h2>{links}</h2><p>{context}</p><ul>
+        <li><Link href={pathFor(locale, "news")}>{news} ↗</Link></li>
+        <li><Link href={pathFor(locale, "tools")}>{tools} ↗</Link></li>
+        <li><Link href={pathFor(locale, "agent")}>{ai} ↗</Link></li>
+      </ul></nav>
       <details className="community-secondary-panel"><summary><span>?</span><div><strong>{hero.howTitle}</strong><small>{hero.howBody}</small></div><b aria-hidden="true">+</b></summary><div className="community-x-intro"><div className="community-value-strip">{values.map(([icon, title, body]) => <article key={title}><span aria-hidden="true">{icon}</span><div><strong>{title}</strong><small>{body}</small></div></article>)}</div></div><div className="community-secondary-panel-body"><ol aria-label={hero.howTitle}>{c.steps.map(([number, name, text]) => <li key={number}><span>{number}</span><div><strong>{name}</strong><small>{text}</small></div></li>)}</ol></div></details>
       <div className="community-boundary-inline"><div><strong>{c.boundaryTitle}</strong><p>{c.boundary}</p></div><Link href="https://github.com/byte-quant/bytequant" target="_blank" rel="noreferrer noopener">{c.repo} ↗</Link></div>
     </div></section>

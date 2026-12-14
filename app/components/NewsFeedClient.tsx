@@ -1,5 +1,6 @@
 "use client";
 
+import { editorialNewsNote } from "../lib/editorial-news-notes";
 import { validatedNews } from "../lib/validated-news";
 import { fold } from "../lib/search-text";
 import { useDeferredValue, useSyncExternalStore, useMemo, useState } from "react";
@@ -12,6 +13,13 @@ const copy = {
   en: { all: "All", savedOnly: "Saved", science: "Science", technology: "Technology & AI", security: "Cybersecurity", standards: "Standards", search: "Search a topic, title, or source", save: "Save", saved: "Saved", share: "Share", open: "Read at official source", more: "Show more", empty: "No story matches this selection.", local: "Saved and read status stays only on this device.", sourceFilter: "Source", allSources: "All sources", showing: "results", quick: "Brief", why: "Context", verify: "Source detail", sourceBrief: "Brief from the source", sourceNote: "This short excerpt comes from the official feed and is limited to 24 words. Open the source for current detail.", metadataNote: "The source feed supplied no description. This limited note identifies only its headline, category, and source metadata; it does not invent reporting.", summaryAbout: "About this summary", markReviewed: "Mark read", reviewed: "Read", terms: "Terms", view: "Current news feed", workflow: "Read date-ordered official updates, save them, or discuss them in Community with the source attached.", shared: "The share sheet is ready.", copied: "The headline and source link were copied.", quoteReady: "The source-attributed update was added to a Community draft.", quoteError: "A Community draft could not be prepared in this browser." },
   de: { all: "Alle", savedOnly: "Gespeichert", science: "Wissenschaft", technology: "Technologie & KI", security: "Cybersicherheit", standards: "Standards", search: "Thema, Titel oder Quelle suchen", save: "Speichern", saved: "Gespeichert", share: "Teilen", open: "Bei offizieller Quelle lesen", more: "Mehr anzeigen", empty: "Keine Meldung entspricht dieser Auswahl.", local: "Speicher- und Lesestatus bleiben nur auf diesem Gerät.", sourceFilter: "Quelle", allSources: "Alle Quellen", showing: "Ergebnisse", quick: "Kurztext", why: "Kontext", verify: "Quellendetail", sourceBrief: "Kurztext der Quelle", sourceNote: "Dieser kurze Auszug stammt aus dem offiziellen Feed und ist auf 24 Wörter begrenzt. Aktuelle Details stehen in der Quelle.", metadataNote: "Der Feed lieferte keine Beschreibung. Diese begrenzte Notiz nennt nur Überschrift, Kategorie und Quellenmetadaten; sie erfindet keine Meldungsdetails.", summaryAbout: "Über diesen Kurztext", markReviewed: "Als gelesen", reviewed: "Gelesen", terms: "Begriffe", view: "Aktueller Nachrichtenfeed", workflow: "Offizielle Meldungen nach Datum lesen, speichern oder mit Quellenangabe in der Community besprechen.", shared: "Das Teilen-Menü ist bereit.", copied: "Überschrift und Quellenlink wurden kopiert.", quoteReady: "Die Meldung wurde mit Quellenangabe als Community-Entwurf vorbereitet.", quoteError: "In diesem Browser konnte kein Community-Entwurf vorbereitet werden." },
   zh: { all: "全部", savedOnly: "已收藏", science: "科学", technology: "技术与 AI", security: "网络安全", standards: "标准", search: "搜索主题、标题或来源", save: "收藏", saved: "已收藏", share: "分享", open: "前往官方来源阅读", more: "显示更多", empty: "没有符合当前选择的新闻。", local: "收藏与已读状态只保存在此设备。", sourceFilter: "来源", allSources: "全部来源", showing: "条结果", quick: "摘要", why: "背景", verify: "来源详情", sourceBrief: "来源提供的简短摘要", sourceNote: "此短摘录来自官方 Feed，并限制为最多 24 个词。最新详情请打开来源。", metadataNote: "来源 Feed 未提供说明。此受限备注只标识标题、类别和来源元数据，不会编造新闻细节。", summaryAbout: "关于此摘要", markReviewed: "标记已读", reviewed: "已读", terms: "术语", view: "最新新闻动态", workflow: "按日期阅读官方动态、收藏内容，或附带来源在社区中讨论。", shared: "系统分享面板已准备好。", copied: "标题与来源链接已复制。", quoteReady: "已将带来源信息的动态加入社区草稿。", quoteError: "此浏览器无法准备社区草稿。" },
+} as const;
+
+const readingCopy = {
+  tr: { editorial: "ByteQuant okuma notu", why: "Neden önemli?", originalTitle: "İngilizce kaynak başlığı", originalExcerpt: "İngilizce kaynak alıntısı", fallback: "Orijinal başlık · İngilizce", note: "Bu not, resmî duyuru temel alınarak hazırlandı. Duyurunun tam çevirisi değildir." },
+  en: { editorial: "ByteQuant reading note", why: "Why it matters", originalTitle: "Original English headline", originalExcerpt: "Original English excerpt", fallback: "Original headline · English", note: "This note is based on the official announcement. It is not a full translation or reproduction." },
+  de: { editorial: "ByteQuant-Lesenotiz", why: "Warum das wichtig ist", originalTitle: "Englischer Originaltitel", originalExcerpt: "Englischer Originalauszug", fallback: "Originaltitel · Englisch", note: "Die Notiz beruht auf der offiziellen Meldung. Sie gibt nicht den vollständigen Originaltext wieder." },
+  zh: { editorial: "ByteQuant 阅读笔记", why: "为什么重要", originalTitle: "英文原文标题", originalExcerpt: "英文原文摘录", fallback: "原文标题 · 英文", note: "这份笔记依据官方公告撰写，不是全文翻译或转载。" },
 } as const;
 
 const resetCopy: Record<Locale, string> = { tr: "Filtreleri temizle", en: "Clear filters", de: "Filter zurücksetzen", zh: "清除筛选" };
@@ -66,6 +74,7 @@ const reviewedKey = "bytequant:news-reviewed:v2";
 export function NewsFeedClient({ locale, items }: { locale: Locale; items: NewsItem[] }) {
   const router = useRouter();
   const t = copy[locale];
+  const reading = readingCopy[locale];
   const [category, setCategory] = useState<"all" | NewsItem["category"]>("all");
   const [unreadOnly, setUnreadOnly] = useState(false);
   const [source, setSource] = useState<"all" | NewsItem["source"]>("all");
@@ -89,17 +98,19 @@ export function NewsFeedClient({ locale, items }: { locale: Locale; items: NewsI
     .filter((item) => !savedOnly || validFavorites.includes(item.id))
     .filter(item => !unreadOnly || !reviewed.includes(item.id))
     .filter(item => {
-      const haystack = fold([item.title,item.source,readableSummary(item,locale).text].join(" "));
+      const note = editorialNewsNote(item, locale);
+      const haystack = fold([item.title, item.source, note?.title, note?.facts ?? readableSummary(item, locale).text, note?.why].join(" "));
       return fold(deferredQuery.trim()).split(/\s+/u).every(term => haystack.includes(term));
     }), [unreadOnly, reviewed, category, deferredQuery, locale, safeItems, savedOnly, source, validFavorites]);
   const visible = filtered.slice(0, limit);
   const filters: Array<[typeof category, string]> = [["all", t.all], ["science", t.science], ["technology", t.technology], ["security", t.security], ["standards", t.standards]];
   function resetFilters() { setCategory("all"); setSource("all"); setUnreadOnly(false); setSavedOnly(false); setQuery(""); setLimit(12); }
   function toggle(field: "favorites" | "reviewed", id: string) { const setter = field === "favorites" ? setFavorites : setReviewed; const storage = field === "favorites" ? key : reviewedKey; setter((current) => { const next = current.includes(id) ? current.filter((item) => item !== id) : [...current, id].slice(-200); try { localStorage.setItem(storage, JSON.stringify(next)); } catch { /* optional preference */ } return next; }); }
-  async function share(item: NewsItem) { const summary = readableSummary(item, locale).text; setStatus(""); if (navigator.share) { try { await navigator.share({ title: item.title, text: summary, url: item.url }); setStatus(t.shared); return; } catch (error) { if (error instanceof DOMException && error.name === "AbortError") return; } } try { await navigator.clipboard.writeText(`${item.title}\n${summary}\n${item.url}`); setStatus(t.copied); } catch { setStatus(t.quoteError); } }
+  async function share(item: NewsItem) { const note = editorialNewsNote(item, locale); const title = note?.title ?? item.title; const summary = note?.facts ?? readableSummary(item, locale).text; setStatus(""); if (navigator.share) { try { await navigator.share({ title, text: summary, url: item.url }); setStatus(t.shared); return; } catch (error) { if (error instanceof DOMException && error.name === "AbortError") return; } } try { await navigator.clipboard.writeText(`${title}\n${summary}\n${item.url}`); setStatus(t.copied); } catch { setStatus(t.quoteError); } }
   function quoteInCommunity(item: NewsItem) {
-    const sourceSummary = readableSummary(item, locale).text;
-    try { sessionStorage.setItem("bytequant:community-news-quote:v1", JSON.stringify({ title: item.title, body: sourceSummary, url: item.url, source: item.source })); setStatus(t.quoteReady); router.push(`${pathFor(locale, "community")}#global-community`); }
+    const note = editorialNewsNote(item, locale);
+    const sourceSummary = note?.facts ?? readableSummary(item, locale).text;
+    try { sessionStorage.setItem("bytequant:community-news-quote:v1", JSON.stringify({ title: note?.title ?? item.title, body: sourceSummary, url: item.url, source: item.source })); setStatus(t.quoteReady); router.push(`${pathFor(locale, "community")}#global-community`); }
     catch { setStatus(t.quoteError); }
   }
   return <section className="news-feed" aria-label={t.view}>
@@ -113,12 +124,14 @@ export function NewsFeedClient({ locale, items }: { locale: Locale; items: NewsI
       {(unreadOnly || savedOnly || query || category !== "all" || source !== "all") && <button type="button" onClick={resetFilters}>{resetCopy[locale]}</button>}
     </div>
     {status && <p className="news-action-status" role="status" aria-live="polite">{status}</p>}
-    <div className="news-grid">{visible.map((item, index) => { const terms = glossary.filter((entry) => entry.pattern.test(item.title)).map((entry) => entry.terms[locale]); const summary = readableSummary(item, locale); return <article className={`${reviewed.includes(item.id) ? "reviewed" : ""}${index === 0 ? " featured" : ""}`} key={item.id}>
+    <div className="news-grid">{visible.map((item, index) => { const terms = glossary.filter((entry) => entry.pattern.test(item.title)).map((entry) => entry.terms[locale]); const summary = readableSummary(item, locale); const note = editorialNewsNote(item, locale); return <article className={`${reviewed.includes(item.id) ? "reviewed" : ""}${index === 0 ? " featured" : ""}`} key={item.id}>
       <header><span>{t[item.category]}</span><small>{item.source} · {item.region === "uk" ? "UK" : "GLOBAL"}</small></header>
       <time className="news-original-label" dateTime={item.date}>{item.source} · {new Date(`${item.date}T12:00:00Z`).toLocaleDateString(locale, { year: "numeric", month: "long", day: "numeric" })}</time>
-      <h3 lang={item.sourceLanguage}><a href={item.url} target="_blank" rel="noopener noreferrer">{item.title} ↗</a></h3>
-      <section className="news-source-brief-prominent"><strong>{t.sourceBrief}</strong><p lang={summary.origin === "feed" ? item.sourceLanguage : locale}>{summary.text}</p><details className="news-attribution-note"><summary>{t.summaryAbout} <span>+</span></summary><small>{summary.origin === "feed" ? t.sourceNote : t.metadataNote}</small></details></section>
-      {index === 0 && <aside className="desk-verify"><strong>{({tr:"Bu başlığı okurken",en:"Reading this headline",de:"Beim Lesen beachten",zh:"阅读提示"})[locale]}</strong><p>{insights[locale][item.category].verify.join(" ")}</p></aside>}
+      {!note && <small>{reading.fallback}</small>}
+      <h3 lang={note ? locale : item.sourceLanguage}><a href={item.url} target="_blank" rel="noopener noreferrer">{note?.title ?? item.title} ↗</a></h3>
+      {note ? <section className="news-source-brief-prominent" data-news-note="editorial"><strong>{reading.editorial}</strong><p lang={locale}>{note.facts}</p><strong>{reading.why}</strong><p lang={locale}>{note.why}</p><details className="news-attribution-note"><summary>{reading.originalTitle} <span>+</span></summary><p lang={item.sourceLanguage}>{item.title}</p>{summary.origin === "feed" && <p lang={item.sourceLanguage}>{summary.text}</p>}<small>{reading.note}</small></details></section> :
+        <section className="news-source-brief-prominent" data-news-note={summary.origin}>{summary.origin === "feed" ? <details className="news-attribution-note"><summary>{reading.originalExcerpt} <span>+</span></summary><p lang={item.sourceLanguage}>{summary.text}</p><small>{t.sourceNote}</small></details> : <><p lang={locale}>{summary.text}</p><details className="news-attribution-note"><summary>{t.summaryAbout} <span>+</span></summary><small>{t.metadataNote}</small></details></>}</section>}
+      {index === 0 && !note && <aside className="desk-verify"><strong>{({tr:"Bu başlığı okurken",en:"Reading this headline",de:"Beim Lesen beachten",zh:"阅读提示"})[locale]}</strong><p>{insights[locale][item.category].verify.join(" ")}</p></aside>}
       {terms.length > 0 && <details className="news-glossary"><summary>{t.terms}<span>+</span></summary>{terms.map((term) => <p key={term}>{term}</p>)}</details>}
       <footer><a className="news-source-action" href={item.url} target="_blank" rel="noreferrer noopener">{t.open} ↗</a><button type="button" className="news-quote-action" onClick={() => quoteInCommunity(item)}>❝ {quoteCopy[locale]}</button><button type="button" className={validFavorites.includes(item.id) ? "active" : ""} aria-pressed={validFavorites.includes(item.id)} onClick={() => toggle("favorites", item.id)}>☆ {validFavorites.includes(item.id) ? t.saved : t.save}</button><button type="button" className={reviewed.includes(item.id) ? "active" : ""} aria-pressed={reviewed.includes(item.id)} onClick={() => toggle("reviewed", item.id)}>✓ {reviewed.includes(item.id) ? t.reviewed : t.markReviewed}</button><button type="button" onClick={() => void share(item)}>↗ {t.share}</button></footer>
     </article>; })}{!visible.length && <div className="news-empty"><p>{t.empty}</p><button type="button" onClick={resetFilters}>{resetCopy[locale]}</button></div>}</div>

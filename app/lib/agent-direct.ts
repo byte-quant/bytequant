@@ -4,7 +4,8 @@ import { processText, quickRequest } from "./quick-work";
 import type { Locale } from "./site";
 
 type Prior = { goal: string; locale: Locale; intent?: string; mode?: string };
-type Answer = { answer: string; tool?: string; usedContext?: boolean };
+export type AgentSiteDestination = "community" | "news";
+type Answer = { answer: string; tool?: string; usedContext?: boolean; siteDestination?: AgentSiteDestination };
 const words = (locale: Locale) => (tr: string, en: string, de: string, zh: string) => ({ tr, en, de, zh })[locale];
 const decrease = /indirim|iskonto|dusur|azalt|discount|% off\b|rabatt|折扣|降价/u;
 const increase = /\bzam(?:li|la|landi)?\b|arttir|artir|increase|mark.?up|aufschlag|erhoh|涨价|上调/u;
@@ -58,6 +59,27 @@ function textAction(head: string) {
   if (/tekrar.*(?:sil|kaldir|ayikla|temizle)|ayni satir.*(?:sil|kaldir)|tekillestir|(?:remove|delete).*duplicate|dedup|duplikate.*entfern|去重|删除重复/u.test(head)) return "unique";
   if (/bosluk.*(?:temizle|duzelt|kaldir)|(?:clean|normalize).*spaces|leerzeichen.*bereinigen|清理空格/u.test(head)) return "clean";
   if (/(?:gorev|aksiyon|yapilacak).*?(?:cikar|listele|bul|ayikla)|(?:extract|find|list).*tasks|aufgaben.*(?:finden|extrahieren)|提取任务/u.test(head)) return "tasks";
+}
+
+/** Only answer site navigation/how-to; do not claim to fetch or publish content. */
+function siteHelp(head: string): Answer | undefined {
+  const howTo = /\b(?:nasil|nerede|nereden|nereye|ne ise yarar|ne icin|ne yapabilirim)\b/u.test(head);
+  const community = /\btoplulu[kg]\w*\b|\bglobal akis\w*\b/u.test(head);
+  const namedNews = /\b(?:gundem\w*|guncel haber\w*|haber (?:akis\w*|sayfa\w*|bolum\w*))\b|^(?:peki |ben )?haber(?:ler\w*)?\b/u.test(head);
+  const siteReference = /\b(?:bytequant\w*|site(?:de|deki|niz\w*|nin)|ozelli[kg]\w*|sayfa\w*|bolum\w*|sekme\w*)\b/u.test(head);
+  const news = namedNews || (siteReference && /\bhaberler\w*\b/u.test(head));
+  const communityAction = /\b(?:katil\w*|calis\w*|kullan\w*|oku\w*|ac\w*|baglan\w*|paylas\w*|gonderi\w*|yorum\w*|taslak\w*|bul\w*|erisi\w*|erise\w*|yayinla\w*|yayimla\w*)\b/u.test(head);
+  const newsAction = /\b(?:takip\w*|calis\w*|kullan\w*|oku\w*|gor\w*|bak\w*|bul\w*|erisi\w*|erise\w*|incele\w*|kaydet\w*|kayded\w*|filtre\w*|ara\w*)\b/u.test(head);
+  const definition = /\b(?:nedir|ne ise yarar|ne icin)\b/u.test(head);
+  const where = /\b(?:nerede|nereden|nereye)\b/u.test(head);
+  if (/\b(?:discord|reddit|whatsapp|telegram|instagram|facebook|bbc|cnn|google haberler)\b/u.test(head)) return;
+
+  if (community && ((howTo && (communityAction || where)) || (siteReference && definition))) {
+    return { siteDestination: "community", answer: "Topluluk sayfasında örnekleri bağlantı kurmadan inceleyebilirsiniz. Gerçek gönderileri okumak için “Global akışa bağlan”ı seçin; okumak için profil gerekmez. Seçili Nostr relay işletmecileri IP adresinizi görebilir.\n\nBir soru veya fikir hazırlamak için taslak açın. Taslak hazırlamak yayınlamak değildir. Herkese açık göndermek veya yanıtlamak için cihazınızda korunan Nostr profilinizi oluşturun ya da açın. Gönderiyi ancak “Yayımla”yı seçtiğinizde akışa gönderirsiniz. Özel taslaklarınızı cihaz arşivinde tutun." };
+  }
+  if (news && ((howTo && (newsAction || where)) || (siteReference && definition))) {
+    return { siteDestination: "news", answer: "Gündem sayfasında tarih sırasındaki bilim, teknoloji ve güvenlik duyurularını görebilirsiniz. Konu, başlık veya kaynak arayın; isterseniz kategori ya da kaynak filtresi kullanın. Bir haberin ayrıntıları için “Resmî kaynaktan oku”yu seçin.\n\n“Kaydet” ile sonra dönmek istediğiniz haberleri “Kaydedilenler”e ekleyebilirsiniz. Kayıt ve okundu bilgisi yalnızca bu cihazda tutulur." };
+  }
 }
 
 /** Restrict follow-ups to an adjacent request and an explicit data shape. */
@@ -145,4 +167,5 @@ export function directAnswer(input: string, locale: Locale, previous?: Prior): A
     return {tool:"pdf-birlestirme",answer:l("PDF’leri birleştirme aracına ekleyin. Sırayı kontrol edip birleştirin. İndirdiğiniz dosyadaki sayfa sayısı kaynakların toplamına eşit olmalı. Özellikle iki belgenin birleştiği sayfaları kontrol edin.", "Add the PDFs, check their order, then merge. Reopen the download and verify the total page count and the transition between documents.", "PDFs hinzufügen, Reihenfolge prüfen und zusammenfügen. Gesamtseitenzahl und Übergang zwischen den Dokumenten kontrollieren.", "添加 PDF，核对顺序并合并。重新打开下载文件，检查总页数和文档衔接处。")};
   if (/(?:gorsel|fotograf|resim|foto|image|photo|bild|图片|照片)/u.test(head) && /kucult|sikistir|mb alt|kb alt|compress|reduce|verkleinern|komprimier|压缩/u.test(head) && !/pdf|jpg.*png|png.*jpg|piksel|pixel/u.test(head))
     return {tool:"gorsel-sikistirici",answer:l("Bir kopya üzerinde sıkıştırmayı deneyin. İndirilen dosyanın boyutunu yükleme sınırıyla karşılaştırın. Küçük yazılar bozuluyorsa kaliteyi yükseltip genişlik ve yüksekliği azaltın.", "Compress a copy. Check the downloaded size against the upload limit. If fine text blurs, raise quality and reduce dimensions.", "Kopie komprimieren und Größe mit dem Limit vergleichen. Bei unscharfer Schrift Qualität erhöhen und Abmessungen reduzieren.", "压缩副本，核对下载文件大小。小字模糊时提高质量并缩小尺寸。")};
+  if (locale === "tr") return siteHelp(head);
 }
