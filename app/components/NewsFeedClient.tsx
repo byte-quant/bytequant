@@ -2,6 +2,7 @@
 
 import { editorialNewsNote } from "../lib/editorial-news-notes";
 import { validatedNews } from "../lib/validated-news";
+import { newsCommunityDraft } from "../lib/news-community-draft";
 import { fold } from "../lib/search-text";
 import { useDeferredValue, useSyncExternalStore, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -23,7 +24,7 @@ const readingCopy = {
 } as const;
 
 const resetCopy: Record<Locale, string> = { tr: "Filtreleri temizle", en: "Clear filters", de: "Filter zurücksetzen", zh: "清除筛选" };
-const quoteCopy: Record<Locale, string> = { tr: "Toplulukta alıntıla", en: "Quote in Community", de: "In Community zitieren", zh: "引用到社区" };
+const quoteCopy: Record<Locale, string> = { tr: "Topluluk taslağı aç", en: "Open Community draft", de: "Community-Entwurf öffnen", zh: "打开社区草稿" };
 
 const insights = {
   tr: {
@@ -108,9 +109,13 @@ export function NewsFeedClient({ locale, items }: { locale: Locale; items: NewsI
   function toggle(field: "favorites" | "reviewed", id: string) { const setter = field === "favorites" ? setFavorites : setReviewed; const storage = field === "favorites" ? key : reviewedKey; setter((current) => { const next = current.includes(id) ? current.filter((item) => item !== id) : [...current, id].slice(-200); try { localStorage.setItem(storage, JSON.stringify(next)); } catch { /* optional preference */ } return next; }); }
   async function share(item: NewsItem) { const note = editorialNewsNote(item, locale); const title = note?.title ?? item.title; const summary = note?.facts ?? readableSummary(item, locale).text; setStatus(""); if (navigator.share) { try { await navigator.share({ title, text: summary, url: item.url }); setStatus(t.shared); return; } catch (error) { if (error instanceof DOMException && error.name === "AbortError") return; } } try { await navigator.clipboard.writeText(`${title}\n${summary}\n${item.url}`); setStatus(t.copied); } catch { setStatus(t.quoteError); } }
   function quoteInCommunity(item: NewsItem) {
-    const note = editorialNewsNote(item, locale);
-    const sourceSummary = note?.facts ?? readableSummary(item, locale).text;
-    try { sessionStorage.setItem("bytequant:community-news-quote:v1", JSON.stringify({ title: note?.title ?? item.title, body: sourceSummary, url: item.url, source: item.source })); setStatus(t.quoteReady); router.push(`${pathFor(locale, "community")}#global-community`); }
+    const draft = newsCommunityDraft(item, editorialNewsNote(item, locale));
+    const community = pathFor(locale, "community").replace(/\/?$/, "/");
+    try {
+      sessionStorage.setItem("bytequant:community-news-quote:v1", JSON.stringify(draft));
+      setStatus(t.quoteReady);
+      router.push(`${community}#community-compose`);
+    }
     catch { setStatus(t.quoteError); }
   }
   return <section className="news-feed" aria-label={t.view}>

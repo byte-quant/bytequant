@@ -986,7 +986,7 @@ test("exports finite official-source updates and verified session-only P2P chat"
   assert.match(networkSource, /publishEvent\(5,/);
   assert.match(networkSource, /community-source-quote/);
   assert.match(newsClientSource, /bytequant:community-news-quote:v1/);
-  assert.match(newsClientSource, /Toplulukta alıntıla|Quote in Community/);
+  assert.match(newsClientSource, /Topluluk taslağı aç|Open Community draft/);
 });
 
 test("ships the July 26 depth, local-social, and supply-chain quality pass", async () => {
