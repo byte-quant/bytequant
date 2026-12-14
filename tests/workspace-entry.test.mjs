@@ -34,7 +34,7 @@ test("homepage and feed reject off-source and repeated news", () => {
 
 test("the seven entry points keep one main title and accessible local actions in every locale", async () => {
   for (const locale of locales) {
-    for (const [key, marker] of Object.entries({ home:"desk-quick", tools:"desk-category", blog:"desk-reading", agent:"agent-conversation-welcome", community:"question-draft", news:"desk-verify", workstation:"workstation-launch-button" })) {
+    for (const [key, marker] of Object.entries({ home:"desk-quick", tools:"desk-category", blog:"desk-reading", agent:"agent-conversation-welcome", community:"question-draft", news:'data-news-note="editorial"', workstation:"workstation-launch-button" })) {
       const html = (await readFile("out" + pathFor(locale,key).replace(/\/$/,"") + "/index.html","utf8")).replace(/<script\b[\s\S]*?<\/script>/gi,"");
       assert.equal(html.match(/<h1\b/g)?.length,1,key);
       assert.ok(html.includes(marker), locale + " " + key);

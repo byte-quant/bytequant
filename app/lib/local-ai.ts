@@ -1,4 +1,4 @@
-import { directAnswer } from "./agent-direct";
+import { directAnswer, type AgentSiteDestination } from "./agent-direct";
 import type { Locale } from "./site";
 import type { AgentPlan } from "./agent-core";
 import type { AppConfig } from "@mlc-ai/web-llm";
@@ -90,6 +90,7 @@ export type LocalAIConversationTurn = {
   mode?: "fast" | "ai";
   intent?: LocalAIMode;
   usedContext?: boolean;
+  siteDestination?: AgentSiteDestination;
 };
 
 export type LocalAIEngine = {
@@ -1366,7 +1367,8 @@ export function readLocalAIConversationHistory(raw: string | null, locale: Local
         && Array.isArray(turn.tools) && turn.tools.length <= 6 && turn.tools.every((tool) => typeof tool === "string" && tool.length <= 180)
         && Number.isFinite(turn.time) && (turn.mode === undefined || turn.mode === "fast" || turn.mode === "ai")
         && (turn.intent === undefined || turn.intent === "workflow" || turn.intent === "conversation")
-        && (turn.usedContext === undefined || typeof turn.usedContext === "boolean");
+        && (turn.usedContext === undefined || typeof turn.usedContext === "boolean")
+        && (turn.siteDestination === undefined || turn.siteDestination === "community" || turn.siteDestination === "news");
     }).slice(-LOCAL_AI_HISTORY_TURN_LIMIT);
   } catch { return []; }
 }
