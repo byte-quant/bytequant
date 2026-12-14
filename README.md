@@ -1,10 +1,12 @@
 # ByteQuant
 
-[Live site](https://bytequant.org) · [Türkçe site](https://bytequant.org/) · [MIT license](LICENSE)
+[English site](https://bytequant.org/en/) · [Türkçe site](https://bytequant.org/) · [MIT license](LICENSE)
 
 [![Build and deploy](https://github.com/byte-quant/bytequant/actions/workflows/publish.yml/badge.svg?branch=main)](https://github.com/byte-quant/bytequant/actions/workflows/publish.yml)
 
 ByteQuant is a browser-based workshop for everyday file and data tasks. The tools do the work; the guides explain how to check the result. The site is available in Turkish, English, German and Simplified Chinese.
+
+The catalogue lists 342 distinct browser tools. The local assistant is ByteQuant AI 7.7.
 
 ## Start with a task
 
