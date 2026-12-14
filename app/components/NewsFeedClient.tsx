@@ -4,7 +4,7 @@ import { editorialNewsNote } from "../lib/editorial-news-notes";
 import { validatedNews } from "../lib/validated-news";
 import { newsCommunityDraft } from "../lib/news-community-draft";
 import { fold } from "../lib/search-text";
-import { useDeferredValue, useSyncExternalStore, useMemo, useState } from "react";
+import { useDeferredValue, useSyncExternalStore, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { pathFor, type Locale } from "../lib/site";
 import type { NewsItem } from "../lib/generated-news";
@@ -24,6 +24,12 @@ const readingCopy = {
 } as const;
 
 const resetCopy: Record<Locale, string> = { tr: "Filtreleri temizle", en: "Clear filters", de: "Filter zurücksetzen", zh: "清除筛选" };
+const controls = {
+  tr: { filters: "Diğer filtreler", localNotes: "Türkçe okuma notlu", unread: "Okunmamışlar", tools: "Diğer işlemler", allLocal: "Türkçe okuma notu", input: "Gündemde ara", clear: "Aramayı temizle", localOnly: "Kaydetme ve okundu bilgisi bu cihazda kalır.", noSaved: "Bu seçime uygun kayıt yok. Bir haberde Kaydet’e dokunarak buraya ekleyebilirsin.", shareError: "Bağlantı kopyalanamadı. Resmî kaynağı açarak adresini kopyalayabilirsin.", shown: (a:number,b:number) => `${b} sonuç · ${a} gösteriliyor` },
+  en: { filters: "More filters", localNotes: "With a reading note", unread: "Unread", tools: "More actions", allLocal: "ByteQuant reading note", input: "Search updates", clear: "Clear search", localOnly: "Saved and read status stays on this device.", noSaved: "No saved update matches. Select Save on a story to add it here.", shareError: "Could not copy the link. Open the source to copy its address.", shown: (a:number,b:number) => `${a} of ${b} shown` },
+  de: { filters: "Weitere Filter", localNotes: "Mit deutscher Lesenotiz", unread: "Ungelesen", tools: "Weitere Aktionen", allLocal: "Deutsche Lesenotiz", input: "Meldungen durchsuchen", clear: "Suche leeren", localOnly: "Speicher- und Lesestatus bleiben auf diesem Gerät.", noSaved: "Keine gespeicherte Meldung passt. Über Speichern kannst du eine Meldung hinzufügen.", shareError: "Link konnte nicht kopiert werden. Öffne die Quelle, um die Adresse zu kopieren.", shown: (a:number,b:number) => `${a} von ${b} angezeigt` },
+  zh: { filters: "更多筛选", localNotes: "附中文阅读笔记", unread: "未读", tools: "更多操作", allLocal: "中文阅读笔记", input: "搜索动态", clear: "清除搜索", localOnly: "收藏与已读状态仅保留在本设备。", noSaved: "没有符合条件的收藏。点击某条动态的收藏按钮即可添加。", shareError: "无法复制链接。请打开原始来源并复制其网址。", shown: (a:number,b:number) => `共 ${b} 条，已显示 ${a} 条` },
+} as const;
 const quoteCopy: Record<Locale, string> = { tr: "Topluluk taslağı aç", en: "Open Community draft", de: "Community-Entwurf öffnen", zh: "打开社区草稿" };
 
 const insights = {
@@ -75,15 +81,20 @@ const reviewedKey = "bytequant:news-reviewed:v2";
 export function NewsFeedClient({ locale, items }: { locale: Locale; items: NewsItem[] }) {
   const router = useRouter();
   const t = copy[locale];
+  const ui = controls[locale];
+  const searchRef = useRef<HTMLInputElement>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
   const reading = readingCopy[locale];
   const [category, setCategory] = useState<"all" | NewsItem["category"]>("all");
   const [unreadOnly, setUnreadOnly] = useState(false);
+  const [notesOnly, setNotesOnly] = useState(false);
   const [source, setSource] = useState<"all" | NewsItem["source"]>("all");
   const [savedOnly, setSavedOnly] = useState(false);
   const [query, setQuery] = useState("");
   const deferredQuery = useDeferredValue(query);
   const [limit, setLimit] = useState(12);
   const [status, setStatus] = useState("");
+  const [statusItem, setStatusItem] = useState("");
   const ready = useSyncExternalStore(noSubscription, () => true, () => false);
   const [savedFavorites, setFavorites] = useState<string[]>(() => { if (typeof window === "undefined") return []; try { const parsed: unknown = JSON.parse(localStorage.getItem(key) ?? "[]"); return Array.isArray(parsed) ? parsed.filter((item): item is string => typeof item === "string" && /^[a-z0-9-]{3,120}$/i.test(item)).slice(-200) : []; } catch { return []; } });
   const [savedReviewed, setReviewed] = useState<string[]>(() => { if (typeof window === "undefined") return []; try { const parsed: unknown = JSON.parse(localStorage.getItem(reviewedKey) ?? "[]"); return Array.isArray(parsed) ? parsed.filter((item): item is string => typeof item === "string" && /^[a-z0-9-]{3,120}$/i.test(item)).slice(-200) : []; } catch { return []; } });
@@ -93,22 +104,35 @@ export function NewsFeedClient({ locale, items }: { locale: Locale; items: NewsI
   const itemIds = useMemo(() => new Set(safeItems.map((item) => item.id)), [safeItems]);
   const validFavorites = useMemo(() => favorites.filter((id) => itemIds.has(id)), [favorites, itemIds]);
   const sources = useMemo(() => [...new Set(safeItems.map((item) => item.source))], [safeItems]);
-  const filtered = useMemo(() => safeItems
+  const noteIds = useMemo(() => new Set(safeItems.filter(item => editorialNewsNote(item, locale)).map(item => item.id)), [safeItems, locale]);
+  const needles = useMemo(() => fold(deferredQuery.trim()).split(/\s+/u).filter(Boolean), [deferredQuery]);
+  const hits = useMemo(() => safeItems.map(item => {
+    const note = editorialNewsNote(item, locale);
+    return { item, search: fold([item.title, item.source, note?.title, note?.facts ?? readableSummary(item, locale).text, note?.why].join(" ")) };
+  }), [safeItems, locale]);
+  const filtered = useMemo(() => hits
+    .filter(({search}) => needles.every(term => search.includes(term)))
+    .map(({item}) => item)
     .filter((item) => category === "all" || item.category === category)
     .filter((item) => source === "all" || item.source === source)
     .filter((item) => !savedOnly || validFavorites.includes(item.id))
     .filter(item => !unreadOnly || !reviewed.includes(item.id))
-    .filter(item => {
-      const note = editorialNewsNote(item, locale);
-      const haystack = fold([item.title, item.source, note?.title, note?.facts ?? readableSummary(item, locale).text, note?.why].join(" "));
-      return fold(deferredQuery.trim()).split(/\s+/u).every(term => haystack.includes(term));
-    }), [unreadOnly, reviewed, category, deferredQuery, locale, safeItems, savedOnly, source, validFavorites]);
+    .filter(item => !notesOnly || noteIds.has(item.id)), [hits, needles, category, source, savedOnly, validFavorites, unreadOnly, reviewed, notesOnly, noteIds]);
   const visible = filtered.slice(0, limit);
   const filters: Array<[typeof category, string]> = [["all", t.all], ["science", t.science], ["technology", t.technology], ["security", t.security], ["standards", t.standards]];
-  function resetFilters() { setCategory("all"); setSource("all"); setUnreadOnly(false); setSavedOnly(false); setQuery(""); setLimit(12); }
+  const advancedCount = Number(source !== "all") + Number(unreadOnly);
+  const hasFilters = Boolean(advancedCount || notesOnly || savedOnly || query || category !== "all");
+  function updateQuery(value: string) { setQuery(value); setLimit(12); }
+  function resetFilters() { setCategory("all"); setSource("all"); setUnreadOnly(false); setNotesOnly(false); setSavedOnly(false); updateQuery(""); searchRef.current?.focus(); }
+  function showMore() {
+    const firstNew = visible.length;
+    setLimit(limit + 12);
+    requestAnimationFrame(() => gridRef.current?.children[firstNew]?.querySelector<HTMLElement>("h3")?.focus());
+  }
   function toggle(field: "favorites" | "reviewed", id: string) { const setter = field === "favorites" ? setFavorites : setReviewed; const storage = field === "favorites" ? key : reviewedKey; setter((current) => { const next = current.includes(id) ? current.filter((item) => item !== id) : [...current, id].slice(-200); try { localStorage.setItem(storage, JSON.stringify(next)); } catch { /* optional preference */ } return next; }); }
-  async function share(item: NewsItem) { const note = editorialNewsNote(item, locale); const title = note?.title ?? item.title; const summary = note?.facts ?? readableSummary(item, locale).text; setStatus(""); if (navigator.share) { try { await navigator.share({ title, text: summary, url: item.url }); setStatus(t.shared); return; } catch (error) { if (error instanceof DOMException && error.name === "AbortError") return; } } try { await navigator.clipboard.writeText(`${title}\n${summary}\n${item.url}`); setStatus(t.copied); } catch { setStatus(t.quoteError); } }
+  async function share(item: NewsItem) { setStatusItem(item.id); const note = editorialNewsNote(item, locale); const title = note?.title ?? item.title; const summary = note?.facts ?? readableSummary(item, locale).text; setStatus(""); if (navigator.share) { try { await navigator.share({ title, text: summary, url: item.url }); setStatus(t.shared); return; } catch (error) { if (error instanceof DOMException && error.name === "AbortError") return; } } try { await navigator.clipboard.writeText(`${title}\n${summary}\n${item.url}`); setStatus(t.copied); } catch { setStatus(ui.shareError); } }
   function quoteInCommunity(item: NewsItem) {
+    setStatusItem(item.id);
     const draft = newsCommunityDraft(item, editorialNewsNote(item, locale));
     const community = pathFor(locale, "community").replace(/\/?$/, "/");
     try {
@@ -119,28 +143,54 @@ export function NewsFeedClient({ locale, items }: { locale: Locale; items: NewsI
     catch { setStatus(t.quoteError); }
   }
   return <section className="news-feed" aria-label={t.view}>
-    <div className="news-reader-head"><div><h2>{t.view}</h2><small>◉ {t.local}</small></div><label><span aria-hidden="true">⌕</span><input type="search" value={query} placeholder={t.search} onChange={(event) => { setQuery(event.target.value); setLimit(12); }} /></label></div>
-    <div className="news-controls"><div>{filters.map(([value, label]) => <button type="button" aria-pressed={category === value && !savedOnly} className={category === value && !savedOnly ? "active" : ""} key={value} onClick={() => { setCategory(value); setSavedOnly(false); setLimit(12); }}>{label}{value === "all" ? ` · ${safeItems.length}` : ` · ${safeItems.filter((item) => item.category === value).length}`}</button>)}<button type="button" aria-pressed={savedOnly} className={savedOnly ? "active" : ""} onClick={() => { setSavedOnly(!savedOnly); setLimit(12); }}>☆ {t.savedOnly} · {validFavorites.length}</button></div><span>{filtered.length} {t.showing}</span></div>
-    <div className="desk-links news-source-row">
-      <select aria-label={t.sourceFilter} value={source} onChange={e => { setSource(e.target.value as typeof source); setLimit(12); }}>
-        <option value="all">{t.allSources}</option>{sources.map(item => <option key={item} value={item}>{item}</option>)}
-      </select>
-      <button type="button" aria-pressed={unreadOnly} onClick={() => {setUnreadOnly(!unreadOnly); setLimit(12);}}>{({tr:"İncelemediklerim",en:"Unreviewed",de:"Ungelesen",zh:"未读"})[locale]} · {safeItems.filter(item => !reviewed.includes(item.id)).length}</button>
-      {(unreadOnly || savedOnly || query || category !== "all" || source !== "all") && <button type="button" onClick={resetFilters}>{resetCopy[locale]}</button>}
+    <div className="news-console">
+      <div className="news-reader-head"><div><h2>{t.view}</h2><small>{ui.localOnly}</small></div>
+        <div className="news-search" role="search" aria-label={ui.input}>
+          <label><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><circle cx="8" cy="8" r="4.5" fill="none" stroke="currentColor" strokeWidth="1.5"/><path d="m11.4 11.4 4.2 4.2" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/></svg><span className="sr-only">{ui.input}</span><input ref={searchRef} type="search" value={query} placeholder={t.search} onChange={(event) => updateQuery(event.target.value)} /></label>
+          {query && <button type="button" aria-label={ui.clear} onClick={() => { updateQuery(""); searchRef.current?.focus(); }}>×</button>}
+        </div>
+      </div>
+      <div className="news-bar">
+        <div className="news-chiprow">{filters.map(([value, label]) => <button type="button" aria-pressed={category === value} key={value} onClick={() => { setCategory(value); setLimit(12); }}>{label}</button>)}</div>
+        <div className="news-chiprow">
+          <button type="button" aria-pressed={notesOnly} onClick={() => { setNotesOnly(!notesOnly); setLimit(12); }}>{ui.localNotes}</button>
+          <button type="button" aria-pressed={savedOnly} onClick={() => { setSavedOnly(!savedOnly); setLimit(12); }}>{t.savedOnly} <span aria-hidden="true">· {validFavorites.length}</span></button>
+        </div>
+      </div>
+      <div className="news-refine">
+        <details className="news-extra"><summary>{ui.filters}{advancedCount ? ` · ${advancedCount}` : ""}</summary>
+          <div className="news-chiprow">
+            <label>{t.sourceFilter}<select value={source} onChange={e => { setSource(e.target.value as typeof source); setLimit(12); }}>
+              <option value="all">{t.allSources}</option>{sources.map(item => <option key={item} value={item}>{item}</option>)}
+            </select></label>
+            <button type="button" aria-pressed={unreadOnly} onClick={() => { setUnreadOnly(!unreadOnly); setLimit(12); }}>{ui.unread}</button>
+          </div>
+        </details>
+        {hasFilters && <button type="button" className="news-reset" onClick={resetFilters}>{resetCopy[locale]}</button>}
+      </div>
     </div>
-    {status && <p className="news-action-status" role="status" aria-live="polite">{status}</p>}
-    <div className="news-grid">{visible.map((item, index) => { const terms = glossary.filter((entry) => entry.pattern.test(item.title)).map((entry) => entry.terms[locale]); const summary = readableSummary(item, locale); const note = editorialNewsNote(item, locale); return <article className={`${reviewed.includes(item.id) ? "reviewed" : ""}${index === 0 ? " featured" : ""}`} key={item.id}>
-      <header><span>{t[item.category]}</span><small>{item.source} · {item.region === "uk" ? "UK" : "GLOBAL"}</small></header>
-      <time className="news-original-label" dateTime={item.date}>{item.source} · {new Date(`${item.date}T12:00:00Z`).toLocaleDateString(locale, { year: "numeric", month: "long", day: "numeric" })}</time>
-      {!note && <small>{reading.fallback}</small>}
-      <h3 lang={note ? locale : item.sourceLanguage}><a href={item.url} target="_blank" rel="noopener noreferrer">{note?.title ?? item.title} ↗</a></h3>
-      {note ? <section className="news-source-brief-prominent" data-news-note="editorial"><strong>{reading.editorial}</strong><p lang={locale}>{note.facts}</p><strong>{reading.why}</strong><p lang={locale}>{note.why}</p><details className="news-attribution-note"><summary>{reading.originalTitle} <span>+</span></summary><p lang={item.sourceLanguage}>{item.title}</p>{summary.origin === "feed" && <p lang={item.sourceLanguage}>{summary.text}</p>}<small>{reading.note}</small></details></section> :
-        <section className="news-source-brief-prominent" data-news-note={summary.origin}>{summary.origin === "feed" ? <details className="news-attribution-note"><summary>{reading.originalExcerpt} <span>+</span></summary><p lang={item.sourceLanguage}>{summary.text}</p><small>{t.sourceNote}</small></details> : <><p lang={locale}>{summary.text}</p><details className="news-attribution-note"><summary>{t.summaryAbout} <span>+</span></summary><small>{t.metadataNote}</small></details></>}</section>}
-      {index === 0 && !note && <aside className="desk-verify"><strong>{({tr:"Bu başlığı okurken",en:"Reading this headline",de:"Beim Lesen beachten",zh:"阅读提示"})[locale]}</strong><p>{insights[locale][item.category].verify.join(" ")}</p></aside>}
-      {terms.length > 0 && <details className="news-glossary"><summary>{t.terms}<span>+</span></summary>{terms.map((term) => <p key={term}>{term}</p>)}</details>}
-      <footer><a className="news-source-action" href={item.url} target="_blank" rel="noreferrer noopener">{t.open} ↗</a><button type="button" className="news-quote-action" onClick={() => quoteInCommunity(item)}>❝ {quoteCopy[locale]}</button><button type="button" className={validFavorites.includes(item.id) ? "active" : ""} aria-pressed={validFavorites.includes(item.id)} onClick={() => toggle("favorites", item.id)}>☆ {validFavorites.includes(item.id) ? t.saved : t.save}</button><button type="button" className={reviewed.includes(item.id) ? "active" : ""} aria-pressed={reviewed.includes(item.id)} onClick={() => toggle("reviewed", item.id)}>✓ {reviewed.includes(item.id) ? t.reviewed : t.markReviewed}</button><button type="button" onClick={() => void share(item)}>↗ {t.share}</button></footer>
-    </article>; })}{!visible.length && <div className="news-empty"><p>{t.empty}</p><button type="button" onClick={resetFilters}>{resetCopy[locale]}</button></div>}</div>
-    {visible.length < filtered.length && <button className="news-more" type="button" onClick={() => setLimit((value) => value + 12)}>{t.more} ↓</button>}
+    <p className="news-result-count" role="status">{ui.shown(visible.length,filtered.length)}</p>
+    <p className="sr-only" role="status">{status}</p>
+    <div className="news-grid" ref={gridRef}>{visible.map((item, index) => { const terms = glossary.filter((entry) => entry.pattern.test(item.title)).map((entry) => entry.terms[locale]); const summary = readableSummary(item, locale); const note = editorialNewsNote(item, locale); return <article className={`${reviewed.includes(item.id) ? "reviewed" : ""}${index === 0 ? " featured" : ""}`} key={item.id}>
+      <header><span>{t[item.category]}</span><small>{note ? ui.allLocal : reading.fallback}</small></header>
+      <p className="news-meta"><strong>{item.source}</strong><span aria-hidden="true">·</span><time dateTime={item.date}>{new Intl.DateTimeFormat(locale, { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(item.date))}</time></p>
+      <h3 lang={note ? locale : item.sourceLanguage} tabIndex={-1}>{note?.title ?? item.title}</h3>
+      {note ? <section className="news-source-brief-prominent" data-news-note="editorial"><p lang={locale}>{note.facts}</p><details className="news-context"><summary>{reading.why}</summary><p lang={locale}>{note.why}</p></details><details className="news-attribution-note"><summary>{reading.originalTitle}</summary><p lang={item.sourceLanguage}>{item.title}</p>{summary.origin === "feed" && <p lang={item.sourceLanguage}>{summary.text}</p>}<small>{reading.note}</small></details></section> :
+        <section className="news-source-brief-prominent" data-news-note={summary.origin}>{summary.origin === "feed" ? <details className="news-attribution-note"><summary>{reading.originalExcerpt}</summary><p lang={item.sourceLanguage}>{summary.text}</p><small>{t.sourceNote}</small></details> : <><p lang={locale}>{summary.text}</p><details className="news-attribution-note"><summary>{t.summaryAbout}</summary><small>{t.metadataNote}</small></details></>}</section>}
+      {index === 0 && !note && <details className="news-context"><summary>{({tr:"Bu başlığı okurken",en:"Reading this headline",de:"Beim Lesen beachten",zh:"阅读提示"})[locale]}</summary><p>{insights[locale][item.category].verify.join(" ")}</p></details>}
+      {terms.length > 0 && <details className="news-glossary"><summary>{t.terms}</summary>{terms.map((term) => <p key={term}>{term}</p>)}</details>}
+      <footer>
+        <a className="news-source-action" href={item.url} target="_blank" rel="noreferrer noopener">{t.open} <span aria-hidden="true">↗</span></a>
+        <button type="button" aria-pressed={validFavorites.includes(item.id)} onClick={() => toggle("favorites", item.id)}><span aria-hidden="true">{validFavorites.includes(item.id) ? "★" : "☆"}</span> {validFavorites.includes(item.id) ? t.saved : t.save}</button>
+        <details className="news-actions"><summary>{ui.tools}</summary><div>
+          <button type="button" aria-pressed={reviewed.includes(item.id)} onClick={() => toggle("reviewed", item.id)}>{reviewed.includes(item.id) ? t.reviewed : t.markReviewed}</button>
+          <button type="button" onClick={() => void share(item)}>{t.share}</button>
+          <button type="button" className="news-quote-action" onClick={() => quoteInCommunity(item)}>{quoteCopy[locale]}</button>
+        </div></details>
+        {status && statusItem === item.id && <p className="news-feedback" aria-hidden="true">{status}</p>}
+      </footer>
+    </article>; })}{!visible.length && <div className="news-empty"><p>{savedOnly ? ui.noSaved : t.empty}</p><button type="button" onClick={resetFilters}>{resetCopy[locale]}</button></div>}</div>
+    {visible.length < filtered.length && <button className="news-more" type="button" onClick={showMore}>{t.more} ↓</button>}
   </section>;
 }
 

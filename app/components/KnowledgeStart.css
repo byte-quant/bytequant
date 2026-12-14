@@ -14,7 +14,7 @@
   grid-template-columns: minmax(0,1.24fr) minmax(0,.9fr);
   align-items: center;
   gap: clamp(16px,4vw,56px);
-  padding: clamp(28px,5vw,72px);
+  padding: clamp(24px,4vw,58px);
   border: 1px solid #29484b;
   border-radius: clamp(18px,3vw,34px);
   background: radial-gradient(ellipse at 86% 0%, #204b48, transparent 62%), #10252b;
@@ -39,7 +39,7 @@
 .desk .home-hero .hero-tool-search > label { border: 1px solid #a9e9d2; min-height: 54px; border-radius: 12px; box-shadow: none; }
 .desk .home-hero .hero-tool-search > label:focus-within { outline: 2px solid #b2f4db; outline-offset: 3px; }
 .desk .home-hero .hero-tool-search > small { color: #c8dfdc; font-size: .77rem; }
-.home-hero .hero-tool-search input { min-height: 34px; font-size: 16px; }
+.desk .home-hero .hero-tool-search input { min-height:34px; font-size:16px; padding-inline:0; background:transparent; }
 .home-hero .hero-tool-results { top: calc(100% + 5px); max-height: min(45vh,380px); overflow: auto; overscroll-behavior: contain; }
 .home-hero .hero-tool-results strong { font-size: .91rem; }
 .home-hero .hero-tool-results small { font-size: .78rem; }
@@ -166,8 +166,8 @@
 .home-redesign :is(.desk-case-cards,.home-feed) details[open] > summary::after { transform:rotate(225deg); }
 .home-redesign :is(.desk-case-cards,.home-feed) summary:hover { background:var(--surface-soft); }
 @media (max-width:650px) {
-  .home-quicklinks { gap:0 8px; }
-  .home-quicklinks a { padding-inline:0; gap:4px; font-size:.79rem; }
+  .home-quicklinks { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; }
+  .home-redesign .home-quicklinks a { justify-content:center; padding-inline:4px; gap:3px; border-radius:10px; text-align:center; font-size:.79rem; line-height:1.25; }
   .desk-start-routes a { min-height:82px; }
   .home-hero .hero-tool-results { position:relative; top:auto; margin-top:6px; max-height: min(47dvh,330px); }
   .home-hero .home-search-keys { display:none; }
@@ -216,5 +216,4 @@
 .home-redesign .faq-list details p { margin:12px 16px 16px; }
 @media(max-width:650px) {
   .home-redesign .desk-start-routes a { padding:10px; }
-  .home-redesign .home-quicklinks { row-gap:5px; }
 }
