@@ -261,7 +261,7 @@ async function pdfExamples(merge: boolean) {
         const page = pdf.addPage([595.28, 841.89]);
         page.drawText(label, { x: 64, y: 650, size: 96 });
       }
-      files.push(new File([blobPart(await pdf.save())], labels[0][0] + ".pdf", {type: "application/pdf"}));
+      files.push(new File([blobPart(await pdf.save())], labels[0][0].charAt(0) + ".pdf", {type: "application/pdf"}));
     }
     return files;
   }
