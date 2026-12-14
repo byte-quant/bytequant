@@ -23,7 +23,6 @@ test("home discovery schema stays useful without serializing the full catalog tw
   const [source, library] = await Promise.all([read("app/components/HomePage.tsx"), read("app/components/ToolLibraryPage.tsx")]);
   assert.match(source, /"@type": "CollectionPage"/);
   assert.match(source, /"@type": "ItemList"/);
-  assert.match(source, /"@type": "FAQPage"/);
   assert.match(source, /numberOfItems: featuredTools\.length/);
   assert.match(library, /numberOfItems: publicTools\.length/);
   assert.doesNotMatch(source, /featureList:[^\n]+\.\.\.tools\.map/);

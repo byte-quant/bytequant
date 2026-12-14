@@ -34,7 +34,7 @@ test("shopping and media-literacy exercises do not interrupt the primary journey
     const participation = home.indexOf('id="knowledge-participation-title"');
     const feed = updates.indexOf('class="section news-feed-section"');
     const guide = updates.indexOf('<details class="lab-more news-reading-example">');
-    assert.ok(reading >= 0 && experiments > reading && participation > experiments, homeFile);
+    assert.ok(participation >= 0 && reading > participation && experiments > reading, homeFile);
     assert.doesNotMatch(home, /<section class="container pack-story"/);
     const prefix = homeFile.replace(/index.html$/, "");
     const price = await read(prefix + (prefix ? "tools/" : "araclar/") + "birim-fiyat-karsilastirici/index.html");
@@ -62,5 +62,18 @@ test("home practical cards lead with direct actions and keep examples optional",
     assert.equal((cards.match(/class="desk-case-action"/g) ?? []).length, 3, file);
     assert.equal((cards.match(/<details><summary>/g) ?? []).length, 3, file);
     assert.match(home, /<ul class="desk-home-digest"/);
+  }
+});
+
+test("four homepages present localized editorial notes, legal navigation and a single top-level heading", async () => {
+  for (const file of ["index.html", "en/index.html", "de/index.html", "zh/index.html"]) {
+    const html = (await read(file)).replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
+    assert.equal((html.match(/<h1\b/g) ?? []).length, 1, file);
+    const news = html.match(/<ul class="desk-home-digest">([\s\S]*?)<\/ul>/)?.[1] ?? "";
+    assert.equal((news.match(/<time dateTime="\d{4}-\d{2}-\d{2}"/g) ?? []).length, 2, file);
+    assert.equal((news.match(/hrefLang="en"/gi) ?? []).length, 2, file);
+    assert.doesNotMatch(news, /<h3>NASA’s Europa Clipper Captures|<h3>MHRA seeks views/);
+    assert.match(html, /class="home-next-links"/);
+    assert.match(html, /id="faq"/);
   }
 });

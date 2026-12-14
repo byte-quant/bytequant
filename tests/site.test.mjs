@@ -37,10 +37,10 @@ test("exports the complete four-language site", async () => {
   assert.match(chinese, /按需使用辅助工具/);
   assert.match(home, /Sabitlenenler ve sık kullanılanlar/);
   assert.match(english, /Pinned and frequently used tools/);
-  assert.match(home, /Sayılar neyi gizliyor/);
-  assert.match(english, /What do the numbers hide/);
-  assert.match(german, /Was verbergen die Zahlen/);
-  assert.match(chinese, /数字背后藏着什么/);
+  assert.match(home, /Okuyarak öğren/);
+  assert.match(english, /Learn with guides/);
+  assert.match(german, /Mit Ratgebern lernen/);
+  assert.match(chinese, /阅读指南/);
   for (const page of [home, english, german, chinese]) {
     assert.match(page, /GitHub/);
     assert.match(page, /open-source|açık kaynak|Open Source|开源/i);
@@ -653,8 +653,8 @@ test("exports instant search, live demo, and opt-in global community sharing", a
   const [home, englishHome, community, englishCommunity] = await Promise.all([
     read("index.html"), read("en/index.html"), read("topluluk/index.html"), read("en/community/index.html"),
   ]);
-  assert.match(home, /placeholder="PDF birleştir…"/);
-  assert.match(englishHome, /placeholder="Merge PDFs…"/);
+  assert.match(home, /placeholder="Örn. PDF birleştir"/);
+  assert.match(englishHome, /placeholder="e.g. merge PDFs"/);
   assert.match(home, /TEK EKRANDA 4 CANLI DEMO/);
   assert.match(englishHome, /4 LIVE DEMOS IN ONE VIEW/);
   assert.match(community, /GLOBAL TOPLULUK/);
