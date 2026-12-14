@@ -214,3 +214,8 @@
 @media(max-width:650px) {
   .home-redesign .desk-start-routes a { padding:10px; }
 }
+
+.desk .home-library .bq-lab { padding-block:clamp(12px,2vw,24px); background:var(--surface); border-bottom:0; }
+.desk .home-library .bq-lab .lab-copy h2 {
+  font-size:clamp(1.22rem,2.1vw,1.6rem); line-height:1.2; letter-spacing:-.025em; font-weight:650; margin:8px 0;
+}
