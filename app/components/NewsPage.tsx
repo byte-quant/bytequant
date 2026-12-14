@@ -45,6 +45,9 @@ export function NewsPage({ locale }: { locale: Locale }) {
     <SchemaScript data={schema} />
     <div className="news-page">
       <section className="desk-head"><div className="container"><div><h1>{({tr:"Bilim ve teknoloji gündemi",en:"Science & technology updates",de:"Wissenschaft und Technik",zh:"科技动态"})[locale]}</h1><p>{sourceCount} {t.sources} · {newsItems.length} {t.records} · {t.direct}</p></div><time dateTime={newsGeneratedAt}>{t.update}: {new Date(newsGeneratedAt).toLocaleDateString(locale, { year: "numeric", month: "long", day: "numeric" })}</time></div></section>
+      <section className="section news-feed-section"><div className="container"><NewsFeedClient locale={locale} items={newsItems} /></div></section>
+      <details className="lab-more news-reading-example">
+        <summary>{({tr:"İsteğe bağlı rehber: Bir teknoloji iddiası nasıl okunur?",en:"Optional guide: How to read a technology claim",de:"Optionaler Ratgeber: Technikbehauptungen richtig lesen",zh:"可选指南：如何阅读技术主张"})[locale]}</summary>
       <article className="container task-reading news-analysis">
         <div className="news-figures">
           <strong>20 → 10</strong>
@@ -56,7 +59,7 @@ export function NewsPage({ locale }: { locale: Locale }) {
         <p>{{tr:"Şimdi ikinci testten en zor 100 örneğin çıkarıldığını düşün. Yeni oranı eskisiyle doğrudan kıyaslayamazsın. Bir duyuruyu açınca önce test kümesinin adını ve sürümünü, ardından kaç örneğin dışarıda bırakıldığını ara. Ortak 900 örnekte eski sonuç açıklanmıyorsa güncellemenin etkisini ayıramazsın.",en:"Now imagine the hardest 100 cases were dropped from the second test. Look for the dataset version and exclusions in the announcement. Without the old score on the same 900 cases, you cannot isolate the effect of the update.",de:"Fehlen im zweiten Test die 100 schwierigsten Fälle? Prüfe Version und Ausschlüsse des Datensatzes. Ohne das frühere Ergebnis für dieselben 900 Fälle bleibt offen, wie viel das Update bewirkt hat.",zh:"假如第二轮剔除了最难的 100 个案例，请先查看公告中的数据集版本和排除条件。没有旧模型在相同 900 个案例上的成绩，就无法判断改进来自更新还是题目变简单。"}[locale]}</p>
         </div>
       </article>
-      <section className="section news-feed-section"><div className="container"><NewsFeedClient locale={locale} items={newsItems} /></div></section>
+      </details>
       <aside className="knowledge-news-reading"><div className="container"><p>{({ tr: "Bir başlıktaki iddiayı, ölçümü ve yorumu ayırmak için: ", en: "To separate a headline's claim, measurement, and interpretation: ", de: "Behauptung, Messung und Interpretation einer Meldung trennen: ", zh: "区分标题中的主张、测量与解读：" })[locale]}<Link href={postPath(locale, learningGuides[0].slug)}>{learningGuides[0].copy[locale].title} →</Link></p></div></aside>
       <section className="section news-regional"><div className="container"><div className="section-heading split-heading"><div><span className="kicker">OFFICIAL SOURCES</span><h2>{t.desk}</h2></div><p>{t.deskIntro}</p></div><div className="news-regional-grid">{regionalSources.map((source) => <a key={source.code} href={source.url} target="_blank" rel="noreferrer noopener"><span>{source.code}</span><div><strong>{source.name}</strong><p>{source.descriptions[locale]}</p></div><b>↗</b></a>)}</div></div></section>
       <section className="section news-method"><div className="container"><div><span className="kicker">SOURCE TRANSPARENCY</span><h2>{t.method}</h2></div><ul>{t.notes.map((note) => <li key={note}>✓ <span>{note}</span></li>)}</ul></div></section>

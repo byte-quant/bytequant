@@ -21,3 +21,20 @@ test("localized homes offer four real starting routes before the optional text d
     assert.match(page, /class="desk-quick" id="quick"/);
   }
 });
+
+test("shopping and media-literacy exercises do not interrupt the primary journeys", async () => {
+  const pairs = [
+    ["index.html", "guncel/index.html"], ["en/index.html", "en/updates/index.html"],
+    ["de/index.html", "de/updates/index.html"], ["zh/index.html", "zh/updates/index.html"],
+  ];
+  for (const [homeFile, updatesFile] of pairs) {
+    const [home, updates] = await Promise.all([read(homeFile), read(updatesFile)]);
+    const pack = home.indexOf('<details id="pack-example" class="lab-more desk-quick-toggle">');
+    const participation = home.indexOf('id="knowledge-participation-title"');
+    const feed = updates.indexOf('class="section news-feed-section"');
+    const guide = updates.indexOf('<details class="lab-more news-reading-example">');
+    assert.ok(participation >= 0 && pack > participation, homeFile);
+    assert.ok(feed >= 0 && guide > feed, updatesFile);
+    assert.ok(updates.indexOf('class="container task-reading news-analysis"') > guide, updatesFile);
+  }
+});
