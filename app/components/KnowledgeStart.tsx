@@ -13,20 +13,6 @@ const routeIcons = {
   community: "M3 4.5h14v9H8l-4 3v-3H3zM6 8h8m-8 3h5",
 } as const;
 
-function DeskDiagram() {
-  return <svg className="home-diagram" viewBox="0 0 450 315" aria-hidden="true" focusable="false">
-    <defs><pattern id="home-grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#a1c1c0" strokeOpacity=".15"/></pattern></defs>
-    <rect x="10" y="10" width="430" height="290" rx="24" fill="url(#home-grid)"/>
-    <circle cx="225" cy="155" r="107" fill="none" stroke="#44686b" strokeDasharray="3 8"/>
-    <path d="M106 76h50l39 49m59 0 39-49h50M106 234h50l39-49m59 0 39 49h50" stroke="#689694" strokeWidth="1.5" fill="none"/>
-    <rect x="180" y="110" width="90" height="90" rx="24" fill="#b2f4db"/>
-    <path d="M226 133l6 16 16 6-16 6-6 16-6-16-16-6 16-6z" fill="none" stroke="#153b3b" strokeWidth="2.5" strokeLinejoin="round"/>
-    <g fill="#153137" stroke="#557d7e"><rect x="54" y="50" width="52" height="52" rx="14"/><rect x="343" y="50" width="52" height="52" rx="14"/><rect x="54" y="208" width="52" height="52" rx="14"/><rect x="343" y="208" width="52" height="52" rx="14"/></g>
-    <g fill="none" stroke="#b2f4db" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M71 67h18v18H71zm4 5h10m-10 4h10m-10 4h5"/><path d="M360 85V67h18v18zm4-4v-5m5 5v-9m5 9v-7"/><path d="M70 226h20v12H80l-6 5v-5h-4zm5 5h10m-10 3h7"/><path d="M362 225h14v18h-14zm4 4h6m-6 4h6m-6 4h4"/></g>
-    <g fill="#b2f4db"><circle cx="156" cy="76" r="3"/><circle cx="293" cy="76" r="3"/><circle cx="156" cy="234" r="3"/><circle cx="293" cy="234" r="3"/></g>
-  </svg>;
-}
-
 export function KnowledgeStart({ locale, tools, guides }: { locale: Locale; tools: HomeToolSummary[]; guides: GuideHit[] }) {
   const l = (tr: string, en: string, de: string, zh: string) => ({ tr, en, de, zh })[locale];
   const digest = withVerifiedEditorialNews([]).flatMap(item => {
@@ -53,10 +39,10 @@ export function KnowledgeStart({ locale, tools, guides }: { locale: Locale; tool
             ["csv-inceleyici", l("CSV aç","Open CSV","CSV öffnen","打开 CSV")],
           ].map(([slug,label]) => <Link key={slug} href={toolPath(locale,slug)+"#tool-workbench"}>{label}<span aria-hidden="true">↗</span></Link>)}</div>
         </div>
-        <DeskDiagram />
       </section>
+    </div>
       <nav className="desk-start-routes" aria-labelledby="desk-start-title">
-        <h2 id="desk-start-title" className="sr-only">{l("ByteQuant bölümleri", "Explore ByteQuant", "ByteQuant erkunden", "探索 ByteQuant")}</h2>
+        <h2 id="desk-start-title">{l("ByteQuant bölümleri", "Explore ByteQuant", "ByteQuant erkunden", "探索 ByteQuant")}</h2>
         <ul>{starts.map(({ path, title, description }) => <li key={path}>
           <Link href={pathFor(locale, path)}>
             <svg className="desk-route-icon" width="22" height="22" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d={routeIcons[path]} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
@@ -64,12 +50,11 @@ export function KnowledgeStart({ locale, tools, guides }: { locale: Locale; tool
           </Link>
         </li>)}</ul>
       </nav>
-    </div>
 
     <PracticalCases locale={locale} />
 
-    <section id="reading" className="container home-briefs" aria-label={l("Bilim, teknoloji ve rehberler","Science, technology and guides","Wissenschaft, Technik und Ratgeber","科技动态与指南")}>
-      <section className="knowledge-participation home-feed" aria-labelledby="knowledge-participation-title">
+    <div className="home-briefs">
+      <section id="reading" className="knowledge-participation home-feed" aria-labelledby="knowledge-participation-title">
         <div className="home-section-heading">
           <div><p className="home-eyebrow">{l("Bilim ve teknoloji", "Science & technology", "Wissenschaft & Technik", "科学与技术")}</p><h2 id="knowledge-participation-title">{l("Kaynağından gündem", "Updates from the source", "Meldungen aus erster Hand", "官方动态")}</h2></div>
           <Link className="home-text-link" href={pathFor(locale, "news")}>{l("Tüm gündem", "All updates", "Alle Meldungen", "全部动态")} →</Link>
@@ -91,7 +76,7 @@ export function KnowledgeStart({ locale, tools, guides }: { locale: Locale; tool
           return <li key={guide.slug}><article><p className="home-byline">{c.category} <span aria-hidden="true">·</span> {c.readTime}</p><h3><Link href={postPath(locale, guide.slug)}>{c.title}</Link></h3><p>{c.excerpt}</p></article></li>;
         })}</ul>
       </section>
-    </section>
+    </div>
 
     <section className="container home-next" aria-labelledby="home-next-title">
       <div><p className="home-eyebrow">{l("Bir sonraki adım", "Next step", "Der nächste Schritt", "下一步")}</p><h2 id="home-next-title">{l("Fikrini bir denemeye dönüştür.", "Turn an idea into something you can try.", "Mach aus einer Idee einen Versuch.", "把想法变成可以尝试的步骤。")}</h2></div>
