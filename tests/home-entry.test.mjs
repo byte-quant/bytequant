@@ -38,3 +38,14 @@ test("shopping and media-literacy exercises do not interrupt the primary journey
     assert.ok(updates.indexOf('class="container task-reading news-analysis"') > guide, updatesFile);
   }
 });
+
+test("home entry cards have four distinct decorative icons without replacing their labels", async () => {
+  for (const file of ["index.html", "en/index.html", "de/index.html", "zh/index.html"]) {
+    const page = await read(file);
+    const nav = page.match(/<nav class="desk-start-routes" aria-labelledby="desk-start-title">([\s\S]*?)<\/nav>/)?.[1] ?? "";
+    assert.equal((nav.match(/<svg class="desk-route-icon"[^>]*aria-hidden="true"/g) ?? []).length, 4, file);
+    const iconPaths = [...nav.matchAll(/<path d="([^"]+)"/g)].map((m) => m[1]);
+    assert.equal(new Set(iconPaths).size, 4, file);
+    assert.equal((nav.match(/class="desk-route-copy"/g) ?? []).length, 4, file);
+  }
+});
