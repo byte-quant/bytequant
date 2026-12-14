@@ -1,0 +1,26 @@
+.pdf-workbench .file-order > div { flex-wrap: wrap; }
+.pdf-workbench .file-order > div > span:first-child {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  flex: 1 1 100px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.pdf-workbench .file-order > div > span:last-child { display: flex; }
+.pdf-workbench .file-order button { width: 44px; height: 44px; font-size: 18px; }
+.pdf-workbench .file-order button:disabled { opacity: .45; }
+.pdf-workbench .converter-result, .pdf-workbench .tool-notice { overflow-wrap: anywhere; }
+.pdf-workbench .converter-result h3 {
+  margin: 20px 0 10px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  font-size: 18px;
+}
+.pdf-workbench .converter-result p, .pdf-workbench .privacy-hint { margin-top: 10px; }
+.pdf-workbench .pdf-pages { margin-top: 16px; }
+.pdf-workbench .pdf-pages li {
+  border-bottom: 1px solid var(--line);
+  padding-block: 6px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}

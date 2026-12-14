@@ -2,6 +2,8 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import "./PdfWorkbench.css";
+import { appendDocument, imagePage, type PageMode } from "../lib/pdf-pages";
 import type { Locale } from "../lib/site";
 import { ToolNotice, type ToolNoticeData } from "./ToolNotice";
 
@@ -249,54 +251,190 @@ async function imageAsPngBytes(file: File) {
   return new Uint8Array(await converted.blob.arrayBuffer());
 }
 
-function ImagesToPdfWorkbench({ locale }: { locale: Locale }) {
-  const isTr = locale === "tr";
-  const [files, setFiles] = useState<File[]>([]);
-  const [pageMode, setPageMode] = useState<"a4" | "image">("a4");
-  const [notice, setNotice] = useState<ToolNoticeData | null>(null);
-  const [busy, setBusy] = useState(false);
-  const { result, setResult, clearResult } = useBlobResult();
-  const updateFiles = (next: File[]) => { try { validateFiles(next, 20, MAX_PDF_BYTES); setFiles(next); clearResult(); setNotice(null); } catch { setNotice({ kind: "error", text: isTr ? "En fazla 20 görsel ve toplam 50 MB seçebilirsiniz." : "Choose at most 20 images totaling no more than 50 MB." }); } };
-  const run = async () => {
-    if (!files.length) return; setBusy(true); setNotice(null);
-    try {
-      const { PDFDocument } = await loadPdfLib(); const pdf = await PDFDocument.create();
-      for (const file of files) {
-        const png = await pdf.embedPng(await imageAsPngBytes(file)); const source = png.scale(1);
-        const pageSize: [number, number] = pageMode === "a4" ? (source.width > source.height ? [841.89, 595.28] : [595.28, 841.89]) : [source.width, source.height];
-        const page = pdf.addPage(pageSize); const scale = Math.min((pageSize[0] - 48) / source.width, (pageSize[1] - 48) / source.height, 1);
-        const width = source.width * scale; const height = source.height * scale;
-        page.drawImage(png, { x: (pageSize[0] - width) / 2, y: (pageSize[1] - height) / 2, width, height });
+async function pdfExamples(merge: boolean) {
+  if (merge) {
+    const { PDFDocument } = await loadPdfLib();
+    const files = [];
+    for (const labels of [["A1", "A2"], ["B1"]]) {
+      const pdf = await PDFDocument.create();
+      for (const label of labels) {
+        const page = pdf.addPage([595.28, 841.89]);
+        page.drawText(label, { x: 64, y: 650, size: 96 });
       }
-      setResult(new Blob([blobPart(await pdf.save())], { type: "application/pdf" }), "bytequant-images.pdf");
-      setNotice({ kind: "success", text: isTr ? `${files.length} görsel, aynı sırayla PDF sayfalarına dönüştürüldü.` : `${files.length} images converted to PDF pages in the same order.` });
-    } catch (error) { setNotice({ kind: "error", text: errorText(error, locale) }); }
-    finally { setBusy(false); }
-  };
-  const clear = () => { setFiles([]); clearResult(); setNotice(null); };
-  return <Frame locale={locale} busy={busy} onDemo={async () => { const first = await makeDemoImage(locale); const second = new File([first], "bytequant-demo-2.png", { type: first.type }); updateFiles([first, second]); }} onClear={clear}><div className="converter-grid"><section className="converter-controls"><FilePicker locale={locale} files={files} accept=".png,.jpg,.jpeg,.webp,.svg,image/png,image/jpeg,image/webp,image/svg+xml" multiple onFiles={updateFiles} hint={isTr ? "En fazla 20 görsel · toplam 50 MB" : "Up to 20 images · 50 MB total"} /><label className="field-label"><span>{isTr ? "Sayfa boyutu" : "Page size"}</span><select value={pageMode} onChange={(event) => setPageMode(event.target.value as typeof pageMode)}><option value="a4">A4 · {isTr ? "otomatik yön" : "automatic orientation"}</option><option value="image">{isTr ? "Görsel boyutu" : "Image dimensions"}</option></select></label><button className="primary-button converter-run" type="button" disabled={!files.length || busy} onClick={() => void run()}>{busy ? (isTr ? "PDF hazırlanıyor…" : "Building PDF…") : (isTr ? "PDF oluştur" : "Create PDF")}</button><ToolNotice notice={notice} locale={locale} /><p className="privacy-hint">{isTr ? "Görseller dosya sırasıyla sayfalara yerleştirilir. Çok büyük görseller bellek sınırına takılabilir; önce sıkıştırıcıyı kullanın." : "Images are placed on pages in file order. Very large images can exceed browser memory; use the compressor first."}</p></section><ResultPanel locale={locale} result={result} /></div></Frame>;
+      files.push(new File([blobPart(await pdf.save())], labels[0][0] + ".pdf", {type: "application/pdf"}));
+    }
+    return files;
+  }
+  return Promise.all([[800, 1200], [1200, 800]].map(async ([width, height], i) => {
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext("2d")!;
+    ctx.fillStyle = i ? "#19446a" : "#086659";
+    ctx.fillRect(0, 0, width, height);
+    ctx.fillStyle = "#fff";
+    ctx.font = "bold 88px system-ui";
+    ctx.fillText(`0${i + 1} ↑`, 48, 128);
+    ctx.font = "48px system-ui";
+    ctx.fillText(`${width} × ${height} px`, 48, height - 48);
+    return new File([await canvasBlob(canvas, "image/png", 1)], `0${i + 1}.png`, {type: "image/png"});
+  }));
 }
 
-function PdfMergeWorkbench({ locale }: { locale: Locale }) {
-  const isTr = locale === "tr";
+function PdfWorkbench({ locale, merge }: { locale: Locale; merge: boolean }) {
+  const t = (tr: string, en: string, de: string, zh: string) => ({tr, en, de, zh})[locale];
   const [files, setFiles] = useState<File[]>([]);
+  const [pageMode, setPageMode] = useState<PageMode>("a4");
   const [notice, setNotice] = useState<ToolNoticeData | null>(null);
+  const [summary, setSummary] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const { result, setResult, clearResult } = useBlobResult();
-  const updateFiles = (next: File[]) => { try { validateFiles(next, 15, MAX_PDF_BYTES); setFiles(next); clearResult(); setNotice(null); } catch { setNotice({ kind: "error", text: isTr ? "En fazla 15 PDF ve toplam 50 MB seçebilirsiniz." : "Choose at most 15 PDFs totaling no more than 50 MB." }); } };
-  const move = (index: number, direction: -1 | 1) => { const target = index + direction; if (target < 0 || target >= files.length) return; const next = [...files]; [next[index], next[target]] = [next[target], next[index]]; updateFiles(next); };
-  const run = async () => {
-    if (files.length < 2) return; setBusy(true); setNotice(null);
+  const limit = merge ? 15 : 20;
+  const hint = merge ? t("2–15 PDF, toplam 50 MB", "2–15 PDFs, 50 MB total", "2–15 PDFs, insgesamt 50 MB", "2–15 个 PDF，共 50 MB")
+    : t("1–20 görsel, dosya başına 25 MB, toplam 50 MB", "1–20 images, 25 MB each, 50 MB total", "1–20 Bilder, je 25 MB, insgesamt 50 MB", "1–20 张图片，每张 25 MB，共 50 MB");
+  const formats = merge ? "PDF" : "PNG, JPG, WebP, SVG";
+  const unreadable = merge
+    ? t("PDF açılamadı. Bozuk veya şifreli dosyayı değiştirin.", "Cannot open PDF. Replace damaged or encrypted files.", "PDF nicht lesbar. Beschädigte oder verschlüsselte Datei ersetzen.", "无法打开 PDF，请替换损坏或加密的文件。")
+    : t("Görsel açılamadı. Biçimi ve 40 megapiksel sınırını kontrol edin.", "Cannot read image. Check the format and the 40 megapixel limit.", "Bild nicht lesbar. Format und Grenze von 40 Megapixeln prüfen.", "无法读取图片，请检查格式和 4000 万像素上限。");
+  function resetOutput() {
+    clearResult();
+    setSummary([]);
+    setNotice(null);
+  }
+  function updateFiles(next: File[]) {
+    resetOutput();
+    setFiles([]);
+    const empty = next.find(file => !file.size);
+    if (empty) return setNotice({kind: "error", text: empty.name + " · " + t("Dosya boş. İçerik olan bir kopya seçin.", "Empty file. Select a non-empty copy.", "Leere Datei. Eine Kopie mit Inhalt wählen.", "文件为空，请选择有内容的副本。")});
+    const unsupported = next.find(file => merge
+      ? file.type !== "application/pdf" && !/\.pdf$/i.test(file.name)
+      : !/^image\/(png|jpeg|webp|svg\+xml)$/i.test(file.type) && !/\.(png|jpe?g|webp|svg)$/i.test(file.name));
+    if (unsupported) return setNotice({kind: "error", text: unsupported.name + " · " + t("Desteklenen biçimler", "Supported formats", "Unterstützte Formate", "支持格式") + " · " + formats});
     try {
-      const { PDFDocument } = await loadPdfLib(); const output = await PDFDocument.create(); let pages = 0;
-      for (const file of files) { const source = await PDFDocument.load(await file.arrayBuffer()); const copied = await output.copyPages(source, source.getPageIndices()); copied.forEach((page) => output.addPage(page)); pages += copied.length; }
-      setResult(new Blob([blobPart(await output.save())], { type: "application/pdf" }), "bytequant-merged.pdf");
-      setNotice({ kind: "success", text: isTr ? `${files.length} PDF ve ${pages} sayfa birleştirildi.` : `${files.length} PDFs and ${pages} pages merged.` });
-    } catch (error) { setNotice({ kind: "error", text: errorText(error, locale) }); }
+      validateFiles(next, limit, MAX_PDF_BYTES);
+      if (!merge && next.some(file => file.size > MAX_IMAGE_BYTES)) throw new Error("image too large");
+      setFiles(next);
+    } catch { setNotice({kind: "error", text: hint}); }
+  }
+  async function demo() {
+    setBusy(true);
+    try {
+      setPageMode("a4");
+      updateFiles(await pdfExamples(merge));
+    } catch { setNotice({ kind: "error", text: t("Örnek hazırlanamadı.", "Example unavailable.", "Beispiel nicht verfügbar.", "无法生成示例。") }); }
     finally { setBusy(false); }
-  };
-  const clear = () => { setFiles([]); clearResult(); setNotice(null); };
-  return <Frame locale={locale} busy={busy} onDemo={async () => updateFiles([await makeDemoPdf(locale, 2, "demo-a.pdf"), await makeDemoPdf(locale, 2, "demo-b.pdf")])} onClear={clear}><div className="converter-grid"><section className="converter-controls"><FilePicker locale={locale} files={files} accept=".pdf,application/pdf" multiple onFiles={updateFiles} hint={isTr ? "En fazla 15 PDF · toplam 50 MB" : "Up to 15 PDFs · 50 MB total"} />{files.length > 1 && <div className="file-order" aria-label={isTr ? "Birleştirme sırası" : "Merge order"}>{files.map((file, index) => <div key={`${file.name}-${index}`}><span>{index + 1}. {file.name}</span><span><button type="button" disabled={index === 0} onClick={() => move(index, -1)}>↑</button><button type="button" disabled={index === files.length - 1} onClick={() => move(index, 1)}>↓</button></span></div>)}</div>}<button className="primary-button converter-run" type="button" disabled={files.length < 2 || busy} onClick={() => void run()}>{busy ? (isTr ? "Birleştiriliyor…" : "Merging…") : (isTr ? "PDF'leri birleştir" : "Merge PDFs")}</button><ToolNotice notice={notice} locale={locale} /><p className="privacy-hint">{isTr ? "Şifreli belgeler desteklenmez ve koruma aşılmaz. Birleştirme, görünür dosya sırasını izler; çıktı imzaları geçerli tutmayabilir." : "Encrypted documents are unsupported and protection is never bypassed. Merge order follows the visible list; existing digital signatures may not remain valid."}</p></section><ResultPanel locale={locale} result={result} /></div></Frame>;
+  }
+  const ready = files.length >= (merge ? 2 : 1);
+  async function run() {
+    if (!ready || busy) return;
+    setBusy(true);
+    resetOutput();
+    let current = "";
+    try {
+      const { PDFDocument } = await loadPdfLib();
+      const pdf = await PDFDocument.create();
+      const rows = [];
+      for (const file of files) {
+        current = file.name;
+        if (merge) {
+          const range = await appendDocument(pdf, await PDFDocument.load(await file.arrayBuffer()));
+          rows.push(`${range} · ${file.name}`);
+        } else {
+          const png = await pdf.embedPng(await imageAsPngBytes(file));
+          const { size, placement } = imagePage(png.width, png.height, pageMode);
+          pdf.addPage(size).drawImage(png, placement);
+          rows.push(`${pdf.getPageCount()} · ${file.name} · ${size.map(Math.round).join(" × ")} pt`);
+        }
+      }
+      current = "";
+      setResult(new Blob([blobPart(await pdf.save())], { type: "application/pdf" }), merge ? "bytequant-merged.pdf" : "bytequant-images.pdf");
+      setSummary(rows);
+      setNotice({kind: "success", text: t("Toplam sayfa", "Total pages", "Seiten insgesamt", "总页数") + " · " + pdf.getPageCount()});
+    } catch {
+      setNotice({kind: "error", text: current ? current + " · " + unreadable : t("PDF oluşturulamadı. Daha küçük dosyalarla deneyin.", "Could not build PDF. Try smaller files.", "PDF konnte nicht erstellt werden. Kleinere Dateien versuchen.", "无法生成 PDF，请尝试较小的文件。")});
+    } finally { setBusy(false); }
+  }
+  function move(index: number, step: number) {
+    const next = files.slice();
+    [next[index], next[index + step]] = [next[index + step], next[index]];
+    updateFiles(next);
+  }
+  const a4 = t("A4 · otomatik yön", "A4 · automatic orientation", "A4 · automatische Ausrichtung", "A4 · 自动方向");
+  const imageSize = t("Görsel boyutu", "Image dimensions", "Bildmaße", "图片尺寸");
+  return <Frame locale={locale} busy={busy} onDemo={demo} onClear={() => updateFiles([])}>
+    <div className="converter-grid pdf-workbench">
+      <section className="converter-controls">
+        <div className="converter-picker">
+          <label>
+            <input type="file" multiple disabled={busy} accept={merge ? ".pdf,application/pdf" : ".png,.jpg,.jpeg,.webp,.svg,image/png,image/jpeg,image/webp,image/svg+xml"}
+              onChange={event => { updateFiles(Array.from(event.target.files ?? [])); event.target.value = ""; }} />
+            <span>＋</span><strong>{t("Dosyaları birlikte seçin", "Select files together", "Dateien zusammen auswählen", "请一次选择所有文件")}</strong>
+            <small>{hint}</small>
+          </label>
+        </div>
+        {files.length > 0 && <div className="file-order">
+          {files.map((file, i) => <div key={i}>
+            <span>{i + 1}. {file.name} · {sizeLabel(file.size)}</span>
+            <span>
+              {merge && <>
+                <button type="button" aria-label={t("Yukarı taşı", "Move up", "Nach oben", "上移") + " " + file.name} disabled={busy || !i} onClick={() => move(i,-1)}>↑</button>
+                <button type="button" aria-label={t("Aşağı taşı", "Move down", "Nach unten", "下移") + " " + file.name} disabled={busy || i === files.length-1} onClick={() => move(i,1)}>↓</button>
+              </>}
+              <button type="button" disabled={busy} aria-label={t("Kaldır", "Remove", "Entfernen", "移除") + " " + file.name} onClick={() => updateFiles(files.filter((_, j) => i !== j))}>×</button>
+            </span>
+          </div>)}
+        </div>}
+        {merge && files.length === 1 && <p role="status">{t("Tek PDF seçildi. İki belgeyi birlikte seçin.", "One PDF selected. Select both documents together.", "Nur eine PDF gewählt. Beide zusammen auswählen.", "仅选择了一个 PDF，请同时选择两个文件。")}</p>}
+        {!merge && <label className="field-label">
+          <span>{t("Sayfa boyutu", "Page size", "Seitengröße", "页面尺寸")}</span>
+          <select disabled={busy} value={pageMode} onChange={event => { resetOutput(); setPageMode(event.target.value as PageMode); }}>
+            <option value="a4">{a4}</option><option value="image">{imageSize}</option>
+          </select>
+        </label>}
+        <button className="primary-button converter-run" type="button" disabled={!ready || busy} onClick={run}>
+          {busy ? t("Hazırlanıyor…", "Building…", "Erstellen…", "生成中…") : merge ? t("PDF'leri birleştir", "Merge PDFs", "PDFs zusammenführen", "合并 PDF") : t("PDF oluştur", "Create PDF", "PDF erstellen", "生成 PDF")}
+        </button>
+        <ToolNotice notice={notice} locale={locale} />
+        <p className="privacy-hint">{merge
+          ? t("Oklar belgenin tüm sayfalarını birlikte taşır. Şifreli PDF desteklenmez. Dijital imzalar geçersiz olabilir.", "Arrows move whole documents. Encrypted PDFs are unsupported. Digital signatures may become invalid.", "Pfeile verschieben ganze Dokumente. Verschlüsselte PDFs werden nicht unterstützt. Digitale Signaturen können ungültig werden.", "箭头移动整份文档。加密 PDF 不受支持，数字签名可能失效。")
+          : t("Her görsel bir sayfa olur. Sıra yanlışsa dosyaları yeniden seçin.", "One page per image. Reselect the files if the order is wrong.", "Ein Bild pro Seite. Bei falscher Reihenfolge Dateien neu auswählen.", "每张图片占一页。如顺序不对，请重新选择文件。")}</p>
+      </section>
+      <section className="converter-result">
+        <div className="result-header">
+          <span>{t("Yerel çıktı", "Local output", "Lokale Ausgabe", "本地输出")}</span>
+          <div className="output-actions"><button type="button" disabled={!result} onClick={() => result && downloadResult(result)}>{t("İndir", "Download", "Herunterladen", "下载")}</button></div>
+        </div>
+        {result && <div className="pdf-pages">
+          <strong>{result.filename} · {sizeLabel(result.blob.size)}</strong>
+          <p>{merge ? t("Sayfa aralıkları", "Page ranges", "Seitenbereiche", "页码范围") : t("Sayfa boyutları (yaklaşık)", "Approximate page sizes", "Ungefähre Seitengrößen", "页面尺寸（约）")}</p>
+          <ul>{summary.map((row, i) => <li key={i}>{row}</li>)}</ul>
+        </div>}
+        <h3>{merge ? t("Kapak hangi sayfada?", "Where does the cover go?", "Wo steht das Deckblatt?", "封面在哪一页？")
+          : t("Dikey fiş ve yatay fotoğraf", "A portrait receipt and a landscape photo", "Hochformat-Beleg und Querformat-Foto", "竖版收据与横版照片")}</h3>
+        {merge ? <>
+          <p>{t("Örneği yükleyin. A.pdf iki sayfalık rapor, B.pdf tek sayfalık kapak olsun. Bu sırayla birleştirirseniz kapak en sonda kalır.",
+            "Load the example. A.pdf is a two-page report and B.pdf is its cover. Merging in this order puts the cover last.",
+            "Beispiel laden. A.pdf ist ein zweiseitiger Bericht, B.pdf das Deckblatt. In dieser Reihenfolge landet das Deckblatt am Ende.",
+            "加载示例。A.pdf 是两页报告，B.pdf 是封面。直接合并会把封面放在最后。")}</p>
+          <p><strong>A1 → A2 → B1</strong></p>
+          <p>{t("B.pdf yanındaki ↑ düğmesine dokunun ve birleştirin. İndirilen PDF’yi açın. İlk sayfada B1, ikinci sayfada A1 ve son sayfada A2 görünmeli. İki sonuç da üç sayfa olduğundan yalnızca saymak yetmez.",
+            "Tap ↑ beside B.pdf and merge. Open the download. Check for B1 first, A1 second and A2 last. Both versions have three pages, so counting alone misses the error.",
+            "Bei B.pdf auf ↑ tippen und zusammenführen. Im Download müssen B1, A1 und A2 in dieser Reihenfolge stehen. Beide Varianten haben drei Seiten. Die Seitenzahl allein verrät den Fehler nicht.",
+            "点击 B.pdf 旁的 ↑ 后合并。打开下载文件，检查第一页为 B1，第二页为 A1，末页为 A2。两种顺序都是三页，只数页数无法发现错误。")}</p>
+          <p><strong>B1 → A1 → A2</strong></p>
+        </> : <>
+          <p>{t("Örneği yükleyip A4 ile PDF oluşturun. 01.png (800 × 1200 px) dikey, 02.png (1200 × 800 px) yatay sayfaya yerleşir. A4 baskı için iki sayfayı da açın. Ok yukarı bakmalı ve alttaki ölçüler okunmalı.",
+            "Load the example and create an A4 PDF. The receipt (01.png, 800 × 1200 px) gets a portrait page. The photo (02.png, 1200 × 800 px) gets a landscape page. Before printing, check that both arrows point up and the dimensions at the bottom are legible.",
+            "Beispiel laden und A4-PDF erstellen. 01.png (800 × 1200 px) steht im Hochformat, 02.png (1200 × 800 px) im Querformat. Vor dem Druck prüfen, ob beide Pfeile nach oben zeigen und die Maße unten lesbar sind.",
+            "加载示例并生成 A4 PDF。01.png（800 × 1200 像素）放在竖页，02.png（1200 × 800 像素）放在横页。打印前检查两页箭头是否朝上，底部尺寸是否清晰。")}</p>
+          <p>{t("Görsel boyutunu seçip yeniden oluşturun. İlk sayfa artık yaklaşık 595 × 842 yerine 800 × 1200 PDF noktasıdır. Bu seçenek sayfanın oranını görsele uydurur, kenar boşluğu kalır.",
+            "Choose Image dimensions and create it again. Page one now measures 800 × 1200 PDF points instead of about 595 × 842. The page matches the image proportions and still has margins.",
+            "Bildmaße wählen und erneut erstellen. Seite eins misst nun 800 × 1200 statt etwa 595 × 842 PDF-Punkten. Das Seitenverhältnis folgt dem Bild, ein Rand bleibt.",
+            "选择图片尺寸并重新生成。第一页从约 595 × 842 PDF 点变为 800 × 1200 点。页面沿用图片比例，四周仍有留白。")}</p>
+        </>}
+      </section>
+    </div>
+  </Frame>;
 }
 
 function parsePageRanges(value: string, pageCount: number) {
@@ -341,7 +479,7 @@ function PdfSplitWorkbench({ locale }: { locale: Locale }) {
 export function ConverterWorkbench({ slug, locale }: { slug: string; locale: Locale }) {
   if (slug === "gorsel-format-donusturucu") return <ImageFormatWorkbench locale={locale} />;
   if (slug === "gorsel-sikistirici") return <ImageCompressorWorkbench locale={locale} />;
-  if (slug === "gorselden-pdf") return <ImagesToPdfWorkbench locale={locale} />;
-  if (slug === "pdf-birlestirme") return <PdfMergeWorkbench locale={locale} />;
+  if (slug === "gorselden-pdf") return <PdfWorkbench key={slug} locale={locale} merge={false} />;
+  if (slug === "pdf-birlestirme") return <PdfWorkbench key={slug} locale={locale} merge />;
   return <PdfSplitWorkbench locale={locale} />;
 }
