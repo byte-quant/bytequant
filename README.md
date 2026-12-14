@@ -12,7 +12,7 @@ The catalogue lists 342 distinct browser tools. The local assistant is ByteQuant
 
 - [Merge PDFs](https://bytequant.org/en/tools/pdf-birlestirme/) and check the page order before sending the result.
 - [Compare two grocery prices](https://bytequant.org/en/tools/birim-fiyat-karsilastirici/) by the same unit, even when the pack sizes differ.
-- [Ask ByteQuant AI](https://bytequant.org/en/agent/) “Which is cheaper, 750 g at €6 or 1 kg at €8.50?” The quick mode does not require a model download.
+- [Ask ByteQuant AI](https://bytequant.org/en/agent/) “Which is cheaper, 750 g 6 EUR or 1 kg 8.50 EUR?” The quick mode does not require a model download.
 - [Try a rate experiment](https://bytequant.org/en/), then read the [worked guide](https://bytequant.org/en/blog/yuzde-puan-ve-tamamlanma-orani/) to see how a percentage can hide a change in the underlying count. [Browse the other guides](https://bytequant.org/en/blog/).
 
 ## Run locally
