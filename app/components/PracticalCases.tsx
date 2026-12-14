@@ -3,6 +3,11 @@ import { pathFor, toolPath, type Locale } from "../lib/site";
 
 export function PracticalCases({ locale }: { locale: Locale }) {
   const l = (tr: string, en: string, de: string, zh: string) => ({ tr, en, de, zh })[locale];
+  const icons = [
+    "M3 4h14v12H3zM3 13l4-4 3 3 2-2 5 5M12.5 7h.1",
+    "M3 4h14v12H3zM3 8h14M8 8v8m4-8v8",
+    "M5 3h7l3 3v11H5zM11 3v4h4M8 11h4m-4 3h4",
+  ];
   const rows = [
     {
       category: l("Görsel", "Image", "Bild", "图片"),
@@ -32,7 +37,7 @@ export function PracticalCases({ locale }: { locale: Locale }) {
   return <section className="container desk-cases" aria-labelledby="practical-cases-title">
     <div className="home-section-heading"><div><p className="home-eyebrow">{l("İşe koyul", "Get it done", "Direkt loslegen", "立即开始")}</p><h2 id="practical-cases-title">{l("Günlük sorunlara pratik çözümler", "Everyday fixes", "Praktische Lösungen", "日常问题实解")}</h2></div><Link className="home-text-link" href={pathFor(locale,"tools")}>{l("Tüm araçlar","All tools","Alle Werkzeuge","全部工具")} →</Link></div>
     <div className="desk-case-cards">{rows.map(({ category, title, start, story, check, links }, index) => <article key={title}>
-      <p className="desk-case-category"><span aria-hidden="true">0{index + 1}</span>{category}</p>
+      <p className="desk-case-category"><span><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><path d={icons[index]} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg></span>{category}</p>
       <h3>{title}</h3>
       <Link className="desk-case-action" href={toolPath(locale,links[0][0]) + "#tool-workbench"}>{start} →</Link>
       <details><summary>{l("Örneği ve kontrolü göster", "See the example and checks", "Beispiel und Prüfung anzeigen", "查看示例与检查方法")}</summary><p>{story}</p><p><strong>{l("Son kontrol","Final check","Abschlussprüfung","最后检查")}</strong> · {check}</p><Link className="text-link" href={toolPath(locale,links[1][0]) + "#tool-workbench"}>{links[1][1]} →</Link></details>

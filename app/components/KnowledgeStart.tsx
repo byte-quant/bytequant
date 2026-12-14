@@ -60,7 +60,7 @@ export function KnowledgeStart({ locale, tools, guides }: { locale: Locale; tool
         <ul>{starts.map(({ path, title, description }) => <li key={path}>
           <Link href={pathFor(locale, path)}>
             <svg className="desk-route-icon" width="22" height="22" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d={routeIcons[path]} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
-            <span className="desk-route-copy"><strong>{title}</strong><small>{description}</small></span><span aria-hidden="true">↗</span>
+            <span className="desk-route-copy"><strong>{title}</strong><small>{description}</small></span><span className="home-route-go" aria-hidden="true">↗</span>
           </Link>
         </li>)}</ul>
       </nav>
