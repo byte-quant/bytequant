@@ -5,29 +5,37 @@ export function PracticalCases({ locale }: { locale: Locale }) {
   const l = (tr: string, en: string, de: string, zh: string) => ({ tr, en, de, zh })[locale];
   const rows = [
     {
+      category: l("Görsel", "Image", "Bild", "图片"),
+      start: l("Fotoğrafı boyutlandır", "Resize the photo", "Bild skalieren", "调整图片尺寸"),
       title: l("Fotoğraf yükleme sınırını aşıyor", "Photo too large to upload", "Foto zu groß zum Hochladen", "照片超出上传限制"),
       story: l("Başvuru formu 1 MB istiyor, fotoğrafın 3,6 MB. Önce kopyasını al. 4000 × 3000 pikseli 2000 × 1500 yapınca piksel sayısı dörtte bire iner. Dosya boyutu aynı oranda düşmeyebilir.", "A form allows 1 MB and your photo is 3.6 MB. Work on a copy. Going from 4000 × 3000 to 2000 × 1500 cuts the pixel count to a quarter. File size may fall by a different amount.", "Das Formular erlaubt 1 MB, dein Foto hat 3,6 MB. Arbeite mit einer Kopie. Von 4000 × 3000 auf 2000 × 1500 sinkt die Pixelzahl auf ein Viertel. Die Dateigröße kann anders abnehmen.", "表单限制为 1 MB，照片却有 3.6 MB。先复制文件。把 4000 × 3000 缩到 2000 × 1500，像素总数变为四分之一，文件体积未必同比下降。"),
       check: l("Boyutu hâlâ yüksekse sıkıştır. Son dosyayı gerçek ölçekte açıp küçük yazıları ve formun istediği asgari çözünürlüğü kontrol et.", "Compress further if needed. Open at actual size, inspect fine print and check the minimum dimensions required by the form.", "Bei Bedarf komprimieren. Prüfe kleine Schrift bei Originalgröße und die vom Formular geforderten Mindestmaße.", "若仍超限，再压缩。按实际大小检查小字，并核对表单要求的最低分辨率。"),
       links: [["gorsel-boyutlandirici", l("Boyutlandır","Resize","Skalieren","调整尺寸")],["gorsel-sikistirici",l("Sıkıştır","Compress","Komprimieren","压缩")]],
     },
     {
+      category: l("Tablo", "Spreadsheet", "Tabelle", "表格"),
+      start: l("Ayırıcıyı bul", "Find the delimiter", "Trennzeichen finden", "检测分隔符"),
       title: l("CSV tek sütunda açılıyor", "CSV opens in one column", "CSV landet in einer Spalte", "CSV 只有一列"),
       story: l("Ürün;Fiyat başlığının altında Kalem;12,50 var. Virgülden bölersen “Kalem;12” ürün, “50” fiyat olur. İki sütun görmen bu yüzden yeterli bir kontrol sayılmaz.", "Under Product;Price you see Pen;12,50. Splitting on the comma yields “Pen;12” as product and “50” as price. Counting two fields alone misses the error.", "Unter Artikel;Preis steht Stift;12,50. Am Komma getrennt entstehen „Stift;12“ und „50“. Wer nur zwei Felder zählt, übersieht den Fehler.", "标题为 商品;价格，下一行是 笔;12,50。用逗号分隔会把“笔;12”当商品，“50”当价格。只核对列数就会漏掉这个错误。"),
       check: l("Ayırıcı olarak noktalı virgülü seç. Önizlemede hem başlık hem veri iki alana ayrılmalı ve 12,50 tek hücrede kalmalı.", "Select semicolon. In preview, header and row should each have two fields, with 12,50 in a single cell.", "Wähle das Semikolon. Kopf- und Datenzeile brauchen je zwei Felder. 12,50 muss in einer Zelle bleiben.", "选择分号。预览时标题和数据各有两列，12,50 必须保留在同一格。"),
       links: [["csv-ayirac-tespit-araci",l("Ayırıcıyı bul","Detect delimiter","Trennzeichen finden","检测分隔符")],["csv-inceleyici",l("Tabloyu incele","Inspect table","Tabelle prüfen","检查表格")]],
     },
     {
+      category: l("Belgeler", "Documents", "Dokumente", "文档"),
+      start: l("PDF’leri birleştir", "Merge the PDFs", "PDFs verbinden", "合并 PDF"),
       title: l("Belgeleri tek PDF olarak göndermeliyim", "I need to send a single PDF", "Mehrere Belege als eine PDF", "需要合并为一份 PDF"),
       story: l("İki sayfalık form ve üç sayfalık ekten toplam beş sayfa bekliyorsun. Ekin son sayfası boş görünüyorsa önce yakınlaştır. Soluk bir kaşe veya sayfa numarası olabilir.", "A two-page form and a three-page appendix should give five pages. If the last page looks blank, zoom in before removing it. A faint stamp or page number may be there.", "Zwei Seiten Formular und drei Seiten Anhang ergeben fünf Seiten. Wirkt die letzte leer, zoome vor dem Entfernen hinein. Dort könnte ein blasser Stempel stehen.", "两页表格加三页附件应有五页。若末页看似空白，先放大检查是否有浅色印章或页码。"),
       check: l("Formu ilk sıraya al. Çıktıyı yeniden aç. İkinci sayfadan üçüncüye geçerken ekin doğru başladığını ve son sayfanın yerinde olduğunu doğrula.", "Put the form first and reopen the result. Check the transition from page two to three and confirm that the final page is present.", "Formular zuerst einfügen. Ergebnis öffnen, Übergang von Seite zwei auf drei und die letzte Seite prüfen.", "先放表格，再打开结果。检查第 2 页到第 3 页的衔接，并确认末页完整。"),
-      links: [["pdf-bolme",l("Sayfa ayır","Split pages","Seiten trennen","拆分页面")],["pdf-birlestirme",l("PDF birleştir","Merge PDFs","PDFs verbinden","合并 PDF")]],
+      links: [["pdf-birlestirme",l("PDF birleştir","Merge PDFs","PDFs verbinden","合并 PDF")],["pdf-bolme",l("Sayfa ayır","Split pages","Seiten trennen","拆分页面")]],
     },
   ];
-  return <section className="container desk-cases">
-    <div className="desk-actions"><h2>{l("Günlük sorunlara pratik çözümler", "Everyday fixes", "Praktische Lösungen", "日常问题实解")}</h2><Link href={pathFor(locale,"blog")}>{l("Rehberler","Guides","Ratgeber","指南")} →</Link></div>
-    <div>{rows.map(({ title, story, check, links }) => <article key={title}>
-      <h3>{title}</h3><p>{story}</p><p><strong>{l("Son kontrol","Final check","Abschlussprüfung","最后检查")}</strong> · {check}</p>
-      <div className="desk-links">{links.map(([slug,label]) => <Link key={slug} href={toolPath(locale,slug)}>{label} →</Link>)}</div>
+  return <section className="container desk-cases" aria-labelledby="practical-cases-title">
+    <div className="desk-actions"><h2 id="practical-cases-title">{l("Günlük sorunlara pratik çözümler", "Everyday fixes", "Praktische Lösungen", "日常问题实解")}</h2><Link href={pathFor(locale,"blog")}>{l("Rehberler","Guides","Ratgeber","指南")} →</Link></div>
+    <div className="desk-case-cards">{rows.map(({ category, title, start, story, check, links }) => <article key={title}>
+      <p className="desk-case-category">{category}</p>
+      <h3>{title}</h3>
+      <Link className="desk-case-action" href={toolPath(locale,links[0][0]) + "#tool-workbench"}>{start} →</Link>
+      <details><summary>{l("Örneği ve kontrolü göster", "See the example and checks", "Beispiel und Prüfung anzeigen", "查看示例与检查方法")}</summary><p>{story}</p><p><strong>{l("Son kontrol","Final check","Abschlussprüfung","最后检查")}</strong> · {check}</p><Link className="text-link" href={toolPath(locale,links[1][0]) + "#tool-workbench"}>{links[1][1]} →</Link></details>
     </article>)}</div>
   </section>;
 }
