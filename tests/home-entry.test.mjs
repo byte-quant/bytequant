@@ -17,7 +17,7 @@ test("localized homes offer four real starting routes before the optional text d
     assert.ok(start, file);
     assert.deepEqual([...start[1].matchAll(/href="([^"]+)"/g)].map((match) => match[1]), routes, file);
     assert.ok(start.index < page.indexOf('class="lab-more desk-quick-toggle"'), file);
-    assert.match(page, /<details class="lab-more desk-quick-toggle"><summary>/);
+    assert.match(page, /<details name="home-workshop" class="lab-more desk-quick-toggle"><summary>/);
     assert.match(page, /class="desk-quick" id="quick"/);
   }
 });
