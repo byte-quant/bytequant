@@ -56,10 +56,22 @@ test("actual news entry exports open with translated notes and keep unreviewed e
     }
     const fallback = articles.find(article => article.includes('data-news-note="feed"'));
     assert.ok(fallback);
-    assert.match(fallback, /<h3 lang="en">/);
+    assert.match(fallback, /<h3 lang="en" tabindex="-1">/);
     assert.match(fallback, /<details class="news-attribution-note">.*<p lang="en">/s);
     assert.doesNotMatch(fallback, /data-news-note="editorial"/);
     assert.ok(main.includes(newsGeneratedAt));
     assert.ok(main.indexOf('class="news-grid"') < main.indexOf("news-reading-example"));
+  }
+});
+
+test("the reading desk renders searchable, stateful controls without burying the feed", async () => {
+  for (const route of Object.values(locales)) {
+    const page = (await readFile(`out/${route}/index.html`, "utf8")).split("</main>")[0];
+    assert.match(page, /<div class="news-search" role="search" aria-label="[^"]+"/);
+    assert.match(page, /<details class="news-extra"><summary>/);
+    assert.match(page, /<p class="news-result-count" role="status">/);
+    assert.match(page, /<details class="news-actions"><summary>/);
+    assert.ok(page.indexOf('class="news-console"') < page.indexOf('class="news-grid"'));
+    assert.equal((page.match(/<h1\b/g) ?? []).length, 1);
   }
 });

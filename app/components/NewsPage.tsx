@@ -1,3 +1,4 @@
+import "./NewsReader.css";
 import { editorialNewsNote, withVerifiedEditorialNews } from "../lib/editorial-news-notes";
 import { editorialNews } from "../lib/validated-news";
 import Link from "next/link";
@@ -45,7 +46,7 @@ export function NewsPage({ locale }: { locale: Locale }) {
   return <SiteShell locale={locale} alternateHref={pathFor(locale === "tr" ? "en" : "tr", "news")} languageHrefs={{ tr: pathFor("tr", "news"), en: pathFor("en", "news"), de: pathFor("de", "news"), zh: pathFor("zh", "news") }}>
     <SchemaScript data={schema} />
     <div className="news-page">
-      <section className="desk-head"><div className="container"><div><h1>{({tr:"Bilim ve teknoloji gündemi",en:"Science & technology updates",de:"Wissenschaft und Technik",zh:"科技动态"})[locale]}</h1><p>{sourceCount} {t.sources} · {newsItems.length} {t.records} · {t.direct}</p></div><time dateTime={newsGeneratedAt}>{({tr:"Son otomatik akış taraması",en:"Last automated feed scan",de:"Letzter automatischer Feed-Abruf",zh:"最近一次自动抓取"})[locale]}: {new Date(newsGeneratedAt).toLocaleDateString(locale, { year: "numeric", month: "long", day: "numeric" })}</time></div></section>
+      <section className="desk-head"><div className="container"><div><p className="news-edition">{t.eyebrow}</p><h1>{({tr:"Bilim ve teknoloji gündemi",en:"Science & technology updates",de:"Wissenschaft und Technik",zh:"科技动态"})[locale]}</h1><p>{t.intro}</p></div><div className="news-edition-meta"><strong>{sourceCount} {t.sources} · {newsItems.length} {t.records}</strong><time dateTime={newsGeneratedAt}>{({tr:"Son otomatik akış taraması",en:"Last automated feed scan",de:"Letzter automatischer Feed-Abruf",zh:"最近一次自动抓取"})[locale]}: {new Date(newsGeneratedAt).toLocaleDateString(locale, { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" })}</time></div></div></section>
       <section className="section news-feed-section"><div className="container"><NewsFeedClient locale={locale} items={newsItems} /></div></section>
       <details className="lab-more news-reading-example">
         <summary>{({tr:"İsteğe bağlı rehber: Bir teknoloji iddiası nasıl okunur?",en:"Optional guide: How to read a technology claim",de:"Optionaler Ratgeber: Technikbehauptungen richtig lesen",zh:"可选指南：如何阅读技术主张"})[locale]}</summary>
@@ -62,8 +63,8 @@ export function NewsPage({ locale }: { locale: Locale }) {
       </article>
       </details>
       <aside className="knowledge-news-reading"><div className="container"><p>{({ tr: "Bir başlıktaki iddiayı, ölçümü ve yorumu ayırmak için: ", en: "To separate a headline's claim, measurement, and interpretation: ", de: "Behauptung, Messung und Interpretation einer Meldung trennen: ", zh: "区分标题中的主张、测量与解读：" })[locale]}<Link href={postPath(locale, learningGuides[0].slug)}>{learningGuides[0].copy[locale].title} →</Link></p></div></aside>
-      <section className="section news-regional"><div className="container"><div className="section-heading split-heading"><div><span className="kicker">OFFICIAL SOURCES</span><h2>{t.desk}</h2></div><p>{t.deskIntro}</p></div><div className="news-regional-grid">{regionalSources.map((source) => <a key={source.code} href={source.url} target="_blank" rel="noreferrer noopener"><span>{source.code}</span><div><strong>{source.name}</strong><p>{source.descriptions[locale]}</p></div><b>↗</b></a>)}</div></div></section>
-      <section className="section news-method"><div className="container"><div><span className="kicker">SOURCE TRANSPARENCY</span><h2>{t.method}</h2></div><ul>{t.notes.map((note) => <li key={note}>✓ <span>{note}</span></li>)}</ul></div></section>
+      <section className="section news-regional"><div className="container"><div className="section-heading split-heading"><div><span className="kicker">{({tr:"KAYNAK DİZİNİ",en:"SOURCE DIRECTORY",de:"QUELLENVERZEICHNIS",zh:"来源目录"})[locale]}</span><h2>{t.desk}</h2></div><p>{t.deskIntro}</p></div><div className="news-regional-grid">{regionalSources.map((source) => <a key={source.code} href={source.url} target="_blank" rel="noreferrer noopener"><span>{source.code}</span><div><strong>{source.name}</strong><p>{source.descriptions[locale]}</p></div><b>↗</b></a>)}</div></div></section>
+      <section className="section news-method"><div className="container"><div><span className="kicker">{({tr:"KAYNAK ŞEFFAFLIĞI",en:"SOURCE TRANSPARENCY",de:"QUELLENTRANSPARENZ",zh:"来源透明度"})[locale]}</span><h2>{t.method}</h2></div><ul>{t.notes.map((note) => <li key={note}>✓ <span>{note}</span></li>)}</ul></div></section>
     </div>
   </SiteShell>;
 }
