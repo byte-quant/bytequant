@@ -103,7 +103,17 @@ export function ToolLibraryPage({ locale }: { locale: Locale }) {
       </div></section>
       <div className="container desk-catalog">
         <HeroToolSearch locale={locale} tools={searchTools} guides={guides} placeholder={t.search} />
-        <div className="desk-links">{["pdf-birlestirme","gorsel-sikistirici","gorselden-pdf","metin-temizleyici","json-bicimlendirici","csv-inceleyici"].map(slug => <Link key={slug} href={toolPath(locale,slug)}>{searchTools.find(t => t.slug === slug)?.title} ↗</Link>)}</div>
+        <div className="desk-links">
+          <a href={toolPath(locale, "birim-fiyat-karsilastirici") + "#tool-workbench"}>
+            {({tr:"Hangi paket daha ucuz?", en:"Which pack costs less per unit?", de:"Welche Packung ist günstiger?", zh:"哪种包装单价更低？"})[locale]} ↗
+          </a>
+          <a href={toolPath(locale, "url-kodlayici") + "#tool-workbench"}>
+            {({tr:"URL kodla veya çöz", en:"Encode or decode URL text", de:"URL-Text kodieren oder dekodieren", zh:"URL 编码或解码"})[locale]} ↗
+          </a>
+          {["pdf-birlestirme","gorsel-sikistirici","gorselden-pdf","metin-temizleyici","json-bicimlendirici","csv-inceleyici"].map(slug =>
+            <Link key={slug} href={toolPath(locale,slug)}>{searchTools.find(t => t.slug === slug)?.title} ↗</Link>
+          )}
+        </div>
         <ToolPicker locale={locale} items={searchTools.map(({slug,title,short})=>({slug,title,short,check:checkpoints[slug],href:toolPath(locale,slug)}))} />
       </div>
       <section className="section tool-library-content" id="categories">

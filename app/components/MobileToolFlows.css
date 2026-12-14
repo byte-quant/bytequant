@@ -1,0 +1,38 @@
+.essential-form .pack-fields {
+  min-width: 0;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  align-items: end;
+}
+.pack-fields legend {
+  padding-inline: 6px;
+  color: var(--teal);
+  font-weight: 700;
+}
+.pack-fields label:first-of-type { grid-column: 1 / -1; }
+.experience-v3 [data-tool-slug="url-kodlayici"] .workbench-inputs textarea {
+  min-height: 6rem;
+  height: 7rem;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 760px) {
+  [data-tool-slug="birim-fiyat-karsilastirici"] .essential-workbench .workbench-actions .primary-button {
+    flex: 1 0 100%;
+    white-space: normal;
+  }
+  [data-tool-slug="birim-fiyat-karsilastirici"] .workbench-output pre {
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+}
+[data-tool-slug="url-kodlayici"] .batch-toggle strong {
+  display: block;
+}
+[data-tool-slug="url-kodlayici"] .workbench-inputs .run-button {
+  margin-top: 10px;
+}

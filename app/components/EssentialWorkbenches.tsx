@@ -102,7 +102,8 @@ export async function runEssentialTool(slug: string, values: Record<string, stri
     if (field.type !== "number") continue;
     const raw = values[field.key]?.trim().replace(",",".");
     const n = Number(raw);
-    if (!raw || !Number.isFinite(n) || Math.abs(n)>Number.MAX_SAFE_INTEGER ||
+    if ((slug === "birim-fiyat-karsilastirici" && !/^(?:\d+\.?\d*|\.\d+)$/.test(raw ?? "")) ||
+      !raw || !Number.isFinite(n) || Math.abs(n)>Number.MAX_SAFE_INTEGER ||
       (["count","months","teams","code","people"].includes(field.key) && !Number.isInteger(n)))
       throw new Error(field.label[locale]+" · "+t("Geçersiz sayı","Invalid number","Ungültige Zahl","无效数字"));
     values = {...values, [field.key]:raw};
@@ -123,14 +124,22 @@ export async function runEssentialTool(slug: string, values: Record<string, stri
     return { text: `${t("Ölçek", "Scale", "Faktor", "比例")}: ×${format(locale, ratio)}\n\n${lines.join("\n")}` }; }
   if (slug === "maas-saatlik-ucret-donusturucu") { const amount = number(values, "amount", 0), hours = number(values, "hours", .1), weeks = number(values, "weeks", 1); const annual = values.mode === "annual" ? amount : values.mode === "monthly" ? amount * 12 : amount * hours * weeks; return { text: `${t("Yıllık brüt", "Annual gross", "Jahresbrutto", "年薪")}: ${format(locale, annual)}\n${t("Aylık brüt", "Monthly gross", "Monatsbrutto", "月薪")}: ${format(locale, annual / 12)}\n${t("Saatlik brüt", "Hourly gross", "Stundenbrutto", "时薪")}: ${format(locale, annual / hours / weeks)}\n\n${t("Vergi ve yan haklar dahil değildir.", "Taxes and benefits are not included.", "Steuern und Zusatzleistungen sind nicht enthalten.", "不包含税费和福利。")}` }; }
   if (slug === "birim-fiyat-karsilastirici") {
+    for (const key of ["sizeA", "sizeB"]) {
+      if (Number(values[key]) <= 0) throw new Error(key.slice(-1) + " · " + t(
+        "Miktar sıfırdan büyük olmalı.", "Enter an amount above zero.", "Menge größer als null eingeben.", "数量须大于零。"));
+    }
+    if (measures[values.unitA as keyof typeof measures]?.[0] !== measures[values.unitB as keyof typeof measures]?.[0]) {
+      throw new Error(t("İki pakette de ağırlık, hacim veya adet seçin. Örneğin g ile kg karşılaştırılabilir.",
+        "Use the same measure for both packs, such as g and kg.", "Für beide Packungen dieselbe Messgröße wählen, etwa g und kg.", "两包请选择同类单位，例如克和千克。"));
+    }
     const result = comparePacks(number(values,"priceA"),number(values,"sizeA"),values.unitA,number(values,"priceB"),number(values,"sizeB"),values.unitB);
     if (!result) throw new Error(t("Aynı türde iki miktar seçin. Miktarlar sıfırdan büyük olmalı, fiyatlar negatif olamaz.","Use compatible units, positive amounts and non-negative prices.","Passende Einheiten, positive Mengen und nichtnegative Preise angeben.","请选择同类单位，数量须大于零，价格不能为负。"));
     const {a,b,winner,matchPrice} = result;
     const unit = a.base==="item" ? t("adet","item","Stück","件") : a.base;
     const fmt = new Intl.NumberFormat(locale,{maximumSignificantDigits:12}).format;
     return { text:[
-      ...[a,b].map((x,i)=>(i?"B":"A")+" · "+fmt(x.price)+" ÷ "+fmt(x.size)+" = "+fmt(x.cost)+" / "+unit),
       winner==="tie" || fmt(a.cost)===fmt(b.cost) ? t("Gösterilen birim fiyatlar eşit.","Equal displayed unit prices.","Angezeigte Grundpreise sind gleich.","显示的单价相同。") : t("Birim başına daha ucuz","Cheaper per unit","Günstiger pro Einheit","单价更低")+" · "+winner,
+      ...[a,b].map((x,i)=>(i?"B":"A")+" · "+fmt(x.price)+" ÷ "+fmt(x.size)+" = "+fmt(x.cost)+" / "+unit),
       t("B için eşitlik fiyatı","Break-even price for B","Gleichstand bei Preis B","B 持平总价")+" · "+fmt(matchPrice),
     ].join("\n") };
   }
@@ -192,6 +201,10 @@ export function EssentialWorkbench({ slug, locale }: { slug: string; locale: Loc
     const request = ++revision.current;
     setStatus("busy"); setMessage(""); setOutput(""); setMetrics([]);
     try {
+      if (packs) {
+        const missing = fields.find(field => !values[field.key]?.trim());
+        if (missing) throw new Error(L(locale, missing.label) + " · " + L(locale, four("Bu alanı doldurun.", "Fill in this field.", "Dieses Feld ausfüllen.", "请填写此项。")));
+      }
       if (fields.some((field) => field.key !== "expected" && field.key !== "weights" && field.key !== "base" && !values[field.key]?.trim())) throw new Error(L(locale, common.needed));
       const result = await runEssentialTool(slug, values, locale);
       if (request!==revision.current) return;
@@ -206,9 +219,20 @@ export function EssentialWorkbench({ slug, locale }: { slug: string; locale: Loc
   async function copyOutput() { await navigator.clipboard.writeText(output); setMessage(L(locale, common.copied)); }
   function download() { if (!output) return; const url = URL.createObjectURL(new Blob([output], { type: "text/plain;charset=utf-8" })); const link = document.createElement("a"); link.href = url; link.download = `${slug}-bytequant.txt`; link.click(); window.setTimeout(() => URL.revokeObjectURL(url), 0); }
 
+  const packs = slug === "birim-fiyat-karsilastirici";
+  const runLabel = packs ? L(locale, four("Birim fiyatları karşılaştır", "Compare unit prices", "Grundpreise vergleichen", "比较单价")) : L(locale, common.run);
+  const renderField = (field: Field) => <label key={field.key} className={field.type === "textarea" ? "wide" : undefined}><span>{L(locale, field.label)}</span>{field.type === "textarea" ? <textarea data-agent-input data-agent-key={field.key} value={values[field.key] ?? ""} placeholder={packs ? field.demo : field.placeholder ? L(locale, field.placeholder) : undefined} onChange={(event) => changeField(field.key,event.currentTarget.value)} /> : field.type === "select" ? <select data-agent-input data-agent-key={field.key} value={values[field.key] ?? ""} onChange={(event) => changeField(field.key,event.currentTarget.value)}>{field.options?.map((option) => <option key={option.value} value={option.value}>{L(locale, option.label)}</option>)}</select> : <input data-agent-input data-agent-key={field.key} type={packs ? "text" : field.type ?? "text"} inputMode={packs ? "decimal" : undefined} step={!packs && field.type==="number" ? "any" : undefined} value={values[field.key] ?? ""} placeholder={packs ? field.demo : field.placeholder ? L(locale, field.placeholder) : undefined} onChange={(event) => changeField(field.key,event.currentTarget.value)} />}</label>;
+
   return <div className="tool-workbench essential-workbench" onKeyDown={(event) => { if ((event.ctrlKey || event.metaKey) && event.key === "Enter") void run(); }}>
-    <div className="essential-form" data-agent-contract="fields-v1" aria-busy={status === "busy"}>{fields.map((field) => <label key={field.key} className={field.type === "textarea" ? "wide" : undefined}><span>{L(locale, field.label)}</span>{field.type === "textarea" ? <textarea data-agent-input data-agent-key={field.key} value={values[field.key] ?? ""} placeholder={field.placeholder ? L(locale, field.placeholder) : undefined} onChange={(event) => changeField(field.key,event.currentTarget.value)} /> : field.type === "select" ? <select data-agent-input data-agent-key={field.key} value={values[field.key] ?? ""} onChange={(event) => changeField(field.key,event.currentTarget.value)}>{field.options?.map((option) => <option key={option.value} value={option.value}>{L(locale, option.label)}</option>)}</select> : <input data-agent-input data-agent-key={field.key} type={field.type ?? "text"} step={field.type==="number" ? "any" : undefined} value={values[field.key] ?? ""} placeholder={field.placeholder ? L(locale, field.placeholder) : undefined} onChange={(event) => changeField(field.key,event.currentTarget.value)} />}</label>)}</div>
-    <div className="workbench-actions"><button className="primary-button" type="button" onClick={() => void run()} disabled={status === "busy"}>{status === "busy" ? L(locale, common.running) : L(locale, common.run)}</button><button className="secondary-button" type="button" onClick={loadDemo}>{L(locale, common.demo)}</button><button className="text-button" type="button" onClick={clear}>{L(locale, common.clear)}</button><kbd>Ctrl/⌘ + Enter</kbd></div>
+    <div className="essential-form" data-agent-contract="fields-v1" aria-busy={status === "busy"}>
+      {packs ? ["A", "B"].map(pack => (
+        <fieldset className="pack-fields" key={pack}>
+          <legend>{L(locale, four("Paket", "Pack", "Packung", "包装"))} {pack}</legend>
+          {fields.filter(field => field.key.endsWith(pack)).map(renderField)}
+        </fieldset>
+      )) : fields.map(renderField)}
+    </div>
+    <div className="workbench-actions"><button className="primary-button" type="button" onClick={() => void run()} disabled={status === "busy"}>{status === "busy" ? L(locale, common.running) : runLabel}</button><button className="secondary-button" type="button" onClick={loadDemo}>{L(locale, common.demo)}</button><button className="text-button" type="button" onClick={clear}>{L(locale, common.clear)}</button><kbd>Ctrl/⌘ + Enter</kbd></div>
     {message && <div className={`tool-status ${status}`} role={status === "error" ? "alert" : "status"}><strong>{status === "error" ? L(locale, common.error) : status === "success" ? "✓" : "ℹ"}</strong><span>{message}</span></div>}
     <section className="workbench-output"><header><div><span>{L(locale, common.output)}</span>{metrics?.map((metric) => <small key={metric.label}>{metric.label}: <b>{metric.value}</b></small>)}</div>{output && <div><button type="button" onClick={() => void copyOutput()}>{L(locale, common.copy)}</button><button type="button" onClick={download}>{L(locale, common.download)}</button></div>}</header><pre data-agent-output data-ready={output ? "true" : "false"}>{output || L(locale, common.empty)}</pre></section>
   </div>;
