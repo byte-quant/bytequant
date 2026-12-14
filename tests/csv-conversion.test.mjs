@@ -37,3 +37,17 @@ test("JSON to CSV requires flat records and neutralizes spreadsheet formulas", (
   assert.match(converted.output, /"'=HYPERLINK\(""https:\/\/example\.test""\)"/);
   assert.match(converted.output, /,-7$/m);
 });
+
+test("the guide's inventory example preserves identifiers, zero, missing quantity and date text", () => {
+  const input = "code,name,quantity,count_date\n00127,Çay,0,03/04/2026\n00128,Kahve,,03/04/2026";
+  const expected = [
+    { code: "00127", name: "Çay", quantity: "0", count_date: "03/04/2026" },
+    { code: "00128", name: "Kahve", quantity: "", count_date: "03/04/2026" },
+  ];
+  for (const locale of ["tr", "en", "de", "zh"]) {
+    const result = csvToJson(input, locale);
+    assert.equal(result.records, 2);
+    assert.equal(result.columns, 4);
+    assert.deepEqual(JSON.parse(result.output), expected);
+  }
+});
