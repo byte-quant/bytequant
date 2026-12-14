@@ -4088,19 +4088,7 @@ main{isolation:isolate}
 .knowledge-hero h1{font-size:clamp(36px,4.6vw,66px);line-height:1.08;letter-spacing:-.04em;max-width:17ch;margin:22px 0;color:var(--text);overflow-wrap:anywhere}
 .knowledge-actions{display:flex;gap:14px 20px;flex-wrap:wrap;align-items:center;margin-top:28px}
 .knowledge-actions>*{max-width:100%;white-space:normal}
-.knowledge-feature p,.knowledge-channel p,.knowledge-reading-card p{color:var(--muted);line-height:1.8}
-.knowledge-reading-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
-.knowledge-reading-card{display:flex;gap:20px;padding:28px;border:1px solid var(--line);border-radius:18px;background:var(--surface);min-width:0}
-.knowledge-reading-card>div{min-width:0}
-.knowledge-number{font-size:28px;line-height:1;color:var(--muted);font-variant-numeric:tabular-nums}
-.knowledge-reading-card h3,.knowledge-channel h3{font-size:clamp(21px,2vw,27px);line-height:1.35;letter-spacing:-.02em;margin:14px 0}
-.knowledge-reading-card .kicker{line-height:1.7}
-.knowledge-reading-card .text-link{display:inline-block;margin-top:12px}
 .knowledge-participation{background:var(--surface-soft);border-block:1px solid var(--line)}
-.knowledge-channel{min-width:0;padding:30px;background:var(--surface);border:1px solid var(--line);border-radius:18px}
-.knowledge-channel ol{padding-left:24px;margin:20px 0 28px;color:var(--muted);line-height:1.8}
-.knowledge-channel li+li{margin-top:8px}
-.knowledge-channel .secondary-button{white-space:normal;max-width:100%}
 .knowledge-policy{margin:30px 0 0;color:var(--muted);line-height:1.8;max-width:90ch}
 .knowledge-policy a{text-decoration:underline;text-underline-offset:3px;color:var(--text)}
 .knowledge-tool-support{border-top:1px solid var(--line);background:var(--surface-soft)}
@@ -4109,7 +4097,7 @@ main{isolation:isolate}
 .knowledge-news-reading p{margin:0;line-height:1.8;color:var(--muted)}
 .knowledge-news-reading a{font-weight:700;color:var(--text);text-decoration:underline;text-underline-offset:3px}
 @media(max-width:900px){.knowledge-hero-grid{grid-template-columns:minmax(0,1fr)}.knowledge-hero h1{max-width:22ch}}
-@media(max-width:700px){.knowledge-reading-grid{grid-template-columns:minmax(0,1fr)}.knowledge-reading-card,.knowledge-channel{padding:22px}.knowledge-reading-card{gap:12px}.knowledge-number{font-size:22px}.knowledge-hero h1{font-size:clamp(34px,8vw,46px)}.knowledge-actions{align-items:stretch}.knowledge-actions .primary-button,.knowledge-actions .secondary-button{flex:1 1 180px;justify-content:center}}
+@media(max-width:700px){.knowledge-hero h1{font-size:clamp(34px,8vw,46px)}.knowledge-actions{align-items:stretch}.knowledge-actions .primary-button,.knowledge-actions .secondary-button{flex:1 1 180px;justify-content:center}}
 
 /* AI reading sections use the same readable scale as editorial pages. */
 .experience-v3 :is(.agent-how-grid,.agent-scenario-grid){gap:20px;grid-template-columns:repeat(2,minmax(0,1fr))}
