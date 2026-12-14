@@ -160,7 +160,12 @@ function friendlyError(slug: string, error: unknown, locale: Locale) {
     return ui(locale, { tr: `Base64 metni çözülemedi. Alfabe, padding (=) ve kopyalama sırasında eklenen boşlukları kontrol edin. Teknik ayrıntı: ${detail}`, en: `The Base64 text could not be decoded. Check its alphabet, padding (=), and copied whitespace. Technical detail: ${detail}`, de: `Der Base64-Text konnte nicht dekodiert werden. Prüfen Sie Alphabet, Padding (=) und kopierte Leerzeichen. Technisches Detail: ${detail}`, zh: `无法解码 Base64 文本。请检查字符集、填充符（=）和复制产生的空白。技术详情：${detail}` });
   }
   if (slug === "url-kodlayici" && error instanceof URIError) {
-    return ui(locale, { tr: `URL kodlaması çözülemedi. Eksik veya bozuk yüzde kaçışlarını (ör. %20) kontrol edin. Teknik ayrıntı: ${detail}`, en: `The URL encoding could not be decoded. Check incomplete or malformed percent escapes such as %20. Technical detail: ${detail}`, de: `Die URL-Kodierung konnte nicht dekodiert werden. Prüfen Sie unvollständige oder fehlerhafte Prozent-Escapes wie %20. Technisches Detail: ${detail}`, zh: `无法解码 URL 编码。请检查不完整或错误的百分号转义，例如 %20。技术详情：${detail}` });
+    return ui(locale, {
+      tr: "Yüzde işaretinden sonra iki onaltılık basamak olmalı. Boşluk için %20 kullanın ve UTF-8 dizisinin tam olduğunu kontrol edin.",
+      en: "Use two hexadecimal digits after each %. Try %20 for a space and check for incomplete UTF-8 sequences.",
+      de: "Nach jedem % müssen zwei Hexadezimalstellen stehen. Für Leerzeichen %20 verwenden und UTF-8-Folgen auf Vollständigkeit prüfen.",
+      zh: "每个 % 后应有两位十六进制数字。空格请用 %20，并检查 UTF-8 序列是否完整。",
+    });
   }
   return locale === "en" || locale === "tr" ? detail : ui(locale, { tr: detail, en: detail, de: `Eingabe prüfen: ${detail}`, zh: `请检查输入：${detail}` });
 }
@@ -758,11 +763,24 @@ function GenericToolWorkbench({ slug, locale }: { slug: string; locale: Locale }
     }
   }
 
+  const urlTool = slug === "url-kodlayici";
+  const urlAction = mode === "decode"
+    ? ui(locale, {tr:"Çöz", en:"Decode", de:"Dekodieren", zh:"解码"})
+    : ui(locale, {tr:"Kodla", en:"Encode", de:"Kodieren", zh:"编码"});
+  const urlExample = mode === "decode" ? "A%20%26%20B" : "A & B";
   const showMode = ["buyuk-kucuk-harf-donusturucu", "json-bicimlendirici", "json-csv-donusturucu", "base64-kodlayici", "url-kodlayici"].includes(slug);
   const operationState = busy ? "busy" : notice?.kind === "error" ? "error" : output ? "success" : "idle";
   const operationLabel = operationState === "busy" ? labels.running : operationState === "error" ? ui(locale, { tr: "Kontrol gerekiyor", en: "Review needed", de: "Prüfung nötig", zh: "需要检查" }) : operationState === "success" ? ui(locale, { tr: "Tamamlandı", en: "Completed", de: "Abgeschlossen", zh: "已完成" }) : ui(locale, { tr: "Hazır", en: "Ready", de: "Bereit", zh: "就绪" });
   const privacyConfirmation = ui(locale, { tr: "Bu işlem tamamen cihazınızda gerçekleşti; girdi ByteQuant sunucusuna gönderilmedi.", en: "This operation happened entirely on your device; input was not sent to ByteQuant servers.", de: "Dieser Vorgang fand vollständig auf Ihrem Gerät statt; Eingaben wurden nicht an ByteQuant gesendet.", zh: "此操作完全在您的设备上完成；输入未发送到 ByteQuant 服务器。" });
 
+  const modeSelector = (
+    <label className="field-label compact-field"><span>{ui(locale, { tr: "İşlem", en: "Operation", de: "Vorgang", zh: "操作" })}</span><select data-agent-mode value={mode} onChange={(event) => { setMode(event.target.value); resetResult(); }}>
+      {slug === "buyuk-kucuk-harf-donusturucu" && <><option value="default">{ui(locale, { tr: "Başlık biçimi", en: "Title case", de: "Titel-Schreibweise", zh: "标题格式" })}</option><option value="sentence">{ui(locale, { tr: "Cümle biçimi", en: "Sentence case", de: "Satz-Schreibweise", zh: "句子格式" })}</option><option value="upper">{ui(locale, { tr: "BÜYÜK HARF", en: "UPPERCASE", de: "GROSSBUCHSTABEN", zh: "大写" })}</option><option value="lower">{ui(locale, { tr: "küçük harf", en: "lowercase", de: "kleinbuchstaben", zh: "小写" })}</option></>}
+      {slug === "json-bicimlendirici" && <><option value="default">{ui(locale, { tr: "Biçimlendir", en: "Pretty print", de: "Formatieren", zh: "格式化" })}</option><option value="minify">{ui(locale, { tr: "Küçült", en: "Minify", de: "Minifizieren", zh: "压缩" })}</option></>}
+      {slug === "json-csv-donusturucu" && <><option value="default">{ui(locale, { tr: "Girdiden otomatik algıla", en: "Detect from input", de: "Aus Eingabe erkennen", zh: "根据输入识别" })}</option><option value="json-to-csv">JSON → CSV</option><option value="csv-to-json">CSV → JSON</option></>}
+      {(slug === "base64-kodlayici" || slug === "url-kodlayici") && <><option value="default">{ui(locale, { tr: "Kodla", en: "Encode", de: "Kodieren", zh: "编码" })}</option><option value="decode">{ui(locale, { tr: "Çöz", en: "Decode", de: "Dekodieren", zh: "解码" })}</option></>}
+    </select></label>
+  );
   return (
     <section className="workbench tool-runtime-frame tool-runtime-classic" data-runtime-family="generic" data-input-experience="classic" data-workbench-quality="stage-3" aria-label={ui(locale, { tr: "Araç çalışma alanı", en: "Tool workbench", de: "Werkzeug-Arbeitsbereich", zh: "工具工作区" })} aria-busy={busy} onKeyDown={(event) => { if ((event.ctrlKey || event.metaKey) && event.key === "Enter") { event.preventDefault(); void run(); } }}>
       <div className="workbench-bar"><span className="local-status"><i />{labels.local}<small>{labels.shortcut}</small></span><div className="workbench-bar-actions"><button type="button" className="demo-button" onClick={loadDemo} disabled={busy}>{labels.demo}</button><button type="button" className="ghost-button" onClick={clearWorkbench} disabled={busy}>{labels.clear}</button></div></div>
@@ -772,24 +790,25 @@ function GenericToolWorkbench({ slug, locale }: { slug: string; locale: Locale }
           {["json-bicimlendirici", "json-csv-donusturucu", "csv-inceleyici"].includes(slug) && unwrapInputFence(input) !== null && <button type="button" className="ghost-button" onClick={() => { setInput(unwrapInputFence(input) ?? input); resetResult(); }}>{ui(locale, { tr: "Markdown çerçevesini kaldır", en: "Remove Markdown fence", de: "Markdown-Codezaun entfernen", zh: "移除 Markdown 代码围栏" })}</button>}
           {slug === "json-csv-donusturucu" && <p className="field-help">{ui(locale, { tr: "JSON dizisini veya tablonuzu doğrudan yapıştırın. Virgül, noktalı virgül ve Excel'den kopyalanan sekmeli sütunlar algılanır.", en: "Paste a JSON array or table directly. Commas, semicolons and tab-separated columns copied from a spreadsheet are detected.", de: "JSON-Array oder Tabelle direkt einfügen. Kommas, Semikolons und aus Tabellen kopierte Tabulatoren werden erkannt.", zh: "直接粘贴 JSON 数组或表格。可识别逗号、分号及从电子表格复制的制表符分列。" })}</p>}
 
-          {!noInputTools.has(slug) && <label className="field-label"><span>{labels.input}</span><textarea aria-invalid={operationState === "error"} aria-errormessage={operationState === "error" ? `${slug}-workbench-error` : undefined} data-agent-input data-agent-key="input" value={input} maxLength={100000} rows={slug === "metin-benzerlik-analizi" ? 7 : 11} onChange={(event) => { setInput(event.target.value); resetResult(); }} spellCheck="false" /><small className="field-counter">{input.length.toLocaleString(localeTags[locale])} / 100.000</small></label>}
+          {urlTool && <>
+            {modeSelector}
+            <p className="field-help">{mode === "decode"
+              ? ui(locale, {tr:"%20 boşluğa dönüşür. + işareti korunur.", en:"%20 becomes a space. + stays a plus sign.", de:"%20 wird zum Leerzeichen. + bleibt erhalten.", zh:"%20 转为空格，+ 保持不变。"})
+              : ui(locale, {tr:"Tek bir parametre değeri girin. Boşluk %20, & işareti %26 olur.", en:"Enter one parameter value. Spaces become %20 and & becomes %26.", de:"Einen Parameterwert eingeben. Leerzeichen werden zu %20 und & zu %26.", zh:"输入单个参数值。空格转为 %20，& 转为 %26。"})}</p>
+          </>}
+          {!noInputTools.has(slug) && <label className="field-label"><span>{labels.input}</span><textarea aria-invalid={operationState === "error"} aria-errormessage={operationState === "error" ? `${slug}-workbench-error` : undefined} data-agent-input data-agent-key="input" value={input} maxLength={100000} placeholder={urlTool ? urlExample : undefined} rows={urlTool ? 4 : slug === "metin-benzerlik-analizi" ? 7 : 11} onChange={(event) => { setInput(event.target.value); resetResult(); }} spellCheck="false" /><small className="field-counter">{input.length.toLocaleString(localeTags[locale])} / 100.000</small></label>}
           {secondInputTools.has(slug) && <label className="field-label"><span>{labels.second}</span>{slug === "regex-test-araci" ? <input aria-invalid={operationState === "error"} aria-errormessage={operationState === "error" ? `${slug}-workbench-error` : undefined} data-agent-input data-agent-key="secondary" value={secondary} maxLength={500} onChange={(event) => { setSecondary(event.target.value); resetResult(); }} spellCheck="false" /> : <textarea aria-invalid={operationState === "error"} aria-errormessage={operationState === "error" ? `${slug}-workbench-error` : undefined} data-agent-input data-agent-key="secondary" value={secondary} maxLength={50000} rows={5} onChange={(event) => { setSecondary(event.target.value); resetResult(); }} spellCheck="false" />}<small className="field-counter">{secondary.length.toLocaleString(localeTags[locale])} / {slug === "regex-test-araci" ? "500" : "50.000"}</small></label>}
           {slug === "regex-test-araci" && <label className="field-label compact-field"><span>{labels.flags}</span><input value={flags} maxLength={6} onChange={(event) => { setFlags(event.target.value.replace(/[^dgimsuvy]/g, "")); resetResult(); }} /></label>}
           {slug === "guclu-parola-uretici" && <label className="field-label range-field"><span>{labels.length}: {length}</span><input type="range" min="12" max="128" value={length} onChange={(event) => { setLength(Number(event.target.value)); resetResult(); }} /><small className="field-help">{ui(locale, { tr: "Her parola büyük/küçük harf, rakam ve sembol içerir.", en: "Every password includes upper/lowercase, digits, and symbols.", de: "Jedes Passwort enthält Groß- und Kleinbuchstaben, Ziffern und Symbole.", zh: "每个密码都包含大小写字母、数字和符号。" })}</small></label>}
           {slug === "uuid-uretici" && <label className="field-label compact-field"><span>{labels.quantity}</span><input type="number" min="1" max="50" value={quantity} onChange={(event) => { setQuantity(Math.min(50, Math.max(1, Number(event.target.value) || 1))); resetResult(); }} /><small className="field-help">{ui(locale, { tr: "Tek işlemde 1–50 kriptografik UUID v4.", en: "Generate 1–50 cryptographic UUID v4 values at once.", de: "Erzeugt 1–50 kryptografische UUID-v4-Werte pro Vorgang.", zh: "一次生成 1–50 个加密安全的 UUID v4。" })}</small></label>}
-          {showMode && <label className="field-label compact-field"><span>{ui(locale, { tr: "İşlem", en: "Operation", de: "Vorgang", zh: "操作" })}</span><select data-agent-mode value={mode} onChange={(event) => { setMode(event.target.value); resetResult(); }}>
-            {slug === "buyuk-kucuk-harf-donusturucu" && <><option value="default">{ui(locale, { tr: "Başlık biçimi", en: "Title case", de: "Titel-Schreibweise", zh: "标题格式" })}</option><option value="sentence">{ui(locale, { tr: "Cümle biçimi", en: "Sentence case", de: "Satz-Schreibweise", zh: "句子格式" })}</option><option value="upper">{ui(locale, { tr: "BÜYÜK HARF", en: "UPPERCASE", de: "GROSSBUCHSTABEN", zh: "大写" })}</option><option value="lower">{ui(locale, { tr: "küçük harf", en: "lowercase", de: "kleinbuchstaben", zh: "小写" })}</option></>}
-            {slug === "json-bicimlendirici" && <><option value="default">{ui(locale, { tr: "Biçimlendir", en: "Pretty print", de: "Formatieren", zh: "格式化" })}</option><option value="minify">{ui(locale, { tr: "Küçült", en: "Minify", de: "Minifizieren", zh: "压缩" })}</option></>}
-            {slug === "json-csv-donusturucu" && <><option value="default">{ui(locale, { tr: "Girdiden otomatik algıla", en: "Detect from input", de: "Aus Eingabe erkennen", zh: "根据输入识别" })}</option><option value="json-to-csv">JSON → CSV</option><option value="csv-to-json">CSV → JSON</option></>}
-            {(slug === "base64-kodlayici" || slug === "url-kodlayici") && <><option value="default">{ui(locale, { tr: "Kodla", en: "Encode", de: "Kodieren", zh: "编码" })}</option><option value="decode">{ui(locale, { tr: "Çöz", en: "Decode", de: "Dekodieren", zh: "解码" })}</option></>}
-          </select></label>}
+          {showMode && !urlTool && modeSelector}
           {batchSlugs.has(slug) && <label className="batch-toggle"><input type="checkbox" checked={batch} onChange={(event) => { setBatch(event.target.checked); resetResult(); }} /><span><strong>{labels.batch}</strong><small>{labels.batchHelp}</small></span></label>}
-          <button type="button" className="primary-button run-button" onClick={run} disabled={busy}>{busy ? labels.running : labels.run}<span aria-hidden="true"> →</span></button>
+          <button type="button" className="primary-button run-button" onClick={run} disabled={busy}>{busy ? labels.running : urlTool ? urlAction : labels.run}<span aria-hidden="true"> →</span></button>
         </div>
         <div className="result-panel" aria-live="polite" aria-busy={busy}>
           <div className="result-header"><span>{labels.output}<small className="frontier-state" data-state={operationState}>{operationLabel}</small></span><div className="output-actions"><button type="button" onClick={copyOutput} disabled={!output || busy}>{labels.copy}</button><button type="button" onClick={downloadOutput} disabled={!output || busy}>{labels.download}</button></div></div>
           {metrics.length > 0 && <div className="metric-strip">{metrics.map((metric) => <div key={metric.label}><strong>{metric.value}</strong><span>{metric.label}</span></div>)}</div>}
-          <StructuredToolOutput output={output} empty={labels.empty} />
+          <StructuredToolOutput output={output} empty={urlTool ? (mode === "decode" ? "A%20%26%20B → A & B" : "A & B → A%20%26%20B") : labels.empty} />
           <div id={`${slug}-workbench-error`}><ToolNotice notice={notice} locale={locale} /></div>
           {output && operationState === "success" && <div className="workbench-trust-card"><span aria-hidden="true">✓</span><p>{privacyConfirmation}</p></div>}
         </div>
