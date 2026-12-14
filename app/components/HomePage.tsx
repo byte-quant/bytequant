@@ -93,15 +93,15 @@ export function HomePage({ locale }: { locale: Locale }) {
       <div className="home-redesign">
       <KnowledgeStart locale={locale} tools={homeToolIndex} guides={guides} />
       <section className="home-library" aria-labelledby="home-library-title">
-      <div className="container home-section-heading"><div><span className="home-eyebrow">{localized("Uygulamalı öğrenme", "Hands-on learning", "Praktisch lernen", "动手学习")}</span><h2 id="home-library-title">{localized("Atölye ve kısayollar", "Workshop and shortcuts", "Werkstatt und Shortcuts", "练习与快捷方式")}</h2></div></div>
-      <details className="lab-more desk-quick-toggle"><summary>{localized("Hızlı metin işlemleri", "Quick text tasks", "Schnelle Textaufgaben", "快速文本处理")}</summary><div className="container"><QuickWork locale={locale} /></div></details>
-      <details id="experiments" className="lab-more"><summary>{localized("Rehber deneyleri: hız, oran ve gecikme", "Guide exercises: speed, rates and latency", "Ratgeberübungen: Tempo, Anteil und Latenz", "指南练习：速度、比率与延迟")}</summary><ExperimentLab locale={locale} /></details>
-      <details className="lab-more"><summary>{localized("Dosya okuma atölyesi", "File reading workshop", "Dateien verstehen", "文件解读练习")} · CSV / JSON / UTF-8</summary>
+      <div className="container home-section-heading"><div><h2 id="home-library-title">{localized("Atölye ve kısayollar", "Workshop and shortcuts", "Werkstatt und Shortcuts", "练习与快捷方式")}</h2></div></div>
+      <details name="home-workshop" className="lab-more desk-quick-toggle"><summary>{localized("Hızlı metin işlemleri", "Quick text tasks", "Schnelle Textaufgaben", "快速文本处理")}</summary><div className="container"><QuickWork locale={locale} /></div></details>
+      <details name="home-workshop" id="experiments" className="lab-more"><summary>{localized("Rehber deneyleri: hız, oran ve gecikme", "Guide exercises: speed, rates and latency", "Ratgeberübungen: Tempo, Anteil und Latenz", "指南练习：速度、比率与延迟")}</summary><ExperimentLab locale={locale} /></details>
+      <details name="home-workshop" className="lab-more"><summary>{localized("Dosya okuma atölyesi", "File reading workshop", "Dateien verstehen", "文件解读练习")} · CSV / JSON / UTF-8</summary>
       <section className="section editorial-section">
         <div className="container"><div className="section-heading split-heading"><div><span className="kicker">{localized("REHBERLER", "GUIDES", "RATGEBER", "指南")}</span><h2>{localized("Bir dosyanın içini okuyun", "Read the data inside a file", "Daten in Dateien verstehen", "读懂文件里的数据")}</h2></div><p>{localized("CSV içindeki virgülleri, JSON veri türlerini ve metin kodlamalarını örnek üzerinden inceleyin. Girdi ile beklenen çıktıyı karşılaştırın; hangi durumda işlemi durdurmanız gerektiğini görün.", "Explore quoted CSV fields, JSON data types, and text encodings through examples. Compare the input with the expected output and learn which conditions should stop the operation.", "Untersuchen Sie CSV-Felder, JSON-Datentypen und Textkodierung anhand von Beispielen. Vergleichen Sie Eingabe und erwartete Ausgabe und erkennen Sie, wann der Vorgang stoppen sollte.", "通过示例理解带引号的 CSV 字段、JSON 数据类型与文本编码。对照输入和预期输出，了解什么情况下应停止处理。")}</p></div><div className="post-grid">{guideCards.map((guide, index) => <article className={`post-card post-card-${index + 1}`} key={guide.slug}><span>{guide.category} · {guide.readTime}</span><h3><Link href={guide.href} hrefLang={guide.hrefLang}>{guide.title}</Link></h3><p>{guide.excerpt}</p><Link className="text-link" href={guide.href} hrefLang={guide.hrefLang}>{localized("Rehberi oku", "Read guide", "Ratgeber lesen", "阅读指南")} →</Link></article>)}</div><div className="center-action"><Link className="secondary-button" href={pathFor(locale, "blog")}>{localized("Tüm rehberleri görüntüle", "View all guides", "Alle Ratgeber", "查看全部指南")}</Link></div></div>
       </section>
       </details>
-      <details className="lab-more"><summary>{localized("Araçlarım ve kısayollar", "My tools and shortcuts", "Meine Werkzeuge und Shortcuts", "我的工具和快捷方式")}</summary>
+      <details name="home-workshop" className="lab-more"><summary>{localized("Araçlarım ve kısayollar", "My tools and shortcuts", "Meine Werkzeuge und Shortcuts", "我的工具和快捷方式")}</summary>
       <section className="section knowledge-tool-support" aria-labelledby="support-title"><div className="container">
         <div className="section-heading"><span className="kicker">{localized("ÖĞRENDİĞİNİZİ DENEYİN", "PUT LEARNING INTO PRACTICE", "GELERNTES AUSPROBIEREN", "把所学付诸实践")}</span><h2 id="support-title">{localized("İhtiyaç duyduğunuzda yardımcı araçlar", "Supporting tools when you need them", "Hilfreiche Werkzeuge bei Bedarf", "按需使用辅助工具")}</h2><p>{localized("Rehberdeki küçük örneği çalıştırın, çıktıyı karşılaştırın ve yöntemin sınırlarını görün. Temel araç işlemleri tarayıcınızda çalışır.", "Run a guide's small example, compare the output, and examine the method's limits. Core tool operations run in your browser.", "Das kleine Beispiel ausprobieren, Ausgaben vergleichen und Grenzen prüfen. Kernfunktionen laufen im Browser.", "运行指南中的小型示例，对照输出并了解方法的边界。核心工具操作在浏览器中完成。")}</p></div>
 
@@ -110,10 +110,10 @@ export function HomePage({ locale }: { locale: Locale }) {
       </div></section>
       <PersonalToolsHub locale={locale} tools={homeToolIndex} />
       </details>
-      <details className="lab-more"><summary>{localized("Dört kısa uygulama", "Four quick exercises", "Vier kurze Übungen", "四个小练习")} · JSON / Base64</summary>
+      <details name="home-workshop" className="lab-more"><summary>{localized("Dört kısa uygulama", "Four quick exercises", "Vier kurze Übungen", "四个小练习")} · JSON / Base64</summary>
         <InteractiveDemo locale={locale} />
       </details>
-      <details className="lab-more"><summary>{localized("Kurulum ve açık kaynak", "Installation and open source", "Installation und Quellcode", "安装与源代码")}</summary>
+      <details name="home-workshop" className="lab-more"><summary>{localized("Kurulum ve açık kaynak", "Installation and open source", "Installation und Quellcode", "安装与源代码")}</summary>
       <PwaInstall locale={locale} />
 
       <section className="section open-source-section" aria-labelledby="open-source-title">
@@ -130,7 +130,7 @@ export function HomePage({ locale }: { locale: Locale }) {
       </section>
 
       </details>
-      <details className="lab-more"><summary>{localized("Seçili araçlar", "Featured tools", "Werkzeugtipps", "精选工具")}</summary>
+      <details name="home-workshop" className="lab-more"><summary>{localized("Seçili araçlar", "Featured tools", "Werkzeugtipps", "精选工具")}</summary>
       <section className="section category-section home-tool-discovery" id="tool-collection">
         <div className="container">
           <div className="section-heading split-heading"><div><span className="kicker">{localized("ARAÇLARI KEŞFEDİN", "DISCOVER TOOLS", "WERKZEUGE ENTDECKEN", "发现工具")}</span><h2>{localized("Önce ihtiyacınızı seçin", "Start with what you need", "Beginnen Sie mit Ihrem Bedarf", "先选择您的需求")}</h2></div><p>{localized("Başlangıç için farklı işlerden araçlar seçtik. Kütüphanede arama yapabilir veya on kategoriden birini seçerek tüm araçlara ulaşabilirsiniz.", "We selected starting points for different everyday tasks. Search the full library or choose one of ten categories to reach every tool.", "Hier finden Sie ausgewählte Einstiege für unterschiedliche Aufgaben. Durchsuchen Sie die vollständige Bibliothek oder wählen Sie eine von zehn Kategorien.", "这里精选了不同日常任务的入口。您可以搜索完整工具库，也可以从十个类别中进行选择。")}</p></div>

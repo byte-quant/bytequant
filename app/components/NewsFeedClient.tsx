@@ -156,7 +156,6 @@ export function NewsFeedClient({ locale, items }: { locale: Locale; items: NewsI
           <button type="button" aria-pressed={notesOnly} onClick={() => { setNotesOnly(!notesOnly); setLimit(12); }}>{ui.localNotes}</button>
           <button type="button" aria-pressed={savedOnly} onClick={() => { setSavedOnly(!savedOnly); setLimit(12); }}>{t.savedOnly} <span aria-hidden="true">· {validFavorites.length}</span></button>
         </div>
-      </div>
       <div className="news-refine">
         <details className="news-extra"><summary>{ui.filters}{advancedCount ? ` · ${advancedCount}` : ""}</summary>
           <div className="news-chiprow">
@@ -168,6 +167,7 @@ export function NewsFeedClient({ locale, items }: { locale: Locale; items: NewsI
         </details>
         {hasFilters && <button type="button" className="news-reset" onClick={resetFilters}>{resetCopy[locale]}</button>}
       </div>
+      </div>
     </div>
     <p className="news-result-count" role="status">{ui.shown(visible.length,filtered.length)}</p>
     <p className="sr-only" role="status">{status}</p>
@@ -175,10 +175,17 @@ export function NewsFeedClient({ locale, items }: { locale: Locale; items: NewsI
       <header><span>{t[item.category]}</span><small>{note ? ui.allLocal : reading.fallback}</small></header>
       <p className="news-meta"><strong>{item.source}</strong><span aria-hidden="true">·</span><time dateTime={item.date}>{new Intl.DateTimeFormat(locale, { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(item.date))}</time></p>
       <h3 lang={note ? locale : item.sourceLanguage} tabIndex={-1}>{note?.title ?? item.title}</h3>
-      {note ? <section className="news-source-brief-prominent" data-news-note="editorial"><p lang={locale}>{note.facts}</p><details className="news-context"><summary>{reading.why}</summary><p lang={locale}>{note.why}</p></details><details className="news-attribution-note"><summary>{reading.originalTitle}</summary><p lang={item.sourceLanguage}>{item.title}</p>{summary.origin === "feed" && <p lang={item.sourceLanguage}>{summary.text}</p>}<small>{reading.note}</small></details></section> :
-        <section className="news-source-brief-prominent" data-news-note={summary.origin}>{summary.origin === "feed" ? <details className="news-attribution-note"><summary>{reading.originalExcerpt}</summary><p lang={item.sourceLanguage}>{summary.text}</p><small>{t.sourceNote}</small></details> : <><p lang={locale}>{summary.text}</p><details className="news-attribution-note"><summary>{t.summaryAbout}</summary><small>{t.metadataNote}</small></details></>}</section>}
-      {index === 0 && !note && <details className="news-context"><summary>{({tr:"Bu başlığı okurken",en:"Reading this headline",de:"Beim Lesen beachten",zh:"阅读提示"})[locale]}</summary><p>{insights[locale][item.category].verify.join(" ")}</p></details>}
-      {terms.length > 0 && <details className="news-glossary"><summary>{t.terms}</summary>{terms.map((term) => <p key={term}>{term}</p>)}</details>}
+      <section className="news-source-brief-prominent" data-news-note={note ? "editorial" : summary.origin}>
+        {note && <p lang={locale}>{note.facts}</p>}
+        <details className="news-attribution-note">
+          <summary>{({tr:"Kaynak ve bağlam",en:"Source and context",de:"Quelle und Kontext",zh:"来源与背景"})[locale]}</summary>
+          {note && <><strong>{reading.why}</strong><p lang={locale}>{note.why}</p><strong>{reading.originalTitle}</strong><p lang={item.sourceLanguage}>{item.title}</p></>}
+          {summary.origin === "feed" ? <><p lang={item.sourceLanguage}>{summary.text}</p><small>{t.sourceNote}</small></> : !note && <small>{t.metadataNote}</small>}
+          {note && <small>{reading.note}</small>}
+          {terms.length > 0 && <><strong>{t.terms}</strong>{terms.map(term => <p key={term}>{term}</p>)}</>}
+          {index === 0 && !note && <p>{insights[locale][item.category].verify.join(" ")}</p>}
+        </details>
+      </section>
       <footer>
         <a className="news-source-action" href={item.url} target="_blank" rel="noreferrer noopener">{t.open} <span aria-hidden="true">↗</span></a>
         <button type="button" aria-pressed={validFavorites.includes(item.id)} onClick={() => toggle("favorites", item.id)}><span aria-hidden="true">{validFavorites.includes(item.id) ? "★" : "☆"}</span> {validFavorites.includes(item.id) ? t.saved : t.save}</button>

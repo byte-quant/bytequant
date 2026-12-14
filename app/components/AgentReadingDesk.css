@@ -1,0 +1,63 @@
+/* Agent routes only. Keep the conversation and composer in one reading column. */
+.desk #local-agent {
+  --agent-accent:var(--teal-dark);
+  --agent-tint:color-mix(in srgb,var(--agent-accent) 7%,var(--surface));
+  --ink:var(--agent-accent);
+  --wash:var(--agent-tint);
+}
+.desk #local-agent .agent-chat-v76 {
+  width:min(100%,54rem); margin-inline:auto; border:0; border-radius:0;
+  background:transparent; box-shadow:none;
+}
+.desk #local-agent .agent-chat-bar {
+  background:transparent; padding:10px 0 14px; border-bottom:1px solid var(--line);
+}
+.desk #local-agent .agent-chat-bar strong { font-weight:670; }
+.desk #local-agent .agent-chat-bar button {
+  border:1px solid var(--line); border-radius:12px; background:var(--surface); min-height:44px;
+}
+.desk #local-agent .agent-chat-v76 .agent-conversation-welcome {
+  background:transparent; border:0; border-radius:0; padding:16px 0 8px; margin:0;
+  display:grid; gap:6px; justify-items:start;
+}
+.desk #local-agent .agent-conversation-welcome>strong { font-weight:670; font-size:1rem; }
+.desk #local-agent .agent-conversation-welcome>p { max-width:65ch; margin:0; color:var(--muted); line-height:1.5; }
+.desk #local-agent .agent-conversation-welcome .desk-links {
+  display:flex; width:auto; gap:6px; margin-top:4px;
+}
+.desk #local-agent .agent-conversation-welcome .desk-links button {
+  min-height:44px; padding:7px 10px; flex:0 1 auto; border-radius:20px;
+  border:1px solid var(--line); background:var(--surface); font-weight:620;
+}
+.desk #local-agent .agent-conversation-welcome .desk-links button:hover { background:var(--agent-tint); }
+.desk #local-agent .agent-chat-v76>.agent-composer {
+  margin:8px 0; padding:10px; border:1px solid var(--line-strong); border-radius:19px;
+  background:var(--surface); box-shadow:none;
+}
+.desk #local-agent .agent-chat-v76>.agent-composer:focus-within { border-color:var(--agent-accent); }
+.desk #local-agent .agent-chat-v76>.agent-composer>textarea {
+  min-height:78px; color:var(--text); background:transparent; border:0;
+  border-radius:9px; box-shadow:none;
+}
+.desk #local-agent .agent-composer>div:last-child button { min-height:44px; border-radius:12px; }
+.desk #local-agent .agent-composer>div:last-child .primary-button:not(:disabled) {
+  color:var(--surface); background:var(--agent-accent); border-color:transparent; box-shadow:none;
+}
+.desk #local-agent .agent-chat-v76>:is(.agent-more-prompts,.agent-model-drawer,.agent-utilities) {
+  margin:4px 0; background:transparent; box-shadow:none; border:0; border-radius:0;
+  border-bottom:1px solid var(--line);
+}
+.desk #local-agent .agent-chat-v76>:is(.agent-more-prompts,.agent-model-drawer,.agent-utilities)>summary {
+  display:flex; align-items:center; gap:9px; min-height:44px; padding:8px;
+  color:var(--text); background:transparent; border-radius:9px; list-style:none;
+}
+.desk #local-agent .agent-chat-v76>:is(.agent-more-prompts,.agent-model-drawer,.agent-utilities)>summary:hover { background:var(--agent-tint); }
+.desk #local-agent .agent-chat-v76>:is(.agent-more-prompts,.agent-model-drawer,.agent-utilities)>summary::-webkit-details-marker { display:none; }
+.desk #local-agent .agent-chat-v76>.agent-model-drawer:not(.ready)>summary>b,
+.desk #local-agent .agent-chat-v76>.agent-utilities>summary>span:last-child { display:none; }
+.desk #local-agent .agent-chat-v76>:is(.agent-more-prompts,.agent-model-drawer,.agent-utilities)>summary::after {
+  content:""; margin-inline-start:auto; flex:0 0 7px; height:7px; border:solid var(--agent-accent);
+  border-width:0 2px 2px 0; transform:rotate(45deg);
+}
+.desk #local-agent .agent-chat-v76>details[open]>summary::after { transform:rotate(225deg); }
+.desk #local-agent :is(button,summary,textarea):focus-visible { outline:2px solid var(--agent-accent); outline-offset:2px; }
