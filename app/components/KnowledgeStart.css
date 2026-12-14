@@ -5,7 +5,7 @@
 .home-redesign [id] { scroll-margin-top:100px; }
 .knowledge-start { --home-inset:clamp(14px,2.4vw,32px); width:min( calc(100% - 32px),1280px); margin:auto; display:grid; grid-template-columns:minmax(0,1fr); }
 .knowledge-start>.home-briefs { display:contents; }
-.desk .home-redesign .knowledge-start :is(.home-intro,.desk-cases>.container,.home-next) { width:100%; margin-inline:0; }
+.desk .home-redesign .knowledge-start :is(.home-intro,.desk-cases,.home-next) { width:100%; margin-inline:0; }
 .home-intro,.desk-start-routes,.home-briefs>section,.home-next { min-width:0; }
 .home-intro,.desk .home-redesign .desk-cases,.home-feed,.home-next { padding:var(--home-inset); border-block-end:1px solid var(--line); }
 .home-hero { background:none; border:0; border-radius:0; padding:0; }
@@ -16,7 +16,8 @@
 .desk .home-hero .hero-tool-search>label { min-height:50px; border:1px solid var(--line); border-radius:999px; box-shadow:none; background:var(--surface); }
 .desk .home-hero .hero-tool-search>label:focus-within { outline:2px solid var(--home-accent); outline-offset:2px; }
 .home-hero .hero-tool-search>label>svg { color:var(--home-accent); }
-.desk .home-hero .hero-tool-search input { min-height:34px; font-size:16px; padding-inline:0; background:transparent; }
+.desk .home-hero .hero-tool-search input { min-height:34px; font-size:16px; padding-inline:0; background:transparent; border:0; box-shadow:none; }
+.desk .home-hero .hero-tool-search input:focus { outline:0; box-shadow:none; }
 .home-hero .hero-tool-results { top:calc(100% + 5px); max-height:min(45vh,380px); overflow:auto; overscroll-behavior:contain; }
 .home-quicklinks { display:flex; flex-wrap:wrap; gap:0 14px; }
 .home-quicklinks a,.home-redesign .home-text-link,.desk .home-redesign .desk-case-action { display:inline-flex; gap:6px; align-items:center; min-height:44px; color:var(--home-accent); font-size:.87rem; font-weight:650; }
@@ -89,9 +90,9 @@
 }
 .home-hero .hero-tool-search input::-webkit-search-cancel-button { display:none; }
 .home-hero .home-search-clear {
-  position:absolute; inset-block-start:5px; inset-inline-end:5px; z-index:1;
+  position:absolute; inset-block-start:3px; inset-inline-end:4px; z-index:1;
   display:grid; place-items:center; min-width:44px; min-height:44px; padding:0;
-  background:var(--surface-soft); color:var(--text); border:0; border-radius:8px; cursor:pointer; font-size:1.4rem;
+  background:var(--surface-soft); color:var(--text); border:0; border-radius:50%; cursor:pointer; font-size:1.4rem;
 }
 .home-hero .home-search-clear:hover { background:var(--surface-strong); }
 .desk .home-hero .hero-tool-results :is(.home-search-group,.home-search-keys) { margin: 0; padding: 5px 10px; color:var(--muted); font-size:.79rem; }
