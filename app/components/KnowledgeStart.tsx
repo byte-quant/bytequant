@@ -1,5 +1,4 @@
 import "./KnowledgeStart.css";
-import { PackStory } from "./PackStory";
 import { QuickWork } from "./QuickWork";
 import { HeroToolSearch, type HomeToolSummary, type GuideHit } from "./HeroToolSearch";
 import { editorialNews } from "../lib/validated-news";
@@ -66,11 +65,13 @@ export function KnowledgeStart({ locale, tools, guides }: { locale: Locale; tool
       </div>
     </section>
 
+    <details id="experiments" className="lab-more"><summary>{l("Rehberler için uygulamalı deneyler: hız, oran, gecikme","Hands-on guide examples: speed, rates and latency","Übungen zu den Ratgebern: Tempo, Anteil und Latenz","指南练习：速度、比率与延迟")}</summary><ExperimentLab locale={locale} /></details>
+
     <section className="section knowledge-participation" aria-labelledby="knowledge-participation-title">
       <div className="container">
-        <div className="desk-split">
+        <div className="desk-split desk-home-participation">
           <div><h2 id="knowledge-participation-title">{l("Kaynağından gündem", "From official sources", "Aus erster Hand", "官方动态")}</h2>
-            {digest.map(n => <a className="desk-story" key={n.id} href={n.url} target="_blank" rel="noopener noreferrer"><small>{n.source} · {n.date}</small><strong lang={n.sourceLanguage}>{n.title} ↗</strong></a>)}
+            <ul className="desk-home-digest">{digest.map(n => <li key={n.id}><a className="desk-story" href={n.url} target="_blank" rel="noopener noreferrer"><small>{n.source} · <time dateTime={n.date}>{n.date}</time>{n.sourceLanguage !== locale && <span> · {l("Özgün kaynak", "Original source", "Originalquelle", "原始来源")}</span>}</small><strong lang={n.sourceLanguage}>{n.title} <span aria-hidden="true">↗</span></strong></a></li>)}</ul>
             <Link className="text-link" href={pathFor(locale,"news")}>{l("Gündemi filtrele","Filter updates","Meldungen filtern","筛选动态")} →</Link>
           </div>
           <div><h2>{l("Nerede takıldın?","Where are you stuck?","Wo hakt es?","遇到什么困难？")}</h2>
@@ -81,10 +82,5 @@ export function KnowledgeStart({ locale, tools, guides }: { locale: Locale; tool
         <p className="knowledge-policy">{l("Örnek, kaynak ve yorum birbirinden ayrılır. Bir hata bulduğunuzda düzeltme isteyebilirsiniz.", "Examples, sources, and interpretation are distinguished. You can request a correction when you find an error.", "Beispiele, Quellen und Einordnung bleiben unterscheidbar. Fehler können zur Korrektur gemeldet werden.", "区分示例、来源与解读。发现错误时，可以提出更正请求。")} <Link href={pathFor(locale, "standards")}>{l("Yayın ilkeleri", "Publishing standards", "Publikationsstandards", "发布标准")} →</Link></p>
       </div>
     </section>
-    <details id="pack-example" className="lab-more desk-quick-toggle">
-      <summary>{l("Alışveriş hesabı örneği: Büyük paket gerçekten daha ucuz mu?", "Shopping calculator example: Is the larger pack actually cheaper?", "Rechenbeispiel beim Einkauf: Ist die Großpackung wirklich günstiger?", "购物计算示例：大包装真的更便宜吗？")}</summary>
-      <PackStory locale={locale} />
-    </details>
-    <details id="experiments" className="lab-more"><summary>{l("Hız, oran ve gecikme deneyleri","Speed, rate and latency experiments","Versuche zu Tempo, Anteil und Latenz","速度、比率与延迟实验")}</summary><ExperimentLab locale={locale} /></details>
   </div>;
 }

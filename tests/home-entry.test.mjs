@@ -29,11 +29,16 @@ test("shopping and media-literacy exercises do not interrupt the primary journey
   ];
   for (const [homeFile, updatesFile] of pairs) {
     const [home, updates] = await Promise.all([read(homeFile), read(updatesFile)]);
-    const pack = home.indexOf('<details id="pack-example" class="lab-more desk-quick-toggle">');
+    const experiments = home.indexOf('id="experiments"');
+    const reading = home.indexOf('id="knowledge-readings-title"');
     const participation = home.indexOf('id="knowledge-participation-title"');
     const feed = updates.indexOf('class="section news-feed-section"');
     const guide = updates.indexOf('<details class="lab-more news-reading-example">');
-    assert.ok(participation >= 0 && pack > participation, homeFile);
+    assert.ok(reading >= 0 && experiments > reading && participation > experiments, homeFile);
+    assert.doesNotMatch(home, /<section class="container pack-story"/);
+    const prefix = homeFile.replace(/index.html$/, "");
+    const price = await read(prefix + (prefix ? "tools/" : "araclar/") + "birim-fiyat-karsilastirici/index.html");
+    assert.match(price, /<section class="container pack-story"/);
     assert.ok(feed >= 0 && guide > feed, updatesFile);
     assert.ok(updates.indexOf('class="container task-reading news-analysis"') > guide, updatesFile);
   }
@@ -47,5 +52,15 @@ test("home entry cards have four distinct decorative icons without replacing the
     const iconPaths = [...nav.matchAll(/<path d="([^"]+)"/g)].map((m) => m[1]);
     assert.equal(new Set(iconPaths).size, 4, file);
     assert.equal((nav.match(/class="desk-route-copy"/g) ?? []).length, 4, file);
+  }
+});
+
+test("home practical cards lead with direct actions and keep examples optional", async () => {
+  for (const file of ["index.html", "en/index.html", "de/index.html", "zh/index.html"]) {
+    const home = await read(file);
+    const cards = home.match(/<div class="desk-case-cards">([\s\S]*?)<\/section>/)?.[1] ?? "";
+    assert.equal((cards.match(/class="desk-case-action"/g) ?? []).length, 3, file);
+    assert.equal((cards.match(/<details><summary>/g) ?? []).length, 3, file);
+    assert.match(home, /<ul class="desk-home-digest"/);
   }
 });
