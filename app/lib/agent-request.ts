@@ -7,6 +7,18 @@ const reference = /(?:bunu|şunu|sonucu|önceki|aynı|this|that|result|previous|
 const decode = /(?:çöz|coz|decode|dekod|解码)/iu;
 const encode = /(?:kodla|encode|kodier|编码)/iu;
 
+/** Recognize concrete Turkish transformations missed by the generic chat gate. */
+function isExplicitTurkishTransformation(text: string) {
+  const instruction = text.split(/\n\s*(?:```|(?:veri|girdi)\s*:)/iu, 1)[0]
+    .toLocaleLowerCase("tr").normalize("NFD").replace(/\p{M}/gu, "").replace(/ı/gu, "i");
+  // Definitions, how-to questions and negations do not authorize a tool action.
+  if (/\b(?:nasil|nedir|ne demek|neden|cevirme|donusturme|siralama|cikarma)\b/u.test(instruction)) return false;
+  const formatPair = /\bcsv(?:['’]?(?:yi|den))?\b[^.!?\n]{0,40}\bjson(?:['’]?a)?\b|\bjson(?:['’]?(?:u|dan))?\b[^.!?\n]{0,40}\bcsv(?:['’]?ye)?\b/u;
+  if (formatPair.test(instruction) && /\b(?:cevir(?:ir)?|donustur(?:ur)?)\b/u.test(instruction)) return true;
+  return /\bsatir(?:lar(?:i)?)?\b/u.test(instruction)
+    && /\b(?:alfabetik\s+(?:olarak\s+)?(?:diz|sirala)|tekrar\s+eden\s+satirlari\s+(?:cikar|kaldir))\b/u.test(instruction);
+}
+
 /** Only explicit data boundaries resume a waiting task; ordinary chat stays chat. */
 function isDataReply(text: string, plan: AgentPlan) {
   if (/^```[\s\S]*```$/u.test(text) || /^(?:girdi|veri|input|data|eingabe|daten|输入|数据)\s*:/iu.test(text)) return true;
@@ -41,7 +53,8 @@ export function resolveAgentRequest(text: string, catalog: Tool[], locale: Local
   const codecReply = codec && trimmed.length < 100 && reference.test(trimmed) && (decode.test(trimmed) || encode.test(trimmed))
     && !/(?:jwt|json|csv|pdf)/iu.test(trimmed);
   const goal = codecReply ? `${codec.toolSlug === "base64-kodlayici" ? "Base64" : "URL"} ${decode.test(trimmed) ? "decode" : "encode"}` : trimmed;
-  const workflow = Boolean(dataReply || codecReply || hasAttachment || isLikelyWorkflowRequest(goal));
+  const workflow = Boolean(dataReply || codecReply || hasAttachment || isLikelyWorkflowRequest(goal)
+    || (locale === "tr" && isExplicitTurkishTransformation(goal)));
   const plan = createAgentPlan(goal, catalog, locale, workflow ? active : null);
   if (codecReply) plan.conversation.isFollowUp = true;
   return { workflow, plan, payload: extractAgentPayload(trimmed), inheritInput: Boolean(active && workflow && (codecReply || (plan.conversation.isFollowUp && reference.test(trimmed)))) };
