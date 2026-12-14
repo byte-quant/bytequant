@@ -46,7 +46,7 @@ export function KnowledgeStart({ locale, tools, guides }: { locale: Locale; tool
           <span className="home-eyebrow">{l("Dijital çalışma masası", "Digital workbench", "Digitale Werkbank", "数字工作台")}</span>
           <h1 id="home-title">{l("Dijital işlerini kolaylaştır.", "Make digital tasks simpler.", "Erledige digitale Aufgaben einfacher.", "让数字任务更简单。")}</h1>
           <p>{l("Dosyalarını düzenle, ücretsiz araçlarla hesap yap, bilim ve teknoloji gündemini kaynağından takip et.", "Work with files, run calculations with free tools, and follow science and technology at the source.", "Dateien bearbeiten, mit kostenlosen Werkzeugen rechnen und Wissenschaft und Technik aus erster Hand verfolgen.", "整理文件、用免费工具计算，并从原始来源了解科技动态。")}</p>
-          <HeroToolSearch locale={locale} tools={tools} guides={guides} placeholder={l("Örn. PDF birleştir", "e.g. merge PDFs", "z. B. PDFs verbinden", "例如：合并 PDF")} />
+          <HeroToolSearch home locale={locale} tools={tools} guides={guides} placeholder={l("Örn. PDF birleştir", "e.g. merge PDFs", "z. B. PDFs verbinden", "例如：合并 PDF")} />
           <div className="home-quicklinks">{[
             ["pdf-birlestirme", l("PDF birleştir","Merge PDFs","PDFs verbinden","合并 PDF")],
             ["gorsel-sikistirici", l("Fotoğraf sıkıştır","Compress a photo","Foto komprimieren","压缩照片")],

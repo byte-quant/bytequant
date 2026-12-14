@@ -77,3 +77,13 @@ test("four homepages present localized editorial notes, legal navigation and a s
     assert.match(html, /id="faq"/);
   }
 });
+
+test("localized homepage search has a named search landmark and a separate status announcement", async () => {
+  for (const file of ["index.html", "en/index.html", "de/index.html", "zh/index.html"]) {
+    const page = await read(file);
+    const search = page.match(/<form class="hero-tool-search" role="search" aria-label="[^"]+">([\s\S]*?)<\/form>/)?.[1] ?? "";
+    const help = search.match(/<input\b[^>]*aria-describedby="([^"]+)"/)?.[1];
+    assert.ok(help && search.includes(`<small id="${help}">`), file);
+    assert.match(search, /<span class="sr-only" role="status"><\/span>/, file);
+  }
+});
