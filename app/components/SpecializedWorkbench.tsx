@@ -6,6 +6,7 @@
 import QRCode from "qrcode";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import type { Locale } from "../lib/site";
+import { parseUnixTimestamp, type TimestampMode } from "../lib/unix-timestamp";
 import { ToolNotice, type ToolNoticeData } from "./ToolNotice";
 
 type DiffPart = { type: "same" | "added" | "deleted"; value: string };
@@ -176,31 +177,60 @@ function MarkdownWorkbench({ locale }: { locale: Locale }) {
   );
 }
 
+const timestampCopy = {
+  tr: { tag: "tr-TR", date: "Tarih", local: "Yerel tarih", calendar: "Yerel tarih ve saat", epoch: "Unix zaman damgası", choose: "Girdi birimi", auto: "Otomatik (tahmin)", estimated: "Tahmin edilen birim", seconds: "Saniye", milliseconds: "Milisaniye", outputs: "Dönüşüm çıktıları", copy: "Kopyala", download: "İndir", zone: "Tarayıcı saat dilimi", wrong: "Geçerli bir ondalık Unix değeri girin. Birimi biliyorsanız elle seçin.", copied: "Dönüşüm sonucu kopyalandı.", denied: "Tarayıcı pano izni vermedi.", loaded: "Tarih örneği yüklendi.", hint: "Otomatik mod birimi sayının büyüklüğünden tahmin eder. Örneğin 1000 ms için Milisaniye'yi seçin." },
+  en: { tag: "en-US", date: "Date", local: "Local date", calendar: "Local date and time", epoch: "Unix timestamp", choose: "Input unit", auto: "Auto (estimate)", estimated: "Estimated unit", seconds: "Seconds", milliseconds: "Milliseconds", outputs: "Conversion outputs", copy: "Copy", download: "Download", zone: "Browser time zone", wrong: "Enter a valid decimal Unix timestamp. Select the unit if you know it.", copied: "Conversion result copied.", denied: "The browser denied clipboard access.", loaded: "Date example loaded.", hint: "Auto estimates the unit from the magnitude. For 1000 ms, select Milliseconds." },
+  de: { tag: "de-DE", date: "Datum", local: "Ortsdatum", calendar: "Lokales Datum und Uhrzeit", epoch: "Unix-Zeitstempel", choose: "Eingabeeinheit", auto: "Automatisch (Schätzung)", estimated: "Geschätzte Einheit", seconds: "Sekunden", milliseconds: "Millisekunden", outputs: "Konvertierungsergebnisse", copy: "Kopieren", download: "Herunterladen", zone: "Zeitzone des Browsers", wrong: "Geben Sie einen gültigen dezimalen Unix-Zeitstempel ein. Wählen Sie die Einheit, wenn Sie sie kennen.", copied: "Ergebnis kopiert.", denied: "Der Browser hat den Zugriff auf die Zwischenablage verweigert.", loaded: "Datumsbeispiel geladen.", hint: "Die Automatik schätzt die Einheit anhand des Betrags. Wählen Sie für 1000 ms die Einheit Millisekunden." },
+  zh: { tag: "zh-CN", date: "日期", local: "本地日期", calendar: "本地日期和时间", epoch: "Unix 时间戳", choose: "输入单位", auto: "自动（估算）", estimated: "估算单位", seconds: "秒", milliseconds: "毫秒", outputs: "转换结果", copy: "复制", download: "下载", zone: "浏览器时区", wrong: "请输入有效的十进制 Unix 时间戳。如果知道单位，请手动选择。", copied: "已复制转换结果。", denied: "浏览器拒绝了剪贴板访问。", loaded: "已加载日期示例。", hint: "自动模式根据数值大小估算单位。例如，转换 1000 毫秒时请选择「毫秒」。" },
+} satisfies Record<Locale, Record<string, string>>;
+
 function TimestampWorkbench({ locale }: { locale: Locale }) {
-  const isTr = locale === "tr";
+  const t = timestampCopy[locale];
   const [epoch, setEpoch] = useState("1767225600");
+  const [unit, setUnit] = useState<TimestampMode>("auto");
   const [calendar, setCalendar] = useState("2026-01-01T00:00");
   const [notice, setNotice] = useState<ToolNoticeData | null>(null);
-  const epochResult = useMemo(() => {
-    const raw = Number(epoch.trim());
-    if (!epoch.trim() || !Number.isFinite(raw)) return null;
-    const milliseconds = Math.abs(raw) < 100000000000 ? raw * 1000 : raw;
-    const date = new Date(milliseconds);
-    return Number.isNaN(date.getTime()) ? null : { date, unit: Math.abs(raw) < 100000000000 ? "seconds" : "milliseconds" };
-  }, [epoch]);
+  const epochResult = useMemo(() => parseUnixTimestamp(epoch, unit), [epoch, unit]);
+  const invalidEpoch = Boolean(epoch.trim() && !epochResult);
   const calendarResult = useMemo(() => { const date = calendar ? new Date(calendar) : null; return date && !Number.isNaN(date.getTime()) ? date : null; }, [calendar]);
   const report = [
-    epochResult ? `Epoch → ISO: ${epochResult.date.toISOString()}\nEpoch → ${isTr ? "yerel" : "local"}: ${epochResult.date.toLocaleString(isTr ? "tr-TR" : "en-US")}` : "",
-    calendarResult ? `${isTr ? "Tarih" : "Date"} → Unix: ${Math.floor(calendarResult.getTime() / 1000)} s / ${calendarResult.getTime()} ms\n${isTr ? "Tarih" : "Date"} → ISO: ${calendarResult.toISOString()}` : "",
+    epochResult ? `Unix (${t[epochResult.unit]}) → ISO: ${epochResult.date.toISOString()}\nUnix → ${t.local}: ${epochResult.date.toLocaleString(t.tag)}` : "",
+    calendarResult ? `${t.date} → Unix: ${Math.floor(calendarResult.getTime() / 1000)} s / ${calendarResult.getTime()} ms\n${t.date} → ISO: ${calendarResult.toISOString()}` : "",
   ].filter(Boolean).join("\n\n");
   async function copyReport() {
-    try { await navigator.clipboard.writeText(report); setNotice({ kind: "success", text: isTr ? "Dönüşüm sonucu kopyalandı." : "Conversion result copied." }); }
-    catch { setNotice({ kind: "error", text: isTr ? "Tarayıcı pano izni vermedi." : "The browser denied clipboard access." }); }
+    try { await navigator.clipboard.writeText(report); setNotice({ kind: "success", text: t.copied }); }
+    catch { setNotice({ kind: "error", text: t.denied }); }
   }
   return (
-    <WorkbenchFrame locale={locale} onDemo={() => { setEpoch("1767225600"); setCalendar("2026-01-01T00:00"); setNotice({ kind: "info", text: isTr ? "Tarih örneği yüklendi." : "Date example loaded." }); }} onClear={() => { setEpoch(""); setCalendar(""); setNotice(null); }}>
-      <div className="result-header converter-actions-header"><span>{isTr ? "Dönüşüm çıktıları" : "Conversion outputs"}</span><div className="output-actions"><button type="button" onClick={copyReport} disabled={!report}>{isTr ? "Kopyala" : "Copy"}</button><button type="button" onClick={() => downloadText(report, "bytequant-timestamp.txt")} disabled={!report}>{isTr ? "İndir" : "Download"}</button></div></div>
-      <div className="converter-grid"><section><span className="kicker">UNIX → {isTr ? "TARİH" : "DATE"}</span><label className="field-label"><span>{isTr ? "Epoch saniye veya milisaniye" : "Epoch seconds or milliseconds"}</span><input inputMode="numeric" value={epoch} onChange={(event) => { setEpoch(event.target.value); setNotice(null); }} /></label>{epochResult ? <div className="conversion-card"><div><small>{isTr ? "Algılanan birim" : "Detected unit"}</small><strong>{epochResult.unit === "seconds" ? (isTr ? "Saniye" : "Seconds") : (isTr ? "Milisaniye" : "Milliseconds")}</strong></div><div><small>UTC / ISO 8601</small><code>{epochResult.date.toISOString()}</code></div><div><small>{isTr ? "Yerel tarih" : "Local date"}</small><code>{epochResult.date.toLocaleString(isTr ? "tr-TR" : "en-US", { dateStyle: "full", timeStyle: "long" })}</code></div></div> : epoch.trim() ? <ToolNotice locale={locale} notice={{ kind: "error", text: isTr ? "Geçerli bir Unix saniye veya milisaniye değeri girin." : "Enter valid Unix seconds or milliseconds." }} /> : null}</section><section><span className="kicker">{isTr ? "TARİH" : "DATE"} → UNIX</span><label className="field-label"><span>{isTr ? "Yerel tarih ve saat" : "Local date and time"}</span><input type="datetime-local" value={calendar} onChange={(event) => { setCalendar(event.target.value); setNotice(null); }} /></label>{calendarResult && <div className="conversion-card"><div><small>{isTr ? "Unix saniye" : "Unix seconds"}</small><code>{Math.floor(calendarResult.getTime() / 1000)}</code></div><div><small>{isTr ? "Unix milisaniye" : "Unix milliseconds"}</small><code>{calendarResult.getTime()}</code></div><div><small>UTC / ISO 8601</small><code>{calendarResult.toISOString()}</code></div></div>}<p className="privacy-hint">{isTr ? `Tarayıcı saat dilimi: ${Intl.DateTimeFormat().resolvedOptions().timeZone}` : `Browser time zone: ${Intl.DateTimeFormat().resolvedOptions().timeZone}`}</p></section></div><ToolNotice notice={notice} locale={locale} />
+    <WorkbenchFrame locale={locale} onDemo={() => { setEpoch("1767225600"); setUnit("auto"); setCalendar("2026-01-01T00:00"); setNotice({ kind: "info", text: t.loaded }); }} onClear={() => { setEpoch(""); setUnit("auto"); setCalendar(""); setNotice(null); }}>
+      <div className="result-header converter-actions-header"><span>{t.outputs}</span><div className="output-actions"><button type="button" onClick={copyReport} disabled={!report || invalidEpoch}>{t.copy}</button><button type="button" onClick={() => downloadText(report, "bytequant-timestamp.txt")} disabled={!report || invalidEpoch}>{t.download}</button></div></div>
+      <div className="converter-grid">
+        <section>
+          <span className="kicker">Unix → {t.date}</span>
+          <label className="field-label"><span>{t.epoch}</span><input inputMode="decimal" value={epoch} aria-invalid={invalidEpoch} aria-describedby={invalidEpoch ? "timestamp-unit-hint timestamp-input-error" : "timestamp-unit-hint"} onChange={(event) => { setEpoch(event.target.value); setNotice(null); }} /></label>
+          <label className="field-label"><span>{t.choose}</span><select value={unit} aria-describedby="timestamp-unit-hint" onChange={(event) => { setUnit(event.target.value as TimestampMode); setNotice(null); }}>
+            <option value="auto">{t.auto}</option><option value="seconds">{t.seconds}</option><option value="milliseconds">{t.milliseconds}</option>
+          </select></label>
+          <p className="privacy-hint" id="timestamp-unit-hint">{t.hint}</p>
+          {epochResult && <div className="conversion-card">
+            <div><small>{unit === "auto" ? t.estimated : t.choose}</small><strong>{t[epochResult.unit]}</strong></div>
+            <div><small>UTC / ISO 8601</small><code>{epochResult.date.toISOString()}</code></div>
+            <div><small>{t.local}</small><code>{epochResult.date.toLocaleString(t.tag, { dateStyle: "full", timeStyle: "long" })}</code></div>
+          </div>}
+          {invalidEpoch && <div id="timestamp-input-error"><ToolNotice locale={locale} notice={{ kind: "error", text: t.wrong }} /></div>}
+        </section>
+        <section>
+          <span className="kicker">{t.date} → Unix</span>
+          <label className="field-label"><span>{t.calendar}</span><input type="datetime-local" value={calendar} onChange={(event) => { setCalendar(event.target.value); setNotice(null); }} /></label>
+          {calendarResult && <div className="conversion-card">
+            <div><small>Unix ({t.seconds})</small><code>{Math.floor(calendarResult.getTime() / 1000)}</code></div>
+            <div><small>Unix ({t.milliseconds})</small><code>{calendarResult.getTime()}</code></div>
+            <div><small>UTC / ISO 8601</small><code>{calendarResult.toISOString()}</code></div>
+          </div>}
+          <p className="privacy-hint">{t.zone}: {Intl.DateTimeFormat().resolvedOptions().timeZone}</p>
+        </section>
+      </div>
+      <ToolNotice notice={notice} locale={locale} />
     </WorkbenchFrame>
   );
 }
