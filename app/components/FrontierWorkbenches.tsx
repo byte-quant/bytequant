@@ -1,5 +1,7 @@
 "use client";
 
+import { renameCsvColumns } from "../lib/csv-table-operations";
+
 import { checkRequirements } from "../lib/requirement-check";
 import { useMemo, useState } from "react";
 import type { CSSProperties } from "react";
@@ -177,10 +179,10 @@ export function localizeFrontierError(error: unknown, locale: Locale) {
   return locale === "en" ? message : `${copies.generic[locale]} (${message})`;
 }
 
-function localizeFrontierResult(result: Result, locale: Locale): Result {
+function localizeFrontierResult(result: Result, locale: Locale, preserveOutput = false): Result {
   return {
     ...result,
-    output: localizeGeneratedOutput(result.output, locale),
+    output: preserveOutput ? result.output : localizeGeneratedOutput(result.output, locale),
     metrics: result.metrics?.map(([label, value]) => [translateGeneratedToken(label, locale), typeof value === "string" ? translateGeneratedToken(value, locale) : value]),
     warning: result.warning === reviewBoundary.en ? reviewBoundary[locale] : result.warning,
   };
@@ -193,7 +195,6 @@ function parseCsv(input: string, delimiter?: string) {
   for (let i = 0; i < input.length; i += 1) { const ch = input[i]; if (ch === '"') { if (quote && input[i + 1] === '"') { cell += '"'; i += 1; } else quote = !quote; } else if (ch === selected && !quote) { row.push(cell); cell = ""; } else if ((ch === "\n" || ch === "\r") && !quote) { if (ch === "\r" && input[i + 1] === "\n") i += 1; row.push(cell); result.push(row); row = []; cell = ""; } else cell += ch; }
   if (quote) throw new Error("Unclosed CSV quote."); if (cell || row.length) { row.push(cell); result.push(row); } return { rows: result, delimiter: selected };
 }
-function csvCell(value: string) { return /[",\r\n]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value; }
 function byteBase32(bytes: Uint8Array) { const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"; let bits = ""; bytes.forEach((byte) => { bits += byte.toString(2).padStart(8, "0"); }); let out = ""; for (let i = 0; i < bits.length; i += 5) out += alphabet[Number.parseInt(bits.slice(i, i + 5).padEnd(5, "0"), 2)]; return out.padEnd(Math.ceil(out.length / 8) * 8, "="); }
 function base32Bytes(value: string) { const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"; const clean = value.toUpperCase().replace(/=+$/u, "").replace(/\s+/gu, ""); if (!clean || [...clean].some((ch) => !alphabet.includes(ch))) throw new Error("Invalid RFC 4648 Base32 input."); let bits = ""; [...clean].forEach((ch) => { bits += alphabet.indexOf(ch).toString(2).padStart(5, "0"); }); return Uint8Array.from((bits.match(/.{8}/g) ?? []).map((part) => Number.parseInt(part, 2))); }
 function levenshtein(a: string, b: string) { const prev = Array.from({ length: b.length + 1 }, (_, i) => i); for (let i = 1; i <= a.length; i += 1) { let diagonal = prev[0]; prev[0] = i; for (let j = 1; j <= b.length; j += 1) { const above = prev[j]; prev[j] = Math.min(prev[j] + 1, prev[j - 1] + 1, diagonal + Number(a[i - 1] !== b[j - 1])); diagonal = above; } } return prev[b.length]; }
@@ -287,7 +288,7 @@ const modeOptions: Record<string, Array<[string, Localized]>> = {
   "json-nesne-birlestirme-stratejisi": [["deep", localized("İç içe birleştir", "Deep merge", "Tief zusammenführen", "深度合并")], ["shallow", localized("Üst düzey birleştir", "Shallow merge", "Flach zusammenführen", "浅层合并")]],
 };
 
-async function runFrontierToolCore(slug: string, input: string, secondary = "", mode = "default"): Promise<Result> {
+async function runFrontierToolCore(slug: string, input: string, secondary = "", mode = "default", locale: Locale = "en"): Promise<Result> {
   if (!frontierToolSlugs.has(slug)) throw new Error(`Unsupported frontier tool: ${slug}`);
   const boundary = reviewBoundary.en;
   if (slug === "prompt-degisken-tip-denetleyici") { const defs = lines(input).map((r) => { const [name, type, requirement] = r.split("|"); return { name, type, required: requirement === "required" }; }); const value = safeJson(secondary) as Record<string, unknown>; if (!value || Array.isArray(value) || typeof value !== "object") throw new Error("Example must be a JSON object."); const issues: string[] = []; defs.forEach((d) => { const actual = Array.isArray(value[d.name]) ? "array" : typeof value[d.name]; if (d.required && !(d.name in value)) issues.push(`${d.name}: missing required value`); else if (d.name in value && actual !== d.type) issues.push(`${d.name}: expected ${d.type}, received ${actual}`); }); Object.keys(value).filter((key) => !defs.some((d) => d.name === key)).forEach((key) => issues.push(`${key}: undeclared variable`)); return { output: issues.join("\n") || "✓ Example satisfies the declared variable contract.", metrics: [["variables", defs.length], ["issues", issues.length]], warning: boundary }; }
@@ -307,7 +308,10 @@ async function runFrontierToolCore(slug: string, input: string, secondary = "", 
   if (slug === "terim-tutarlilik-denetleyici") { const rules = lines(secondary).map((r) => { const [preferred, alternatives = ""] = r.split("="); return { preferred, alternatives: alternatives.split(",").filter(Boolean) }; }); const findings = rules.flatMap((r) => r.alternatives.map((a) => [r.preferred, a, (input.toLocaleLowerCase().match(new RegExp(a.toLocaleLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gu")) ?? []).length] as [string, string, number])).filter((r) => r[2]); return { output: findings.length ? table([["preferred", "variant", "uses"], ...findings]) : "✓ No disallowed terminology variant found.", metrics: [["rules", rules.length], ["variant uses", findings.reduce((s, r) => s + r[2], 0)]], warning: boundary }; }
   if (slug === "json-yol-degeri-cikarici") { const root = safeJson(input); const parts = secondary.replace(/\[(\d+)\]/g, ".$1").split(".").filter(Boolean); let current: unknown = root; for (const part of parts) { if (current === null || typeof current !== "object" || !(part in current)) throw new Error(`Path not found at ${part}.`); current = (current as Record<string, unknown>)[part]; } return { output: JSON.stringify(current, null, 2), metrics: [["path segments", parts.length], ["result type", Array.isArray(current) ? "array" : typeof current]], warning: boundary }; }
   if (slug === "json-ornek-veri-uretici") { const schema = safeJson(input) as Record<string, unknown>; const build = (node: Record<string, unknown>, depth = 0): unknown => { if (depth > 8) throw new Error("Schema nesting exceeds 8 levels."); if ("const" in node) return node.const; if (Array.isArray(node.examples) && node.examples.length) return node.examples[0]; if ("example" in node) return node.example; if ("default" in node) return node.default; if (Array.isArray(node.enum) && node.enum.length) return node.enum[0]; if (node.type === "object" || node.properties) return Object.fromEntries(Object.entries((node.properties ?? {}) as Record<string, Record<string, unknown>>).map(([k, v]) => [k, build(v, depth + 1)])); if (node.type === "array") { const minimum = Math.max(1, Math.min(5, Number(node.minItems ?? 1))); return Array.from({ length: minimum }, () => build((node.items ?? { type: "string" }) as Record<string, unknown>, depth + 1)); } if (node.type === "number" || node.type === "integer") return node.minimum ?? 0; if (node.type === "boolean") return false; if (node.type === "null") return null; if (node.format === "date") return "2026-08-02"; if (node.format === "date-time") return "2026-08-02T00:00:00Z"; return "example".padEnd(Math.max(7, Math.min(48, Number(node.minLength ?? 7))), "x"); }; const output = build(schema); return { output: JSON.stringify(output, null, 2), metrics: [["bytes", JSON.stringify(output).length], ["root type", Array.isArray(output) ? "array" : typeof output]], warning: boundary }; }
-  if (slug === "csv-sutun-yeniden-adlandirici") { const parsed = parseCsv(input); const mapping = pairs(secondary); const [header, ...body] = parsed.rows; const renamed = header.map((h) => mapping[h] ?? h); if (new Set(renamed).size !== renamed.length) throw new Error("Column mapping creates duplicate headers."); return { output: [renamed, ...body].map((r) => r.map(csvCell).join(parsed.delimiter)).join("\n"), metrics: [["columns", header.length], ["renamed", header.filter((h) => mapping[h]).length], ["rows", body.length]], warning: boundary }; }
+  if (slug === "csv-sutun-yeniden-adlandirici") {
+    const result = renameCsvColumns(input, new Map(Object.entries(pairs(secondary))), locale);
+    return { output: result.output, metrics: [["columns", result.columns], ["renamed", result.renamed], ["rows", result.rows]], warning: boundary };
+  }
   if (slug === "csv-ayirac-tespit-araci") { const candidates = [",", ";", "\t", "|"]; const raw = input.split(/\r?\n/u).filter(Boolean); const scored: Array<Array<string | number>> = candidates.map((d) => { const counts = raw.map((r) => r.split(d).length); return [d === "\t" ? "TAB" : d, counts[0], new Set(counts).size === 1 && counts[0] > 1 ? "strong" : counts[0] > 1 ? "inconsistent" : "absent"]; }); return { output: table([["candidate", "columns", "assessment"], ...scored]), metrics: [["rows", raw.length], ["strong candidates", scored.filter((r) => r[2] === "strong").length]], warning: boundary }; }
   if (slug === "ndjson-toplu-dogrulayici") { const rows = input.split(/\r?\n/u); const findings = rows.map((row, i) => { if (!row.trim()) return [i + 1, "blank", "ignored"]; try { const v = JSON.parse(row); return [i + 1, Array.isArray(v) ? "array" : typeof v, "valid"]; } catch (e) { return [i + 1, "error", e instanceof Error ? e.message : String(e)]; } }); return { output: table([["line", "type", "result"], ...findings]), metrics: [["records", findings.filter((r) => r[1] !== "blank").length], ["errors", findings.filter((r) => r[1] === "error").length]], warning: boundary }; }
   if (slug === "sql-parametre-listesi-olusturucu") { const found = [...input.matchAll(/(?<!:):[A-Za-z_][\w]*|\$\d+|\?/g)].map((m) => m[0]); const unique = [...new Set(found)]; return { output: `${table([["parameter", "uses"], ...unique.map((p) => [p, found.filter((x) => x === p).length])])}\n\nSQL was inspected as text and never executed.`, metrics: [["parameters", unique.length], ["occurrences", found.length]], warning: boundary }; }
@@ -410,8 +414,8 @@ function foldContentLines(text:string) {
 
 export async function runFrontierTool(slug: string, input: string, secondary = "", mode = "default", locale: Locale = "en"): Promise<Result> {
   if (slug === "prompt-negatif-kisit-denetleyici" || slug === "prompt-tutarlilik-senaryo-testi") return checkRequirements(input,locale);
-  const result=await runFrontierToolCore(slug, input, secondary, mode);
-  const translated=localizeFrontierResult(result,locale);
+  const result=await runFrontierToolCore(slug, input, secondary, mode, locale);
+  const translated=localizeFrontierResult(result,locale,slug === "csv-sutun-yeniden-adlandirici");
   if(slug==="ical-etkinlik-olusturucu" || slug==="vcard-kisi-karti-olusturucu") translated.output=foldContentLines(result.output);
   return translated;
 }

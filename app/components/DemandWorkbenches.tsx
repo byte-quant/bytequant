@@ -1,5 +1,7 @@
 "use client";
 
+import { deduplicateCsvRows } from "../lib/csv-table-operations";
+
 import { pairs, readAmounts, percentageReport, type Amount } from "../lib/percentage";
 import { useState, type ReactNode } from "react";
 import type { Locale } from "../lib/site";
@@ -156,24 +158,6 @@ function Frame({ locale, onDemo, onClear, busy, children }: { locale: Locale; on
   </section>;
 }
 
-function detectDelimiter(input: string) {
-  const first = input.replace(/^\uFEFF/, "").split(/\r?\n/).find((line) => line.trim()) ?? "";
-  return [",", ";", "\t"].map((delimiter) => ({ delimiter, count: first.split(delimiter).length - 1 })).sort((a, b) => b.count - a.count)[0]?.delimiter ?? ",";
-}
-
-function parseCsv(input: string, delimiter = detectDelimiter(input)) {
-  const rows: string[][] = []; let row: string[] = []; let cell = ""; let quoted = false;
-  for (let index = 0; index < input.length; index += 1) {
-    const char = input[index];
-    if (char === '"') { if (quoted && input[index + 1] === '"') { cell += '"'; index += 1; } else quoted = !quoted; }
-    else if (char === delimiter && !quoted) { row.push(cell); cell = ""; }
-    else if ((char === "\n" || char === "\r") && !quoted) { if (char === "\r" && input[index + 1] === "\n") index += 1; row.push(cell); rows.push(row); row = []; cell = ""; }
-    else cell += char;
-  }
-  if (quoted) throw new Error("Unclosed quoted CSV field");
-  row.push(cell); if (row.some(Boolean) || !rows.length) rows.push(row);
-  return rows.filter((item, index) => index === 0 || item.some((value) => value.length));
-}
 const csvEscape = (value: string) => /[",\r\n]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value;
 const escapePointer = (value: string) => value.replace(/~/g, "~0").replace(/\//g, "~1");
 const unescapePointer = (value: string) => value.replace(/~1/g, "/").replace(/~0/g, "~");
@@ -319,9 +303,8 @@ export function DemandWorkbench({ slug, locale }: { slug: string; locale: Locale
           const value = JSON.parse(input); const result = option === "flatten" ? flattenJson(value) : unflattenJson(value); setResult(JSON.stringify(result, null, 2), [{ label: t(locale, { tr: "Çıktı yolu/alanı", en: "Output paths/fields", de: "Ausgabepfade/-felder", zh: "输出路径/字段" }), value: result && typeof result === "object" ? Object.keys(result).length : 1 }]); break;
         }
         case "csv-tekil-satir-ayiklayici": {
-          const delimiter = detectDelimiter(input); const rows = parseCsv(input, delimiter); if (rows.length < 2) throw new Error("CSV needs a header and at least one data row"); const header = rows[0]; const keys = secondary.split(",").map((value) => value.trim()).filter(Boolean); const indexes = (keys.length ? keys : header).map((key) => { const index = header.indexOf(key); if (index < 0) throw new Error(`Unknown key column: ${key}`); return index; });
-          const fold = option.endsWith("fold"); const keyOf = (row: string[]) => JSON.stringify(indexes.map((index) => fold ? (row[index] ?? "").trim().toLocaleLowerCase(localeTag(locale)) : row[index] ?? "")); const selected = new Map<string, string[]>(); const duplicateKeys = new Set<string>(); rows.slice(1).forEach((row) => { const key = keyOf(row); if (selected.has(key)) duplicateKeys.add(key); if (!selected.has(key) || option.startsWith("last")) selected.set(key, row); });
-          const result = [header, ...selected.values()].map((row) => row.map(csvEscape).join(delimiter)).join("\n"); setResult(result, [{ label: t(locale, { tr: "Kaynak satır", en: "Source rows", de: "Quellzeilen", zh: "源行" }), value: rows.length - 1 }, { label: t(locale, { tr: "Benzersiz satır", en: "Unique rows", de: "Eindeutige Zeilen", zh: "唯一行" }), value: selected.size }, { label: t(locale, { tr: "Yinelenen anahtar", en: "Duplicate keys", de: "Doppelte Schlüssel", zh: "重复键" }), value: duplicateKeys.size }]); break;
+          const result = deduplicateCsvRows(input, secondary.split(",").map((value) => value.trim()).filter(Boolean), option, locale);
+          setResult(result.output, [{ label: t(locale, { tr: "Kaynak satır", en: "Source rows", de: "Quellzeilen", zh: "源行" }), value: result.rows }, { label: t(locale, { tr: "Benzersiz satır", en: "Unique rows", de: "Eindeutige Zeilen", zh: "唯一行" }), value: result.unique }, { label: t(locale, { tr: "Yinelenen anahtar", en: "Duplicate keys", de: "Doppelte Schlüssel", zh: "重复键" }), value: result.duplicates }]); break;
         }
         case "url-sorgu-parametresi-analizoru": {
           const url = new URL(input.trim()); if (!/^https?:$/.test(url.protocol)) throw new Error("Only HTTP(S) URLs are supported"); const groups = new Map<string, string[]>(); url.searchParams.forEach((value, key) => groups.set(key, [...(groups.get(key) ?? []), value])); const tracking = /^(?:utm_.+|fbclid|gclid|dclid|msclkid|mc_[ce]id|vero_id|_hsenc|_hsmi)$/i; const duplicate = [...groups].filter(([, values]) => values.length > 1); const trackingKeys = [...groups.keys()].filter((key) => tracking.test(key)); const clean = new URL(url); if (option === "clean") trackingKeys.forEach((key) => clean.searchParams.delete(key));
