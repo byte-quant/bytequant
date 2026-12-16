@@ -22,6 +22,11 @@ const copy = {
   zh: { ready: "就绪", processing: "处理中", complete: "已完成", error: "需要检查", status: "处理状态", favorite: "固定到收藏", unfavorite: "从收藏移除", consent: "请启用本地个性化以使用收藏。", updated: "页面更新：", local: "完全在浏览器内运行", compareKicker: "对比结果", nextKicker: "下一步", next: "将此结果交给另一个工具继续处理", choose: "选择下一个工具", transfer: "传递结果", flow: "在可视化流程中继续", noOutput: "目前没有可传递的输出。", transferred: "上一工具的输出已通过同一标签页内的安全交接载入。", privacy: "此处理完全在您的设备上完成", privacyBody: "输入与输出未发送到 ByteQuant 服务器；下载或传递只会由您的操作触发。", compare: "处理前 / 处理后", before: "处理前", after: "处理后", refresh: "更新对比", frequent: "常与此工具搭配使用", bridge: "结果会在当前标签页短暂保留；可直接转到下一工具，也可建立更长的可视化流程。" },
 } as const;
 
+export function ToolOperationStatus({ locale, state }: { locale: Locale; state: OperationState }) {
+  const t = copy[locale];
+  return <div className={`tool-operation-state state-${state}`} role="status" aria-live="polite"><i /><span>{t.status}</span><strong>{t[state]}</strong></div>;
+}
+
 function readFavorites() {
   if (!hasPreferenceConsent()) return [] as string[];
   try {
@@ -58,7 +63,7 @@ export function ToolExperience({ slug, title, locale, related, compare }: { slug
   const [target, setTarget] = useState(related[0]?.slug ?? "");
   const [before, setBefore] = useState("");
   const [after, setAfter] = useState("");
-  const stateLabel = t[state];
+  const hasInlineStatus = slug === "unix-zaman-damgasi-donusturucu";
   const relatedMap = useMemo(() => new Map(related.map((item) => [item.slug, item])), [related]);
 
   useEffect(() => {
@@ -70,6 +75,7 @@ export function ToolExperience({ slug, title, locale, related, compare }: { slug
   }, [slug]);
 
   useEffect(() => {
+    if (hasInlineStatus) return;
     const scope = document.querySelector<HTMLElement>(".workbench");
     if (!scope) return;
     let completionTimer = 0;
@@ -93,7 +99,7 @@ export function ToolExperience({ slug, title, locale, related, compare }: { slug
     scope.addEventListener("click", onClick, true); scope.addEventListener("input", onInput, true);
     observer.observe(scope, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["class", "aria-busy"] });
     return () => { window.clearTimeout(completionTimer); observer.disconnect(); scope.removeEventListener("click", onClick, true); scope.removeEventListener("input", onInput, true); };
-  }, []);
+  }, [hasInlineStatus]);
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
@@ -140,8 +146,8 @@ export function ToolExperience({ slug, title, locale, related, compare }: { slug
   }
 
   return <>
-    <section className="tool-experience-bar" aria-label={t.status}>
-      <div className={`tool-operation-state state-${state}`} role="status" aria-live="polite"><i /><span>{t.status}</span><strong>{stateLabel}</strong></div>
+    <section className="tool-experience-bar" aria-label={hasInlineStatus ? undefined : t.status}>
+      {!hasInlineStatus && <ToolOperationStatus locale={locale} state={state} />}
       <div className="tool-version-badges"><span>✓ {t.local}</span><time dateTime={toolPageDate(slug)}>{t.updated} {new Intl.DateTimeFormat(locale === "zh" ? "zh-CN" : locale, { dateStyle: "long", timeZone: "UTC" }).format(new Date(`${toolPageDate(slug)}T00:00:00Z`))}</time></div>
       <button type="button" className={favorite ? "favorite-button active" : "favorite-button"} aria-pressed={favorite} onClick={toggleFavorite}><span aria-hidden="true">{favorite ? "★" : "☆"}</span>{favorite ? t.unfavorite : t.favorite}</button>
     </section>
