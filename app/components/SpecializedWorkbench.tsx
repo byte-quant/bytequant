@@ -7,6 +7,7 @@ import QRCode from "qrcode";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import type { Locale } from "../lib/site";
 import { parseUnixTimestamp, type TimestampMode } from "../lib/unix-timestamp";
+import { ToolOperationStatus } from "./ToolExperience";
 import { ToolNotice, type ToolNoticeData } from "./ToolNotice";
 
 type DiffPart = { type: "same" | "added" | "deleted"; value: string };
@@ -230,6 +231,7 @@ function TimestampWorkbench({ locale }: { locale: Locale }) {
           <p className="privacy-hint">{t.zone}: {Intl.DateTimeFormat().resolvedOptions().timeZone}</p>
         </section>
       </div>
+      <ToolOperationStatus locale={locale} state={invalidEpoch ? "error" : report ? "complete" : "ready"} />
       <ToolNotice notice={notice} locale={locale} />
     </WorkbenchFrame>
   );
