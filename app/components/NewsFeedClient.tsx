@@ -122,6 +122,11 @@ export function NewsFeedClient({ locale, items }: { locale: Locale; items: NewsI
   const filters: Array<[typeof category, string]> = [["all", t.all], ["science", t.science], ["technology", t.technology], ["security", t.security], ["standards", t.standards]];
   const advancedCount = Number(source !== "all") + Number(unreadOnly);
   const hasFilters = Boolean(advancedCount || notesOnly || savedOnly || query || category !== "all");
+  // Keep the latest-news order. A busy feed can push all authored notes past the first page.
+  const archiveItem = !hasFilters && !visible.some((item) => noteIds.has(item.id))
+    ? safeItems.find((item) => noteIds.has(item.id))
+    : undefined;
+  const archiveNote = archiveItem ? editorialNewsNote(archiveItem, locale) : undefined;
   function updateQuery(value: string) { setQuery(value); setLimit(12); }
   function resetFilters() { setCategory("all"); setSource("all"); setUnreadOnly(false); setNotesOnly(false); setSavedOnly(false); updateQuery(""); searchRef.current?.focus(); }
   function showMore() {
@@ -198,6 +203,13 @@ export function NewsFeedClient({ locale, items }: { locale: Locale; items: NewsI
       </footer>
     </article>; })}{!visible.length && <div className="news-empty"><p>{savedOnly ? ui.noSaved : t.empty}</p><button type="button" onClick={resetFilters}>{resetCopy[locale]}</button></div>}</div>
     {visible.length < filtered.length && <button className="news-more" type="button" onClick={showMore}>{t.more} ↓</button>}
+    {archiveItem && archiveNote && <aside className="news-source-brief-prominent" data-news-note="editorial" aria-labelledby="news-archive-note-title">
+      <small>{({ tr: "Arşivden okuma notu", en: "Reading note from the archive", de: "Lesenotiz aus dem Archiv", zh: "往期阅读笔记" })[locale]}</small>
+      <h3 id="news-archive-note-title">{archiveNote.title}</h3>
+      <p className="news-meta"><strong>{archiveItem.source}</strong><span aria-hidden="true">·</span><time dateTime={archiveItem.date}>{new Intl.DateTimeFormat(locale, { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(archiveItem.date))}</time></p>
+      <p>{archiveNote.facts}</p>
+      <a href={archiveItem.url} target="_blank" rel="noreferrer noopener">{t.open} <span aria-hidden="true">↗</span></a>
+    </aside>}
   </section>;
 }
 
