@@ -80,7 +80,7 @@ export function parseCsv(input: string, locale: Locale, delimiter = detectCsvDel
     zh: "CSV 中存在未闭合的带引号字段。",
   }));
   row.push(cell);
-  if (row.some((value) => value.length) || rows.length === 0) rows.push(row);
+  if (row.length > 1 || closedQuote || cell.length || rows.length === 0) rows.push(row);
   return rows;
 }
 
