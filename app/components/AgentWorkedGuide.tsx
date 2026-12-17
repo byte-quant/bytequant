@@ -3,8 +3,8 @@ import { toolPath, type Locale } from "../lib/site";
 
 const copy = {
   tr: {
-    title: "7.7 ile deneyin: isteği anlatın, veriyi sonra gönderin",
-    intro: "Hızlı yanıt katmanı, belirli hesapları ve metin işlemlerini açık kurallarla çalıştırır. Aşağıdaki örnekler model indirmeden denenebilir; sonuçları yanlarında verildiği için yalnızca bir başarı mesajına güvenmek zorunda değilsiniz.",
+    title: "İki mesajda sonuca ulaş",
+    intro: "Her örnekte önce isteği, sonra ikinci mesajı gönder. Sonucu karttaki değerle karşılaştır. Model indirmene gerek yok.",
     steps: ["1. İsteğiniz", "2. Sonraki mesajınız", "Kontrol edeceğiniz sonuç"],
     cases: [
       ["Tablodan JSON'a", "CSV verisini JSON'a dönüştür", 'id;name\n007;Ada', '"id": "007"', "İlk mesaj işlemi seçer. Tabloyu ikinci mesajda yapıştırdığınızda aynı plan çalışır. Noktalı virgül ve elektronik tablodan kopyalanan sekmeler desteklenir. 007 sayıya çevrilmez; baştaki sıfırlar korunur. İki sütuna aynı başlığı verirseniz dönüşüm durur: sütunları benzersiz adlandırıp yeniden deneyin.", "json-csv-donusturucu"],
@@ -16,8 +16,8 @@ const copy = {
     open: "İlgili aracı aç",
   },
   en: {
-    title: "Try 7.7: describe the task, send the data next",
-    intro: "The fast response layer executes specific calculations and text operations using explicit rules. These examples work without downloading a model. Each includes an expected result so you can check the output instead of relying on a success message.",
+    title: "Get a result in two messages",
+    intro: "Send the two messages in order and compare the result with the value on the card. No model download is needed.",
     steps: ["1. Your request", "2. Your next message", "Result to check"],
     cases: [
       ["Table to JSON", "Convert CSV to JSON", 'id;name\n007;Ada', '"id": "007"', "The first message selects the operation. Paste the table in the second message to run that same plan. Semicolons and tabs copied from spreadsheets are supported. 007 remains a string, preserving its leading zeros. Repeated column names stop conversion: give each column a unique name and retry.", "json-csv-donusturucu"],
@@ -29,8 +29,8 @@ const copy = {
     open: "Open the related tool",
   },
   de: {
-    title: "7.7 ausprobieren: Aufgabe beschreiben, Daten nachreichen",
-    intro: "Die schnelle Antwortschicht führt bestimmte Berechnungen und Textoperationen nach ausdrücklichen Regeln aus. Diese Beispiele benötigen keinen Modelldownload. Das erwartete Ergebnis steht daneben, damit Sie die Ausgabe selbst prüfen können.",
+    title: "In zwei Nachrichten zum Ergebnis",
+    intro: "Senden Sie die Nachrichten der Reihe nach und vergleichen Sie das Ergebnis mit der Karte. Kein Modelldownload erforderlich.",
     steps: ["1. Ihre Anfrage", "2. Ihre nächste Nachricht", "Zu prüfendes Ergebnis"],
     cases: [
       ["Tabelle zu JSON", "CSV zu JSON konvertieren", 'id;name\n007;Ada', '"id": "007"', "Die erste Nachricht wählt den Vorgang. Die Tabelle in der zweiten Nachricht führt denselben Plan aus. Semikolons und aus Tabellen kopierte Tabulatoren werden unterstützt. 007 bleibt eine Zeichenfolge mit führenden Nullen. Doppelte Spaltennamen stoppen die Umwandlung: eindeutige Namen vergeben und erneut versuchen.", "json-csv-donusturucu"],
@@ -42,8 +42,8 @@ const copy = {
     open: "Passendes Werkzeug öffnen",
   },
   zh: {
-    title: "试用 7.7：先描述任务，再发送数据",
-    intro: "快速回答层通过明确规则执行特定计算和文本操作。以下示例无需下载模型即可使用，并给出了预期结果，便于您核对实际输出，而不只依赖成功提示。",
+    title: "两条消息完成任务",
+    intro: "按顺序发送两条消息，然后对照卡片检查结果。无需下载模型。",
     steps: ["1. 您的请求", "2. 下一条消息", "需要核对的结果"],
     cases: [
       ["表格转 JSON", "将CSV转为JSON", 'id;name\n007;Ada', '"id": "007"', "第一条消息选择操作，第二条消息粘贴表格后执行同一计划。支持分号及从电子表格复制的制表符。007 仍为字符串，保留开头的零。重复列名会停止转换：请为各列设置唯一名称后重试。", "json-csv-donusturucu"],
@@ -60,14 +60,20 @@ export function AgentWorkedGuide({ locale }: { locale: Locale }) {
   const text = copy[locale];
   return <section className="section agent-worked-guide" id="agent-worked-examples"><div className="container">
     <div className="section-heading"><span className="kicker">BYTEQUANT AI 7.7</span><h2>{text.title}</h2><p>{text.intro}</p></div>
-    <aside className="agent-mode-boundary"><p>{text.limits}</p></aside>
     <div className="agent-worked-grid">{text.cases.map(([title, first, next, output, explanation, slug]) => <article key={slug}>
       <h3>{title}</h3><dl><dt>{text.steps[0]}</dt><dd>{first}</dd><dt>{text.steps[1]}</dt><dd><pre>{next}</pre></dd><dt>{text.steps[2]}</dt><dd><code>{output}</code></dd></dl>
-      <p>{explanation}</p><Link href={toolPath(locale, slug)}>{text.open} →</Link>
+      <details><summary>{{tr:"Sonucu nasıl kontrol ederim?",en:"How do I check this?",de:"Wie prüfe ich das?",zh:"如何检查结果？"}[locale]}</summary><p>{explanation}</p></details>
+      <Link href={toolPath(locale, slug)}>{text.open} →</Link>
     </article>)}</div>
-    <aside className="agent-input-note">
-      <h3>{{tr:"Alanlar boş kalırsa",en:"When fields stay empty",de:"Wenn Felder leer bleiben",zh:"字段未自动填入时"}[locale]}</h3>
+    <div className="agent-notes">
+    <details className="agent-mode-boundary">
+      <summary>{{tr:"Hızlı modun sınırları",en:"Fast mode limits",de:"Grenzen des Schnellmodus",zh:"快速模式的限制"}[locale]}</summary>
+      <p>{text.limits}</p>
+    </details>
+    <details className="agent-input-note">
+      <summary>{{tr:"Alanlar boş kalırsa",en:"When fields stay empty",de:"Wenn Felder leer bleiben",zh:"字段未自动填入时"}[locale]}</summary>
       <p>{text.fields}</p>
-    </aside>
+    </details>
+    </div>
   </div></section>;
 }

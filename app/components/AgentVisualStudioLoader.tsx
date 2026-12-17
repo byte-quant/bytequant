@@ -26,5 +26,5 @@ export function AgentVisualStudioLoader({ locale, initialCommand = "", initialFi
   const open = openOnMount || openedByUser;
   const c = copy[locale];
   if (open) return <Suspense fallback={<div className="agent-visual-loading" role="status"><span /><strong>{c.loading}</strong></div>}><AgentVisualStudio locale={locale} initialCommand={initialCommand} initialFile={initialFile} embedded={embedded} onClose={onClose ?? (() => setOpenedByUser(false))} /></Suspense>;
-  return <div className="agent-visual-gate"><div><span className="kicker">BYTEQUANT VISUAL</span><h2>{c.title}</h2><p>{c.text}</p></div><button className="primary-button" type="button" onClick={() => setOpenedByUser(true)}><span aria-hidden="true">◫</span>{c.open}<i aria-hidden="true">→</i></button></div>;
+  return <div className="agent-visual-gate"><div><span className="kicker">BYTEQUANT VISUAL</span><h2>{c.title}</h2><p>{c.text}</p></div><button className="primary-button" type="button" onClick={() => setOpenedByUser(true)}>{c.open}<i aria-hidden="true">→</i></button></div>;
 }

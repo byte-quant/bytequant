@@ -87,3 +87,26 @@ test("localized homepage search has a named search landmark and a separate statu
     assert.match(search, /<span class="sr-only" role="status"><\/span>/, file);
   }
 });
+
+test("header menus are exclusive and secondary sections remain reachable in every locale", async () => {
+  for (const prefix of ["", "en/", "de/", "zh/"]) {
+    const home = await read(prefix + "index.html");
+    const agent = await read(prefix ? prefix + "agent/index.html" : "ajan/index.html");
+    for (const page of [home, agent]) {
+      const header = page.match(/<header class="site-header">([\s\S]*?)<\/header>/)?.[1] ?? "";
+      assert.equal(header.match(/<details [^>]*name="site-menu"/g)?.length, 3, prefix);
+      assert.match(header, /<div class="mobile-menu-product-grid">[\s\S]*?<svg/);
+    }
+    const workshops = [...home.matchAll(/<details name="home-workshop"[^>]*><summary>([\s\S]*?)<\/summary>/g)];
+    assert.equal(workshops.length, 7, prefix);
+    for (const [,summary] of workshops) {
+      assert.match(summary, /<strong>[^<]+<\/strong><small>[^<]+<\/small>/);
+    }
+    const nav = agent.match(/<nav class="container page-reading-nav"[^>]*>([\s\S]*?)<\/nav>/)?.[1] ?? "";
+    const anchors = [...nav.matchAll(/href="#([^"]+)"/g)];
+    assert.equal(anchors.length, 4);
+    for (const [,id] of anchors) assert.ok(agent.includes('id="' + id + '"'), prefix + id);
+    assert.match(agent, /class="agent-worked-grid"[\s\S]*?<dl>[\s\S]*?<code>[^<]+<\/code>/);
+    assert.match(agent, /class="agent-cases"><details><summary>[^]*?<\/summary><p>[^<]+<\/p>/);
+  }
+});
