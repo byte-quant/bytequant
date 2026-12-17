@@ -34,7 +34,7 @@ export function QuickWork({ locale }: { locale: Locale }) {
       {mode === "compare" && <label>{l("Yeni liste", "New list", "Neue Liste", "新列表")}<textarea spellCheck={false} value={second} placeholder={"A-103\nA-104\nA-105"} maxLength={30000} onChange={e => { setSecond(e.target.value); setStatus(""); }} /></label>}
     </div>
     <div className="desk-actions">
-      {(!text && (mode !== "compare" || empty)) ? <button type="button" onClick={() => { update(examples[mode]); if (mode === "compare") setSecond("A-103\nA-104\nA-105"); }}>{l("Örneği dene", "Try example", "Beispiel laden", "试用示例")} ↗</button> :
+      {(!text && (mode !== "compare" || empty)) ? <button type="button" onClick={() => { update(examples[mode]); if (mode === "compare") setSecond("A-103\nA-104\nA-105"); }}>{l("Örneği dene", "Try example", "Beispiel laden", "试用示例")} <span aria-hidden="true" className="link-arrow" /></button> :
         <button type="button" onClick={() => { update(""); if (mode === "compare") setSecond(""); }}>{l("Temizle", "Clear", "Leeren", "清空")}</button>}
       <small>{l("Bu sekmede işlenir", "Runs in this tab", "Lokal im Tab", "本地处理")}</small>
     </div>

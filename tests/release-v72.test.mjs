@@ -38,24 +38,24 @@ test("all 342 tool pages receive a localized input, method, output, verification
   }
 });
 
-test("the tool-specific run brief and runtime families improve every workbench without replacing it", async () => {
+test("the published tool review and runtime families improve every workbench without replacing it", async () => {
   const [page, brief, workbench, css] = await Promise.all([
     source("app/components/ToolPage.tsx"),
-    source("app/components/ToolRunBrief.tsx"),
+    source("app/components/ToolEditorialReview.tsx"),
     source("app/components/ToolWorkbench.tsx"),
     source("app/globals.css"),
   ]);
   assert.match(page, /data-input-output-contract="guided-v4"/);
   assert.match(page, /<ToolWorkbench[\s\S]*<ToolEditorialReview/);
-  assert.match(brief, /tool-specific-run-contract/);
-  assert.match(brief, /guidance\.input\[locale\]/);
-  assert.match(brief, /guidance\.output\[locale\]/);
-  assert.match(brief, /guidance\.verification\[locale\]/);
+  assert.match(page, /data-input-profile=\{guidance\.input\[locale\]\}/);
+  assert.match(brief, /demo\.input\.map/);
+  assert.match(brief, /demo\.output/);
+  assert.match(brief, /guidance\.boundary\[locale\]/);
   assert.match(brief, /tool\.steps\[locale\]/);
-  assert.match(brief, /<details className="tool-run-brief tool-run-guide"/);
+  assert.match(brief, /<details className="task-demo"/);
   assert.match(workbench, /data-input-experience=\{experience\}/);
   assert.match(workbench, /tool-runtime-\$\{experience\}/);
-  assert.match(css, /\.tool-run-brief/);
+  assert.match(css, /\.task-demo/);
   assert.match(css, /\.tool-runtime-anchor textarea/);
   assert.match(css, /\.tool-runtime-structured/);
   assert.match(css, /\.tool-runtime-guided/);

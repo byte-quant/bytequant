@@ -129,7 +129,7 @@ export function ExperimentLab({ locale, initial = "speed", embedded }: {
         <div className="lab-controls">
           <button type="button" onClick={() => reset(kind)}>↺ {l("Sıfırla", "Reset", "Zurücksetzen", "重置")}</button>
           <button type="button" onClick={() => setShare(share ? "" : shareUrl())} aria-expanded={!!share}>
-            {l("Deneyi paylaş", "Share experiment", "Experiment teilen", "分享实验")} ↗
+            {l("Deneyi paylaş", "Share experiment", "Experiment teilen", "分享实验")} <span className="link-arrow" aria-hidden="true" />
           </button>
         </div>
         {share && <input className="lab-url" readOnly value={share} aria-label={l("Kopyalanabilir bağlantı", "Link to copy", "Link zum Kopieren", "复制链接")} onFocus={e => e.target.select()} onClick={e => e.currentTarget.select()} />}

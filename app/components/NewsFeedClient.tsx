@@ -192,7 +192,7 @@ export function NewsFeedClient({ locale, items }: { locale: Locale; items: NewsI
         </details>
       </section>
       <footer>
-        <a className="news-source-action" href={item.url} target="_blank" rel="noreferrer noopener">{t.open} <span aria-hidden="true">↗</span></a>
+        <a className="news-source-action" href={item.url} target="_blank" rel="noreferrer noopener">{t.open} <span className="link-arrow" aria-hidden="true" /></a>
         <button type="button" aria-pressed={validFavorites.includes(item.id)} onClick={() => toggle("favorites", item.id)}><span aria-hidden="true">{validFavorites.includes(item.id) ? "★" : "☆"}</span> {validFavorites.includes(item.id) ? t.saved : t.save}</button>
         <details className="news-actions"><summary>{ui.tools}</summary><div>
           <button type="button" aria-pressed={reviewed.includes(item.id)} onClick={() => toggle("reviewed", item.id)}>{reviewed.includes(item.id) ? t.reviewed : t.markReviewed}</button>
@@ -208,7 +208,7 @@ export function NewsFeedClient({ locale, items }: { locale: Locale; items: NewsI
       <h3 id="news-archive-note-title">{archiveNote.title}</h3>
       <p className="news-meta"><strong>{archiveItem.source}</strong><span aria-hidden="true">·</span><time dateTime={archiveItem.date}>{new Intl.DateTimeFormat(locale, { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(archiveItem.date))}</time></p>
       <p>{archiveNote.facts}</p>
-      <a href={archiveItem.url} target="_blank" rel="noreferrer noopener">{t.open} <span aria-hidden="true">↗</span></a>
+      <a href={archiveItem.url} target="_blank" rel="noreferrer noopener">{t.open} <span className="link-arrow" aria-hidden="true" /></a>
     </aside>}
   </section>;
 }

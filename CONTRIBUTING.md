@@ -2,6 +2,10 @@
 
 Start from the affected user journey, not the number of pages changed. A useful pull request states what failed, gives one fictional input and expected result, and shows how the fix was checked.
 
+## Commit and PR titles
+
+Use `type(scope): short action` for commits and pull requests. Choose a scope that names the affected area, such as `home`, `agent` or `navigation`. For example, `fix(navigation): Mobil menünün dil seçiciyle çakışmasını önle` explains the change without requiring a branch name. Keep test results and release notes in the PR description.
+
 ## Before opening a pull request
 
 1. Keep core tool processing local to the active browser tab.

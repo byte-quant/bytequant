@@ -1,3 +1,4 @@
+import { LineIcon } from "./LineIcon";
 import "./KnowledgeStart.css";
 import Link from "next/link";
 import { HeroToolSearch, type HomeToolSummary, type GuideHit } from "./HeroToolSearch";
@@ -93,10 +94,13 @@ export function KnowledgeStart({ locale, tools, guides }: { locale: Locale; tool
     </section>
 
     <section className="container home-next" aria-labelledby="home-next-title">
+      <svg className="next-contours" viewBox="0 0 520 170" fill="none" aria-hidden="true">
+        {Array.from({length:14},(_,i) => <path key={i} d={`M-15 ${142+i*5} C160 ${-30+i*12} 274 ${260-i*7} 540 ${12+i*8}`} stroke="currentColor" strokeOpacity={.45-i*.022} />)}
+      </svg>
       <div><p className="home-eyebrow">{l("Bir sonraki adım", "Next step", "Der nächste Schritt", "下一步")}</p><h2 id="home-next-title">{l("Fikrini bir denemeye dönüştür.", "Turn an idea into something you can try.", "Mach aus einer Idee einen Versuch.", "把想法变成可以尝试的步骤。")}</h2></div>
       <div className="home-next-links">
-        <Link href={pathFor(locale,"community")+"#question-draft"}><strong>{l("Toplulukta soru hazırla","Draft a community question","Community-Frage entwerfen","起草社区问题")} <Arrow /></strong><span>{l("Örneğini ekle, paylaşmadan önce gözden geçir.", "Add an example and review it before sharing.", "Beispiel ergänzen und vor dem Teilen prüfen.", "添加示例，分享前先检查。")}</span></Link>
-        <Link href={pathFor(locale,"workstation")}><strong>{l("Bir görsel akış kur","Build a visual flow","Visuellen Ablauf bauen","创建可视化工作流")} <Arrow /></strong><span>{l("Örneğin bir CSV’yi aç, filtrele ve sonucu dışa aktar.", "For example, open a CSV, filter it and export the result.", "Zum Beispiel eine CSV öffnen, filtern und das Ergebnis exportieren.", "例如，打开 CSV、筛选并导出结果。")}</span></Link>
+        <Link href={pathFor(locale,"community")+"#question-draft"}><LineIcon name="chat" /><strong>{l("Toplulukta soru hazırla","Draft a community question","Community-Frage entwerfen","起草社区问题")} <Arrow /></strong><span>{l("Örneğini ekle, paylaşmadan önce gözden geçir.", "Add an example and review it before sharing.", "Beispiel ergänzen und vor dem Teilen prüfen.", "添加示例，分享前先检查。")}</span></Link>
+        <Link href={pathFor(locale,"workstation")}><LineIcon name="flow" /><strong>{l("Bir görsel akış kur","Build a visual flow","Visuellen Ablauf bauen","创建可视化工作流")} <Arrow /></strong><span>{l("Örneğin bir CSV’yi aç, filtrele ve sonucu dışa aktar.", "For example, open a CSV, filter it and export the result.", "Zum Beispiel eine CSV öffnen, filtern und das Ergebnis exportieren.", "例如，打开 CSV、筛选并导出结果。")}</span></Link>
       </div>
     </section>
   </div>;

@@ -148,12 +148,12 @@ export function CommunityPage({ locale }: { locale: Locale }) {
         <p className="community-entry-notice">{warning}</p>
       </section>
       <nav className="community-entry-related" aria-label={links}><h2>{links}</h2><p>{context}</p><ul>
-        <li><Link href={pathFor(locale, "news")}>{news} ↗</Link></li>
-        <li><Link href={pathFor(locale, "tools")}>{tools} ↗</Link></li>
-        <li><Link href={pathFor(locale, "agent")}>{ai} ↗</Link></li>
+        <li><Link href={pathFor(locale, "news")}>{news} <span className="link-arrow" aria-hidden="true" /></Link></li>
+        <li><Link href={pathFor(locale, "tools")}>{tools} <span className="link-arrow" aria-hidden="true" /></Link></li>
+        <li><Link href={pathFor(locale, "agent")}>{ai} <span className="link-arrow" aria-hidden="true" /></Link></li>
       </ul></nav>
       <details className="community-secondary-panel"><summary><span>?</span><div><strong>{hero.howTitle}</strong><small>{hero.howBody}</small></div><b aria-hidden="true">+</b></summary><div className="community-x-intro"><div className="community-value-strip">{values.map(([icon, title, body]) => <article key={title}><span aria-hidden="true">{icon}</span><div><strong>{title}</strong><small>{body}</small></div></article>)}</div></div><div className="community-secondary-panel-body"><ol aria-label={hero.howTitle}>{c.steps.map(([number, name, text]) => <li key={number}><span>{number}</span><div><strong>{name}</strong><small>{text}</small></div></li>)}</ol></div></details>
-      <div className="community-boundary-inline"><div><strong>{c.boundaryTitle}</strong><p>{c.boundary}</p></div><Link href="https://github.com/byte-quant/bytequant" target="_blank" rel="noreferrer noopener">{c.repo} ↗</Link></div>
+      <div className="community-boundary-inline"><div><strong>{c.boundaryTitle}</strong><p>{c.boundary}</p></div><Link href="https://github.com/byte-quant/bytequant" target="_blank" rel="noreferrer noopener">{c.repo} <span className="link-arrow" aria-hidden="true" /></Link></div>
     </div></section>
   </SiteShell>;
 }

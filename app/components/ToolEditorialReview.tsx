@@ -74,7 +74,7 @@ export function ToolEditorialReview({ tool, locale, faq }: { tool: Tool; locale:
       </section>
       {example ? <EditorialExample example={example} locale={locale} /> : null}
       {deepDive ? <section className="tool-worked-example" id="worked-example" aria-labelledby={`worked-${tool.slug}`}>
-        <div className="tool-worked-example-heading"><span aria-hidden="true">↳</span><h3 id={`worked-${tool.slug}`}>{t.worked}</h3></div>
+        <div className="tool-worked-example-heading"><span aria-hidden="true">→</span><h3 id={`worked-${tool.slug}`}>{t.worked}</h3></div>
         <div className="tool-worked-example-grid">
           <article><strong>{t.situation}</strong><p>{deepDive.situation[locale]}</p></article>
           <article><strong>{t.fixture}</strong><p>{deepDive.fixture[locale]}</p></article>
