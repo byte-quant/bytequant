@@ -1,6 +1,6 @@
 import { guideModified } from "./lib/guide-cases";
 import { newsGeneratedAt } from "./lib/generated-news";
-import { TOOL_PAGE_UPDATED, LAB_RELEASE, toolPageDate } from "./lib/editorial-release";
+import { TOOL_PAGE_UPDATED, HUB_UPDATED, toolPageDate } from "./lib/editorial-release";
 import type { MetadataRoute } from "next";
 import { posts } from "./lib/posts";
 import { publicTools as tools } from "./lib/tools";
@@ -13,11 +13,21 @@ export const dynamic = "force-static";
 export default function sitemap(): MetadataRoute.Sitemap {
   const updated = new Date(CONTENT_REVIEW_DATE_TIME);
   const staticKeys = ["home", "tools", "agent", "workstation", "community", "news", "blog", "about", "standards", "privacy", "cookies", "terms", "contact", "faq"] as const;
-  const labRelease = new Date(LAB_RELEASE + "T09:00:00+03:00");
+  const hubRelease = new Date(HUB_UPDATED + "T09:00:00+03:00");
   const release=new Date(TOOL_PAGE_UPDATED+"T00:00:00+03:00");
   const feedDate=new Date(newsGeneratedAt);
   const translated=new Map(localizedGuides.map(guide=>[guide.slug,guide]));
-  const staticRoutes = locales.flatMap((locale) => staticKeys.map((key) => ({ url: absoluteUrl(pathFor(locale, key)), lastModified: key==="news" || key==="home" ? new Date(Math.max(release.getTime(),feedDate.getTime())) : ["agent","blog","privacy","about","tools","cookies","faq"].includes(key) ? release : ["community","workstation"].includes(key) ? labRelease : updated, alternates: { languages: localizedLanguageUrls(pathFor("tr", key), pathFor("en", key)) } })));
+  function hubModified(key: typeof staticKeys[number]) {
+    if (key === "home" || key === "news") return new Date(Math.max(hubRelease.getTime(), feedDate.getTime()));
+    if (["tools", "blog", "agent", "workstation", "community"].includes(key)) return hubRelease;
+    if (["privacy", "about", "cookies", "faq"].includes(key)) return release;
+    return updated;
+  }
+  const staticRoutes = locales.flatMap((locale) => staticKeys.map((key) => ({
+    url: absoluteUrl(pathFor(locale, key)),
+    lastModified: hubModified(key),
+    alternates: { languages: localizedLanguageUrls(pathFor("tr", key), pathFor("en", key)) },
+  })));
   const toolRoutes = tools.flatMap((tool) => locales.map((locale) => ({ url: absoluteUrl(toolPath(locale, tool.slug)), lastModified: new Date(`${toolPageDate(tool.slug)}T00:00:00+03:00`), alternates: { languages: localizedLanguageUrls(toolPath("tr", tool.slug), toolPath("en", tool.slug)) } })));
   const postRoutes = posts.flatMap((post) => {
     const translation = translated.get(post.slug);

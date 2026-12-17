@@ -5,5 +5,5 @@ import { localizedAlternates, localizedSocialMetadata, pathFor } from "../lib/si
 const title = "ByteQuant Topluluğu · İş Akışları, Sorular ve Fikirler";
 const description = "Teknoloji sorularını örneklerle hazırla, iş akışlarını keşfet ve yanıt bekleyen soruları bul. Editör örneklerini çevrimdışı incele veya global akışa bağlan.";
 
-export const metadata: Metadata = { title, description, alternates: localizedAlternates("tr", pathFor("tr", "community"), pathFor("en", "community")), ...localizedSocialMetadata("tr", title, description, pathFor("tr", "community")) };
+export const metadata: Metadata = { title: { absolute: title }, description, alternates: localizedAlternates("tr", pathFor("tr", "community"), pathFor("en", "community")), ...localizedSocialMetadata("tr", title, description, pathFor("tr", "community")) };
 export default function Page() { return <CommunityPage locale="tr" />; }

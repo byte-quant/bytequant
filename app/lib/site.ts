@@ -187,7 +187,7 @@ export function localizedAlternates(locale: Locale, trPath: string, enPath: stri
 }
 
 export function localizedSocialMetadata(locale: Locale, title: string, description: string, path: string): Pick<Metadata, "openGraph" | "twitter"> {
-  const fullTitle = `ByteQuant · ${title}`;
+  const fullTitle = title.includes("ByteQuant") ? title : `ByteQuant · ${title}`;
   return {
     openGraph: {
       type: "website",
