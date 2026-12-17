@@ -1,7 +1,8 @@
 import "./KnowledgeStart.css";
 import Link from "next/link";
 import { HeroToolSearch, type HomeToolSummary, type GuideHit } from "./HeroToolSearch";
-import { editorialNewsNote, withVerifiedEditorialNews } from "../lib/editorial-news-notes";
+import { homeIntro, homeDigest } from "../lib/home-content";
+import { HomeWave } from "./HomeWave";
 import { PracticalCases } from "./PracticalCases";
 import { learningGuides } from "../lib/learning-guides";
 import { languageTag, pathFor, postPath, toolPath, type Locale } from "../lib/site";
@@ -13,26 +14,14 @@ const routeIcons = {
   community: "M3 4.5h14v9H8l-4 3v-3H3zM6 8h8m-8 3h5",
 } as const;
 
-function DeskDiagram() {
-  return <svg className="home-diagram" viewBox="0 0 450 315" aria-hidden="true" focusable="false">
-    <defs><pattern id="home-grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#a1c1c0" strokeOpacity=".15"/></pattern></defs>
-    <rect x="10" y="10" width="430" height="290" rx="24" fill="url(#home-grid)"/>
-    <circle cx="225" cy="155" r="107" fill="none" stroke="#44686b" strokeDasharray="3 8"/>
-    <path d="M106 76h50l39 49m59 0 39-49h50M106 234h50l39-49m59 0 39 49h50" stroke="#689694" strokeWidth="1.5" fill="none"/>
-    <rect x="180" y="110" width="90" height="90" rx="24" fill="#b2f4db"/>
-    <path d="M226 133l6 16 16 6-16 6-6 16-6-16-16-6 16-6z" fill="none" stroke="#153b3b" strokeWidth="2.5" strokeLinejoin="round"/>
-    <g fill="#153137" stroke="#557d7e"><rect x="54" y="50" width="52" height="52" rx="14"/><rect x="343" y="50" width="52" height="52" rx="14"/><rect x="54" y="208" width="52" height="52" rx="14"/><rect x="343" y="208" width="52" height="52" rx="14"/></g>
-    <g fill="none" stroke="#b2f4db" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M71 67h18v18H71zm4 5h10m-10 4h10m-10 4h5"/><path d="M360 85V67h18v18zm4-4v-5m5 5v-9m5 9v-7"/><path d="M70 226h20v12H80l-6 5v-5h-4zm5 5h10m-10 3h7"/><path d="M362 225h14v18h-14zm4 4h6m-6 4h6m-6 4h4"/></g>
-    <g fill="#b2f4db"><circle cx="156" cy="76" r="3"/><circle cx="293" cy="76" r="3"/><circle cx="156" cy="234" r="3"/><circle cx="293" cy="234" r="3"/></g>
-  </svg>;
+function Arrow() {
+  return <svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><polyline points="5,15 15,5 5,5"/><line x1="15" y1="5" x2="15" y2="15"/></svg>;
 }
 
 export function KnowledgeStart({ locale, tools, guides }: { locale: Locale; tools: HomeToolSummary[]; guides: GuideHit[] }) {
   const l = (tr: string, en: string, de: string, zh: string) => ({ tr, en, de, zh })[locale];
-  const digest = withVerifiedEditorialNews([]).flatMap(item => {
-    const note = editorialNewsNote(item, locale);
-    return note ? [{ item, note, date: new Intl.DateTimeFormat(languageTag(locale), {day:"numeric", month:"short", year:"numeric", timeZone:"UTC"}).format(new Date(item.date)) }] : [];
-  });
+  const formatter = new Intl.DateTimeFormat(languageTag(locale), {day:"numeric", month:"short", year:"numeric", timeZone:"UTC"});
+  const digest = homeDigest(locale).map(entry => ({ ...entry, date: formatter.format(new Date(entry.item.date)) }));
   const starts = [
     { path: "agent", title: "ByteQuant AI", description: l("Ne yapmak istediğini anlat.", "Describe your task.", "Beschreibe dein Vorhaben.", "描述你想完成的任务。") },
     { path: "tools", title: l("Araçlar", "Tools", "Werkzeuge", "工具"), description: l("Dönüştür, karşılaştır, hesapla.", "Convert, compare, calculate.", "Umwandeln, vergleichen, rechnen.", "转换、比较与计算。") },
@@ -42,25 +31,28 @@ export function KnowledgeStart({ locale, tools, guides }: { locale: Locale; tool
   return <div className="knowledge-start">
     <div className="container home-intro">
       <section className="knowledge-hero home-hero" aria-labelledby="home-title">
+        <HomeWave />
         <div className="home-hero-copy">
-          <span className="home-eyebrow">{l("Dijital çalışma masası", "Digital workbench", "Digitale Werkbank", "数字工作台")}</span>
-          <h1 id="home-title">{l("Dijital işlerini kolaylaştır.", "Make digital tasks simpler.", "Erledige digitale Aufgaben einfacher.", "让数字任务更简单。")}</h1>
-          <p>{l("Dosyalarını düzenle, ücretsiz araçlarla hesap yap, bilim ve teknoloji gündemini kaynağından takip et.", "Work with files, run calculations with free tools, and follow science and technology at the source.", "Dateien bearbeiten, mit kostenlosen Werkzeugen rechnen und Wissenschaft und Technik aus erster Hand verfolgen.", "整理文件、用免费工具计算，并从原始来源了解科技动态。")}</p>
+          <span className="home-eyebrow">
+            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 2 3 6v6q0 6 9 10 9-4 9-10V6zM8 12l3 3 5-6"/></svg>
+            {tools.length} {l("ücretsiz araç · Üyelik gerekmez", "free tools · No sign-up", "kostenlose Tools · Ohne Anmeldung", "个免费工具 · 无需注册")}
+          </span>
+          <h1 id="home-title">{l("Dijital işlerini", "Digital tasks,", "Digitales", "数字任务")} <span>{l("kolaylaştır.", "simplified.", "leicht gemacht.", "轻松完成。")}</span></h1>
+          <p>{homeIntro[locale]}</p>
           <HeroToolSearch home locale={locale} tools={tools} guides={guides} placeholder={l("Örn. PDF birleştir", "e.g. merge PDFs", "z. B. PDFs verbinden", "例如：合并 PDF")} />
           <div className="home-quicklinks">{[
             ["pdf-birlestirme", l("PDF birleştir","Merge PDFs","PDFs verbinden","合并 PDF")],
-            ["gorsel-sikistirici", l("Fotoğraf sıkıştır","Compress a photo","Foto komprimieren","压缩照片")],
+            ["gorsel-sikistirici", l("Fotoğraf sıkıştır","Compress a photo","Foto verkleinern","压缩照片")],
             ["csv-inceleyici", l("CSV aç","Open CSV","CSV öffnen","打开 CSV")],
-          ].map(([slug,label]) => <Link key={slug} href={toolPath(locale,slug)+"#tool-workbench"}>{label}<span aria-hidden="true">↗</span></Link>)}</div>
+          ].map(([slug,label]) => <a key={slug} href={toolPath(locale,slug)+"#tool-workbench"}>{label}<Arrow /></a>)}</div>
         </div>
-        <DeskDiagram />
       </section>
       <nav className="desk-start-routes" aria-labelledby="desk-start-title">
         <h2 id="desk-start-title" className="sr-only">{l("ByteQuant bölümleri", "Explore ByteQuant", "ByteQuant erkunden", "探索 ByteQuant")}</h2>
         <ul>{starts.map(({ path, title, description }) => <li key={path}>
           <Link href={pathFor(locale, path)}>
             <svg className="desk-route-icon" width="22" height="22" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d={routeIcons[path]} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
-            <span className="desk-route-copy"><strong>{title}</strong><small>{description}</small></span><span className="home-route-go" aria-hidden="true">↗</span>
+            <span className="desk-route-copy"><strong>{title}</strong><small>{description}</small></span><span className="home-route-go" aria-hidden="true"><Arrow /></span>
           </Link>
         </li>)}</ul>
       </nav>
@@ -71,15 +63,22 @@ export function KnowledgeStart({ locale, tools, guides }: { locale: Locale; tool
     <section id="reading" className="container home-briefs" aria-label={l("Bilim, teknoloji ve rehberler","Science, technology and guides","Wissenschaft, Technik und Ratgeber","科技动态与指南")}>
       <section className="knowledge-participation home-feed" aria-labelledby="knowledge-participation-title">
         <div className="home-section-heading">
-          <div><p className="home-eyebrow">{l("Bilim ve teknoloji", "Science & technology", "Wissenschaft & Technik", "科学与技术")}</p><h2 id="knowledge-participation-title">{l("Kaynağından gündem", "Updates from the source", "Meldungen aus erster Hand", "官方动态")}</h2></div>
+          <div><p className="home-eyebrow">{l("Bilim ve teknoloji · Arşivden", "Science & technology · From the archive", "Wissenschaft & Technik · Aus dem Archiv", "科技 · 档案精选")}</p><h2 id="knowledge-participation-title">{l("Kaynağından gündem", "Updates from the source", "Meldungen aus erster Hand", "官方动态")}</h2></div>
           <Link className="home-text-link" href={pathFor(locale, "news")}>{l("Tüm gündem", "All updates", "Alle Meldungen", "全部动态")} →</Link>
         </div>
         <ul className="desk-home-digest">{digest.map(({item,note,date}) => <li key={item.id}><article>
           <p className="home-byline">{item.source} <span aria-hidden="true">·</span> <time dateTime={item.date}>{date}</time></p>
           <h3>{note.title}</h3><p>{note.facts}</p>
           <details><summary>{l("Neden önemli?", "Why it matters", "Warum ist das wichtig?", "为什么重要？")}</summary><p>{note.why}</p></details>
-          <a className="home-text-link" href={item.url} hrefLang={item.sourceLanguage}>{l("Özgün kaynak (İngilizce)", "Original source (English)", "Originalquelle (Englisch)", "英文原始来源")} ↗</a>
+          <a className="home-text-link" href={item.url} hrefLang={item.sourceLanguage}>{l("Özgün kaynak (İngilizce)", "Original source (English)", "Originalquelle (Englisch)", "英文原始来源")} <Arrow /></a>
         </article></li>)}</ul>
+        <p className="home-source-policy">
+          {l("Tarihler özgün duyurulara aittir. “Neden önemli?” bölümünde ByteQuant’ın yorumunu okuyabilirsin.",
+            "Dates refer to the original announcements. “Why it matters” is ByteQuant’s analysis.",
+            "Die Daten beziehen sich auf die Originalmeldungen. „Warum ist das wichtig?“ enthält die Einordnung von ByteQuant.",
+            "日期来自原始公告。“为什么重要？”为 ByteQuant 的解读。")}{" "}
+          <Link href={pathFor(locale, "standards")}>{l("Yayın ilkeleri", "Editorial standards", "Redaktionsrichtlinien", "编辑准则")}</Link>
+        </p>
       </section>
       <section className="knowledge-readings home-reading" aria-labelledby="knowledge-readings-title">
         <div className="home-section-heading">
@@ -96,8 +95,8 @@ export function KnowledgeStart({ locale, tools, guides }: { locale: Locale; tool
     <section className="container home-next" aria-labelledby="home-next-title">
       <div><p className="home-eyebrow">{l("Bir sonraki adım", "Next step", "Der nächste Schritt", "下一步")}</p><h2 id="home-next-title">{l("Fikrini bir denemeye dönüştür.", "Turn an idea into something you can try.", "Mach aus einer Idee einen Versuch.", "把想法变成可以尝试的步骤。")}</h2></div>
       <div className="home-next-links">
-        <Link href={pathFor(locale,"community")+"#question-draft"}><strong>{l("Toplulukta soru hazırla","Draft a community question","Community-Frage entwerfen","起草社区问题")} ↗</strong><span>{l("Örneğini ekle, paylaşmadan önce gözden geçir.", "Add an example and review it before sharing.", "Beispiel ergänzen und vor dem Teilen prüfen.", "添加示例，分享前先检查。")}</span></Link>
-        <Link href={pathFor(locale,"workstation")}><strong>{l("Bir görsel akış kur","Build a visual flow","Visuellen Ablauf bauen","创建可视化工作流")} ↗</strong><span>{l("Örneğin bir CSV’yi aç, filtrele ve sonucu dışa aktar.", "For example, open a CSV, filter it and export the result.", "Zum Beispiel eine CSV öffnen, filtern und das Ergebnis exportieren.", "例如，打开 CSV、筛选并导出结果。")}</span></Link>
+        <Link href={pathFor(locale,"community")+"#question-draft"}><strong>{l("Toplulukta soru hazırla","Draft a community question","Community-Frage entwerfen","起草社区问题")} <Arrow /></strong><span>{l("Örneğini ekle, paylaşmadan önce gözden geçir.", "Add an example and review it before sharing.", "Beispiel ergänzen und vor dem Teilen prüfen.", "添加示例，分享前先检查。")}</span></Link>
+        <Link href={pathFor(locale,"workstation")}><strong>{l("Bir görsel akış kur","Build a visual flow","Visuellen Ablauf bauen","创建可视化工作流")} <Arrow /></strong><span>{l("Örneğin bir CSV’yi aç, filtrele ve sonucu dışa aktar.", "For example, open a CSV, filter it and export the result.", "Zum Beispiel eine CSV öffnen, filtern und das Ergebnis exportieren.", "例如，打开 CSV、筛选并导出结果。")}</span></Link>
       </div>
     </section>
   </div>;

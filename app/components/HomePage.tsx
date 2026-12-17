@@ -1,3 +1,4 @@
+import { homeIntro, homeDigest, homeTitles } from "../lib/home-content";
 import { AGENT_VERSION } from "../lib/agent-session";
 import { exampleGuideTools } from "../lib/editorial-examples";
 import Link from "next/link";
@@ -64,6 +65,12 @@ export function HomePage({ locale }: { locale: Locale }) {
   const editorialLocale = locale === "tr" ? "tr" : "en";
   const localized = (tr: string, en: string, de: string, zh: string) => ({ tr, en, de, zh })[locale];
   const readingFaqs = [
+    [localized("ByteQuant nedir?", "What is ByteQuant?", "Was ist ByteQuant?", "ByteQuant 是什么？"), localized(
+      "ByteQuant, dosya ve veri işlemleri için ücretsiz tarayıcı araçları, uygulamalı rehberler ve özgün kaynaklara bağlı teknoloji haberleri sunar. Araçları hesap açmadan kullanabilirsin.",
+      "ByteQuant offers free browser tools for files and data, hands-on guides and technology updates linked to original sources. You can use the tools without an account.",
+      "ByteQuant bietet kostenlose Browser-Werkzeuge für Dateien und Daten, praktische Ratgeber und Technikmeldungen mit Originalquellen. Für die Werkzeuge ist kein Konto nötig.",
+      "ByteQuant 提供免费的浏览器文件与数据工具、实用指南和附原始来源的科技动态。无需注册即可使用工具。"
+    )],
     [localized("ByteQuant'ta nereden başlamalıyım?", "Where should I start on ByteQuant?", "Wo beginne ich bei ByteQuant?", "应该从哪里开始？"), localized("Bir kavramı öğrenmek için rehberleri, güncel bir duyurunun asıl kaynağı için gündemi, bir yöntemi tartışmak için topluluğu kullanın. Araçlar, okuduğunuz örnekleri denemek için yardımcıdır.", "Use guides to learn a concept, updates to find an announcement's original source, and the community to discuss a method. Tools help you try the examples you read.", "Ratgeber erklären Begriffe, Meldungen führen zur Originalquelle und die Community bietet Raum für Methodenfragen. Werkzeuge helfen beim Ausprobieren der Beispiele.", "通过指南学习概念，通过动态查找公告原始来源，通过社区讨论方法。工具用于辅助实践读到的示例。")],
     [localized("Gündemdeki kısa açıklama doğrulanmış haber midir?", "Is a short update description verified reporting?", "Ist ein kurzer Feed-Text geprüfte Berichterstattung?", "动态中的短说明等于已核实报道吗？"), localized("Gündem, resmî kaynakların başlıklarını ve kısa feed açıklamalarını gösteren bir keşif dizinidir. Bağımsız haber doğrulamasının yerini tutmaz. Tarih, kapsam ve kanıtı bağlantıdaki özgün belgede inceleyin.", "Updates is a discovery index of official-source headlines and brief feed descriptions. It does not replace independent reporting. Check the date, scope, and evidence in the linked original document.", "Der Überblick erschließt offizielle Überschriften und kurze Feed-Texte. Er ersetzt keine unabhängige Recherche. Datum, Umfang und Belege im verlinkten Original prüfen.", "动态是官方标题与简短 Feed 说明的发现索引，不能代替独立新闻核验。请在链接的原始文档中检查日期、范围与证据。")],
     [localized("Deney bağlantısında ne paylaşılır?", "What does an experiment link share?", "Was enthält ein Experimentlink?", "实验链接分享哪些内容？"), localized("Bağlantı seçilen deney ile iki sayısal ayarı içerir. Örnekler kurmacadır. Sonucu bir ürün ölçümü olarak kullanmayın.", "The link contains the experiment and two numeric settings. Examples are fictional. They do not measure a real product.", "Der Link enthält das Experiment und zwei Zahlenwerte. Die Beispiele sind fiktiv und messen kein reales Produkt.", "链接只包含所选实验和两个数值。示例为虚构数据，不能代表产品实测结果。")],
@@ -82,10 +89,44 @@ export function HomePage({ locale }: { locale: Locale }) {
     .map((slug) => tools.find((tool) => tool.slug === slug))
     .filter((tool): tool is (typeof tools)[number] => Boolean(tool));
   const homeToolIndex = tools.map((tool) => ({ slug: tool.slug, category: tool.category, mark: tool.mark, title: tool.title[locale], short: tool.short[locale], categoryLabel: categories[tool.category].label[locale] }));
-  const schema = [
-    { "@context": "https://schema.org", "@type": "CollectionPage", "@id": `${homeUrl}#reading`, name: localized("ByteQuant: teknoloji, veri ve öğrenme", "ByteQuant: technology, data, and learning", "ByteQuant: Technik, Daten und Lernen", "ByteQuant：技术、数据与学习"), url: homeUrl, inLanguage: currentLanguage, isPartOf: { "@id": websiteId }, publisher: { "@id": organizationId }, mainEntity: { "@type": "ItemList", numberOfItems: learningGuides.length, itemListElement: [...learningGuides].reverse().map((guide, index) => ({ "@type": "ListItem", position: index + 1, name: guide.copy[locale].title, url: absoluteUrl(postPath(locale, guide.slug)) })) } },
-    { "@context": "https://schema.org", "@type": "CollectionPage", "@id": `${homeUrl}#tool-collection`, name: localized("Öne çıkan ByteQuant tarayıcı araçları", "Featured ByteQuant browser tools", "Ausgewählte ByteQuant Browser-Werkzeuge", "ByteQuant 精选浏览器工具"), url: homeUrl, inLanguage: currentLanguage, isPartOf: { "@id": websiteId }, mainEntity: { "@type": "ItemList", numberOfItems: featuredTools.length, itemListElement: featuredTools.map((tool, index) => ({ "@type": "ListItem", position: index + 1, name: tool.title[locale], url: absoluteUrl(toolPath(locale, tool.slug)) })) }, hasPart: featuredTools.map((tool) => ({ "@type": "WebApplication", name: tool.title[locale], url: absoluteUrl(toolPath(locale, tool.slug)) })) },
-  ];
+  const schema = {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "@id": `${homeUrl}#page`,
+    url: homeUrl,
+    name: `ByteQuant · ${homeTitles[locale]}`,
+    description: homeIntro[locale],
+    inLanguage: currentLanguage,
+    isPartOf: { "@id": websiteId },
+    publisher: { "@id": organizationId },
+    citation: homeDigest(locale).map(({item}) => ({
+      "@type": "CreativeWork", url: item.url, name: item.title, inLanguage: item.sourceLanguage, datePublished: item.date,
+    })),
+    mainEntity: [
+      {
+        "@type": "ItemList", "@id": `${homeUrl}#knowledge-readings-title`,
+        name: localized("Okuyarak öğren", "Learn with guides", "Mit Ratgebern lernen", "阅读指南"),
+        numberOfItems: learningGuides.length,
+        itemListElement: [...learningGuides].reverse().map((guide, index) => ({
+          "@type": "ListItem", position: index + 1, name: guide.copy[locale].title, url: absoluteUrl(postPath(locale, guide.slug)),
+        })),
+      },
+      {
+        "@type": "ItemList", "@id": `${homeUrl}#tool-collection`,
+        name: localized("Seçili araçlar", "Featured tools", "Werkzeugtipps", "精选工具"),
+        numberOfItems: featuredTools.length,
+        itemListElement: featuredTools.map((tool, index) => ({
+          "@type": "ListItem", position: index + 1, name: tool.title[locale], url: absoluteUrl(toolPath(locale, tool.slug)),
+        })),
+      },
+    ],
+    hasPart: {
+      "@type": "WebPageElement", "@id": `${homeUrl}#faq`,
+      hasPart: readingFaqs.slice(0, 4).map(([name, text]) => ({
+        "@type": "Question", name, acceptedAnswer: { "@type": "Answer", text },
+      })),
+    },
+  };
 
   return (
     <SiteShell locale={locale} alternateHref={alternateHref} languageHrefs={{ tr: "/", en: "/en", de: "/de", zh: "/zh" }} includeGlobalSchema>
