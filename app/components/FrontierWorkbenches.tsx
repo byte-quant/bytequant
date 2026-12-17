@@ -3,6 +3,7 @@
 import { renameCsvColumns } from "../lib/csv-table-operations";
 
 import { checkRequirements } from "../lib/requirement-check";
+import { inspectAtxHeadings } from "../lib/heading-outline";
 import { useMemo, useState } from "react";
 import type { CSSProperties } from "react";
 import type { Locale } from "../lib/site";
@@ -304,7 +305,25 @@ async function runFrontierToolCore(slug: string, input: string, secondary = "", 
   if (slug === "liste-tutarlilik-denetleyici") { const rows = lines(input); const styles = new Set(rows.map((r) => /^[-*+] /.test(r) ? r[0] : /^\d+[.)] /.test(r) ? "number" : "plain")); const contents = rows.map((r) => r.replace(/^(?:[-*+] |\d+[.)] )/u, "").trim()); const duplicates = contents.filter((v, i) => contents.indexOf(v) !== i); const punctuation = new Set(contents.map((v) => /[.!?;:]$/u.test(v))); return { output: `Styles: ${[...styles].join(", ")}\nDuplicate items: ${[...new Set(duplicates)].join("; ") || "none"}\nEnd-punctuation styles: ${punctuation.size}\n\n${styles.size > 1 || punctuation.size > 1 ? "⚠ Normalise list style before publication." : "✓ List style is consistent."}`, metrics: [["items", rows.length], ["styles", styles.size], ["duplicates", duplicates.length]], warning: boundary }; }
   if (slug === "noktalama-tirnak-normalizasyonu") { const output = input.replace(/[“”„]/g, '"').replace(/[‘’]/g, "'").replace(/\s*(?:—|–|--+)\s*/g, " — ").replace(/\s+([,.;:!?])/g, "$1").replace(/[ \t]{2,}/g, " ").trim(); return { output, metrics: [["changed characters", [...input].filter((ch, i) => ch !== output[i]).length], ["output length", output.length]], warning: boundary }; }
   if (slug === "kisaltma-sozluk-cikarici") { const matches = input.match(/\b[A-ZÇĞİÖŞÜ][A-ZÇĞİÖŞÜ0-9-]{1,}\b/g) ?? []; const acronyms = [...new Set(matches)]; const rows = acronyms.map((a) => { const definition = new RegExp(`([\\p{L}][\\p{L} -]{2,80}) \\(${a.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\)`, "u").exec(input)?.[1]?.trim() ?? "not found"; return [a, matches.filter((v) => v === a).length, definition]; }); return { output: table([["acronym", "uses", "first definition"], ...rows]), metrics: [["acronyms", acronyms.length], ["undefined", rows.filter((r) => r[2] === "not found").length]], warning: boundary }; }
-  if (slug === "baslik-hiyerarsisi-denetleyici") { const headings = lines(input).map((line, i) => ({ line: i + 1, level: line.match(/^(#{1,6})\s+/)?.[1].length ?? 0, text: line.replace(/^#{1,6}\s*/u, "") })).filter((h) => h.level); const issues: string[] = []; headings.forEach((h, i) => { if (!h.text) issues.push(`Line ${h.line}: empty heading`); if (i && h.level > headings[i - 1].level + 1) issues.push(`Line ${h.line}: jumps H${headings[i - 1].level} → H${h.level}`); }); const dup = headings.filter((h, i) => headings.findIndex((x) => x.text.toLowerCase() === h.text.toLowerCase()) !== i); dup.forEach((h) => issues.push(`Line ${h.line}: duplicate “${h.text}”`)); return { output: issues.join("\n") || "✓ Heading hierarchy is sequential and unique.", metrics: [["headings", headings.length], ["issues", issues.length]], warning: boundary }; }
+  if (slug === "baslik-hiyerarsisi-denetleyici") {
+    const report = inspectAtxHeadings(input);
+    if (report.kind === "limit") throw new Error(localized(
+      "200.000 karakter veya 400 başlık sınırı aşıldı.", "Input is limited to 200,000 characters and 400 recognised headings.",
+      "Die Grenze liegt bei 200.000 Zeichen und 400 erkannten Überschriften.", "输入不能超过 200,000 个字符或 400 个可识别的标题。",
+    )[locale]);
+    if (report.kind !== "ok") return {
+      output: localized("Tanınan # başlığı yok.", "No # headings were recognised.", "Keine #-Überschriften erkannt.", "未识别到 # 标题。")[locale],
+      metrics: [["headings", 0], ["issues", 0]], warning: boundary,
+    };
+    const headingsByLine = new Map(report.headings.map((heading) => [heading.line, heading.text]));
+    const issues = report.issues.map((issue) => {
+      const line = "Line " + issue.line + ": ";
+      if (issue.kind === "empty") return line + "empty heading";
+      if (issue.kind === "duplicate") return line + "duplicate “" + headingsByLine.get(issue.line) + "”";
+      return line + "jumps H" + issue.from + " → H" + issue.to;
+    });
+    return { output: issues.join("\n") || "✓ Heading hierarchy is sequential and unique.", metrics: [["headings", report.headings.length], ["issues", issues.length]], warning: boundary };
+  }
   if (slug === "terim-tutarlilik-denetleyici") { const rules = lines(secondary).map((r) => { const [preferred, alternatives = ""] = r.split("="); return { preferred, alternatives: alternatives.split(",").filter(Boolean) }; }); const findings = rules.flatMap((r) => r.alternatives.map((a) => [r.preferred, a, (input.toLocaleLowerCase().match(new RegExp(a.toLocaleLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gu")) ?? []).length] as [string, string, number])).filter((r) => r[2]); return { output: findings.length ? table([["preferred", "variant", "uses"], ...findings]) : "✓ No disallowed terminology variant found.", metrics: [["rules", rules.length], ["variant uses", findings.reduce((s, r) => s + r[2], 0)]], warning: boundary }; }
   if (slug === "json-yol-degeri-cikarici") { const root = safeJson(input); const parts = secondary.replace(/\[(\d+)\]/g, ".$1").split(".").filter(Boolean); let current: unknown = root; for (const part of parts) { if (current === null || typeof current !== "object" || !(part in current)) throw new Error(`Path not found at ${part}.`); current = (current as Record<string, unknown>)[part]; } return { output: JSON.stringify(current, null, 2), metrics: [["path segments", parts.length], ["result type", Array.isArray(current) ? "array" : typeof current]], warning: boundary }; }
   if (slug === "json-ornek-veri-uretici") { const schema = safeJson(input) as Record<string, unknown>; const build = (node: Record<string, unknown>, depth = 0): unknown => { if (depth > 8) throw new Error("Schema nesting exceeds 8 levels."); if ("const" in node) return node.const; if (Array.isArray(node.examples) && node.examples.length) return node.examples[0]; if ("example" in node) return node.example; if ("default" in node) return node.default; if (Array.isArray(node.enum) && node.enum.length) return node.enum[0]; if (node.type === "object" || node.properties) return Object.fromEntries(Object.entries((node.properties ?? {}) as Record<string, Record<string, unknown>>).map(([k, v]) => [k, build(v, depth + 1)])); if (node.type === "array") { const minimum = Math.max(1, Math.min(5, Number(node.minItems ?? 1))); return Array.from({ length: minimum }, () => build((node.items ?? { type: "string" }) as Record<string, unknown>, depth + 1)); } if (node.type === "number" || node.type === "integer") return node.minimum ?? 0; if (node.type === "boolean") return false; if (node.type === "null") return null; if (node.format === "date") return "2026-08-02"; if (node.format === "date-time") return "2026-08-02T00:00:00Z"; return "example".padEnd(Math.max(7, Math.min(48, Number(node.minLength ?? 7))), "x"); }; const output = build(schema); return { output: JSON.stringify(output, null, 2), metrics: [["bytes", JSON.stringify(output).length], ["root type", Array.isArray(output) ? "array" : typeof output]], warning: boundary }; }
@@ -523,9 +542,39 @@ export function frontierGuidedInputKind(slug: string): "key-value" | "rows" | "r
   return "raw";
 }
 
+function QueryRoundTripExample({ locale }: { locale: Locale }) {
+  const worked = {
+    "tr": {
+      "title": "Tekrarlı filtreleri ve boş değeri kontrol edin",
+      "prep": "Sorgu → JSON yönünü seçin. Form açıksa Ham metin’e geçip aşağıdaki sorguyu girin; tam web adresini yapıştırmayın.",
+      "check": "topic iki değerli bir dizi, slot ise boş bir metin olmalı. %2B gerçek artı işaretini, kodlanmamış + boşluğu temsil eder.",
+      "limit": "JSON → sorgu yönünde topic değerleri birlikte yazılır ve slot= sonda kalır. Farklı anahtarların araya girme sırası değişebilir. Sıra önemliyse ilk sorguyu saklayın."
+    },
+    "en": {
+      "title": "Check repeated filters and a blank value",
+      "prep": "Select Query → JSON. If the guided form is open, switch to Raw text and enter only the query below, not the full web address.",
+      "check": "topic must be an array with two values; slot must be an empty string. %2B represents a literal plus, while an unescaped + becomes a space.",
+      "limit": "In JSON → query mode the topic values are written together, followed by slot=. The original interleaving of different names can change. Keep the initial query if that order matters."
+    },
+    "de": {
+      "title": "Wiederholte Filter und einen leeren Wert prüfen",
+      "prep": "Wählen Sie Abfrage → JSON. Falls das geführte Formular offen ist, wechseln Sie zu Rohtext und geben nur den folgenden Query-String ein, nicht die vollständige Webadresse.",
+      "check": "topic muss eine Liste mit zwei Werten sein; slot muss eine leere Zeichenfolge sein. %2B steht für ein Pluszeichen, ein nicht kodiertes + dagegen für ein Leerzeichen.",
+      "limit": "Im Modus JSON → Abfrage werden die topic-Werte zusammen ausgegeben und slot= folgt am Ende. Die ursprüngliche Abfolge verschiedener Parameternamen kann sich ändern. Bewahren Sie die erste Abfrage auf, wenn diese Reihenfolge wichtig ist."
+    },
+    "zh": {
+      "title": "检查重复参数和空值",
+      "prep": "选择“查询串 → JSON”。如果当前显示引导表单，请切换至“原始文本”，只粘贴下面的查询串，不要粘贴完整网址。",
+      "check": "topic 应为包含两个值的数组，slot 应为空字符串。%2B 代表真正的加号，而未编码的 + 会变成空格。",
+      "limit": "切换到“JSON → 查询串”后，topic 的值会排在一起，slot= 在末尾。不同参数原本交错的顺序可能改变。如果这个顺序有意义，请保留原查询串。"
+    }
+  }[locale];
+  return <section className="frontier-format" aria-labelledby="query-round-trip-heading"><h3 id="query-round-trip-heading">{worked.title}</h3><p>{worked.prep}</p><code>?topic=ice%2Brock<wbr />&amp;slot=<wbr />&amp;topic=moon+orbit</code><p>{worked.check}</p><code>{'{"topic":["ice+rock","moon orbit"],'}<wbr />{'"slot":""}'}</code><p>{worked.limit}</p><code>topic=ice%2Brock<wbr />&amp;topic=moon+orbit<wbr />&amp;slot=</code></section>;
+}
+
 export function FrontierWorkbench({ slug, locale }: { slug: string; locale: Locale }) {
   const t = ui[locale], demo = frontierDemos[slug] ?? { input: "" }, tool = getTool(slug);
-  const primaryInputLabelId = slug === "zaman-bloklama-plani" ? `${slug}-input-label` : undefined;
+  const primaryInputLabelId = slug === "zaman-bloklama-plani" || slug === "cok-degerli-sorgu-json-donusturucu" ? `${slug}-input-label` : undefined;
   const options = useMemo(() => modeOptions[slug] ?? [], [slug]);
   const primaryGuide = useMemo(() => inputGuide(demo.input, t), [demo.input, t]);
   const secondaryGuide = useMemo(() => inputGuide(demo.secondary ?? "", t), [demo.secondary, t]);
@@ -557,6 +606,7 @@ export function FrontierWorkbench({ slug, locale }: { slug: string; locale: Loca
         <div className="result-header"><span>{t.result}<small className="frontier-state" data-state={state}>{state === "busy" ? t.running : state === "success" ? t.done : state === "error" ? t.error : t.idle}</small></span><div className="output-actions"><button type="button" disabled={!output || state === "busy"} onClick={() => void copy()}>{t.copy}</button><button type="button" disabled={!output || state === "busy"} onClick={download}>{slug==="ical-etkinlik-olusturucu"?".ics ↓":slug==="vcard-kisi-karti-olusturucu"?".vcf ↓":t.download}</button></div></div>
         {metrics.length > 0 && <div className="metric-strip" aria-label={t.result}>{metrics.map(([label, value]) => <div key={label}><strong>{value}</strong><span>{label}</span></div>)}</div>}
         <StructuredToolOutput output={output} empty={t.empty} />
+        {slug === "cok-degerli-sorgu-json-donusturucu" && <QueryRoundTripExample locale={locale} />}
         {warning && <ToolNotice locale={locale} notice={{ kind: "warning", text: warning }} />}
         {state === "error" && <div id={`${slug}-error`}><ToolNotice locale={locale} notice={{ kind: "error", text: message }} /></div>}
         {state === "success" && <div className="workbench-trust-card"><span aria-hidden="true">✓</span><p>{t.privacy}</p></div>}

@@ -450,6 +450,28 @@ function parsePageRanges(value: string, pageCount: number) {
 }
 
 function PdfSplitWorkbench({ locale }: { locale: Locale }) {
+  const worked = {
+    "tr": {
+      "title": "Sayfaları numara sırasına göre dizmek zorunda değilsiniz",
+      "prep": "Dört sayfalık örneği yükleyin. Aralığa 4,2-3,2 yazıp yeni PDF oluşturun. İlk istenen 4. sayfadır; sondaki 2 zaten seçildiği için tekrar eklenmez.",
+      "check": "İndirilen bytequant-demo-pages.pdf dosyasını açın. Üç sayfada sırasıyla Sayfa 4, Sayfa 2 ve Sayfa 3 başlıklarını arayın. Dördüncü sayfanın seçilebildiği bu örnekte 5 hatadır; sayfa aralığını yeniden kontrol edin. Asıl PDF değişmez."
+    },
+    "en": {
+      "title": "Extract pages in the order you choose",
+      "prep": "Load the four-page example. Enter 4,2-3,2 and create the new PDF. Page 4 goes first; the final 2 is not copied again because it is already selected.",
+      "check": "Open bytequant-demo-pages.pdf. Check the three page labels in order: Page 4, Page 2, Page 3. Entering 5 is out of range in this example; correct the selection before creating the new file. The original PDF stays unchanged."
+    },
+    "de": {
+      "title": "Seiten in der gewünschten Reihenfolge entnehmen",
+      "prep": "Laden Sie das vierseitige Beispiel. Geben Sie 4,2-3,2 ein und erstellen Sie die neue PDF-Datei. Seite 4 steht zuerst. Die letzte 2 wird nicht erneut kopiert, weil die Seite bereits ausgewählt ist.",
+      "check": "Öffnen Sie bytequant-demo-pages.pdf. Die drei Seiten müssen in dieser Reihenfolge beschriftet sein: Page 4, Page 2, Page 3. Eine 5 liegt außerhalb des Beispiels. Korrigieren Sie die Auswahl, bevor Sie eine neue Datei erstellen. Das Original bleibt unverändert."
+    },
+    "zh": {
+      "title": "按指定顺序提取 PDF 页面",
+      "prep": "加载四页示例，输入 4,2-3,2 后创建新 PDF。第 4 页排在最前面；末尾的 2 已经选过，不会重复复制。",
+      "check": "打开 bytequant-demo-pages.pdf，检查三页上的标记是否依次为 Page 4、Page 2、Page 3。示例只有四页，输入 5 会超出范围；改正页码后再生成。原 PDF 不会被修改。"
+    }
+  }[locale];
   const isTr = locale === "tr";
   const [files, setFiles] = useState<File[]>([]);
   const [range, setRange] = useState("");
@@ -473,7 +495,7 @@ function PdfSplitWorkbench({ locale }: { locale: Locale }) {
     finally { setBusy(false); }
   };
   const clear = () => { setFiles([]); setPageCount(0); setRange(""); clearResult(); setNotice(null); };
-  return <Frame locale={locale} busy={busy} onDemo={async () => void updateFiles([await makeDemoPdf(locale, 4)])} onClear={clear}><div className="converter-grid"><section className="converter-controls"><FilePicker locale={locale} files={files} accept=".pdf,application/pdf" onFiles={(next) => void updateFiles(next)} hint={isTr ? "Tek PDF · en fazla 50 MB" : "One PDF · max 50 MB"} />{pageCount > 0 && <><div className="document-facts"><span><strong>{pageCount}</strong>{isTr ? " toplam sayfa" : " total pages"}</span></div><label className="field-label"><span>{isTr ? "Ayırılacak sayfalar" : "Pages to extract"}</span><input value={range} onChange={(event) => { setRange(event.target.value); clearResult(); }} placeholder="1-3,5" /></label></>}<button className="primary-button converter-run" type="button" disabled={!pageCount || !range || busy} onClick={() => void run()}>{busy ? (isTr ? "Sayfalar ayrılıyor…" : "Extracting pages…") : (isTr ? "Yeni PDF oluştur" : "Create extracted PDF")}</button><ToolNotice notice={notice} locale={locale} /><p className="privacy-hint">{isTr ? "Bu araç seçilen sayfaları yeni bir PDF'e kopyalar. Şifre kaldırmaz; dijital imzalar ve etkileşimli form davranışı değişebilir." : "This tool copies selected pages into a new PDF. It does not remove encryption; digital signatures and interactive forms may change."}</p></section><ResultPanel locale={locale} result={result} /></div></Frame>;
+  return <Frame locale={locale} busy={busy} onDemo={async () => void updateFiles([await makeDemoPdf(locale, 4)])} onClear={clear}><div className="converter-grid"><section className="converter-controls"><FilePicker locale={locale} files={files} accept=".pdf,application/pdf" onFiles={(next) => void updateFiles(next)} hint={isTr ? "Tek PDF · en fazla 50 MB" : "One PDF · max 50 MB"} />{pageCount > 0 && <><div className="document-facts"><span><strong>{pageCount}</strong>{isTr ? " toplam sayfa" : " total pages"}</span></div><label className="field-label"><span>{isTr ? "Ayırılacak sayfalar" : "Pages to extract"}</span><input value={range} onChange={(event) => { setRange(event.target.value); clearResult(); }} placeholder="1-3,5" /></label></>}<button className="primary-button converter-run" type="button" disabled={!pageCount || !range || busy} onClick={() => void run()}>{busy ? (isTr ? "Sayfalar ayrılıyor…" : "Extracting pages…") : (isTr ? "Yeni PDF oluştur" : "Create extracted PDF")}</button><ToolNotice notice={notice} locale={locale} /><p className="privacy-hint">{isTr ? "Bu araç seçilen sayfaları yeni bir PDF'e kopyalar. Şifre kaldırmaz; dijital imzalar ve etkileşimli form davranışı değişebilir." : "This tool copies selected pages into a new PDF. It does not remove encryption; digital signatures and interactive forms may change."}</p><section aria-labelledby="pdf-split-worked"><h3 id="pdf-split-worked">{worked.title}</h3><p>{worked.prep}</p><p>{worked.check}</p></section></section><ResultPanel locale={locale} result={result} /></div></Frame>;
 }
 
 export function ConverterWorkbench({ slug, locale }: { slug: string; locale: Locale }) {

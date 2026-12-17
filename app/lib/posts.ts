@@ -5,6 +5,7 @@ import { expansionPosts } from "./expansion-guides";
 import { essentialPosts } from "./essential-guides";
 import { precisionPosts } from "./precision-guides";
 import { frontierPosts } from "./frontier-guides";
+import { encodingPost } from "./encoding-roundtrip-guide";
 import { stageTwoPosts } from "./stage-two-guides";
 import { stageThreePosts } from "./stage-three-guides";
 import { studioPosts } from "./studio-guides";
@@ -1297,7 +1298,7 @@ posts.push(
   },
 );
 
-posts.push(...expansionPosts, ...essentialPosts, ...precisionPosts, ...frontierPosts, ...stageTwoPosts, ...stageThreePosts, ...studioPosts, ...insightPosts, ...learningPosts);
+posts.push(...expansionPosts, ...essentialPosts, ...precisionPosts, ...frontierPosts.map(encodingPost), ...stageTwoPosts, ...stageThreePosts, ...studioPosts, ...insightPosts, ...learningPosts);
 for (const post of posts) post.relatedTools = canonicalGuideToolSlugs(post.relatedTools);
 
 const focusPlanningPost = posts.find(({ slug }) => slug === focusPlanningSlug);

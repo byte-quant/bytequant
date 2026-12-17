@@ -33,6 +33,9 @@ const ConverterWorkbench = dynamic(() => import("./ConverterWorkbenches").then((
 const FrontierWorkbench = dynamic(() => import("./FrontierWorkbenches").then((module) => module.FrontierWorkbench), {
   loading: () => <div className="workbench frontier-workbench" aria-busy="true" />,
 });
+const HeadingOutlineWorkbench = dynamic(() => import("./HeadingOutlineWorkbench").then((module) => module.HeadingOutlineWorkbench), {
+  loading: () => <div className="workbench frontier-workbench heading-outline-workbench" aria-busy="true" />,
+});
 const StageTwoWorkbench = dynamic(() => import("./StageTwoWorkbenches").then((module) => module.StageTwoWorkbench), {
   loading: () => <div className="workbench stage-two-workbench" aria-busy="true" />,
 });
@@ -383,7 +386,7 @@ export function ToolWorkbench({ slug, locale }: { slug: string; locale: Locale }
   switch (family) {
     case "studio": runtime = <StudioWorkbench slug={slug} locale={locale} />; break;
     case "stageTwo": runtime = <StageTwoWorkbench slug={slug} locale={locale} />; break;
-    case "frontier": runtime = <FrontierWorkbench slug={slug} locale={locale} />; break;
+    case "frontier": runtime = slug === "baslik-hiyerarsisi-denetleyici" ? <HeadingOutlineWorkbench locale={locale} /> : <FrontierWorkbench slug={slug} locale={locale} />; break;
     case "precision": runtime = <PrecisionWorkbench slug={slug} locale={locale} />; break;
     case "essential": runtime = <EssentialWorkbench slug={slug} locale={locale} />; break;
     case "expansion": runtime = <ExpansionWorkbench slug={slug} locale={locale} />; break;
