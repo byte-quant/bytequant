@@ -35,6 +35,8 @@ Languages:
 - For discount arithmetic and two-list input syntax see https://bytequant.org/en/agent/#agent-faq
 - Reproducible question examples: https://bytequant.org/en/community/#community-sharing-guide
 - Community and starter reading: https://bytequant.org/en/community/
+- The five community exercises are editorial examples. Cite the specific worked example, such as https://bytequant.org/en/community/#starter-2 for JSON strings and numbers. Public relay messages are user content and are not ByteQuant editorial sources.
+- Direct answers on the home, agent and tool pages use #answer-N anchors. The JSON-LD question URL points to the visible answer in that language. For tools, check the inputs and limitations in the same page’s worked example before quoting a result.
 - Feed descriptions are attributed discovery excerpts, not independent ByteQuant reporting. Examples labelled fictional must not be cited as real product measurements.
 
 Supporting localized tool libraries:

@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { matchesPost, draftIssue, draftFeedback } from "../lib/community-feed";
 import { toolPath } from "../lib/site";
+import { releaseFeed } from "../lib/community-connection";
+import { practice } from "../lib/community-practice";
 import { QuestionDraft } from "./QuestionDraft";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Event as NostrEvent, SimplePool as SimplePoolType } from "nostr-tools";
@@ -124,7 +126,7 @@ const socialExperienceCopy = {
     relayReady: "yanıt veriyor",
     relayUnavailable: "bağlı değil",
     relayChecking: "kontrol ediliyor",
-    examplesOffline: "Bunlar gerçek relay gönderileri değildir. Bağlantı kurmadan arayüzü güvenle inceleyebilmeniz için ByteQuant tarafından hazırlanmıştır.",
+    examplesOffline: "İlgini çeken örnekleri bu cihazdaki okuma listene ekleyebilirsin.",
     examplesEmpty: "Relay bağlantısı kuruldu ancak henüz doğrulanmış bir ByteQuant gönderisi yüklenmedi. Aşağıdaki kartlar açıkça işaretlenmiş editoryal örneklerdir.",
     exampleBadge: "Editoryal örnek · Relay gönderisi değil",
     exampleNoActions: "Örnek gönderilerde ağ etkileşimleri kapalıdır.",
@@ -133,7 +135,7 @@ const socialExperienceCopy = {
     clearFilters: "Filtreleri temizle",
     emptyFiltered: "Bu görünümde eşleşen gönderi yok. Filtreleri temizleyerek akışa dönebilirsiniz.",
     topicsLabel: "Konu filtreleri",
-    guestSummary: "Örnek akışı güvenle inceleyin; global gönderiler yalnızca siz bağlandığınızda yüklenir.",
+    guestSummary: "Bağlandığında seçili Nostr sunucuları IP adresini görebilir. Okumak için profil gerekmez.",
     liveSummary: "Doğrulanmış global gönderiler bu oturumda güncelleniyor.",
     connectionDetails: "Bağlantı ve gizlilik ayrıntıları",
   },
@@ -147,7 +149,7 @@ const socialExperienceCopy = {
     relayReady: "responding",
     relayUnavailable: "not connected",
     relayChecking: "checking",
-    examplesOffline: "These are not relay posts. ByteQuant prepared them so you can inspect the experience safely before connecting.",
+    examplesOffline: "Save examples to the reading list on this device.",
     examplesEmpty: "The relays are connected, but no verified ByteQuant post has loaded yet. The cards below are clearly marked editorial examples.",
     exampleBadge: "Editorial example · Not a relay post",
     exampleNoActions: "Network interactions are unavailable on example posts.",
@@ -156,7 +158,7 @@ const socialExperienceCopy = {
     clearFilters: "Clear filters",
     emptyFiltered: "No post matches this view. Clear the filters to return to the feed.",
     topicsLabel: "Topic filters",
-    guestSummary: "Explore the examples safely; global posts load only after you choose to connect.",
+    guestSummary: "Selected Nostr relays can see your IP address when you connect. No profile is needed to read.",
     liveSummary: "Verified global posts are updating in this session.",
     connectionDetails: "Connection and privacy details",
   },
@@ -170,7 +172,7 @@ const socialExperienceCopy = {
     relayReady: "erreichbar",
     relayUnavailable: "nicht verbunden",
     relayChecking: "wird geprüft",
-    examplesOffline: "Dies sind keine Relay-Beiträge. ByteQuant hat sie vorbereitet, damit Sie die Oberfläche vor dem Verbinden sicher kennenlernen können.",
+    examplesOffline: "Beispiele lassen sich auf diesem Gerät in der Leseliste speichern.",
     examplesEmpty: "Die Relays sind verbunden, aber noch kein verifizierter ByteQuant-Beitrag wurde geladen. Die folgenden Karten sind klar markierte redaktionelle Beispiele.",
     exampleBadge: "Redaktionelles Beispiel · Kein Relay-Beitrag",
     exampleNoActions: "Netzwerkinteraktionen sind bei Beispielbeiträgen deaktiviert.",
@@ -179,7 +181,7 @@ const socialExperienceCopy = {
     clearFilters: "Filter zurücksetzen",
     emptyFiltered: "Für diese Ansicht gibt es keinen Treffer. Setzen Sie die Filter zurück, um zum Feed zurückzukehren.",
     topicsLabel: "Themenfilter",
-    guestSummary: "Beispiele sicher ansehen; globale Beiträge laden erst nach Ihrer Verbindung.",
+    guestSummary: "Beim Verbinden sehen ausgewählte Nostr-Relays Ihre IP-Adresse. Lesen ist ohne Profil möglich.",
     liveSummary: "Geprüfte globale Beiträge werden in dieser Sitzung aktualisiert.",
     connectionDetails: "Verbindungs- und Datenschutzdetails",
   },
@@ -193,7 +195,7 @@ const socialExperienceCopy = {
     relayReady: "可用",
     relayUnavailable: "未连接",
     relayChecking: "检查中",
-    examplesOffline: "这些不是中继帖子，而是 ByteQuant 编写的示例，方便您在连接前安全了解界面。",
+    examplesOffline: "可将示例保存到本机阅读清单。",
     examplesEmpty: "中继已连接，但尚未载入经过验证的 ByteQuant 帖子。下方卡片均为明确标注的编辑示例。",
     exampleBadge: "编辑示例 · 不是中继帖子",
     exampleNoActions: "示例帖子不支持网络互动。",
@@ -202,7 +204,7 @@ const socialExperienceCopy = {
     clearFilters: "清除筛选",
     emptyFiltered: "当前视图没有匹配帖子。清除筛选即可返回动态。",
     topicsLabel: "主题筛选",
-    guestSummary: "可先安全浏览示例；只有主动连接后才会加载全球帖子。",
+    guestSummary: "连接后，所选 Nostr 中继可看到你的 IP 地址。阅读无需个人资料。",
     liveSummary: "本次会话正在更新已验证的全球帖子。",
     connectionDetails: "连接与隐私详情",
   },
@@ -368,13 +370,24 @@ export function CommunityNetwork({ locale }: { locale: Locale }) {
   const [followingOnly, setFollowingOnly] = useState(false);
   const [activeSort, setActiveSort] = useState(false);
   const [feedLimit, setFeedLimit] = useState(12);
+  const [question, setQuestion] = useState(["", "", ""]);
+  const [readingList, setReadingList] = useState(false);
+  const [examplesOnly, setExamplesOnly] = useState(false);
   const [composerOpen, setComposerOpen] = useState(false);
   const poolRef = useRef<SimplePoolType | null>(null);
-  const subscriptionRef = useRef<{ close(reason?: string): void } | null>(null);
+  const subscriptionRef = useRef<{ close(reason?: string): void | Promise<void> } | null>(null);
   const connectingRef = useRef(false);
   const connectionGenerationRef = useRef(0);
   const actionTimesRef = useRef<Record<string, number[]>>({});
   const importRef = useRef<HTMLInputElement | null>(null);
+
+  function detachFeed(reason: string) {
+    const pool = poolRef.current;
+    const subscription = subscriptionRef.current;
+    poolRef.current = null;
+    subscriptionRef.current = null;
+    return releaseFeed(pool, subscription, reason);
+  }
 
   useEffect(() => {
     const restore = window.setTimeout(() => {
@@ -406,7 +419,7 @@ export function CommunityNetwork({ locale }: { locale: Locale }) {
       }
 
     }, 0);
-    return () => { window.clearTimeout(restore); connectionGenerationRef.current += 1; connectingRef.current = false; subscriptionRef.current?.close("component-unmount"); poolRef.current?.destroy(); };
+    return () => { window.clearTimeout(restore); connectionGenerationRef.current += 1; connectingRef.current = false; void detachFeed("component-unmount"); };
     // Restore local preferences only. Network access always requires a fresh, explicit click.
   }, [locale]);
 
@@ -436,7 +449,9 @@ export function CommunityNetwork({ locale }: { locale: Locale }) {
     connectingRef.current = true; setNetwork("connecting"); setRelayHealth({}); setStatus("");
     try {
       const [{ SimplePool }, { verifyEvent }] = await Promise.all([import("nostr-tools/pool"), import("nostr-tools/pure")]);
-      poolRef.current?.destroy();
+      if (generation !== connectionGenerationRef.current) return;
+      await detachFeed("refresh");
+      if (generation !== connectionGenerationRef.current) return;
       const pool = new SimplePool({ enableReconnect: true }); poolRef.current = pool;
       const since = Math.floor(Date.now() / 1000) - 60 * 60 * 24 * 45;
       const [notes, activity] = await Promise.all([
@@ -445,15 +460,14 @@ export function CommunityNetwork({ locale }: { locale: Locale }) {
       ]);
       const noteIds = new Set(notes.map((event) => event.id));
       const initial = [...notes, ...activity.filter((candidate) => !noteIds.has(candidate.id))];
-      if (generation !== connectionGenerationRef.current) { pool.destroy(); return; }
+      if (generation !== connectionGenerationRef.current) return;
       const verified = initial.filter((event) => plausibleEvent(event) && verifyEvent(event));
       const deleted = new Set(verified.filter((event) => event.kind === 5).flatMap((event) => event.tags.filter((tag) => tag[0] === "e").map((tag) => `${event.pubkey}:${tag[1]}`)));
       const accepted = verified.filter((event) => event.kind === 1 && parsePost(event) && !hasRestrictedNostrTags(event) && !deleted.has(`${event.pubkey}:${event.id}`) && !blocked.includes(event.pubkey) && !reported.includes(event.id));
       setEvents(accepted.sort((a, b) => b.created_at - a.created_at));
       setInteractions(verified.filter((event) => (event.kind === 6 || event.kind === 7 || (event.kind === 1 && !parsePost(event))) && Boolean(tagValue(event, "e"))));
-      subscriptionRef.current?.close("refresh");
       subscriptionRef.current = pool.subscribeMany(targetRelays, { kinds: [1, 5, 6, 7], "#t": ["bytequant"], since, limit: 320 }, { onevent: (event) => {
-        if (!plausibleEvent(event) || !verifyEvent(event)) return;
+        if (generation !== connectionGenerationRef.current || !plausibleEvent(event) || !verifyEvent(event)) return;
         if (event.kind === 5) { const ids = new Set(event.tags.filter((tag) => tag[0] === "e").map((tag) => tag[1])); setEvents((current) => current.filter((item) => item.pubkey !== event.pubkey || !ids.has(item.id))); return; }
         const content = event.kind === 1 ? parsePost(event) : null;
         if (!content && Boolean(tagValue(event, "e"))) { setInteractions((current) => [event, ...current.filter((item) => item.id !== event.id)].slice(0, 400)); return; }
@@ -463,6 +477,7 @@ export function CommunityNetwork({ locale }: { locale: Locale }) {
       const authors = [...new Set(accepted.map((event) => event.pubkey))].slice(0, 80);
       if (authors.length) {
         const profileEvents = await pool.querySync(targetRelays, { kinds: [0], authors, limit: authors.length * 2 }, { maxWait: 5000 });
+        if (generation !== connectionGenerationRef.current) return;
         const latest = new Map<string, NostrEvent>(); profileEvents.forEach((event) => { if ((latest.get(event.pubkey)?.created_at ?? 0) < event.created_at) latest.set(event.pubkey, event); });
         setProfiles(Object.fromEntries([...latest].flatMap(([pubkey, event]) => { const profile = plausibleEvent(event, undefined, true) && verifyEvent(event) ? parseProfile(event) : null; return profile ? [[pubkey, profile]] : []; })));
       }
@@ -476,12 +491,15 @@ export function CommunityNetwork({ locale }: { locale: Locale }) {
     finally { if (generation === connectionGenerationRef.current) connectingRef.current = false; }
   }
 
-  function consentAndConnect() { void connect(); }
+  function consentAndConnect() {
+    setExamplesOnly(false);
+    clearFeedFilters();
+    void connect();
+  }
 
   function disconnect() {
     connectionGenerationRef.current += 1;
-    subscriptionRef.current?.close("user-disconnect"); subscriptionRef.current = null;
-    poolRef.current?.destroy(); poolRef.current = null;
+    void detachFeed("user-disconnect");
     clearFeedFilters();
     connectingRef.current = false; setNetwork("idle"); setConnectedRelays(0); setRelayHealth({}); setEvents([]); setProfiles({}); setInteractions([]); setStatus("");
   }
@@ -617,18 +635,30 @@ export function CommunityNetwork({ locale }: { locale: Locale }) {
     } catch { setStatus(t.identityError); }
   }
 
+  useEffect(() => {
+    function showEditor() {
+      if (location.hash === "#community-compose") setComposerOpen(true);
+    }
+    showEditor();
+    window.addEventListener("hashchange", showEditor);
+    return () => window.removeEventListener("hashchange", showEditor);
+  }, []);
+
   const feedback = draftIssue(composer);
   const l = (tr: string, en: string, de: string, zh: string) => ({ tr, en, de, zh })[locale];
-  const filtersActive = Boolean(query || groupFilter || kind || unanswered || savedOnly || mineOnly || followingOnly);
-  const showingStarterFeed = events.length === 0 && !savedOnly && !mineOnly && !followingOnly && !unanswered;
-  const visiblePosts = showingStarterFeed ? starters[locale].filter(item => matchesPost(item, item.author, query, groupFilter, kind)).map((content) => ({ event: { id: content.id, pubkey: "bytequant", created_at: 0, kind: 1, tags: [], content: JSON.stringify(content), sig: "" } as NostrEvent, content })) : socialPosts;
+  const filtersActive = Boolean(readingList || query || groupFilter || kind || unanswered || savedOnly || mineOnly || followingOnly);
+  const showingStarterFeed = (events.length === 0 || examplesOnly) && !savedOnly && !mineOnly && !followingOnly && !unanswered;
+  const savedExamples = starters[locale].filter(item => saved.includes(item.id));
+  const visiblePosts = showingStarterFeed ? starters[locale].filter(item => matchesPost(
+    { ...item, body: [item.body, practice[item.id].sample, practice[item.id].check[locale], practice[item.id].question[locale]].join(" ") },
+    item.author, query, groupFilter, kind) && (!readingList || saved.includes(item.id))).map((content) => ({ event: { id: content.id, pubkey: "bytequant", created_at: 0, kind: 1, tags: [], content: JSON.stringify(content), sig: "" } as NostrEvent, content })) : socialPosts;
   const starterGroups = [...new Set(starters[locale].map((item) => item.group).filter(Boolean))];
   const topics: [string, number][] = showingStarterFeed
     ? starterGroups.map(group => [group, starters[locale].filter(item => item.group === group).length])
     : groupCounts;
   const displayedPosts = visiblePosts.slice(0, feedLimit);
   const stateLabel = network === "connected" ? t.connected : network === "partial" ? t.partial : network === "connecting" ? t.connecting : network === "error" ? t.error : ({tr:"Çevrimdışı",en:"Offline",de:"Offline",zh:"离线"})[locale];
-  const starterExplanation = network === "connected" || network === "partial" ? networkText.examplesEmpty : networkText.examplesOffline;
+  const starterExplanation = !events.length && (network === "connected" || network === "partial") ? networkText.examplesEmpty : networkText.examplesOffline;
   const relaySummary = relays.map((relay) => {
     let name = relay;
     try { name = new URL(relay).hostname; } catch { /* Relays are validated before storage. */ }
@@ -637,16 +667,39 @@ export function CommunityNetwork({ locale }: { locale: Locale }) {
   }).join(" · ");
 
   function clearFeedFilters() {
-    setKind(""); setUnanswered(false); setFeedLimit(12);
+    setReadingList(false); setKind(""); setUnanswered(false); setFeedLimit(12);
     setActiveSort(false); setMineOnly(false); setSavedOnly(false); setFollowingOnly(false); setGroupFilter(""); setQuery("");
   }
 
+  function showNetworkPosts() {
+    clearFeedFilters();
+    setExamplesOnly(false);
+    document.getElementById("community-feed")?.scrollIntoView();
+  }
+
+  function openQuestion(id: string) {
+    const panel = document.getElementById("question-draft");
+    if (!(panel instanceof HTMLDetailsElement)) return;
+    panel.open = true;
+    if (!question.some(Boolean)) setQuestion([practice[id].question[locale], "", ""]);
+    window.requestAnimationFrame(() => {
+      panel.scrollIntoView({ block: "start" });
+      const inputs = panel.querySelectorAll("textarea");
+      (Array.from(inputs).find(field => !field.value) ?? inputs[0])?.focus({ preventScroll: true });
+    });
+  }
+
   return <section className="community-network community-x-app community-social-v6 community-social-v61" aria-labelledby="global-community-title">
-    <QuestionDraft locale={locale} occupied={!!(composer.title || composer.body || editingId || quoteSource)} transfer={(title, body) => {
+    <QuestionDraft locale={locale} fields={question} setFields={setQuestion} occupied={!!(composer.title || composer.body || editingId || quoteSource)} transfer={(title, body) => {
       setComposer({ title, body, kind: "question", group: "ByteQuant" });
       setComposerOpen(true);
       document.getElementById("community-compose")?.scrollIntoView({ block: "start" });
     }} />
+
+
+    <div className="community-reader">
+      <div className="reader-rail">
+    <nav className="community-mobile-tabs" aria-label={t.feed}><a href="#community-feed"><span>⌂</span>{frame.feed}</a><a href="#community-compose"><span>＋</span>{frame.compose}</a><a href="#community-topics"><span>#</span>{frame.topics}</a><a href="#community-profile"><span>◎</span>{frame.profile}</a></nav>
     <header className="community-network-head" id="feed-connect">
       <div>
         <span className="kicker">{t.eyebrow}</span><h2 id="global-community-title">{frame.feed}</h2>
@@ -662,44 +715,16 @@ export function CommunityNetwork({ locale }: { locale: Locale }) {
       </div>
     </header>
     <details className="community-trust-drawer">
-      <summary><span aria-hidden="true">✓</span><strong>{t.moderation}</strong><small>{networkText.connectionDetails}</small><b aria-hidden="true">+</b></summary>
+      <summary><span aria-hidden="true">✓</span><strong>{networkText.connectionDetails}</strong><b aria-hidden="true" /></summary>
       <div className="community-network-disclosure"><span aria-hidden="true">ⓘ</span><p><strong>{networkText.readStep}</strong> {networkText.readStepBody} <strong>{networkText.shareStep}</strong> {networkText.shareStepBody}</p><details><summary>{t.explain}</summary><p>{networkText.consent} {t.explainBody}</p></details></div>
       <details className="community-connection-details"><summary>{networkText.connectionDetails}</summary><p>{t.relayDisclosure}</p><p>{networkText.relayHealth}: {relaySummary}</p></details>
       <div className="community-security-strip" aria-label={t.moderation}>{t.security.map((item, index) => <span key={item}><i>{index === 0 ? "✓" : index === 1 ? "◎" : "⌁"}</i>{item}</span>)}</div>
       <div className="community-safety-live" role="note"><span aria-hidden="true">◉</span><p><strong>{reporting.safety}</strong>{reporting.safetyBody}</p><a href={pathFor(locale, "standards")}>{reporting.rules} →</a></div>
     </details>
-    <nav className="community-mobile-tabs" aria-label={t.feed}><a href="#community-feed"><span>⌂</span>{frame.feed}</a><a href="#community-compose"><span>＋</span>{frame.compose}</a><a href="#community-topics"><span>#</span>{frame.topics}</a><a href="#community-profile"><span>◎</span>{frame.profile}</a></nav>
 
-    <div className="community-social-layout">
-      <aside className="community-social-left">
-        <section className="community-identity-card" id="community-profile">
-          <header><span className="community-avatar">{(identity?.name || "BQ").slice(0, 2).toLocaleUpperCase(localeTags[locale])}</span><div><strong>{t.identity}</strong><small>{secret ? t.identityReady : identity ? t.identityLocked : t.create}</small></div></header>
-          <details className="community-profile-setup">
-            <summary>{t.profileSettings}<span aria-hidden="true">+</span></summary>
-            <p className="community-public-warning">{t.publicProfile}</p>
-            <label><span>{t.name}</span><input value={profileDraft.name} maxLength={40} disabled={Boolean(identity) && !secret} onChange={(event) => setProfileDraft((current) => ({ ...current, name: event.target.value }))} /></label>
-            <label><span>{t.about}</span><textarea value={profileDraft.about} maxLength={180} rows={3} disabled={Boolean(identity) && !secret} onChange={(event) => setProfileDraft((current) => ({ ...current, about: event.target.value }))} /></label>
-            {!secret && <label><span>{t.pass}</span><input type="password" value={profileDraft.passphrase} minLength={12} autoComplete={identity ? "current-password" : "new-password"} onChange={(event) => setProfileDraft((current) => ({ ...current, passphrase: event.target.value }))} /><small>{t.passHint}</small></label>}
-            {!identity ? <button type="button" className="primary-button" disabled={busy} onClick={() => void createIdentity()}>{t.create}</button> : !secret ? <button type="button" className="primary-button" disabled={busy} onClick={() => void unlockIdentity()}>{t.unlock}</button> : <div className="community-profile-actions"><button type="button" className="primary-button" disabled={busy || !(network === "connected" || network === "partial")} onClick={() => void updateProfile()}>{t.publish}</button><button type="button" onClick={() => { setSecret((current) => { current?.fill(0); return null; }); setStatus(""); }}>{t.lock}</button></div>}
-            {identity && <><div className="community-public-key"><small>{t.npub}</small><code>{identity.pubkey.slice(0, 12)}…{identity.pubkey.slice(-8)}</code><button type="button" onClick={async () => { const { nip19 } = await import("nostr-tools"); try { await navigator.clipboard.writeText(nip19.npubEncode(identity.pubkey)); setStatus(t.copied); } catch { setStatus(t.error); } }}>{t.copyId}</button></div><div className="community-backup-actions"><button type="button" onClick={backupIdentity}>{t.backup}</button><button type="button" onClick={() => importRef.current?.click()}>{t.restore}</button><input aria-label={t.restore} ref={importRef} hidden type="file" accept="application/json" onChange={(event) => { void restoreIdentity(event.target.files?.[0]); event.currentTarget.value = ""; }} /></div><details className="community-danger-zone"><summary>{t.resetIdentity}</summary><button type="button" onClick={() => { if (!window.confirm(t.resetConfirm)) return; try { localStorage.removeItem(identityKey); } catch { /* state can still be cleared for this session */ } setIdentity(null); setSecret((current) => { current?.fill(0); return null; }); setProfileDraft({ name: "", about: "", passphrase: "" }); }}>{t.resetIdentity}</button></details></>}
-          </details>
-        </section>
-        <nav className="community-social-nav" aria-label={t.feed}>
-          <button type="button" aria-pressed={!activeSort && !filtersActive} className={!activeSort && !filtersActive ? "active" : ""} onClick={clearFeedFilters}><span aria-hidden="true">⌂</span><b>{networkText.newest}</b></button>
-          <button type="button" aria-pressed={activeSort && !mineOnly && !savedOnly && !followingOnly} className={activeSort && !mineOnly && !savedOnly && !followingOnly ? "active" : ""} onClick={() => { clearFeedFilters(); setActiveSort(true); }}><span aria-hidden="true">◉</span><b>{networkText.active}</b></button>
-          <button type="button" aria-pressed={followingOnly} className={followingOnly ? "active" : ""} onClick={() => { clearFeedFilters(); setFollowingOnly(true); }}><span aria-hidden="true">＋</span><b>{networkText.following}</b></button>
-          <button type="button" aria-pressed={mineOnly} className={mineOnly ? "active" : ""} disabled={!identity} title={!identity ? networkText.profileFirst : undefined} onClick={() => { clearFeedFilters(); setMineOnly(true); }}><span aria-hidden="true">◎</span><b>{networkText.myPosts}</b></button>
-          <button type="button" aria-pressed={savedOnly} className={savedOnly ? "active" : ""} onClick={() => { clearFeedFilters(); setSavedOnly(true); }}><span aria-hidden="true">☆</span><b>{networkText.savedLabel}</b></button>
-        </nav>
-      </aside>
-
-      <section className="community-social-main" id="community-feed" aria-label={t.feed}>
-        <header className="community-feed-masthead"><div><h2>{showingStarterFeed ? l("Editörün örnekleri","Editorial examples","Redaktionelle Beispiele","编辑示例") : frame.feedTitle}</h2></div>
-          <span className="community-feed-state" role="status">{visiblePosts.length} {l("gönderi","posts","Beiträge","条帖子")}</span>
-        </header>
-        {followingOnly && <p className="community-feed-hint">{networkText.localFollow}</p>}
         <section className={`community-global-composer${composerOpen ? " open" : ""}`} id="community-compose">
-          <button type="button" className="community-compose-launch" aria-expanded={composerOpen} aria-controls="community-composer-fields" onClick={() => { setComposerOpen((value) => !value); }}><span className="community-avatar">{(identity?.name || "BQ").slice(0, 2).toLocaleUpperCase(localeTags[locale])}</span><span><strong>{editingId ? actions.editing : composerOpen ? t.closeComposer : t.startPost}</strong><small>{secret ? t.composeHint : l("Önce taslak hazırla", "Draft first", "Entwurf beginnen", "先写草稿")}</small></span><b aria-hidden="true">{composerOpen ? "×" : "+"}</b></button>
+          <button type="button" className="community-compose-launch" aria-expanded={composerOpen} aria-controls="community-composer-fields" onClick={() => { if (composerOpen && location.hash === "#community-compose") history.replaceState(history.state, "", location.pathname + location.search);
+            setComposerOpen((value) => !value); }}><span className="community-avatar">{(identity?.name || "BQ").slice(0, 2).toLocaleUpperCase(localeTags[locale])}</span><span><strong>{editingId ? actions.editing : composerOpen ? t.closeComposer : t.startPost}</strong><small>{secret ? t.composeHint : l("Önce taslak hazırla", "Draft first", "Entwurf beginnen", "先写草稿")}</small></span><b aria-hidden="true">{composerOpen ? "×" : "+"}</b></button>
           {composerOpen && <div className="community-composer-fields" id="community-composer-fields">{quoteSource && <aside className="community-source-quote"><small>{actions.quoted} · {quoteSource.source}</small><strong>{quoteSource.title}</strong><a href={quoteSource.url} target="_blank" rel="nofollow noreferrer noopener">{actions.source} <span aria-hidden="true" className="link-arrow" /></a></aside>}<input aria-label={t.titleLabel} value={composer.title} maxLength={120} onChange={(event) => setComposer((current) => ({ ...current, title: event.target.value }))} placeholder={t.titleLabel} /><textarea aria-label={t.body} value={composer.body} maxLength={3000} rows={5} onChange={(event) => setComposer((current) => ({ ...current, body: event.target.value }))} placeholder={t.body} /><small className="community-character-count">{composer.title.length}/120 · {composer.body.length}/3000</small><div className="post-check" role="status">
             {feedback && <p>{draftFeedback[feedback][locale]}</p>}
             {!secret && <a href="#community-profile" onClick={() => {
@@ -709,8 +734,49 @@ export function CommunityNetwork({ locale }: { locale: Locale }) {
             {network !== "connected" && network !== "partial" && <a href="#feed-connect">{t.connect} ↑</a>}
           </div><div className="community-composer-meta"><label><span>{t.kind}</span><select value={composer.kind} onChange={(event) => setComposer((current) => ({ ...current, kind: event.target.value as SocialKind }))}>{(Object.keys(t.kinds) as SocialKind[]).map((kind) => <option key={kind} value={kind}>{t.kinds[kind]}</option>)}</select></label><label><span>{t.group}</span><input value={composer.group} maxLength={40} onChange={(event) => setComposer((current) => ({ ...current, group: event.target.value }))} /></label>{editingId && <button type="button" onClick={() => { setEditingId(""); setQuoteSource(undefined); setComposer({ title: "", body: "", kind: "workflow", group: "ByteQuant" }); }}>{actions.cancel}</button>}<button type="button" className="primary-button" disabled={!!feedback || !secret || busy || !(network === "connected" || network === "partial") || composer.title.trim().length < 3 || composer.body.trim().length < 10} onClick={() => void publishPost()}>{busy ? t.publishing : editingId ? actions.update : t.publish} ↑</button></div></div>}
         </section>
+      <aside className="community-social-left">
+        <section className="community-identity-card" id="community-profile">
+          <header><span className="community-avatar">{(identity?.name || "BQ").slice(0, 2).toLocaleUpperCase(localeTags[locale])}</span><div><strong>{t.identity}</strong><small>{secret ? t.identityReady : identity ? t.identityLocked : t.create}</small></div></header>
+          <details className="community-profile-setup">
+            <summary>{t.profileSettings}<span aria-hidden="true" /></summary>
+            <p className="community-public-warning">{t.publicProfile}</p>
+            <label><span>{t.name}</span><input value={profileDraft.name} maxLength={40} disabled={Boolean(identity) && !secret} onChange={(event) => setProfileDraft((current) => ({ ...current, name: event.target.value }))} /></label>
+            <label><span>{t.about}</span><textarea value={profileDraft.about} maxLength={180} rows={3} disabled={Boolean(identity) && !secret} onChange={(event) => setProfileDraft((current) => ({ ...current, about: event.target.value }))} /></label>
+            {!secret && <label><span>{t.pass}</span><input type="password" value={profileDraft.passphrase} minLength={12} autoComplete={identity ? "current-password" : "new-password"} onChange={(event) => setProfileDraft((current) => ({ ...current, passphrase: event.target.value }))} /><small>{t.passHint}</small></label>}
+            {!identity ? <button type="button" className="primary-button" disabled={busy} onClick={() => void createIdentity()}>{t.create}</button> : !secret ? <button type="button" className="primary-button" disabled={busy} onClick={() => void unlockIdentity()}>{t.unlock}</button> : <div className="community-profile-actions"><button type="button" className="primary-button" disabled={busy || !(network === "connected" || network === "partial")} onClick={() => void updateProfile()}>{t.publish}</button><button type="button" onClick={() => { setSecret((current) => { current?.fill(0); return null; }); setStatus(""); }}>{t.lock}</button></div>}
+            {identity && <><div className="community-public-key"><small>{t.npub}</small><code>{identity.pubkey.slice(0, 12)}…{identity.pubkey.slice(-8)}</code><button type="button" onClick={async () => { const { nip19 } = await import("nostr-tools"); try { await navigator.clipboard.writeText(nip19.npubEncode(identity.pubkey)); setStatus(t.copied); } catch { setStatus(t.error); } }}>{t.copyId}</button></div><div className="community-backup-actions"><button type="button" onClick={backupIdentity}>{t.backup}</button><button type="button" onClick={() => importRef.current?.click()}>{t.restore}</button><input aria-label={t.restore} ref={importRef} hidden type="file" accept="application/json" onChange={(event) => { void restoreIdentity(event.target.files?.[0]); event.currentTarget.value = ""; }} /></div><details className="community-danger-zone"><summary>{t.resetIdentity}</summary><button type="button" onClick={() => { if (!window.confirm(t.resetConfirm)) return; try { localStorage.removeItem(identityKey); } catch { /* state can still be cleared for this session */ } setIdentity(null); setSecret((current) => { current?.fill(0); return null; }); setProfileDraft({ name: "", about: "", passphrase: "" }); }}>{t.resetIdentity}</button></details></>}
+          </details>
+        </section>
+        {events.length > 0 && <nav className="community-social-nav" aria-label={t.feed}>
+          <button type="button" aria-pressed={!examplesOnly && !activeSort && !filtersActive} className={!examplesOnly && !activeSort && !filtersActive ? "active" : ""} onClick={showNetworkPosts}><span aria-hidden="true">⌂</span><b>{networkText.newest}</b></button>
+          <button type="button" aria-pressed={activeSort && !mineOnly && !savedOnly && !followingOnly} className={activeSort && !mineOnly && !savedOnly && !followingOnly ? "active" : ""} onClick={() => { showNetworkPosts(); setActiveSort(true); }}><span aria-hidden="true">◉</span><b>{networkText.active}</b></button>
+          <button type="button" aria-pressed={followingOnly} className={followingOnly ? "active" : ""} onClick={() => { showNetworkPosts(); setFollowingOnly(true); }}><span aria-hidden="true">＋</span><b>{networkText.following}</b></button>
+          <button type="button" aria-pressed={mineOnly} className={mineOnly ? "active" : ""} disabled={!identity} title={!identity ? networkText.profileFirst : undefined} onClick={() => { showNetworkPosts(); setMineOnly(true); }}><span aria-hidden="true">◎</span><b>{networkText.myPosts}</b></button>
+          <button type="button" aria-pressed={savedOnly} className={savedOnly ? "active" : ""} onClick={() => { showNetworkPosts(); setSavedOnly(true); }}><span aria-hidden="true">☆</span><b>{networkText.savedLabel}</b></button>
+        </nav>}
+      </aside>
+
+      <aside className="community-social-right">
+        <section id="community-topics"><header><span>#</span><strong>{t.activeGroups}</strong></header>{groupCounts.length ? groupCounts.map(([group, count]) => <button type="button" onClick={() => { showNetworkPosts(); setGroupFilter(group); }} key={group}><span>#{group}</span><small>{count}</small></button>) : <div className="community-side-preview"><small>{offlinePreview.topics}</small>{starterGroups.map((group) => <button type="button" key={group} onClick={() => { clearFeedFilters(); setGroupFilter(group); document.getElementById("community-feed")?.scrollIntoView(); }}>#{group}</button>)}</div>}</section>
+        {events.length > 0 && <section id="community-people"><header><span>◎</span><strong>{t.liveProfiles}</strong></header>{authorCounts.length ? authorCounts.map(([pubkey, count]) => <button type="button" onClick={() => { showNetworkPosts(); setQuery(profiles[pubkey]?.name ?? pubkey.slice(0, 8)); }} key={pubkey}><span className="community-avatar">{(profiles[pubkey]?.name ?? pubkey).slice(0, 2).toLocaleUpperCase(localeTags[locale])}</span><span>{profiles[pubkey]?.name ?? `${pubkey.slice(0, 8)}…`}<small>{count}</small></span></button>) : <div className="community-side-author"><span className="community-avatar">BQ</span><div><strong>{offlinePreview.author}</strong><small>{offlinePreview.authorNote}</small></div><b>{offlinePreview.badge}</b><p>{offlinePreview.body}</p></div>}</section>}
+        <section className="community-moderation-card"><header><span>◉</span><strong>{t.moderation}</strong></header><p>{t.moderationBody}</p><div className="community-moderation-counts"><small>{blocked.length} · {t.blocked}</small><small>{reported.length} · {reporting.reported}</small></div>{blocked.length > 0 && <button type="button" onClick={() => { setBlocked([]); try { localStorage.removeItem(blockedKey); } catch { /* the in-memory list is still cleared */ } }}>{t.clearBlocked}</button>}{reported.length > 0 && <button type="button" onClick={() => { setReported([]); try { localStorage.removeItem(reportedKey); } catch { /* the in-memory list is still cleared */ } }}>{reporting.clear}</button>}</section>
+        <details className="community-relay-settings"><summary>{t.relaySettings}<span aria-hidden="true">+</span></summary><p>{t.relayHelp}</p><textarea aria-label={t.relaySettings} value={relayDraft} rows={4} maxLength={2_500} onChange={(event) => setRelayDraft(event.target.value)} /><button type="button" onClick={() => { const next = validRelays(relayDraft); if (!next.length) { setStatus(t.error); return; } disconnect(); setRelays(next); setRelayDraft(next.join("\n")); try { localStorage.setItem(relayKey, JSON.stringify(next)); } catch { /* current-session relay choice still works */ } }}>{t.saveRelays}</button></details>
+      </aside>
+      </div>
+      <section className="community-social-main" id="community-feed" aria-label={t.feed}>
+        {events.length > 0 && <div className="reader-toggle">
+          <button type="button" aria-pressed={!examplesOnly} onClick={() => {clearFeedFilters();setExamplesOnly(false);}}>{frame.feed}</button>
+          <button type="button" aria-pressed={examplesOnly} onClick={() => {clearFeedFilters();setExamplesOnly(true);}}>{t.editorial}</button>
+        </div>}
+        <header className="community-feed-masthead"><div><h2>{showingStarterFeed ? l("Editörün örnekleri","Editorial examples","Redaktionelle Beispiele","编辑示例") : frame.feedTitle}</h2></div>
+          <span className="community-feed-state" role="status">{visiblePosts.length} {l("sonuç","results","Treffer","个结果")}</span>
+          {showingStarterFeed && <button type="button" className="reader-saved" aria-pressed={readingList} onClick={() => { setReadingList(!readingList); if (events.length) setExamplesOnly(true); }}>
+            <Bookmark />{l("Okuma listem", "Reading list", "Leseliste", "阅读清单")} · {savedExamples.length}
+          </button>}
+        </header>
+        {followingOnly && <p className="community-feed-hint">{networkText.localFollow}</p>}
         <div className="community-feed-toolbar">
-          <label><span aria-hidden="true">⌕</span><input type="search" aria-label={t.search} maxLength={160} value={query} onChange={e => { setQuery(e.target.value); setFeedLimit(12); }} placeholder={t.search} /></label>
+          <label><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" aria-label={t.search} maxLength={160} value={query} onChange={e => { setQuery(e.target.value); setFeedLimit(12); }} placeholder={t.search} /></label>
           <div className="feed-selectors">
             <select aria-label={t.kind} value={kind} onChange={e => { setKind(e.target.value); setUnanswered(false); setFeedLimit(12); }}>
               <option value="">{l("Tüm türler","All types","Alle Arten","所有类型")}</option>
@@ -721,12 +787,12 @@ export function CommunityNetwork({ locale }: { locale: Locale }) {
               {groupFilter && !topics.some(([name]) => name === groupFilter) && <option value={groupFilter}>{groupFilter}</option>}
               {topics.map(([group,count]) => <option key={group} value={group}>{group} · {count}</option>)}
             </select>
-            {!!events.length && <button type="button" aria-pressed={unanswered} onClick={() => { setKind(""); setUnanswered(!unanswered); setFeedLimit(12); }}>{l("Yanıt bekleyenler","Unanswered","Unbeantwortet","待回复")}</button>}
+            {!showingStarterFeed && !!events.length && <button type="button" aria-pressed={unanswered} onClick={() => { setKind(""); setUnanswered(!unanswered); setFeedLimit(12); }}>{l("Yanıt bekleyenler","Unanswered","Unbeantwortet","待回复")}</button>}
             {filtersActive && <button type="button" onClick={clearFeedFilters}>{networkText.clearFilters}</button>}
           </div>
         </div>
         {status && <p className="community-network-message" role="status" aria-live="polite">{status}</p>}
-        {showingStarterFeed && <div className="community-starter-label" role="note"><strong>{t.localStarter}</strong><span>{starterExplanation}</span></div>}
+        {showingStarterFeed && <div className="community-starter-label" role="note"><strong>{networkText.exampleBadge}</strong><span>{starterExplanation}</span></div>}
         <div className="community-global-feed" aria-busy={network === "connecting"}>{displayedPosts.map(({ event, content }) => {
           const isExample = event.pubkey === "bytequant";
           const resource = isExample ? ({
@@ -744,17 +810,31 @@ export function CommunityNetwork({ locale }: { locale: Locale }) {
           const repliesId = `community-replies-${event.id}`;
           const interactionTitle = isExample ? networkText.exampleNoActions : !secret ? networkText.profileFirst : undefined;
           return <article className={`community-global-post${owned ? " owned" : ""}`} data-origin={isExample ? "editorial-example" : "nostr-relay"} key={event.id}>
+            {isExample ? <div className="reader-byline">
+              <span className="reader-category">{t.kinds[content.kind]}</span>
+              <button type="button" aria-pressed={groupFilter === content.group} onClick={() => { setGroupFilter(groupFilter === content.group ? "" : content.group); document.getElementById("community-feed")?.scrollIntoView(); }}>#{content.group}</button>
+              <button type="button" className="reader-save" aria-pressed={saved.includes(event.id)}
+                aria-label={(saved.includes(event.id) ? l("Listemden çıkar", "Remove from list", "Von der Liste entfernen", "移出清单") : l("Kaydet", "Save", "Merken", "收藏")) + " · " + content.title}
+                title={l("Bu cihazdaki okuma listem", "Reading list on this device", "Leseliste auf diesem Gerät", "本机阅读清单")} onClick={() => toggleSaved(event.id)}>
+                <Bookmark />{saved.includes(event.id) ? l("Listemde", "Saved", "Gemerkt", "已收藏") : l("Kaydet", "Save", "Merken", "收藏")}
+              </button>
+            </div> : <>
             <header><span className="community-avatar">{profile.name.slice(0, 2).toLocaleUpperCase(localeTags[locale])}</span><div><strong>{profile.name}</strong><small>{event.created_at ? new Date(event.created_at * 1000).toLocaleString(localeTags[locale], { dateStyle: "medium", timeStyle: "short" }) : t.editorial}</small></div>{!isExample && (owned ? <div className="community-owner-actions" role="group" aria-label={networkText.ownerActions}><button type="button" onClick={() => editPost(event, content)}>{actions.edit}</button><button type="button" disabled={busy} onClick={() => void deletePost(event)}>{actions.remove}</button></div> : <div className="community-post-author-actions">{!isExample && <button type="button" className="community-follow-button" aria-pressed={following.includes(event.pubkey)} onClick={() => toggleFollowing(event.pubkey)}>{following.includes(event.pubkey) ? networkText.unfollow : networkText.follow}</button>}{!isExample && <button type="button" className="community-report-button" onClick={() => reportPost(event)} aria-label={reporting.report} title={reporting.report}>!</button>}<button type="button" disabled={isExample} onClick={() => setHidden(event.pubkey)} aria-label={t.block} title={isExample ? networkText.exampleNoActions : t.block}>×</button></div>)}</header>
-            <div className="community-post-meta">{isExample && <span>{networkText.exampleBadge}</span>}<span>{t.kinds[content.kind]}</span>{content.group && <button type="button" onClick={() => { setGroupFilter(content.group); setMineOnly(false); setSavedOnly(false); }}>#{content.group}</button>}</div>
+            <div className="community-post-meta"><span>{t.kinds[content.kind]}</span>{content.group && <button type="button" onClick={() => { setGroupFilter(content.group); setMineOnly(false); setSavedOnly(false); }}>#{content.group}</button>}</div></> }
             <h3>{content.title}</h3><p>{content.body}</p>
             {content.source && <aside className="community-source-quote"><small>{actions.quoted} · {content.source.source}</small><strong>{content.source.title}</strong><a href={content.source.url} target="_blank" rel="nofollow noreferrer noopener">{actions.source} <span aria-hidden="true" className="link-arrow" /></a></aside>}
-            {isExample ? <div className="desk-links example-next">
+            {isExample ? <>
+              <details id={event.id} className="reader-practice">
+                <summary>{practice[event.id].question[locale]}</summary>
+                <code>{practice[event.id].sample}</code>
+                <p>{practice[event.id].check[locale]}</p>
+              </details>
+              <div className="example-next">
               <Link href={resource ? toolPath(locale, resource) : pathFor(locale, "workstation")}>{resource ? l("Aracı dene","Try tool","Werkzeug testen","试用工具") : l("Akışları keşfet","Browse flows","Abläufe ansehen","查看工作流")} →</Link>
-              <a href="#question-draft" onClick={() => {
-                const panel = document.getElementById("question-draft");
-                if (panel instanceof HTMLDetailsElement) panel.open = true;
-              }}>{l("Soru hazırla","Draft question","Frage vorbereiten","起草问题")}</a>
-            </div> : <footer aria-label={networkText.postActions}>
+              <a href="#question-draft" onClick={() => openQuestion(event.id)}>
+                {question.some(Boolean) ? l("Taslağıma dön", "Resume draft", "Zum Entwurf", "继续草稿") : l("Soruyla taslak aç","Draft this question","Frage übernehmen","用此问题起草")}
+              </a>
+            </div></> : <footer aria-label={networkText.postActions}>
               <button type="button" aria-label={`${t.like}: ${likes}`} aria-pressed={likedByMe} className={likedByMe ? "active" : ""} disabled={!secret || likedByMe || isExample} title={interactionTitle} onClick={() => void react(event, 7)}><span aria-hidden="true">♡</span><span>{t.like}</span>{likes ? <b>{likes}</b> : null}</button>
               <button type="button" aria-label={`${t.comment}: ${comments.length}`} aria-controls={repliesId} aria-expanded={reply[event.id] !== undefined} disabled={isExample} title={isExample ? networkText.exampleNoActions : undefined} onClick={() => setReply((current) => { const next = { ...current }; if (Object.hasOwn(next, event.id)) delete next[event.id]; else next[event.id] = ""; return next; })}><span aria-hidden="true">◌</span><span>{t.comment}</span>{comments.length ? <b>{comments.length}</b> : null}</button>
               <button type="button" aria-label={`${t.repost}: ${reposts}`} disabled={!secret || isExample} title={interactionTitle} onClick={() => void react(event, 6)}><span aria-hidden="true">↻</span><span>{t.repost}</span>{reposts ? <b>{reposts}</b> : null}</button>
@@ -763,15 +843,17 @@ export function CommunityNetwork({ locale }: { locale: Locale }) {
             </footer>}
             {reply[event.id] !== undefined && <section className="community-global-comments" id={repliesId} aria-label={t.comments}>{comments.map((comment) => <p key={comment.id}><strong>{profiles[comment.pubkey]?.name ?? `${comment.pubkey.slice(0, 8)}…`}</strong>{clean(comment.content, 800)}</p>)}<div><textarea aria-label={t.commentPlaceholder} value={reply[event.id]} rows={2} maxLength={800} placeholder={t.commentPlaceholder} onChange={(change) => setReply((current) => ({ ...current, [event.id]: change.target.value }))} /><button type="button" disabled={!secret || !(reply[event.id] ?? "").trim()} title={!secret ? networkText.profileFirst : undefined} onClick={() => void react(event, 1)}>{t.sendComment}</button></div></section>}
           </article>;
-        })}{!visiblePosts.length && <div className="community-network-empty"><span aria-hidden="true">◎</span><p>{followingOnly ? networkText.emptyFollowing : mineOnly ? networkText.noOwnPosts : filtersActive ? networkText.emptyFiltered : t.empty}</p>{filtersActive && <button type="button" className="secondary-button" onClick={clearFeedFilters}>{networkText.clearFilters}</button>}</div>}{visiblePosts.length > displayedPosts.length && <button type="button" className="community-load-more" onClick={() => setFeedLimit((current) => current + 12)}>{networkText.loadMore}<small>{visiblePosts.length - displayedPosts.length} {networkText.remaining}</small></button>}</div>
+        })}{!visiblePosts.length && <div className="community-network-empty"><span aria-hidden="true">◎</span><p>{readingList && !savedExamples.length ? l("Henüz örnek kaydetmedin. Bir örnekte Kaydet’e dokun, bu cihazdaki listene eklensin.", "Use Save on an example to add it to this device’s reading list.", "Mit Merken ein Beispiel auf diesem Gerät speichern.", "点击示例上的收藏，即可加入本机阅读清单。") : followingOnly ? networkText.emptyFollowing : mineOnly ? networkText.noOwnPosts : filtersActive ? networkText.emptyFiltered : t.empty}</p>{filtersActive && <button type="button" className="secondary-button" onClick={clearFeedFilters}>{networkText.clearFilters}</button>}</div>}{visiblePosts.length > displayedPosts.length && <button type="button" className="community-load-more" onClick={() => setFeedLimit((current) => current + 12)}>{networkText.loadMore}<small>{visiblePosts.length - displayedPosts.length} {networkText.remaining}</small></button>}</div>
       </section>
 
-      <aside className="community-social-right">
-        <section id="community-topics"><header><span>#</span><strong>{t.activeGroups}</strong></header>{groupCounts.length ? groupCounts.map(([group, count]) => <button type="button" onClick={() => { setGroupFilter(group); setMineOnly(false); setSavedOnly(false); }} key={group}><span>#{group}</span><small>{count}</small></button>) : <div className="community-side-preview"><small>{offlinePreview.topics}</small>{starterGroups.map((group) => <button type="button" key={group} onClick={() => { clearFeedFilters(); setGroupFilter(group); document.getElementById("community-feed")?.scrollIntoView(); }}>#{group}</button>)}</div>}</section>
-        <section id="community-people"><header><span>◎</span><strong>{t.liveProfiles}</strong></header>{authorCounts.length ? authorCounts.map(([pubkey, count]) => <button type="button" onClick={() => { setQuery(profiles[pubkey]?.name ?? pubkey.slice(0, 8)); setMineOnly(false); setSavedOnly(false); }} key={pubkey}><span className="community-avatar">{(profiles[pubkey]?.name ?? pubkey).slice(0, 2).toLocaleUpperCase(localeTags[locale])}</span><span>{profiles[pubkey]?.name ?? `${pubkey.slice(0, 8)}…`}<small>{count}</small></span></button>) : <div className="community-side-author"><span className="community-avatar">BQ</span><div><strong>{offlinePreview.author}</strong><small>{offlinePreview.authorNote}</small></div><b>{offlinePreview.badge}</b><p>{offlinePreview.body}</p></div>}</section>
-        <section className="community-moderation-card"><header><span>◉</span><strong>{t.moderation}</strong></header><p>{t.moderationBody}</p><div className="community-moderation-counts"><small>{blocked.length} · {t.blocked}</small><small>{reported.length} · {reporting.reported}</small></div>{blocked.length > 0 && <button type="button" onClick={() => { setBlocked([]); try { localStorage.removeItem(blockedKey); } catch { /* the in-memory list is still cleared */ } }}>{t.clearBlocked}</button>}{reported.length > 0 && <button type="button" onClick={() => { setReported([]); try { localStorage.removeItem(reportedKey); } catch { /* the in-memory list is still cleared */ } }}>{reporting.clear}</button>}</section>
-        <details className="community-relay-settings"><summary>{t.relaySettings}<span aria-hidden="true">+</span></summary><p>{t.relayHelp}</p><textarea aria-label={t.relaySettings} value={relayDraft} rows={4} maxLength={2_500} onChange={(event) => setRelayDraft(event.target.value)} /><button type="button" onClick={() => { const next = validRelays(relayDraft); if (!next.length) { setStatus(t.error); return; } disconnect(); setRelays(next); setRelayDraft(next.join("\n")); try { localStorage.setItem(relayKey, JSON.stringify(next)); } catch { /* current-session relay choice still works */ } }}>{t.saveRelays}</button></details>
-      </aside>
+
     </div>
   </section>;
+}
+
+
+function Bookmark() {
+  return <svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round">
+    <path d="M4 4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v14l-6-4-6 4z"/>
+  </svg>;
 }

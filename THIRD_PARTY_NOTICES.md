@@ -30,3 +30,8 @@ ByteQuant articles and UI copy are original project content. External standards 
 The build-time update synchronizer reads allowlisted official feeds from NASA, NIST, GOV.UK, NSF, NIH, ESA, NCSC, CISA, and NOAA. It retains a headline, publication date, source name, category, original HTTPS URL, and a visibly attributed feed description capped at 24 words. When a feed has no description it produces a clearly labeled metadata-only note instead of inventing reporting. It does not copy article bodies or images, and each card identifies and links to the original source. Source names identify attribution and do not imply endorsement; logos, insignia, third-party media, and page branding are not bundled as ByteQuant assets.
 
 GOV.UK information is reused under the Open Government Licence v3.0 with visible source attribution and a link to the original record. The OGL does not cover personal data, third-party rights, departmental logos, crests, insignia, or other excluded material; ByteQuant republishes none of those assets. See https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/ for the controlling terms.
+
+## Manrope
+Copyright 2019 The Manrope Project Authors (https://github.com/googlefonts/manrope).
+The unmodified Latin and Latin Extended variable fonts from @fontsource-variable/manrope 5.3.2
+are distributed locally under the [SIL Open Font License 1.1](public/fonts/Manrope-OFL.txt).

@@ -4,7 +4,7 @@ import { editorialNews } from "../lib/validated-news";
 import Link from "next/link";
 import { learningGuides } from "../lib/learning-guides";
 import { newsGeneratedAt, newsItems as feed } from "../lib/generated-news";
-import { absoluteUrl, languageTag, organizationId, pathFor, postPath, type Locale } from "../lib/site";
+import { absoluteUrl, languageTag, organizationId, websiteId, pathFor, postPath, type Locale } from "../lib/site";
 import { NewsFeedClient } from "./NewsFeedClient";
 import { SchemaScript } from "./SchemaScript";
 import { SiteShell } from "./SiteShell";
@@ -42,7 +42,8 @@ export function NewsPage({ locale }: { locale: Locale }) {
   const url = absoluteUrl(pathFor(locale, "news"));
   const newsItems = withVerifiedEditorialNews(editorialNews(feed));
   const sourceCount = new Set(newsItems.map((item) => item.source)).size;
-  const schema = { "@context": "https://schema.org", "@type": "CollectionPage", name: t.title, description: t.intro, url, inLanguage: languageTag(locale), isPartOf: { "@id": `${absoluteUrl(pathFor(locale, "home"))}#website` }, publisher: { "@id": organizationId }, mainEntity: { "@type": "ItemList", itemListElement: newsItems.slice(0, 12).map((item, index) => ({ "@type": "ListItem", position: index + 1, url: item.url, name: editorialNewsNote(item, locale)?.title ?? item.title })) } };
+  const schema = { "@context": "https://schema.org", "@type": "CollectionPage", "@id": url + "#page", isAccessibleForFree: true, name: t.title, description: t.intro, url, inLanguage: languageTag(locale), isPartOf: { "@id": websiteId }, publisher: { "@id": organizationId }, mainEntity: { "@type": "ItemList", itemListElement: newsItems.slice(0, 12).map((item, index) => ({ "@type": "ListItem", position: index + 1, url: item.url, name: editorialNewsNote(item, locale)?.title ?? item.title,
+    item: { "@type": "CreativeWork", url: item.url, name: item.title, datePublished: item.date, inLanguage: item.sourceLanguage, publisher: { "@type": "Organization", name: item.source } } })) } };
   return <SiteShell locale={locale} alternateHref={pathFor(locale === "tr" ? "en" : "tr", "news")} languageHrefs={{ tr: pathFor("tr", "news"), en: pathFor("en", "news"), de: pathFor("de", "news"), zh: pathFor("zh", "news") }}>
     <SchemaScript data={schema} />
     <div className="news-page">

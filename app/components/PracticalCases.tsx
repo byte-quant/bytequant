@@ -3,11 +3,6 @@ import { pathFor, toolPath, type Locale } from "../lib/site";
 
 export function PracticalCases({ locale }: { locale: Locale }) {
   const l = (tr: string, en: string, de: string, zh: string) => ({ tr, en, de, zh })[locale];
-  const icons = [
-    "M3 4h14v12H3zM3 13l4-4 3 3 2-2 5 5M12.5 7h.1",
-    "M3 4h14v12H3zM3 8h14M8 8v8m4-8v8",
-    "M5 3h7l3 3v11H5zM11 3v4h4M8 11h4m-4 3h4",
-  ];
   const rows = [
     {
       category: l("Görsel", "Image", "Bild", "图片"),
@@ -40,7 +35,27 @@ export function PracticalCases({ locale }: { locale: Locale }) {
   return <section className="container desk-cases" aria-labelledby="practical-cases-title">
     <div className="home-section-heading"><div><h2 id="practical-cases-title">{l("Günlük sorunlara pratik çözümler", "Everyday fixes", "Praktische Lösungen", "日常问题实解")}</h2></div><Link className="home-text-link" href={pathFor(locale,"tools")}>{l("Tüm araçlar","All tools","Alle Werkzeuge","全部工具")} →</Link></div>
     <div className="desk-case-cards">{rows.map(({ category, title, answer, start, story, check, links }, index) => <article key={title}>
-      <p className="desk-case-category"><span><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><path d={icons[index]} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg></span>{category}</p>
+      <p className="desk-case-category">
+        {category}
+        <svg viewBox="0 0 86 58" width="86" height="58" fill="none" aria-hidden="true">
+          <circle cx="44" cy="29" r="28" fill="currentColor" opacity=".09"/>
+          <rect x="19" y="14" width="47" height="35" rx="6" transform="rotate(10 42 32)" fill="currentColor" opacity=".32"/>
+          <g transform="rotate(-8 42 29)" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round">
+            <rect x="16" y="9" width="48" height="35" rx="6" fill="var(--surface)" />
+            {index === 0 ? <>
+              <path d="M22 36l11-12 9 9 5-5 10 8z" fill="currentColor" fillOpacity=".25" />
+              <circle cx="50" cy="19" r="3" fill="currentColor" />
+            </> : index === 1 ? <>
+              <path d="M17 19h46M17 31h46M31 19v24m17-24v24" />
+              <path d="M21 14h38" strokeWidth="6" opacity=".28"/>
+            </> : <>
+              <path d="M24 19h31M24 26h31M24 33h14" />
+              <circle cx="59" cy="40" r="10" fill="currentColor"/>
+              <path d="M54 40h10m-5-5v10" stroke="var(--surface)" />
+            </>}
+          </g>
+        </svg>
+      </p>
       <h3>{title}</h3>
       <p className="case-answer">{answer}</p>
       <div className="case-options">

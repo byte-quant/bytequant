@@ -63,13 +63,13 @@ export function ToolEditorialReview({ tool, locale, faq }: { tool: Tool; locale:
       {notes.length>0 && <article className="task-story"><h3>{{tr:"Günlük hayattan bir örnek",en:"An everyday example",de:"Ein Beispiel aus dem Alltag",zh:"生活中的例子"}[locale]}</h3>{notes.map(note=><p key={note}>{note}</p>)}</article>}
       <section id="tool-faq" className="tool-questions">
         <h3>{{tr:"Sorular ve çözümler",en:"Questions and solutions",de:"Fragen und Lösungen",zh:"问题与解答"}[locale]}</h3>
-        {faq.slice(0,-1).map(([question,answer])=><details key={question}><summary>{question}</summary><p>{answer}</p></details>)}
+        {faq.slice(0,-1).map(([question,answer], index)=><details key={question} id={"answer-" + (index+1)}><summary>{question}</summary><p>{answer}</p></details>)}
         <div className="task-study" id="task-study">
           <figure className="task-check">
             <figcaption>{{tr:"Kontrol örneği",en:"Check example",de:"Kontrollbeispiel",zh:"核对示例"}[locale]}</figcaption>
             <code dir="ltr">{checkpoints[tool.slug]}</code>
           </figure>
-          <ReasoningCheck key={tool.slug} locale={locale} problem={problems[tool.slug]} faq={faq[faq.length-1]} />
+          <ReasoningCheck answerId={"answer-" + faq.length} key={tool.slug} locale={locale} problem={problems[tool.slug]} faq={faq[faq.length-1]} />
         </div>
       </section>
       {example ? <EditorialExample example={example} locale={locale} /> : null}

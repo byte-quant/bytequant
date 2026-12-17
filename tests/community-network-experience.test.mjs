@@ -8,7 +8,7 @@ test("community network requires an explicit connection in every session", async
   const source = await read("app/components/CommunityNetwork.tsx");
 
   assert.doesNotMatch(source, /networkConsentKey|autoConnectTimer|nostr-network-consent/);
-  assert.match(source, /function consentAndConnect\(\) \{ void connect\(\); \}/);
+  assert.match(source, /function consentAndConnect\(\) \{\s*setExamplesOnly\(false\);\s*clearFeedFilters\(\);\s*void connect\(\);\s*\}/);
   assert.match(source, /Network access always requires a fresh, explicit click/);
   assert.match(source, /only for this session and only after you press the button/);
   assert.match(source, /nur für diese Sitzung und erst nach Ihrem Klick/);
@@ -44,7 +44,7 @@ test("network topics and editorial examples are represented honestly", async () 
   assert.match(source, /group: "主题"/);
   assert.match(source, /id="community-topics"/);
   assert.doesNotMatch(source, /id="community-groups"/);
-  assert.match(source, /const showingStarterFeed = events\.length === 0 && !savedOnly && !mineOnly && !followingOnly && !unanswered/);
+  assert.match(source, /const showingStarterFeed = \(events\.length === 0 \|\| examplesOnly\) && !savedOnly && !mineOnly && !followingOnly && !unanswered/);
   assert.match(source, /starters\[locale\]\.filter\(item => matchesPost/);
   assert.match(source, /data-origin=\{isExample \? "editorial-example" : "nostr-relay"\}/);
   assert.match(source, /Editorial example · Not a relay post/);
@@ -123,4 +123,19 @@ test("community makes public posting, offline examples and private drafts separa
   assert.match(scratch, /input.current\?\.select\(\)/);
   assert.doesNotMatch(scratch, /fetch\(|localStorage|sessionStorage|publishPost|WebSocket|location\.href|<form/);
   assert.match(style, /@media\(max-width:680px\)/);
+});
+
+test("closing a community feed drains subscriptions before disposing its relay pool", async () => {
+  const { releaseFeed } = await import("../app/lib/community-connection.ts");
+  const calls = [];
+  const pool = { destroy() { calls.push("destroy"); } };
+  await releaseFeed(pool, {
+    async close(reason) {
+      await Promise.resolve();
+      calls.push(reason);
+    },
+  }, "disconnect");
+  assert.deepEqual(calls, ["disconnect", "destroy"]);
+  await releaseFeed(pool, { async close() { throw new Error("offline"); } }, "refresh");
+  assert.equal(calls.at(2), "destroy");
 });

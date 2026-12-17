@@ -4,9 +4,8 @@ import { useEffect, useState } from "react";
 import { draftIssue, draftFeedback } from "../lib/community-feed";
 import type { Locale } from "../lib/site";
 
-export function QuestionDraft({ locale, occupied, transfer }: { locale: Locale; occupied: boolean; transfer: (title: string, body: string) => void }) {
+export function QuestionDraft({ locale, occupied, transfer, fields, setFields }: { fields: string[]; setFields: (values: string[]) => void; locale: Locale; occupied: boolean; transfer: (title: string, body: string) => void }) {
   const l = (tr: string, en: string, de: string, zh: string) => ({ tr, en, de, zh })[locale];
-  const [fields, setFields] = useState(["", "", ""]);
   const [message, setMessage] = useState("");
   useEffect(() => {
     const open = () => {
@@ -31,7 +30,9 @@ export function QuestionDraft({ locale, occupied, transfer }: { locale: Locale; 
   const body = fields.slice(1).map((value, i) => labels[i+1] + " · " + value.trim()).join("\n\n");
   const issue = draftIssue({ title, body, group: "" });
   const ready = title.length >= 3 && fields.slice(1).every(v => v.trim());
-  return <details className="desk-draft" id="question-draft">
+  return <details className="desk-draft" id="question-draft" onToggle={e => {
+    if (!e.currentTarget.open && location.hash === "#question-draft") history.replaceState(history.state, "", location.pathname + location.search);
+  }}>
     <summary>{l("Soru hazırla", "Draft a question", "Frage vorbereiten", "起草问题")} · {l("Hesap gerekmez", "No account needed", "Ohne Konto", "无需账户")} <span aria-hidden="true">＋</span></summary>
     <p>{l("Kişisel bilgileri örneklerle değiştir. Taslak burada kalır. Yayınlamak için profil ve bağlantı gerekir.", "Use fictional data. Drafts stay here. Publishing requires a profile and connection.", "Beispieldaten nutzen. Der Entwurf bleibt hier. Zum Veröffentlichen sind Profil und Verbindung nötig.", "请用虚构数据。草稿保留在本页，发布需有个人资料并连接。")}</p>
     <div className="desk-fields">{labels.map((label,i) => <label key={i}>{label}
@@ -40,6 +41,11 @@ export function QuestionDraft({ locale, occupied, transfer }: { locale: Locale; 
     {issue && issue !== "short" && <p className="post-check" role="status">{draftFeedback[issue][locale]}</p>}
     {ready && <p className="desk-preview"><strong>{title}</strong>{"\n\n" + body}</p>}
     <div className="desk-links">
+      {fields.some(Boolean) && <button type="button" onClick={() => {
+        if (window.confirm(l("Bu özel taslağı temizlemek istiyor musun?", "Clear this private draft?", "Diesen privaten Entwurf leeren?", "清空此私密草稿？"))) {
+          setFields(["", "", ""]); setMessage("");
+        }
+      }}>{l("Temizle","Clear","Leeren","清空")}</button>}
       {!fields.some(Boolean) && <button type="button" onClick={() => setFields(sample)}>{l("Örneği dene","Try example","Beispiel laden","试用示例")}</button>}
       <button type="button" disabled={!ready} onClick={async () => {
         try { await navigator.clipboard.writeText(title + "\n\n" + body); setMessage(l("Kopyalandı", "Copied", "Kopiert", "已复制")); }
