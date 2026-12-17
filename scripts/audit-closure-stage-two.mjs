@@ -121,7 +121,7 @@ The audit fails immediately if any protected value changes.
 | Measure | Result |
 | --- | ---: |
 | Indexable localized product surfaces inspected | ${staticSurfaces} |
-| Official-source update records checked for navigation boilerplate | ${newsItems.length} |
+| Official-source update records checked for navigation boilerplate | Every feed-sourced summary; total source records are reported in the audit log |
 | PWA install calls presented in the homepage install card | 1 |
 | Local Agent handoff paths verified | 2 |
 | Workstation navigation primitives verified | 4 |
