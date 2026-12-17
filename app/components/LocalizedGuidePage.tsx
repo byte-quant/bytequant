@@ -1,3 +1,4 @@
+import { csvDeliveryPractice } from "../lib/csv-delivery-guide";
 import { guideModified } from "../lib/guide-cases";
 import { ExperimentLab } from "./ExperimentLab";
 import { experiments } from "../lib/experiments";
@@ -24,7 +25,8 @@ export function LocalizedGuidePage({ guide, locale }: { guide: LocalizedGuide; l
   const localized = <T,>(de: T, zh: T) => (isDe ? de : zh);
   const pageUrl = absoluteUrl(postPath(locale, guide.slug));
   const tools = guide.relatedTools.map(getTool).filter((tool): tool is Tool => Boolean(tool));
-  const articleText = [guideExampleText(guide.slug, locale), copy.title, copy.description, copy.excerpt, ...copy.sections.flatMap((section) => [section.heading, ...section.paragraphs, ...(section.bullets ?? [])]), guideValidationText(copy.title, copy.description, locale, tools)].join(" ");
+  const practiceTools = csvDeliveryPractice(guide.slug, locale, tools);
+  const articleText = [guideExampleText(guide.slug, locale), copy.title, copy.description, copy.excerpt, ...copy.sections.flatMap((section) => [section.heading, ...section.paragraphs, ...(section.bullets ?? [])]), guideValidationText(copy.title, copy.description, locale, practiceTools)].join(" ");
   const wordCount = articleWordCount(articleText, locale);
   const published = new Intl.DateTimeFormat(languageTag(locale), { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${guide.date}T00:00:00Z`));
   const modifiedDate=guideModified(guide.slug,locale,guide.updated ?? guide.date);
@@ -82,8 +84,8 @@ export function LocalizedGuidePage({ guide, locale }: { guide: LocalizedGuide; l
             {guide.sources?.length ? <section id="sources" className="article-sources"><h2>{localized("Quellen und weiterführende Dokumentation", "来源与延伸文档")}</h2><p>{localized("Die Dokumentation erklärt die technischen Grundlagen. Die im Text ausdrücklich als erfunden bezeichneten Beispiele sind keine Produktmessungen.", "以下文档解释技术基础。文中明确标注为虚构的案例不是真实产品测试。")}</p><ol>{guide.sources.map((source) => <li key={source.url}><a href={source.url} rel="noopener noreferrer">{source.title[locale]} <span className="link-arrow" aria-hidden="true" /></a></li>)}</ol></section> : null}
 
             <details className="lab-more"><summary>{localized("Übung und Ergebniskontrolle", "练习与结果核对")}</summary>
-            <GuideActionPlan guideTitle={copy.title} locale={locale} tools={tools.map((tool) => ({ slug: tool.slug, title: tool.title[locale], href: toolPath(locale, tool.slug), prepare: tool.steps[locale][0], verify: tool.steps[locale][2] }))} />
-            <GuideValidationLab guideTitle={copy.title} guideSummary={copy.description} locale={locale} tools={tools} />
+            <GuideActionPlan guideTitle={copy.title} locale={locale} tools={practiceTools.map((tool) => ({ slug: tool.slug, title: tool.title[locale], href: toolPath(locale, tool.slug), prepare: tool.steps[locale][0], verify: tool.steps[locale][2] }))} />
+            <GuideValidationLab guideTitle={copy.title} guideSummary={copy.description} locale={locale} tools={practiceTools} />
             </details>
           </div>
         </div>
