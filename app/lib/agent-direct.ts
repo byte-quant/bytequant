@@ -1,3 +1,4 @@
+import { breakExample, durationAnswer } from "./agent-duration";
 import { comparePacks } from "./everyday-math";
 import { fold } from "./search-text";
 import { processText, quickRequest } from "./quick-work";
@@ -5,13 +6,36 @@ import type { Locale } from "./site";
 
 type Prior = { goal: string; locale: Locale; intent?: string; mode?: string };
 export type AgentSiteDestination = "community" | "news";
-type Answer = { answer: string; tool?: string; usedContext?: boolean; siteDestination?: AgentSiteDestination };
+type Answer = { answer: string; priceSource?: string; tool?: string; usedContext?: boolean; siteDestination?: AgentSiteDestination };
 const words = (locale: Locale) => (tr: string, en: string, de: string, zh: string) => ({ tr, en, de, zh })[locale];
 const decrease = /indirim|iskonto|dusur|azalt|discount|% off\b|rabatt|折扣|降价/u;
 const increase = /\bzam(?:li|la|landi)?\b|arttir|artir|increase|mark.?up|aufschlag|erhoh|涨价|上调/u;
 const inverse = /ilk fiyat|onceki fiyat|indirimsiz|zamsiz|eski fiyat|orijinal|baslangic|original|before (?:the )?(?:discount|increase)|ursprung|vor dem|原价/u;
 const rates = /(?:%|yuzde\s*)\s*(\d+(?:[.,]\d+)?)|(\d+(?:[.,]\d+)?)\s*%(?!\s*\d)/u;
 const values = /\d+(?:[.,]\d+)*/gu;
+
+const continuation = /^(?:(?:peki|ya|bir de|what about|and|und|那)\s*)?(?:%\s*\d+(?:[.,]\d+)?|yuzde\s*\d+(?:[.,]\d+)?|\d+(?:[.,]\d+)?\s*%)\s*(?:olsa|olsaydi|icin|olursa|instead|stattdessen|呢)?\s*[?？.]*$/u;
+const explainPrice = /^(?:nasil hesapladin|nasil buldun|hesabi acikla|bu hesabi adim adim dogrula|how did you calculate (?:that|it)|explain the calculation|wie hast du das berechnet|rechnung erklaren|怎么算的|解释计算过程)[?!. ]*$/u;
+const amountEdit = /^(?:(?:peki|ya|and|und|那)\s*)?(?:(?:tutar|fiyat|amount|price|betrag|preis|金额|价格)\s*(\d+(?:[.,]\d+)?)\s*(tl|lira)?|(\d+(?:[.,]\d+)?)\s*(tl|lira))\s*(?:olsa|olsun|olursa|instead|stattdessen|呢)?[?!. ]*$/u;
+
+function amendPrice(text: string, prior: string) {
+  if ((!decrease.test(prior) && !increase.test(prior)) || !rates.test(prior)) return;
+  if (explainPrice.test(text)) return prior;
+  if (continuation.test(text)) {
+    const rate = text.match(rates)!;
+    return prior.replace(rates, original => original.replace(values,rate[1] ?? rate[2]));
+  }
+  const edit = text.match(amountEdit);
+  if (!edit || ((edit[2] || edit[4]) && /eur|usd|€|\$|元/u.test(prior))) return;
+  const amount = edit[1] || edit[3];
+  // Preserve the rate even when its digits are identical to the amount.
+  const rate = prior.match(rates)!;
+  const before = prior.slice(0,rate.index);
+  const after = prior.slice(rate.index! + rate[0].length);
+  if ((before + " " + after).match(values)?.length !== 1) return;
+  const currency = (edit[2] || edit[4]) && !/tl|lira/u.test(prior) ? " tl" : "";
+  return before.replace(values,amount) + rate[0] + after.replace(values,amount) + currency;
+}
 
 function priceCalculation(text: string, locale: Locale, prior: string): Answer | undefined {
   const l = words(locale);
@@ -24,9 +48,9 @@ function priceCalculation(text: string, locale: Locale, prior: string): Answer |
     return {answer: a === 0 ? "Başlangıç sıfırken göreli değişim tanımsız. Mutlak fark " + fmt(b) + "." :
       "%" + fmt(Math.abs((b-a)/a*100)) + (b > a ? " artış" : b < a ? " azalış" : " değişim") + "\n(" + fmt(b) + " − " + fmt(a) + ") ÷ " + fmt(a) + " × 100 = " + fmt((b-a)/a*100), tool:"yuzde-degisim-hesaplayici"};
   }
-  const continuation = /^(?:(?:peki|ya|bir de|what about|and|und|那)\s*)?(?:%\s*\d+(?:[.,]\d+)?|yuzde\s*\d+(?:[.,]\d+)?|\d+(?:[.,]\d+)?\s*%)\s*(?:olsa|olsaydi|icin|olursa|instead|stattdessen|呢)?\s*[?？.]*$/u;
-  const follow = !!prior && continuation.test(text) && (decrease.test(prior) || increase.test(prior)) && rates.test(prior);
-  const source = follow ? prior.replace(rates, text.match(rates)![0]) : text;
+  const amended = prior && amendPrice(text, prior);
+  const follow = !!amended;
+  const source = amended || text;
   const down = decrease.test(source), up = increase.test(source);
   if (/\b(?:no discount|without discount|ohne rabatt|indirim yok|zam yok)\b/u.test(source)) return;
   if (/(?:yuzde kac|hangi|nedir|nasil|explain|what is a|why|warum|wie funktioniert|如何)/u.test(source)) return;
@@ -50,8 +74,14 @@ function priceCalculation(text: string, locale: Locale, prior: string): Answer |
   const title = reverse ? l("İlk fiyat", "Original price", "Ursprungspreis", "原价") : l("Yeni tutar", "New amount", "Neuer Betrag", "新金额");
   const difference = down ? l("İndirim", "Discount", "Rabatt", "减免") : l("Artış", "Increase", "Aufschlag", "增加");
   const unit = /(?:\btl\b|lira)/u.test(source) ? " TL" : "";
-  return { answer: title + " · " + fmt(result) + unit + "\n" + difference + " · " + fmt(Math.abs(result-amount)) + unit +
-    "\n" + fmt(amount) + (reverse ? " ÷ " : " × ") + "(1 " + (down ? "−" : "+") + " " + fmt(rate) + "/100) = " + fmt(result), usedContext:follow };
+  const explanation = follow && explainPrice.test(text)
+    ? (down ? l("İndirim oranını 1’den çıkarınca ödenecek pay kalır.", "Subtract the discount rate from 1 to get the share you pay.", "1 minus Rabattsatz ergibt den zu zahlenden Anteil.", "用 1 减去降价比例，得到应付比例。")
+      : l("Artış oranını 1’e ekleyince yeni fiyatın çarpanı bulunur.", "Add the increase rate to 1 to get the price multiplier.", "1 plus Aufschlagssatz ergibt den Preisfaktor.", "用 1 加上涨价比例，得到价格系数。"))
+    + " " + (reverse ? l("İlk fiyat için son tutarı bu sayıya böleriz.", "Divide the final price by that factor to recover the original.", "Endpreis durch diesen Faktor teilen, um den Ursprungspreis zu erhalten.", "用现价除以这个系数得到原价。")
+      : l("İlk tutarı bu sayıyla çarparız.", "Multiply the starting price by that factor.", "Ausgangspreis mit diesem Faktor multiplizieren.", "将原价乘以这个系数。")) + "\n"
+    : "";
+  return { answer: explanation + title + " · " + fmt(result) + unit + "\n" + difference + " · " + fmt(Math.abs(result-amount)) + unit +
+    "\n" + fmt(amount) + (reverse ? " ÷ " : " × ") + "(1 " + (down ? "−" : "+") + " " + fmt(rate) + "/100) = " + fmt(result), usedContext:follow, priceSource:source };
 }
 
 function textAction(head: string) {
@@ -155,7 +185,7 @@ export function directAnswer(input: string, locale: Locale, previous?: Prior): A
     if (/(?:foto|jpg|jpeg|png|gorsel|resim|image|photo|bild|图片|照片).*pdf/u.test(head))
       return {tool:"gorselden-pdf",answer:l("Fotoğrafları sayfa sırasıyla ekleyin. Özellikle yatay çekilen sayfaları kontrol edin. PDF’yi açıp küçük yazıları yakınlaştırın ve son sayfayı sayın.","Add photos in page order. Check landscape images. Reopen the PDF, zoom in on small print and verify the page count.","Fotos in Seitenfolge hinzufügen. Querformat prüfen. Im fertigen PDF Kleingedrucktes vergrößern und Seiten zählen.","按页序添加照片，检查横版图片。重新打开 PDF，放大小字并核对页数。")};
   }
-  if (/^(?:bu )?(?:pdf|pdfi|pdf'i|pdf'yi|pdf dosyasi)(?: duzelt|i duzelt| yap| hazirla)?[?!. ]*$/u.test(head))
+  if (pdfTopic.test(head))
     return { answer:l("PDF ile hangi işlemi yapalım? “PDF birleştir” veya “PDF böl” yazabilirsiniz.", "Which PDF action? Try “merge PDFs” or “split PDF”.", "Was soll mit der PDF passieren? „PDF verbinden“ oder „PDF teilen“ eingeben.", "要对 PDF 做什么？请输入“合并 PDF”或“拆分 PDF”。") };
   if (/pdf/u.test(head) && /sayfa ayir|pdf.*(?:bol\b|ayir|parcala)|split|trennen|teilen|拆分/u.test(head) && !/birlestir|merge|verbinden|合并/u.test(head))
     return {tool:"pdf-bolme",answer:l("Önce çıkarılacak sayfaları dosya önizlemesinde bulun. Kapak varsa basılı sayfa numarası farklı olabilir. Tek sayfayla deneyin, ardından aralığı seçin.", "Find the pages in the preview first. A cover can shift the printed page numbers. Test one page before selecting a range.", "Seiten zuerst in der Vorschau prüfen. Ein Deckblatt kann die Nummerierung verschieben. Erst eine Seite testen, dann den Bereich wählen.", "先在预览中确认页码。封面可能造成偏移。先试一页再选范围。")};
@@ -168,4 +198,96 @@ export function directAnswer(input: string, locale: Locale, previous?: Prior): A
   if (/(?:gorsel|fotograf|resim|foto|image|photo|bild|图片|照片)/u.test(head) && /kucult|sikistir|mb alt|kb alt|compress|reduce|verkleinern|komprimier|压缩/u.test(head) && !/pdf|jpg.*png|png.*jpg|piksel|pixel/u.test(head))
     return {tool:"gorsel-sikistirici",answer:l("Bir kopya üzerinde sıkıştırmayı deneyin. İndirilen dosyanın boyutunu yükleme sınırıyla karşılaştırın. Küçük yazılar bozuluyorsa kaliteyi yükseltip genişlik ve yüksekliği azaltın.", "Compress a copy. Check the downloaded size against the upload limit. If fine text blurs, raise quality and reduce dimensions.", "Kopie komprimieren und Größe mit dem Limit vergleichen. Bei unscharfer Schrift Qualität erhöhen und Abmessungen reduzieren.", "压缩副本，核对下载文件大小。小字模糊时提高质量并缩小尺寸。")};
   if (locale === "tr") return siteHelp(head);
+}
+
+type ContextTurn = Prior & { tools: string[]; usedContext?: boolean };
+
+function adjacentTurns(history: ContextTurn[], locale: Locale) {
+  let start = history.length;
+  while (start > 0 && history.length - start < 12) {
+    const turn = history[start - 1];
+    if (turn.locale !== locale || turn.intent !== "conversation" || turn.mode !== "fast" ||
+        turn.goal.length > 180 || /[📎🖼…\n\r]/u.test(turn.goal)) break;
+    start--;
+  }
+  return history.slice(start);
+}
+
+const pdfChoices = {
+  tr:["Birleştir", "Sayfa ayır"], en:["Merge", "Split"], de:["Verbinden", "Teilen"], zh:["合并", "拆分"],
+};
+const checkOrder = {tr:"Sırayı nasıl kontrol ederim?",en:"How do I check the order?",de:"Wie prüfe ich die Reihenfolge?",zh:"怎么检查顺序？"};
+const csvCheck = {tr:"Virgüllü sayılar ne olacak?",en:"What about decimal commas?",de:"Was ist mit Dezimalkommas?",zh:"小数逗号怎么办？"};
+const rateExample = {tr:"Peki %25?",en:"What about 25%?",de:"Und 25%?",zh:"那25%呢？"};
+const explanationExample = {tr:"Nasıl hesapladın?",en:"Explain the calculation",de:"Rechnung erklären",zh:"解释计算过程"};
+const amountExample = {tr:"Tutar 2000 olsun",en:"Amount 2000",de:"Betrag 2000",zh:"金额2000"};
+const pdfTopic = /^(?:bu )?(?:pdf|pdfi|pdf'i|pdf'yi|pdf dosyasi)(?: duzelt|i duzelt| yap| hazirla)?[?!. ]*$/u;
+
+function documentFollowUp(text: string, locale: Locale, previous: ContextTurn): Answer | undefined {
+  const tool = previous.tools[0];
+  const l = words(locale);
+  if (pdfTopic.test(fold(previous.goal.trim())) || tool === "pdf-birlestirme" || tool === "pdf-bolme") {
+    const merge = /^(?:birlestir(?:mek istiyorum)?|tek dosya|merge|combine|verbinden|zusammenfugen|合并)$/u;
+    const split = /^(?:(?:\d+\.?\s*)?sayfa(?:yi)? )?(?:ayir|bol|split|teilen|trennen|拆分)$/u;
+    if (merge.test(text) || split.test(text)) {
+      const result = directAnswer(merge.test(text) ? "PDF merge" : "PDF split",locale);
+      if (result) return { ...result, usedContext:true };
+    }
+  }
+  if (tool === "pdf-birlestirme" && /^(?:sira(?:yi|lama)?(?: nasil)?(?: kontrol ederim)?|how do i check the order|page order|wie prufe ich die reihenfolge|怎么检查顺序)$/u.test(text))
+    return {tool, usedContext:true, answer:l(
+      "Örneğin 2 sayfalık başvuru önce, 3 sayfalık ek sonra geliyorsa başvuruyu ilk sıraya alın. Çıktı 5 sayfa olmalı. Sayfa 2’de başvurunun sonunu, 3’te ekin başlangıcını görmelisiniz.",
+      "For a 2-page form followed by a 3-page appendix, put the form first. Check for 5 pages. Page 2 should end the form and page 3 should start the appendix.",
+      "Bei einem zweiseitigen Formular und drei Seiten Anhang kommt das Formular zuerst. Prüfen Sie alle 5 Seiten. Das Formular endet auf Seite 2, der Anhang beginnt auf Seite 3.",
+      "例如先放两页申请表，再放三页附件。合并后应有五页，第 2 页是申请表末页，第 3 页是附件首页。")};
+  if (tool === "csv-ayirac-tespit-araci" && /^(?:virgullu sayilar(?: ne olacak)?|what about decimal commas|was ist mit dezimalkommas|小数逗号怎么办)$/u.test(text))
+    return {tool, usedContext:true, answer:l(
+      "Kalem;12,50 satırında ayraç noktalı virgülse 12,50 tek değerdir. Ayraç virgülse aynı satır Kalem,\"12,50\" biçiminde olmalı. Önizlemede iki hücre arayın.",
+      'With a semicolon, Pen;12,50 keeps the price together. With a comma use Pen,"12,50". Check that the preview has two cells.',
+      'Mit Semikolon bleibt Stift;12,50 in zwei Feldern. Mit Komma schreiben Sie Stift,"12,50". Prüfen Sie die zwei Zellen in der Vorschau.',
+      '分号分隔时用 笔;12,50，逗号分隔时用 笔,"12,50"。预览应只有两个单元格。')};
+}
+
+/** Reconstruct corrections from consecutive user requests. Never parse assistant output as input. */
+function currentPrice(turns: ContextTurn[], locale: Locale) {
+  let source = "";
+  for (const turn of turns) {
+    const text = fold(turn.goal.trim());
+    if (turn.tools.length || /[:：]/u.test(text)) source = "";
+    else if (turn.usedContext) source = source && amendPrice(text,source) ? priceCalculation(text,locale,source)?.priceSource ?? "" : "";
+    else {
+      const reply = rates.test(text) ? directAnswer(text,locale) : undefined;
+      source = reply?.priceSource ?? "";
+    }
+  }
+  return source;
+}
+
+export function resolveFastAnswer(input: string, locale: Locale, history: ContextTurn[]): Answer | undefined {
+  const text = fold(input.trim());
+  const turns = adjacentTurns(history,locale);
+  const previous = turns.at(-1);
+  if (text.length <= 180 && previous) {
+    if (continuation.test(text) || amountEdit.test(text) || explainPrice.test(text)) {
+      const source = currentPrice(turns,locale);
+      if (source) return priceCalculation(text,locale,source);
+    }
+    const follow = documentFollowUp(text.replace(/^(?:peki |and |und |那)/u,"").replace(/[?!. ]+$/u,""),locale,previous);
+    if (follow) return follow;
+  }
+  return durationAnswer(input,locale,turns) ?? directAnswer(input,locale,previous && !continuation.test(text) ? previous : undefined);
+}
+
+export function contextSuggestions(history: ContextTurn[], locale: Locale): string[] {
+  const turns = adjacentTurns(history,locale);
+  const last = turns.at(-1);
+  if (!last) return [];
+  const goal = fold(last.goal.trim());
+  if (pdfTopic.test(goal)) return pdfChoices[locale];
+  if (last.tools[0] === "pdf-birlestirme") return [checkOrder[locale],pdfChoices[locale][1]].filter(item => fold(item) !== goal);
+  if (last.tools[0] === "csv-ayirac-tespit-araci" && !last.usedContext) return [csvCheck[locale]];
+  const duration = durationAnswer(last.goal,locale,turns.slice(0,-1));
+  if (duration) return duration.canPause ? [breakExample[locale]] : [];
+  if (currentPrice(turns,locale)) return [rateExample[locale],amountExample[locale],explanationExample[locale]].filter(item => fold(item) !== goal);
+  return [];
 }

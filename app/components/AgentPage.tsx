@@ -1,4 +1,5 @@
 import "./AgentReadingDesk.css";
+import { AgentOrbit } from "./AgentOrbit";
 import { ModelSources } from "./ModelSources";
 import Link from "next/link";
 import { absoluteUrl, languageTag, organizationId, pathFor, siteUrl, websiteId, type Locale } from "../lib/site";
@@ -144,7 +145,19 @@ export function AgentPage({ locale }: { locale: Locale }) {
   ];
   return <SiteShell locale={locale} alternateHref={pathFor(locale === "tr" ? "en" : "tr", "agent")} languageHrefs={{ tr: pathFor("tr", "agent"), en: pathFor("en", "agent"), de: pathFor("de", "agent"), zh: pathFor("zh", "agent") }}>
     <SchemaScript data={schemas} />
-    <section className="desk-head"><div className="container"><div><h1>ByteQuant AI</h1><p>{({tr:"Metnini işle, bir dosyayı incele veya işini adımlara ayır. Hızlı mod bu cihazda kurallarla çalışır.",en:"Process text, inspect a file or plan a workflow. Fast mode uses rules on this device.",de:"Texte aufbereiten, Dateien prüfen oder Abläufe planen. Der Schnellmodus nutzt lokale Regeln.",zh:"处理文本、检查文件或规划步骤。快速模式使用本地规则。"})[locale]}</p></div><Link className="secondary-button" href={`${pathFor(locale, "agent")}?q=${encodeURIComponent(visualPrompt)}#local-agent`}>{c.visual} <span aria-hidden="true">→</span></Link></div></section>
+    <section className="agent-banner">
+      <div className="container">
+        <AgentOrbit />
+        <div>
+          <h1>ByteQuant <span>AI</span></h1>
+          <p>{{tr:"Bir hesap yap, metnini düzenle veya dosyan için doğru aracı bul. Hızlı mod bu cihazda kurallarla çalışır.",en:"Run a calculation, edit text or find a tool for your file. Fast mode uses rules on this device.",de:"Rechnen, Texte bearbeiten oder das passende Werkzeug für eine Datei finden. Der Schnellmodus nutzt lokale Regeln.",zh:"计算、编辑文字或为文件查找合适的工具。快速模式使用本地规则。"}[locale]}</p>
+          <Link href={`${pathFor(locale, "agent")}?q=${encodeURIComponent(visualPrompt)}#local-agent`}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="2"/><path d="M4 18l5-5 3 3 4-5 5 6"/></svg>
+            {c.visual} <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13L13 3M4 3h9v9" fill="none" stroke="currentColor" strokeWidth="1.6"/></svg>
+          </Link>
+        </div>
+      </div>
+    </section>
     <section id="local-agent" className="section agent-console-section"><div className="container"><AgentConversation locale={locale} /></div></section>
     <nav className="container page-reading-nav" aria-label={readingLinks[0]}><a href="#agent-worked-examples">{readingLinks[1]}</a><a href="#agent-capabilities">{readingLinks[2]}</a><a href="#agent-faq">{readingLinks[3]}</a></nav>
     <AgentWorkedGuide locale={locale} />
