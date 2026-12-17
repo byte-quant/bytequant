@@ -1,4 +1,5 @@
-import { directAnswer, type AgentSiteDestination } from "./agent-direct";
+import { fold } from "./search-text";
+import { resolveFastAnswer, type AgentSiteDestination } from "./agent-direct";
 import type { Locale } from "./site";
 import type { AgentPlan } from "./agent-core";
 import type { AppConfig } from "@mlc-ai/web-llm";
@@ -972,7 +973,7 @@ export function createFastConversationResponse(locale: Locale, goal: string, his
   const text = goal.toLocaleLowerCase(locale === "zh" ? "zh-CN" : locale);
   const copy = quickReplies[locale];
   const previous = [...history].reverse().find((turn) => turn.locale === locale && turn.answer.trim());
-  const matched = directAnswer(goal, locale, history.at(-1));
+  const matched = resolveFastAnswer(goal, locale, history);
   if (matched) return matched.answer;
   const workedAnswer = workedExampleAnswer(locale, goal, previous?.goal);
   if (workedAnswer) return workedAnswer;
@@ -1301,6 +1302,8 @@ export function buildLocalAIMessages(
     recent.unshift({ role: message.role, content });
     remaining -= cost;
   }
+  // A trimmed pair must not start the conversation with an orphan answer.
+  if (recent[0]?.role === "assistant") recent.shift();
   return [
     { role: "system" as const, content: system },
     ...recent,
@@ -1317,7 +1320,16 @@ export function selectLocalAIConversationContext(
   const sameLocale = turns.filter((turn) => turn.locale === locale && turn.goal.trim() && turn.answer.trim());
   const explicitReference = referencesLocalAIHistory(latestGoal);
   const matchingIntent = sameLocale.filter((turn) => (turn.intent ?? (turn.tools.length ? "workflow" : "conversation")) === intent);
-  const tokenSet = (value: string) => new Set((value.toLocaleLowerCase(locale === "zh" ? "zh-CN" : locale).match(/[\p{L}\p{N}]{3,}/gu) ?? []).filter((token) => !/^(?:this|that|with|from|have|what|your|about|için|bunu|olan|nasıl|daha|aber|oder|eine|dies|diese)$/u.test(token)));
+  const tokenSet = (value: string) => {
+    const normalized = fold(value);
+    const tokens = new Set((normalized.match(/[\p{Script=Latin}\p{N}]{3,}/gu) ?? [])
+      .filter(token => !/^(?:this|that|with|from|have|what|your|about|icin|bunu|olan|nasil|daha|aber|oder|eine|dies|diese)$/u.test(token)));
+    // Han words need not have spaces. Overlapping pairs also match inside longer phrases.
+    for (const run of normalized.match(/\p{Script=Han}{2,}/gu) ?? []) {
+      for (let i=1; i<run.length; i++) tokens.add(run.slice(i-1,i+1));
+    }
+    return tokens;
+  };
   const latestTokens = tokenSet(latestGoal);
   const relevance = (turn: LocalAIConversationTurn) => {
     const previousTokens = tokenSet(`${turn.goal} ${turn.tools.join(" ")}`);
@@ -1325,17 +1337,14 @@ export function selectLocalAIConversationContext(
     let overlap = 0; latestTokens.forEach((token) => { if (previousTokens.has(token)) overlap += 1; });
     return overlap / Math.max(1, Math.min(latestTokens.size, previousTokens.size));
   };
-  const ranked = matchingIntent.map((turn) => ({ turn, score: relevance(turn) }))
-    .filter((item) => item.score >= .18)
-    .sort((a, b) => a.score - b.score)
-    .slice(-2)
-    .map((item) => item.turn);
-  // Keep one same-intent turn when lexical overlap is absent. This supports natural
-  // follow-ups such as preference-based suggestions without leaking workflow data.
-  const source = explicitReference
-    ? sameLocale.slice(-4)
-    : (ranked.length ? ranked : matchingIntent.slice(-1));
-  const selected = source.slice(explicitReference ? -4 : -2);
+  // Rank for inclusion, then restore chronology so corrections follow their originals.
+  const ranked = matchingIntent.map((turn,index) => ({ index, score: relevance(turn) }))
+    .filter(item => item.score >= .18)
+    .sort((a,b) => b.score - a.score || b.index - a.index)
+    .slice(0,4);
+  const selected = explicitReference ? sameLocale.slice(-6)
+    : ranked.length ? ranked.sort((a,b) => a.index - b.index).map(item => matchingIntent[item.index])
+    : matchingIntent.slice(-1);
   return selected.flatMap((turn) => [
     { role: "user" as const, content: `[previous user message]\n${sliceAtBoundary(turn.goal, 1_200)}` },
     { role: "assistant" as const, content: `[previous assistant answer]\n${sliceAtBoundary(turn.answer, 1_200)}` },
