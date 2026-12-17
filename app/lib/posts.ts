@@ -1,3 +1,4 @@
+import { focusPlanningCopy, focusPlanningSlug, focusPlanningUpdated } from "./focus-planning-guide";
 import { exampleGuideTools } from "./editorial-examples";
 import { learningPosts } from "./learning-guides";
 import { expansionPosts } from "./expansion-guides";
@@ -1172,22 +1173,46 @@ posts.push(
   },
   {
     slug: "global-team-planning-time-zones-business-days",
-    relatedTools: ["zaman-dilimi-toplanti-planlayici", "is-gunu-hesaplayici", "bahsis-hesap-bolusturucu", "markdown-tablo-olusturucu"],
-    date: "2026-07-22", readTime: { tr: "11 dk", en: "10 min" },
+    relatedTools: ["zaman-dilimi-toplanti-planlayici", "is-gunu-hesaplayici", "markdown-tablo-olusturucu"],
+    date: "2026-07-22", updated: "2026-12-17", readTime: { tr: "5 dk", en: "5 min" },
     title: { tr: "Global Ekipler için Zaman Dilimi ve İş Günü Planlama", en: "Time-Zone and Business-Day Planning for Global Teams" },
-    excerpt: { tr: "Yaz saati, tatil ve dahil etme kurallarını görünür tutarak toplantı ve teslim tarihlerini daha güvenli planlayın.", en: "Plan meetings and delivery dates more safely by making daylight-saving, holiday, and inclusion rules visible." },
-    description: { tr: "IANA zaman dilimleri, UTC güvenli iş günü hesabı ve paylaşılabilir Markdown tablosuyla dağıtık ekip planlama rehberi.", en: "A distributed-team planning guide using IANA zones, UTC-safe business-day counts, and shareable Markdown tables." },
-    category: { tr: "Günlük üretkenlik", en: "Everyday productivity" }, visualSuggestion: { tr: "Dört şehir saatini ve teslim günlerini aynı zaman çizelgesinde gösteren plan.", en: "A timeline comparing four city times and delivery days." },
+    excerpt: { tr: "Toplantının 14:00 yerel saatini UTC’ye çevirin, takvim aralığındaki hafta içi ve tatil günlerini ayrı ayrı kontrol edin.", en: "Convert a 14:00 meeting to UTC, then check weekdays and manually entered holidays in a delivery window." },
+    description: { tr: "Yerel saat ile UTC farkını ayrı alanlara girin. 28 Temmuz 2026’da +03:00 için 14:00, UTC’de 11:00’dir. İş günü örneğinde tatili kendiniz belirtin.", en: "Put local date and clock time in one field and the UTC offset in another: 14:00 at +03:00 on 28 July 2026 corresponds to 11:00 UTC." },
+    category: { tr: "Günlük üretkenlik", en: "Everyday productivity" },
+    visualSuggestion: { tr: "Yerel saatten UTC’ye dönüşüm ve iki iş günü arasında örnek tatil.", en: "Local time converted to UTC and an example holiday in a delivery window." },
+    sources: [{ title: { tr: "IANA Saat Dilimi Veritabanı", en: "IANA Time Zone Database" }, url: "https://www.iana.org/time-zones" }],
     sections: {
       tr: [
-        { heading: "Şehir kısaltması yerine IANA bölgesi kullanın", paragraphs: ["EST veya CST gibi kısaltmalar birden fazla bölgeyi ifade edebilir ve yaz saati değişimini saklar. Europe/Istanbul, Europe/Berlin veya America/New_York gibi IANA adları, seçilen tarihte tarayıcının doğru ofseti uygulamasına olanak verir.", "Kaynak zaman açık ofset veya Z içeren ISO biçiminde yazılmalıdır. Sonuçta yalnızca saat değil yerel gün de gösterilmelidir; gece yarısını aşan dönüşüm toplantıyı bir önceki veya sonraki güne taşıyabilir."], bullets: ["Kaynak zamanı UTC veya açık ofsetle yazın.", "Her katılımcının yerel tarihini gösterin.", "Davetten önce insanla teyit edin."] },
-        { heading: "İş gününü hukuki süreyle karıştırmayın", paragraphs: ["Pazartesi-cuma sayımı proje tahmini için yararlıdır, fakat ulusal tatil, bölgesel izin, yarım gün ve kurum takvimi otomatik olarak bilinmez. Tatil listesi açık girdi olmalı ve başlangıç/bitiş gününün dahil edilip edilmediği raporda görünmelidir.", "UTC tabanlı saf tarih aritmetiği yaz saati geçişinde bir gün eklenmesi veya düşmesini önler. Buna rağmen yasal başvuru, faiz veya iş hukuku süresi için yetkili takvim ve uzman yorum gerekir."], bullets: ["Tatil listesinin kaynağını ve yılını kaydedin.", "Dahil etme kuralını çıktıya yazın.", "Yasal süreyi resmî kaynaktan doğrulayın."] },
-        { heading: "Kararı paylaşılabilir tabloya dönüştürün", paragraphs: ["Zaman dilimi satırlarını ve iş günü varsayımlarını Markdown tabloya çevirmek, e-posta veya proje belgesinde ortak bir referans oluşturur. Hücrelerde kaynak ISO zamanı, IANA bölgesi, yerel tarih ve onay durumu ayrı tutulabilir.", "Tablo bir davet sistemi değildir ve değişiklik bildirimi göndermez. Son sürümü paylaşmadan önce katılımcının yanıtı, tatil güncellemesi ve yuvarlama gibi insan kararlarını ekleyin."] },
+        { heading: "Yerel saati ve UTC farkını ayrı girin", paragraphs: [
+          "Toplantı planlayıcısında “Yerel tarih ve saat” alanına 2026-07-28T14:00, “Kaynak UTC farkı” alanına +03:00 ve “Hedef UTC farkları” alanına +00:00 yazın. Tarih-saat alanının sonuna Z veya +03:00 eklemeyin.",
+          "Beklenen sonuç 28 Temmuz saat 11:00 UTC’dir: 14:00 − 03:00 = 11:00. Farklı bir sonuç görürseniz davet göndermeden önce başka bir takvimde doğrulayın. Dönüşüm gece yarısını geçiyorsa sonuçtaki tarihi de kontrol edin.",
+          "Bu form sabit UTC farklarıyla çalışır. Europe/Berlin gibi IANA bölge adlarını, şehirleri veya yaz saati geçişlerini bu forma girmeyin. Bölge tanıyan bir takvimde toplantının yapılacağı tarihte geçerli farkı doğrulayıp forma yalnızca sayısal farkı yazın.",
+        ] },
+        { heading: "İki tarih de sayılır; tatilleri siz girersiniz", paragraphs: [
+          "İş Günü Hesaplayıcı’da “Başlangıç tarihi (dahil)” için 2026-07-24, “Bitiş tarihi (dahil)” için 2026-07-27 seçin. Uçlar dahildir: cuma ve pazartesi, tatil girilmezse iki iş günüdür; arada iki hafta sonu günü vardır.",
+          "Cuma gününü bu örneğe özel tatil saymak için “Tatil tarihleri (isteğe bağlı, her satıra YYYY-MM-DD)” kutusuna 2026-07-24 yazın. Beklenti: 1 iş günü, 2 hafta sonu günü, 1 hariç tutulan tatil. Her ek tatili ayrı bir satırda YYYY-MM-DD biçiminde yazın. Sayılar uyuşmazsa tarihleri takvimde tek tek kontrol edin.",
+          "2026-02-30 geçerli bir tarih değildir. Tarihler geçerli değilse veya bitiş başlangıçtan önceyse sonucu kullanmayın. Araç resmî tatilleri, ertelenen izin günlerini, yarım günleri ya da kurum takvimini kendiliğinden eklemez. Hukuki süreleri bu sayıdan çıkarmayın.",
+        ] },
+        { heading: "Tabloya tarih ve doğrulama durumunu ekleyin", paragraphs: [
+          "Paylaşım tablosuna toplantının UTC tarih ve saatini, her katılımcının yerel tarih ve saatini ve o gün geçerli UTC farklarını yazın. Varsa IANA bölge adını ayrı sütuna ekleyin; sayısal farkın yerine koymayın.",
+          "İş günü satırına hangi tarihlerin sayıldığını ve hangi tatilleri çıkardığınızı yazın. Tablo davet veya güncelleme göndermez. Toplantı tarihi değişirse farkları yeniden doğrulayın.",
+        ] },
       ],
       en: [
-        { heading: "Use IANA zones instead of city abbreviations", paragraphs: ["Abbreviations such as EST or CST can name multiple regions and hide daylight-saving changes. IANA identifiers let the browser apply the correct offset for the chosen date.", "Write the source time as ISO with Z or an explicit offset, and show the local date as well as the clock time because conversion may cross midnight."], bullets: ["Use UTC or an explicit source offset.", "Show every participant's local date.", "Confirm before sending the invitation."] },
-        { heading: "Do not confuse weekdays with legal deadlines", paragraphs: ["Monday-to-Friday counting helps project estimates, but national holidays, regional leave, half-days, and company calendars are not automatic. Holidays and endpoint inclusion must be explicit inputs.", "UTC-safe date arithmetic avoids daylight-saving off-by-one errors. Legal, interest, or employment deadlines still require an authoritative calendar and qualified interpretation."], bullets: ["Record the holiday source and year.", "State the inclusion rule in output.", "Verify legal deadlines with an authoritative source."] },
-        { heading: "Turn the decision into a shareable table", paragraphs: ["A Markdown table can capture source ISO time, IANA zone, local date, and confirmation status as separate columns, creating a common reference for a project document.", "The table sends no invitation or update. Add human confirmation, holiday changes, and rounding decisions before sharing a final version."] },
+        { heading: "Enter the local time and offset separately", paragraphs: [
+          "In the meeting planner, enter 2026-07-28T14:00 in “Local date and time,” +03:00 in “Source UTC offset,” and +00:00 in “Target UTC offsets.” Do not append Z or +03:00 to the local date and time.",
+          "The expected answer is 11:00 UTC on 28 July: 14:00 minus three hours. If the planner shows a different answer, confirm it with another calendar before sending invitations. Check the date as well as the time if a conversion crosses midnight.",
+          "This form works with fixed offsets. Do not enter cities or IANA zone names such as Europe/Berlin. Use a separate calendar that supports named zones to find the offset that applies on the meeting date; the form does not look up daylight-saving rules.",
+        ] },
+        { heading: "Count both dates and enter holidays yourself", paragraphs: [
+          "In the Business Day Calculator, select 2026-07-24 as “Start date (inclusive)” and 2026-07-27 as “End date (inclusive).” Both endpoints count. Friday and Monday give two business days if you enter no holidays, with two weekend days in between.",
+          "To treat Friday as a holiday in this example, enter 2026-07-24 under “Holiday dates (optional, one YYYY-MM-DD per line).” Expect 1 business day, 2 weekend days and 1 excluded holiday. Put each extra holiday on its own line in YYYY-MM-DD format. If the counts differ, verify the dates in a calendar.",
+          "2026-02-30 is not a date. Do not use a result if any date is invalid or if the end precedes the start. The calculator does not add public holidays, substitute days, half-days or a company’s work calendar. Do not use it to set a legal deadline.",
+        ] },
+        { heading: "Record the date as well as the clock time", paragraphs: [
+          "In the table you plan to share, write the UTC date and time, each participant’s local date and time, and the offset in effect that day. If you know the IANA zone, keep it in a separate column rather than treating it as an offset.",
+          "For the delivery window, list the dates counted and holidays excluded. A table sends no invitations or updates. If the meeting moves to another date, verify the offsets again.",
+        ] },
       ],
     },
   },
@@ -1274,6 +1299,16 @@ posts.push(
 
 posts.push(...expansionPosts, ...essentialPosts, ...precisionPosts, ...frontierPosts, ...stageTwoPosts, ...stageThreePosts, ...studioPosts, ...insightPosts, ...learningPosts);
 for (const post of posts) post.relatedTools = canonicalGuideToolSlugs(post.relatedTools);
+
+const focusPlanningPost = posts.find(({ slug }) => slug === focusPlanningSlug);
+if (focusPlanningPost) {
+  const { tr, en } = focusPlanningCopy;
+  focusPlanningPost.description = { tr: tr.description, en: en.description };
+  focusPlanningPost.excerpt = { tr: tr.excerpt, en: en.excerpt };
+  focusPlanningPost.sections = { tr: tr.sections, en: en.sections };
+  focusPlanningPost.readTime = { tr: tr.readTime, en: en.readTime };
+  focusPlanningPost.updated = focusPlanningUpdated;
+}
 
 export const legacyPostSlugs = {
   "lokale-produktivitaet-prompt-text-datum-workflow": "local-prompt-text-date-workflow",

@@ -1,5 +1,6 @@
 "use client";
 
+import { countBusinessDays } from "../lib/business-day-count";
 import { parseCsv } from "../lib/csv-conversion";
 import { formatCsvRows } from "../lib/csv-table-operations";
 import { comparePacks, calendarAge, scaleIngredient, measures } from "../lib/everyday-math";
@@ -43,7 +44,7 @@ export function fieldsFor(slug: string): Field[] {
     case "bahsis-hesap-bolusturucu": return [f("subtotal", four("Hesap tutarı", "Bill subtotal", "Rechnungsbetrag", "账单金额"), "1200", "number"), f("tax", four("Vergi / servis tutarı", "Tax / service amount", "Steuer / Servicebetrag", "税费 / 服务费"), "120", "number"), f("tip", four("Bahşiş (%)", "Tip (%)", "Trinkgeld (%)", "小费 (%)"), "10", "number"), f("people", label.people, "4", "number"), f("tipOnTax", four("Bahşiş hesabı", "Tip basis", "Trinkgeldbasis", "小费计算基础"), "no", "select", undefined, [{ value: "no", label: four("Vergi hariç", "Before tax", "Ohne Steuer", "税前") }, { value: "yes", label: four("Vergi dahil", "Including tax", "Mit Steuer", "含税") }])];
     case "en-boy-orani-hesaplayici": return [f("width", four("Genişlik", "Width", "Breite", "宽度"), "1920", "number"), f("height", four("Yükseklik", "Height", "Höhe", "高度"), "1080", "number"), f("target", four("Yeni genişlik", "New width", "Neue Breite", "新宽度"), "1280", "number")];
     case "css-clamp-olusturucu": return [f("min", four("En küçük değer (px)", "Minimum value (px)", "Minimalwert (px)", "最小值 (px)"), "16", "number"), f("max", four("En büyük değer (px)", "Maximum value (px)", "Maximalwert (px)", "最大值 (px)"), "32", "number"), f("minViewport", four("En küçük ekran (px)", "Minimum viewport (px)", "Kleinster Viewport (px)", "最小视口 (px)"), "360", "number"), f("maxViewport", four("En büyük ekran (px)", "Maximum viewport (px)", "Größter Viewport (px)", "最大视口 (px)"), "1440", "number")];
-    case "is-gunu-hesaplayici": return [f("start", label.start, "2026-07-01", "date"), f("end", label.end, "2026-07-31", "date"), f("holidays", four("Tatil tarihleri (isteğe bağlı)", "Holiday dates (optional)", "Feiertage (optional)", "节假日日期（可选）"), "2026-07-15", "textarea")];
+    case "is-gunu-hesaplayici": return [f("start", four("Başlangıç tarihi (dahil)", "Start date (inclusive)", "Startdatum (einschließlich)", "开始日期（含）"), "2026-07-01", "date"), f("end", four("Bitiş tarihi (dahil)", "End date (inclusive)", "Enddatum (einschließlich)", "结束日期（含）"), "2026-07-31", "date"), f("holidays", four("Tatil tarihleri (isteğe bağlı, her satıra YYYY-MM-DD)", "Holiday dates (optional, one YYYY-MM-DD per line)", "Feiertage (optional, pro Zeile ein Datum im Format YYYY-MM-DD)", "节假日日期（可选，每行一个 YYYY-MM-DD）"), "2026-07-15", "textarea")];
     case "zaman-dilimi-toplanti-planlayici": return [f("datetime", four("Yerel tarih ve saat", "Local date and time", "Lokales Datum und Uhrzeit", "本地日期和时间"), "2026-07-28T14:00", "text"), f("source", four("Kaynak UTC farkı", "Source UTC offset", "Quell-UTC-Abweichung", "源 UTC 偏移"), "+03:00"), f("targets", four("Hedef UTC farkları", "Target UTC offsets", "Ziel-UTC-Abweichungen", "目标 UTC 偏移"), "+00:00\n+02:00\n+08:00", "textarea")];
     case "yuzde-degisim-hizli-hesaplayici": return [f("old", label.old, "80", "number"), f("next", label.next, "100", "number")];
     case "indirim-kdv-hesaplayici": return [f("price", label.price, "1250", "number"), f("discount", label.discount, "15", "number"), f("vat", label.vat, "20", "number")];
@@ -90,6 +91,24 @@ function number(values: Record<string, string>, key: string, min = -Infinity) {
 }
 function format(locale: Locale, value: number, digits = 2) { return new Intl.NumberFormat({ tr: "tr-TR", en: "en-US", de: "de-DE", zh: "zh-CN" }[locale], { maximumFractionDigits: digits }).format(value); }
 function parseDate(value: string) { const date = new Date(`${value}T12:00:00`); if (Number.isNaN(date.getTime())) throw new Error("invalid date"); return date; }
+// Interpret the entered calendar fields on a neutral UTC clock. A local Date constructor
+// would apply the device's offset before the separately supplied source offset.
+function meetingWallTime(value: string): number | null {
+  const match = /^(\d{4}-\d{2}-\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{1,3}))?)?)?$/.exec(value.trim());
+  if (!match) return null;
+  const [, day, hour = "00", minute = "00", second = "00", fraction = ""] = match;
+  const iso = `${day}T${hour}:${minute}:${second}.${fraction.padEnd(3, "0")}Z`;
+  const ms = Date.parse(iso);
+  // Reject invalid calendar dates and times that JavaScript would silently normalize.
+  return Number.isFinite(ms) && new Date(ms).toISOString() === iso ? ms : null;
+}
+
+function meetingOffsetMinutes(value: string): number | null {
+  const match = /^([+-])(\d{2}):(\d{2})$/.exec(value.trim());
+  if (!match || Number(match[2]) > 23 || Number(match[3]) > 59) return null;
+  return (match[1] === "-" ? -1 : 1) * (Number(match[2]) * 60 + Number(match[3]));
+}
+
 function seeded(value: string) { let hash = 2166136261; for (const char of value) hash = Math.imul(hash ^ char.charCodeAt(0), 16777619); return () => ((hash = Math.imul(hash ^ (hash >>> 15), 2246822519)) >>> 0) / 4294967296; }
 function hex(buffer: ArrayBuffer) { return [...new Uint8Array(buffer)].map((value) => value.toString(16).padStart(2, "0")).join(""); }
 function base64(buffer: ArrayBuffer) { let binary = ""; new Uint8Array(buffer).forEach((byte) => { binary += String.fromCharCode(byte); }); return btoa(binary); }
@@ -111,8 +130,32 @@ export async function runEssentialTool(slug: string, values: Record<string, stri
   if (slug === "bahsis-hesap-bolusturucu") { const subtotal = number(values, "subtotal", 0), tax = number(values, "tax", 0), tipRate = number(values, "tip", 0), people = Math.round(number(values, "people", 1)); const base = values.tipOnTax === "yes" ? subtotal + tax : subtotal; const tip = base * tipRate / 100; const total = subtotal + tax + tip; return { text: `${t("Ara toplam", "Subtotal", "Zwischensumme", "小计")}: ${format(locale, subtotal)}\n${t("Vergi / servis", "Tax / service", "Steuer / Service", "税费 / 服务费")}: ${format(locale, tax)}\n${t("Bahşiş", "Tip", "Trinkgeld", "小费")}: ${format(locale, tip)}\n${t("Genel toplam", "Grand total", "Gesamtsumme", "总计")}: ${format(locale, total)}\n${t("Kişi başı", "Per person", "Pro Person", "每人")}: ${format(locale, total / people)}\n\n${t("Bahşiş tabanı", "Tip basis", "Trinkgeldbasis", "小费计算基础")}: ${values.tipOnTax === "yes" ? t("vergi dahil", "including tax", "mit Steuer", "含税") : t("vergi hariç", "before tax", "ohne Steuer", "税前")}`, metrics: [{ label: t("Kişi başı", "Per person", "Pro Person", "每人"), value: format(locale, total / people) }] }; }
   if (slug === "en-boy-orani-hesaplayici") { const width = number(values, "width", 1), height = number(values, "height", 1), target = number(values, "target", 1); const gcd = (a: number, b: number): number => b ? gcd(b, a % b) : a; const divisor = gcd(Math.round(width), Math.round(height)); return { text: `${t("Oran", "Ratio", "Verhältnis", "比例")}: ${Math.round(width / divisor)}:${Math.round(height / divisor)}\n${t("Yeni boyut", "New size", "Neue Größe", "新尺寸")}: ${format(locale, target, 0)} × ${format(locale, target * height / width, 0)} px` }; }
   if (slug === "css-clamp-olusturucu") { const min = number(values, "min"), max = number(values, "max"), minV = number(values, "minViewport", 1), maxV = number(values, "maxViewport", minV + .001); if (max <= min || maxV <= minV) throw new Error(t("En büyük değerler en küçük değerlerden büyük olmalıdır.", "Maximum values must exceed minimum values.", "Maximalwerte müssen größer als Minimalwerte sein.", "最大值必须大于最小值。")); const slope = (max - min) / (maxV - minV) * 100, intercept = min - slope * minV / 100; return { text: `clamp(${format(locale, min / 16, 4)}rem, ${format(locale, intercept / 16, 4)}rem + ${format(locale, slope, 4)}vw, ${format(locale, max / 16, 4)}rem)\n\n/* ${min}px @ ${minV}px → ${max}px @ ${maxV}px */` }; }
-  if (slug === "is-gunu-hesaplayici") { const start = parseDate(values.start), end = parseDate(values.end); if (end < start) throw new Error(t("Bitiş tarihi başlangıçtan önce olamaz.", "End date cannot precede start date.", "Enddatum darf nicht vor dem Startdatum liegen.", "结束日期不能早于开始日期。")); const holidays = new Set(values.holidays.split(/\s+/).filter(Boolean)); let business = 0, weekends = 0, holidayCount = 0; for (const cursor = new Date(start); cursor <= end; cursor.setDate(cursor.getDate() + 1)) { const iso = cursor.toISOString().slice(0, 10); if (cursor.getDay() === 0 || cursor.getDay() === 6) weekends++; else if (holidays.has(iso)) holidayCount++; else business++; } return { text: `${t("İş günü", "Business days", "Arbeitstage", "工作日")}: ${business}\n${t("Hafta sonu", "Weekend days", "Wochenendtage", "周末天数")}: ${weekends}\n${t("Hariç tutulan tatil", "Excluded holidays", "Ausgeschlossene Feiertage", "排除的节假日")}: ${holidayCount}` }; }
-  if (slug === "zaman-dilimi-toplanti-planlayici") { const offset = (value: string) => { const match = /^([+-])(\d{2}):(\d{2})$/.exec(value.trim()); if (!match) throw new Error(t("UTC farkını +03:00 biçiminde yazın.", "Write UTC offsets as +03:00.", "UTC-Abweichung als +03:00 schreiben.", "请以 +03:00 格式填写 UTC 偏移。")); return (match[1] === "-" ? -1 : 1) * (Number(match[2]) * 60 + Number(match[3])); }; const local = new Date(values.datetime); if (Number.isNaN(local.getTime())) throw new Error("invalid date"); const utc = local.getTime() - offset(values.source) * 60000; const targets = values.targets.split(/\r?\n|,/).map((v) => v.trim()).filter(Boolean); return { text: targets.map((target) => { const date = new Date(utc + offset(target) * 60000); return `UTC${target}: ${date.toISOString().slice(0, 16).replace("T", " ")}`; }).join("\n") + `\n\n${t("Yaz saati uygulaması sabit UTC farklarında otomatik izlenmez; toplantı gününde doğrulayın.", "Fixed UTC offsets do not track daylight-saving changes; verify on the meeting date.", "Feste UTC-Abweichungen berücksichtigen keine Sommerzeit; am Termin prüfen.", "固定 UTC 偏移不会自动跟踪夏令时；请在会议日期再次确认。")}` }; }
+  if (slug === "is-gunu-hesaplayici") {
+    const count = countBusinessDays(values.start, values.end, values.holidays ?? "");
+    if ("error" in count) {
+      if (count.error === "order") throw new Error(t("Bitiş tarihi başlangıçtan önce olamaz.", "End date cannot precede start date.", "Enddatum darf nicht vor dem Startdatum liegen.", "结束日期不能早于开始日期。"));
+      if (count.error === "holiday") throw new Error(t("Tatil listesine her satır için geçerli bir YYYY-MM-DD tarihi yazın.", "Enter one valid YYYY-MM-DD holiday date per line.", "Pro Zeile ein gültiges Feiertagsdatum im Format YYYY-MM-DD eingeben.", "请在节假日列表中每行输入一个有效的 YYYY-MM-DD 日期。"));
+      throw new Error(t("Başlangıç ve bitiş için geçerli birer YYYY-MM-DD tarihi girin.", "Enter valid YYYY-MM-DD start and end dates.", "Gültiges Start- und Enddatum im Format YYYY-MM-DD eingeben.", "请输入有效的 YYYY-MM-DD 格式起止日期。"));
+    }
+    return { text: `${t("İş günü", "Business days", "Arbeitstage", "工作日")}: ${count.business}\n${t("Hafta sonu", "Weekend days", "Wochenendtage", "周末天数")}: ${count.weekends}\n${t("Hariç tutulan tatil", "Excluded holidays", "Ausgeschlossene Feiertage", "排除的节假日")}: ${count.holidays}` };
+  }
+  if (slug === "zaman-dilimi-toplanti-planlayici") {
+    const wallTime = meetingWallTime(values.datetime);
+    if (wallTime === null) throw new Error(t("Geçerli bir yerel tarih ve saat girin (örn. 2026-07-28T14:00). UTC farkını ayrı alana yazın.", "Enter a valid local date and time (e.g. 2026-07-28T14:00). Enter the UTC offset separately.", "Gültiges lokales Datum und Uhrzeit eingeben (z. B. 2026-07-28T14:00). UTC-Abweichung separat angeben.", "请输入有效的当地日期和时间（例如 2026-07-28T14:00），并在单独的字段中填写 UTC 偏移。"));
+    const offset = (value: string) => {
+      const minutes = meetingOffsetMinutes(value);
+      if (minutes === null) throw new Error(t("Geçerli bir UTC farkı yazın (örn. +03:00 veya -04:30).", "Enter a valid UTC offset (e.g. +03:00 or -04:30).", "Gültige UTC-Abweichung eingeben (z. B. +03:00 oder -04:30).", "请输入有效的 UTC 偏移（例如 +03:00 或 -04:30）。"));
+      return minutes;
+    };
+    const utc = wallTime - offset(values.source) * 60_000;
+    const targets = values.targets.split(/\r?\n|,/).map(v => v.trim()).filter(Boolean);
+    if (!targets.length) throw new Error(t("En az bir hedef UTC farkı girin.", "Enter at least one target UTC offset.", "Mindestens eine Ziel-UTC-Abweichung eingeben.", "请至少输入一个目标 UTC 偏移。"));
+    const lines = targets.map(target => {
+      const [day, clock] = new Date(utc + offset(target) * 60_000).toISOString().split("T");
+      return `UTC${target}: ${day} ${clock.slice(0, 5)}`;
+    });
+    return { text: lines.join("\n") + `\n\n${t("Yaz saati uygulaması sabit UTC farklarında otomatik izlenmez; toplantı gününde doğrulayın.", "Fixed UTC offsets do not track daylight-saving changes; verify on the meeting date.", "Feste UTC-Abweichungen berücksichtigen keine Sommerzeit; am Termin prüfen.", "固定 UTC 偏移不会自动跟踪夏令时；请在会议日期再次确认。")}` };
+  }
   if (slug === "yuzde-degisim-hizli-hesaplayici") { const a = number(values, "old"); const b = number(values, "next"); if (a === 0) throw new Error(t("İlk değer sıfır olamaz.", "Starting value cannot be zero.", "Der Ausgangswert darf nicht null sein.", "初始值不能为零。")); const diff = b - a; const pct = diff / Math.abs(a) * 100; return { text: `${t("Değişim", "Change", "Änderung", "变化")}: ${format(locale, pct)}%\n${t("Mutlak fark", "Absolute difference", "Absolute Differenz", "绝对差值")}: ${format(locale, Math.abs(diff))}\n${t("Yön", "Direction", "Richtung", "方向")}: ${pct === 0 ? t("değişmedi","unchanged","unverändert","不变") : pct > 0 ? t("artış", "increase", "Anstieg", "增加") : t("azalış", "decrease", "Rückgang", "减少")}`, metrics: [{ label: "%", value: `${format(locale, pct)}%` }] }; }
   if (slug === "indirim-kdv-hesaplayici") { const price = number(values, "price", 0), discount = number(values, "discount", 0), vat = number(values, "vat", 0); if (discount>100) throw new Error(t("İndirim %100’ü geçemez.","Discount cannot exceed 100%.","Rabatt darf 100 % nicht überschreiten.","减免不能超过 100%。")); const saved = price * discount / 100, base = price - saved, tax = base * vat / 100, total = base + tax; return { text: `${t("Liste fiyatı", "List price", "Listenpreis", "标价")}: ${format(locale, price)}\n${t("İndirim", "Discount", "Rabatt", "折扣")}: -${format(locale, saved)}\n${t("Vergi matrahı", "Tax base", "Steuerbasis", "计税基础")}: ${format(locale, base)}\n${t("Vergi", "Tax", "Steuer", "税额")}: ${format(locale, tax)}\n${t("Ödenecek toplam", "Total due", "Endsumme", "应付总额")}: ${format(locale, total)}`, metrics: [{ label: t("Toplam", "Total", "Summe", "总额"), value: format(locale, total) }] }; }
   if (slug === "kredi-taksit-hesaplayici") { const p = number(values, "principal", 0), months = Math.round(number(values, "months", 1)), monthly = number(values, "rate", 0) / 1200; const payment = monthly === 0 ? p / months : p * monthly / -Math.expm1(-months * Math.log1p(monthly)); const total = payment * months; return { text: `${t("Aylık taksit", "Monthly payment", "Monatsrate", "月供")}: ${format(locale, payment)}\n${t("Toplam geri ödeme", "Total repayment", "Gesamtrückzahlung", "总还款额")}: ${format(locale, total)}\n${t("Toplam faiz", "Total interest", "Gesamtzins", "总利息")}: ${format(locale, total - p)}\n\n${t("Not: Bu bir simülasyondur; ücret, sigorta ve değişken oranları içermez.", "Note: This is a simulation; fees, insurance, and variable rates are excluded.", "Hinweis: Simulation ohne Gebühren, Versicherungen und variable Zinsen.", "注意：这是模拟结果，不含手续费、保险和浮动利率。")}` }; }
@@ -205,7 +248,7 @@ export function EssentialWorkbench({ slug, locale }: { slug: string; locale: Loc
         const missing = fields.find(field => !values[field.key]?.trim());
         if (missing) throw new Error(L(locale, missing.label) + " · " + L(locale, four("Bu alanı doldurun.", "Fill in this field.", "Dieses Feld ausfüllen.", "请填写此项。")));
       }
-      if (fields.some((field) => field.key !== "expected" && field.key !== "weights" && field.key !== "base" && !values[field.key]?.trim())) throw new Error(L(locale, common.needed));
+      if (fields.some((field) => field.key !== "expected" && field.key !== "weights" && field.key !== "base" && !(slug === "is-gunu-hesaplayici" && field.key === "holidays") && !values[field.key]?.trim())) throw new Error(L(locale, common.needed));
       const result = await runEssentialTool(slug, values, locale);
       if (request!==revision.current) return;
       setOutput(result.text); setMetrics(result.metrics ?? []); setStatus("success"); setMessage(L(locale, common.local));
