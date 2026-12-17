@@ -7,6 +7,7 @@ import { pathFor, toolPath, type Locale } from "../lib/site";
 import { ToolIcon } from "./ToolIcon";
 
 import { fold, taskForQuery, relevance, searchTerms } from "../lib/search-text";
+import { homeTask, homeTasks } from "../lib/home-search";
 import { useRouter } from "next/navigation";
 
 export type HomeToolSummary = { slug: string; category: ToolCategory; mark: string; title: string; short: string; categoryLabel: string };
@@ -56,16 +57,20 @@ export function HeroToolSearch({ locale, tools, placeholder, guides, home = fals
   const index=useMemo(()=>tools.map(tool=>({
     tool,title:fold(tool.title),keywords:fold([aliases[tool.slug],tool.slug,tool.short,tool.categoryLabel].join(" "))
   })),[tools]);
+  const task = home ? homeTask(query, locale) : taskForQuery(query);
   const results = useMemo(() => {
     if (!terms.length) return [];
-    const task=taskForQuery(query);
     return index.map(({tool,title,keywords})=>{
       return { tool, score: tool.slug===task ? 1000 : relevance(terms,title,keywords) };
     }).filter((item) => item.score >= 0).sort((a, b) => b.score - a.score || a.tool.title.localeCompare(b.tool.title)).slice(0, 7);
-  }, [query, terms, index]);
+  }, [task, terms, index]);
 
-  const active = expanded && query.trim().length > 0;
-  const count = results.length + readings.length;
+  const suggest = home && !query.trim();
+  const active = expanded && (suggest || query.trim().length > 0);
+  const count = suggest ? homeTasks.length : results.length + readings.length;
+  const prompt = {tr:"Ne yapmak istiyorsun?", en:"What do you need to do?", de:"Was möchtest du tun?", zh:"你想做什么？"}[locale];
+  const suggestion = home && task ? homeTasks.find(item => item.slug === task) : undefined;
+  const firstHref = results.length ? toolPath(locale, results[0].tool.slug) : readings[0]?.href;
   useEffect(() => {
     if (!active) return;
     const dismissOutside = (event: PointerEvent) => {
@@ -99,9 +104,12 @@ export function HeroToolSearch({ locale, tools, placeholder, guides, home = fals
     onBlur={(event) => { if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setExpanded(false); }}
     onSubmit={(event) => {
       event.preventDefault();
-      if (!active) { setExpanded(true); return; }
-      const href = results.length ? toolPath(locale, results[0].tool.slug) : readings[0]?.href;
-      if (href) router.push(href);
+      if ((!home && !active) || !firstHref) {
+        inputRef.current?.focus();
+        setExpanded(true);
+        return;
+      }
+      router.push(firstHref);
     }}>
     <label>
       <svg width="19" height="19" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="8.5" cy="8.5" r="4.5" stroke="currentColor" strokeWidth="1.7" fill="none"/><path d="m12 12 4 4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"/></svg>
@@ -110,12 +118,19 @@ export function HeroToolSearch({ locale, tools, placeholder, guides, home = fals
         placeholder={placeholder ?? t.placeholder} autoComplete="off" aria-controls={active ? resultsId : undefined} aria-describedby={helpId} />
     </label>
     {home && query && <button className="home-search-clear" type="button" aria-label={ui.clear} onClick={() => { update(""); inputRef.current?.focus(); }}>×</button>}
+    {home && <button type="submit" className="home-search-submit" aria-label={firstHref ? (results[0]?.tool.title ?? readings[0]?.title) : t.label}>
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+    </button>}
     <small id={helpId}>{home ? ui.hint : t.hint}</small>
     <span className="sr-only" role="status">{active ? count ? ui.count(count) : t.empty : ""}</span>
     {active && <div className="hero-tool-results" id={resultsId}>
-      {count ? <>
+      {suggest ? <>
+        <p className="home-search-group">{prompt}</p>
+        {homeTasks.map(({ slug, question }) => <button type="button" className="home-example" key={slug}
+          onClick={() => { update(question[locale]); inputRef.current?.focus(); }}>{question[locale]}</button>)}
+      </> : count ? <>
         {home && results.length > 0 && <p className="home-search-group">{ui.tools}</p>}
-        {results.map(({ tool }) => <Link prefetch={false} key={tool.slug} href={toolPath(locale, tool.slug)}><ToolIcon tool={tool} size="sm" /><span><strong>{tool.title}</strong><small>{tool.short}</small></span><b aria-hidden="true">→</b></Link>)}
+        {results.map(({ tool }) => <Link prefetch={false} key={tool.slug} href={toolPath(locale, tool.slug)}><ToolIcon tool={tool} size="sm" /><span><strong>{tool.title}</strong><small>{suggestion?.slug === tool.slug ? suggestion.tip[locale] : tool.short}</small></span><b aria-hidden="true">→</b></Link>)}
         {home && readings.length > 0 && <p className="home-search-group">{ui.guides}</p>}
         {readings.map(g => <Link prefetch={false} key={g.href} href={g.href}><b aria-hidden="true">↳</b><span><strong>{g.title}</strong><small>{ui.guides} · {g.topic}</small></span></Link>)}
         <Link prefetch={false} className="hero-search-all" href={pathFor(locale, "tools")}>{t.all} · {tools.length} →</Link>
