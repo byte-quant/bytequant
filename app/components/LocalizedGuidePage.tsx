@@ -14,6 +14,17 @@ import { ToolCard } from "./ToolCard";
 import { GuideValidationLab, guideValidationText } from "./GuideValidationLab";
 import { GuideActionPlan } from "./GuideActionPlan";
 
+const germanGuideSourceNotes = new Map<string, string>([
+  ["dayanikli-metin-kodlama-donusturme-rehberi", "Unicode beschreibt die Normalisierungsformen, RFC 4648 die Base32-Kodierung und TOML die Array-Schreibweise. Prüfen Sie an Ihrem eigenen Text, ob nach dem Rückweg dieselben Bytes vorliegen."],
+  ["json-yol-schema-birlestirme-rehberi", "Die JSON-Schema-Annotation examples liefert hier Testdaten, keine Validierung. RFC 8259 erklärt die Reihenfolge in Arrays, auf die es beim Zugriff auf das zweite Produkt ankommt."],
+  ["okunabilir-teknik-icerik-kalite-rehberi", "WAI erläutert die Gliederung durch Überschriften. Ein verständlicher Hinweis braucht mehr: Lassen Sie beim fiktiven Kamera-Beispiel jemanden den nächsten Schritt ohne Hilfe finden."],
+  ["eposta-konu-preheader-icerik-kalite-rehberi", "RFC 5322 beschreibt das Betrefffeld. ECMAScript erklärt die Textkürzung über UTF-16-Einheiten. Wie viel ein Postfach tatsächlich anzeigt, prüfen Sie im jeweiligen E-Mail-Programm."],
+  ["accessible-markdown-html-table-publishing", "Das WAI-Beispiel erklärt, wie Tabellenzellen ihren Spaltenüberschriften zugeordnet werden. Prüfen Sie bei der Beispieltabelle zusätzlich, ob die Uhrzeit 14:30 zusammen mit der Überschrift „Zeit“ ausgegeben wird."],
+  ["gunluk-hesaplamalari-e-tablo-olmadan", "Die SI-Broschüre erläutert Kilogramm und Gramm. Die Beträge und Prozentsätze im Ratgeber sind Rechenbeispiele, keine Angaben zu aktuellen Preisen oder amtlichen Steuersätzen."],
+  ["erisebilir-html-dil-baslik-form-rehberi", "WAI erklärt, wie Beschriftungen und Hinweise mit Formularfeldern verknüpft werden. Testen Sie im veröffentlichten Formular zusätzlich, ob Feld und Hinweis beim Wechsel per Tab verständlich sind."],
+  ["sitemap-robots-meta-indexleme-yayin-rehberi", "Google dokumentiert Sprachversionen, kanonische Adressen und noindex getrennt. Die fiktiven Adressen im Beispiel zeigen diese Unterschiede, sagen aber nichts über die Indexierung einer echten Seite."],
+]);
+
 function articleWordCount(text: string, locale: LocalizedGuideLocale) {
   const segmenter = new Intl.Segmenter(languageTag(locale), { granularity: "word" });
   return [...segmenter.segment(text)].filter((segment) => segment.isWordLike).length;
@@ -81,7 +92,7 @@ export function LocalizedGuidePage({ guide, locale }: { guide: LocalizedGuide; l
             ))}
             {(guide.slug === experiments.rate.guide || guide.slug === experiments.speed.guide || guide.slug === experiments.delay.guide) && <ExperimentLab locale={locale} initial={guide.slug === experiments.rate.guide ? "rate" : guide.slug === experiments.delay.guide ? "delay" : "speed"} embedded="guide" />}
             <GuideExamples slug={guide.slug} locale={locale} />
-            {guide.sources?.length ? <section id="sources" className="article-sources"><h2>{localized("Quellen und weiterführende Dokumentation", "来源与延伸文档")}</h2><p>{localized("Die Dokumentation erklärt die technischen Grundlagen. Die im Text ausdrücklich als erfunden bezeichneten Beispiele sind keine Produktmessungen.", "以下文档解释技术基础。文中明确标注为虚构的案例不是真实产品测试。")}</p><ol>{guide.sources.map((source) => <li key={source.url}><a href={source.url} rel="noopener noreferrer">{source.title[locale]} <span className="link-arrow" aria-hidden="true" /></a></li>)}</ol></section> : null}
+            {guide.sources?.length ? <section id="sources" className="article-sources"><h2>{localized("Quellen und weiterführende Dokumentation", "来源与延伸文档")}</h2><p>{localized(germanGuideSourceNotes.get(guide.slug) ?? "Die Dokumentation erklärt die technischen Grundlagen. Die im Text ausdrücklich als erfunden bezeichneten Beispiele sind keine Produktmessungen.", "以下文档解释技术基础。文中明确标注为虚构的案例不是真实产品测试。")}</p><ol>{guide.sources.map((source) => <li key={source.url}><a href={source.url} rel="noopener noreferrer">{source.title[locale]} <span className="link-arrow" aria-hidden="true" /></a></li>)}</ol></section> : null}
 
             <details className="lab-more"><summary>{localized("Übung und Ergebniskontrolle", "练习与结果核对")}</summary>
             <GuideActionPlan guideTitle={copy.title} locale={locale} tools={practiceTools.map((tool) => ({ slug: tool.slug, title: tool.title[locale], href: toolPath(locale, tool.slug), prepare: tool.steps[locale][0], verify: tool.steps[locale][2] }))} />

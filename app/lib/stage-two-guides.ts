@@ -1,3 +1,4 @@
+import { withBodyCasePost, withBodyCaseLocalized } from "./body-guide-cases";
 import type { Post, ArticleSection } from "./posts";
 import type { LocalizedGuide } from "./localized-guides";
 import { publicTools } from "./tools";
@@ -169,7 +170,7 @@ const relatedToolsSection = (seed: Seed, locale: keyof Pair): ArticleSection => 
 export const stageTwoPosts: Post[] = seeds.map((seed) => ({
   slug: seed.slug, date: seed.date, updated: seed.date, relatedTools: seed.relatedTools,
   readTime: { tr: "14 dk", en: "13 min" }, title: { tr: seed.title.tr, en: seed.title.en }, excerpt: { tr: seed.excerpt.tr, en: seed.excerpt.en }, description: { tr: seed.description.tr, en: seed.description.en }, category: { tr: seed.category.tr, en: seed.category.en }, visualSuggestion: { tr: "Girdi, yerel ön kontrol, insan doğrulaması ve yayın kararını ayıran dört aşamalı akış.", en: "A four-stage flow separating input, local pre-check, human verification, and release decision." }, sections: { tr: [...seed.sections.tr, relatedToolsSection(seed, "tr")], en: [...seed.sections.en, relatedToolsSection(seed, "en")] },
-}));
+})).map(withBodyCasePost);
 
 export const stageTwoLocalizedGuides: LocalizedGuide[] = seeds.map((seed) => ({
   slug: seed.slug, date: seed.date, updated: seed.date, relatedTools: seed.relatedTools,
@@ -177,4 +178,4 @@ export const stageTwoLocalizedGuides: LocalizedGuide[] = seeds.map((seed) => ({
     de: { title: seed.title.de, excerpt: seed.excerpt.de, description: seed.description.de, category: seed.category.de, readTime: "13 Min.", sections: [...seed.sections.de, relatedToolsSection(seed, "de")] },
     zh: { title: seed.title.zh, excerpt: seed.excerpt.zh, description: seed.description.zh, category: seed.category.zh, readTime: "约 13 分钟", sections: [...seed.sections.zh, relatedToolsSection(seed, "zh")] },
   },
-}));
+})).map(withBodyCaseLocalized);

@@ -1,3 +1,5 @@
+import { withBodyCasePost, withBodyCaseLocalized } from "./body-guide-cases";
+import { withReviewedPublishingLocalized, withReviewedPublishingPost } from "./publishing-guide-workflows";
 import { toolName } from "./guide-tool-links";
 import type { Locale } from "./site";
 import type { ArticleSection, Post } from "./posts";
@@ -120,13 +122,13 @@ export const studioPosts: Post[] = guides.map((guide) => ({
   description: { tr: `${guide.excerpt.tr} Görev, hata senaryosu, kabul kanıtı ve güven sınırlarıyla uygulamalı yayın rehberi.`, en: `${guide.excerpt.en} A practical publishing guide with tasks, failure scenarios, acceptance evidence, and trust boundaries.` },
   category: { tr: guide.category.tr, en: guide.category.en }, visualSuggestion: { tr: "Girdi, hata kapıları, kanıt ve insan onayını gösteren erişilebilir karar akışı.", en: "An accessible decision flow showing input, failure gates, evidence, and human approval." },
   sections: { tr: sections("tr", guide), en: sections("en", guide) },
-}));
+})).map(withBodyCasePost).map(withReviewedPublishingPost);
 
 export const studioLocalizedGuides: LocalizedGuide[] = guides.map((guide) => ({
   slug: guide.slug, relatedTools: guide.relatedTools, date: "2026-08-22", updated: "2026-08-22", copy: {
     de: { title: guide.title.de, excerpt: guide.excerpt.de, description: `${guide.excerpt.de} Praxisleitfaden mit Aufgaben, Fehlerszenarien, Abnahmenachweisen und Vertrauensgrenzen.`, category: guide.category.de, readTime: "18 Min.", sections: sections("de", guide) },
     zh: { title: guide.title.zh, excerpt: guide.excerpt.zh, description: `${guide.excerpt.zh} 包含任务、失败场景、验收证据与信任边界的实践发布指南。`, category: guide.category.zh, readTime: "约 18 分钟", sections: sections("zh", guide) },
   },
-}));
+})).map(withBodyCaseLocalized).map(withReviewedPublishingLocalized);
 
 export const studioGuideCount = guides.length;
