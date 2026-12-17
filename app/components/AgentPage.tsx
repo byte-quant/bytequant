@@ -1,3 +1,4 @@
+import { ReadingQuestions } from "./ReadingQuestions";
 import "./AgentReadingDesk.css";
 import { AgentOrbit } from "./AgentOrbit";
 import { ModelSources } from "./ModelSources";
@@ -167,7 +168,7 @@ export function AgentPage({ locale }: { locale: Locale }) {
     <section className="section agent-scenarios" id="agent-use-cases"><div className="container"><div className="section-heading split-heading"><div><span className="kicker">{scenarios.kicker}</span><h2>{scenarios.title}</h2></div><p>{scenarios.intro}</p></div><div className="agent-cases">{scenarios.items.map(([label, prompt, result]) => <details key={label}><summary><small>{label}</small><strong>{prompt}</strong></summary><p>{result}</p></details>)}</div></div></section>
     <section className="section agent-privacy"><div className="container agent-privacy-grid"><div><span className="kicker">{{tr:"GİZLİLİK",en:"PRIVACY",de:"DATENSCHUTZ",zh:"隐私"}[locale]}</span><h2>{c.privacyTitle}</h2><p>{siteUrl.replace("https://", "")} · HTTPS · {agentName}</p></div><ul>{c.privacy.map((item) => <li key={item}><span>✓</span><p>{item}</p></li>)}</ul></div></section>
     <ModelSources locale={locale} />
-    <section className="section compact-faq" id="agent-faq"><div className="container"><div className="section-heading centered"><span className="kicker">{{tr:"SIK SORULAN SORULAR",en:"FAQ",de:"HÄUFIGE FRAGEN",zh:"常见问题"}[locale]}</span><h2>{locale === "tr" ? "Kısa ve açık yanıtlar" : locale === "de" ? "Kurze, klare Antworten" : locale === "zh" ? "简明解答" : "Short, clear answers"}</h2></div><div className="faq-list narrow">{answers.map(([question, answer]) => <details key={question}><summary>{question}</summary><p>{answer}</p></details>)}</div></div></section>
+    <ReadingQuestions id="agent-faq" locale={locale} items={answers} />
     </div>
   </SiteShell>;
 }

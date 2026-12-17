@@ -132,7 +132,7 @@ export function HeroToolSearch({ locale, tools, placeholder, guides, home = fals
         {home && results.length > 0 && <p className="home-search-group">{ui.tools}</p>}
         {results.map(({ tool }) => <Link prefetch={false} key={tool.slug} href={toolPath(locale, tool.slug)}><ToolIcon tool={tool} size="sm" /><span><strong>{tool.title}</strong><small>{suggestion?.slug === tool.slug ? suggestion.tip[locale] : tool.short}</small></span><b aria-hidden="true">→</b></Link>)}
         {home && readings.length > 0 && <p className="home-search-group">{ui.guides}</p>}
-        {readings.map(g => <Link prefetch={false} key={g.href} href={g.href}><b aria-hidden="true">↳</b><span><strong>{g.title}</strong><small>{ui.guides} · {g.topic}</small></span></Link>)}
+        {readings.map(g => <Link prefetch={false} key={g.href} href={g.href}><b aria-hidden="true">→</b><span><strong>{g.title}</strong><small>{ui.guides} · {g.topic}</small></span></Link>)}
         <Link prefetch={false} className="hero-search-all" href={pathFor(locale, "tools")}>{t.all} · {tools.length} →</Link>
         {home && <p className="home-search-keys" aria-hidden="true">{ui.keys}</p>}
       </> : <div className="search-rescue"><p>{t.empty}</p>{["pdf","csv","json","webp"].map(term=><button type="button" key={term} onClick={()=> { update(term); inputRef.current?.focus(); }}>{term.toUpperCase()}</button>)}</div>}

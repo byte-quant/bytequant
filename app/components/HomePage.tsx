@@ -1,3 +1,5 @@
+import { WorkshopLayers } from "./WorkshopLayers";
+import { ReadingQuestions } from "./ReadingQuestions";
 import { LineIcon } from "./LineIcon";
 import { homeIntro, homeDigest, homeTitles } from "../lib/home-content";
 import { AGENT_VERSION } from "../lib/agent-session";
@@ -135,7 +137,12 @@ export function HomePage({ locale }: { locale: Locale }) {
       <div className="home-redesign">
       <KnowledgeStart locale={locale} tools={homeToolIndex} guides={guides} />
       <section className="home-library" aria-labelledby="home-library-title">
-      <div className="container home-section-heading"><div><h2 id="home-library-title">{localized("Atölye ve kısayollar", "Workshop and shortcuts", "Werkstatt und Shortcuts", "练习与快捷方式")}</h2></div></div>
+      <div className="workshop-intro">
+        <h2 id="home-library-title">{localized("Atölye ve kısayollar", "Workshop and shortcuts", "Werkstatt und Shortcuts", "练习与快捷方式")}</h2>
+        <p>{localized("Örnek verilerle dene, sonucu kontrol et ve kendi işine uygula.", "Try sample data, check the result and apply it to your own work.", "Mit Beispieldaten üben, das Ergebnis prüfen und auf eigene Aufgaben übertragen.", "先用示例数据练习，检查结果，再用于自己的任务。")}</p>
+        <WorkshopLayers />
+      </div>
+      <div className="workshop-panels">
       <details name="home-workshop" className="lab-more desk-quick-toggle"><summary><span className="workshop-icon"><LineIcon name="text" /></span><strong>{localized("Hızlı metin işlemleri", "Quick text tasks", "Schnelle Textaufgaben", "快速文本处理")}</strong><small>{localized("Listeleri karşılaştır veya boşlukları temizle", "Compare lists or clean up spaces", "Listen vergleichen oder Leerzeichen entfernen", "比较列表或清理空格")}</small></summary><div className="container"><QuickWork locale={locale} /></div></details>
       <details name="home-workshop" id="experiments" className="lab-more"><summary><span className="workshop-icon"><LineIcon name="lab" /></span><strong>{localized("Hız, oran ve gecikme", "Speed, rates and latency", "Tempo, Anteil und Latenz", "速度、比率与延迟")}</strong><small>{localized("Değerleri değiştirip etkisini gör", "Change a value and see the effect", "Werte ändern und Auswirkungen sehen", "调整数值并查看效果")}</small></summary><ExperimentLab locale={locale} /></details>
       <details name="home-workshop" className="lab-more"><summary><span className="workshop-icon"><LineIcon name="book" /></span><strong>{localized("Dosya okuma atölyesi", "File reading workshop", "Dateien verstehen", "文件解读练习")}</strong><small>{localized("CSV, JSON ve UTF-8 örneklerini incele", "Explore CSV, JSON and UTF-8 examples", "CSV, JSON und UTF-8 an Beispielen erkunden", "查看 CSV、JSON 和 UTF-8 示例")}</small></summary>
@@ -181,10 +188,9 @@ export function HomePage({ locale }: { locale: Locale }) {
         </div>
       </section>
       </details>
-
-
+      </div>
       </section>
-      <section id="faq" className="section faq-section"><div className="container faq-layout"><div><span className="kicker">{localized("SIK SORULAN SORULAR", "FREQUENTLY ASKED QUESTIONS", "HÄUFIGE FRAGEN", "常见问题")}</span><h2>{localized("Başlamadan önce", "Before you start", "Vor dem Start", "开始前需要了解的事项")}</h2><p>{localized("Aradığınız yanıtı bulamadıysanız bize yazın.", "Can’t find your answer here? Get in touch.", "Noch Fragen? Schreiben Sie uns.", "没有找到答案？请联系我们。")}</p><Link className="secondary-button" href={pathFor(locale, "contact")}>{localized("Bize ulaşın", "Contact us", "Kontakt", "联系我们")}</Link></div><div className="faq-list">{readingFaqs.map(([question, answer], index) => <details key={question} open={index === 0}><summary>{question}<span aria-hidden="true">+</span></summary><p>{answer}</p></details>)}</div></div></section>
+      <ReadingQuestions id="faq" locale={locale} items={readingFaqs} />
 
       </div>
     </SiteShell>

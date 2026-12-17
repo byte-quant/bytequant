@@ -22,7 +22,7 @@ export function EditorialExample({ example, locale, link = false }: { example: E
     </div>
     <h4>{t.fail}</h4><pre><code>{example.counterexample}</code></pre>
     <p>{example.caution[locale]}</p>
-    <footer><a href={example.source.url} rel="noopener noreferrer">{t.source}: {example.source.title} ↗</a>{link && <Link href={toolPath(locale, example.tool)}>{t.try} →</Link>}<small>{t.note}</small></footer>
+    <footer><a href={example.source.url} rel="noopener noreferrer">{t.source}: {example.source.title} <span aria-hidden="true" className="link-arrow" /></a>{link && <Link href={toolPath(locale, example.tool)}>{t.try} →</Link>}<small>{t.note}</small></footer>
   </section>;
 }
 
