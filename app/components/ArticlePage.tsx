@@ -120,7 +120,7 @@ export function ArticlePage({ post, locale }: { post: Post; locale: EditorialLoc
             {(post.slug === experiments.rate.guide || post.slug === experiments.speed.guide || post.slug === experiments.delay.guide) && <ExperimentLab locale={locale} initial={post.slug === experiments.rate.guide ? "rate" : post.slug === experiments.delay.guide ? "delay" : "speed"} embedded="guide" />}
             <GuideExamples slug={post.slug} locale={locale} />
 
-            {post.sources && <section id="sources" className="article-sources"><span className="section-index">↗</span><h2>{ui.sourcesTitle}</h2><ol>{post.sources.map((source) => <li key={source.url}><a href={source.url} rel="noopener noreferrer">{source.title[locale]} <span aria-hidden="true">↗</span></a></li>)}</ol></section>}
+            {post.sources && <section id="sources" className="article-sources"><span className="section-index">↗</span><h2>{ui.sourcesTitle}</h2><ol>{post.sources.map((source) => <li key={source.url}><a href={source.url} rel="noopener noreferrer">{source.title[locale]} <span className="link-arrow" aria-hidden="true" /></a></li>)}</ol></section>}
 
             <details className="lab-more"><summary>{locale === "tr" ? "Uygulama adımları ve sonuç kontrolü" : "Practice steps and result checks"}</summary>
             <GuideActionPlan guideTitle={post.title[locale]} locale={locale} tools={relatedTools.map((tool) => ({ slug: tool.slug, title: tool.title[locale], href: toolPath(locale, tool.slug), prepare: tool.steps[locale][0], verify: tool.steps[locale][2] }))} />

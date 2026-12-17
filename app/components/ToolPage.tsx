@@ -80,7 +80,7 @@ export function ToolPage({ tool, locale }: { tool: Tool; locale: Locale }) {
       {tool.slug==="birim-fiyat-karsilastirici" && <PackStory locale={locale} embedded />}
       <div id="how-to"><ToolEditorialReview tool={tool} locale={locale} faq={faq} /></div>
       <div className="container task-feedback">
-        <a href={"mailto:"+contactEmail+"?subject="+encodeURIComponent(tool.title[locale]+" ("+locale+")")}>{localized("Hatalı sonuç bildir","Report an incorrect result","Falsches Ergebnis melden","反馈结果错误")} ↗</a>
+        <a href={"mailto:"+contactEmail+"?subject="+encodeURIComponent(tool.title[locale]+" ("+locale+")")}>{localized("Hatalı sonuç bildir","Report an incorrect result","Falsches Ergebnis melden","反馈结果错误")} <span className="link-arrow" aria-hidden="true" /></a>
         <span>{localized("Beklediğin ve gördüğün sonucu uydurma bir örnekle anlat. Özel dosya gönderme.","Describe expected and actual results with made-up data. Keep private files out.","Soll und Ist mit erfundenen Daten erklären. Keine privaten Dateien senden.","请用虚构数据说明预期和实际结果，不要发送私人文件。")}</span>
       </div>
       {guideLinks.length > 0 && <section className="container task-reading" data-guide-links="editorial">

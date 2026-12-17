@@ -73,7 +73,7 @@
 .desk .news-grid .news-attribution-note :is(strong,small) { display:block; font-size:.81rem; margin:5px 0; }
 .desk .news-grid footer { display:flex; flex-wrap:wrap; align-items:start; gap:6px; margin-top:11px; }
 .desk .news-grid footer :is(a,button) { min-height:44px; padding:6px 10px; border-radius:9px; }
-.desk .news-grid .news-source-action { display:inline-flex; align-items:center; gap:6px; background:var(--news-tint); color:var(--news-accent); border:1px solid var(--news-line); font-weight:680; }
+.desk .news-grid .news-source-action { display:inline-flex; min-height:44px; font-size:14px; align-items:center; gap:6px; background:var(--news-tint); color:var(--news-accent); border:1px solid var(--news-line); font-weight:680; }
 .desk .news-grid .news-actions > div { display:flex; flex-wrap:wrap; gap:5px; margin-top:5px; }
 .desk .news-grid .news-feedback { flex-basis:100%; color:var(--news-accent); font-size:.85rem; }
 .desk .news-page .news-more { display:block; margin:16px auto 0; }

@@ -107,13 +107,13 @@ export function ToolLibraryPage({ locale }: { locale: Locale }) {
         <HeroToolSearch locale={locale} tools={searchTools} guides={guides} placeholder={t.search} />
         <div className="desk-links">
           <a href={toolPath(locale, "birim-fiyat-karsilastirici") + "#tool-workbench"}>
-            {({tr:"Hangi paket daha ucuz?", en:"Which pack costs less per unit?", de:"Welche Packung ist günstiger?", zh:"哪种包装单价更低？"})[locale]} <span aria-hidden="true">↗</span>
+            {({tr:"Hangi paket daha ucuz?", en:"Which pack costs less per unit?", de:"Welche Packung ist günstiger?", zh:"哪种包装单价更低？"})[locale]} <span className="link-arrow" aria-hidden="true" />
           </a>
           <a href={toolPath(locale, "url-kodlayici") + "#tool-workbench"}>
-            {({tr:"URL kodla veya çöz", en:"Encode or decode URL text", de:"URL-Text kodieren oder dekodieren", zh:"URL 编码或解码"})[locale]} <span aria-hidden="true">↗</span>
+            {({tr:"URL kodla veya çöz", en:"Encode or decode URL text", de:"URL-Text kodieren oder dekodieren", zh:"URL 编码或解码"})[locale]} <span className="link-arrow" aria-hidden="true" />
           </a>
           {["pdf-birlestirme","gorsel-sikistirici","gorselden-pdf","metin-temizleyici","json-bicimlendirici","csv-inceleyici"].map(slug =>
-            <Link key={slug} href={toolPath(locale,slug)}>{searchTools.find(t => t.slug === slug)?.title}<span aria-hidden="true">↗</span></Link>
+            <Link key={slug} href={toolPath(locale,slug)}>{searchTools.find(t => t.slug === slug)?.title}<span className="link-arrow" aria-hidden="true" /></Link>
           )}
         </div>
         <ToolPicker locale={locale} items={searchTools.map(({slug,title,short})=>({slug,title,short,check:checkpoints[slug],href:toolPath(locale,slug)}))} />

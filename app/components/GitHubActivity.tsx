@@ -55,8 +55,8 @@ export function GitHubActivity({ locale }: { locale: Locale }) {
       </div>
       <ul>{t.items.map((item) => <li key={item}>{item}</li>)}</ul>
       <div className="button-row">
-        <Link className="button secondary" href="https://github.com/byte-quant/bytequant/actions/workflows/deploy.yml" target="_blank" rel="noreferrer noopener">{t.workflow} ↗</Link>
-        <Link className="text-link" href="https://github.com/byte-quant/bytequant/commits/main" target="_blank" rel="noreferrer noopener">{t.commits} ↗</Link>
+        <Link className="button secondary" href="https://github.com/byte-quant/bytequant/actions/workflows/deploy.yml" target="_blank" rel="noreferrer noopener">{t.workflow} <span className="link-arrow" aria-hidden="true" /></Link>
+        <Link className="text-link" href="https://github.com/byte-quant/bytequant/commits/main" target="_blank" rel="noreferrer noopener">{t.commits} <span className="link-arrow" aria-hidden="true" /></Link>
       </div>
       <small>{t.note}</small>
     </section>

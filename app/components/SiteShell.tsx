@@ -1,3 +1,5 @@
+import { SiteHeader } from "./SiteHeader";
+import { LineIcon } from "./LineIcon";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { copy, locales, organizationId, pageLanguageHrefs, pathFor, siteUrl, websiteId, type Locale } from "../lib/site";
@@ -47,7 +49,7 @@ export function SiteShell({ children, locale, alternateHref, languageHrefs, incl
       }`}</style>
       {includeGlobalSchema ? <SchemaScript data={globalSchema} /> : null}
       <a className="skip-link" href="#main-content">{localized("İçeriğe geç", "Skip to content", "Zum Inhalt", "跳到内容")}</a>
-      <header className="site-header">
+      <SiteHeader>
         <div className="container header-inner">
           <Link className="brand" href={pathFor(locale, "home")} aria-label={`${t.brand} ${t.nav.home}`}>
             <BrandLogo />
@@ -60,26 +62,26 @@ export function SiteShell({ children, locale, alternateHref, languageHrefs, incl
             <Link className="nav-product-link" href={pathFor(locale, "tools")}><b>{t.nav.tools}</b></Link>
             <Link className="nav-product-link" href={pathFor(locale, "agent")}><b>AI</b></Link>
             <Link className="nav-product-link" href={pathFor(locale, "workstation")}><b>{localized("Akışlar", "Flows", "Abläufe", "工作流")}</b></Link>
-            <details className="nav-more-menu"><summary>{localized("Diğer", "More", "Mehr", "更多")}</summary><div><LazyCommandPalette locale={locale} /><PwaInstall locale={locale} compact /><Link href={pathFor(locale, "about")}><span>↗</span><b>{t.nav.about}</b></Link><Link href={pathFor(locale, "standards")}><span>✓</span><b>{localized("Yayın ilkeleri", "Publishing standards", "Publikationsstandards", "发布标准")}</b></Link><Link href={pathFor(locale, "faq")}><span>?</span><b>{t.nav.faq}</b></Link></div></details>
+            <details className="nav-more-menu" name="site-menu"><summary>{localized("Diğer", "More", "Mehr", "更多")}</summary><div><LazyCommandPalette locale={locale} /><PwaInstall locale={locale} compact /><Link href={pathFor(locale, "about")}><span>↗</span><b>{t.nav.about}</b></Link><Link href={pathFor(locale, "standards")}><span>✓</span><b>{localized("Yayın ilkeleri", "Publishing standards", "Publikationsstandards", "发布标准")}</b></Link><Link href={pathFor(locale, "faq")}><span>?</span><b>{t.nav.faq}</b></Link></div></details>
           </nav>
           <div className="header-actions">
 
-            <details className="language-menu"><summary aria-label={localized("Dili değiştir", "Change language", "Sprache ändern", "切换语言")}><span className="language-menu-code" aria-hidden="true">{locale.toUpperCase()}</span><span className="language-menu-label">{localeNames[locale]}</span><span className="language-menu-chevron" aria-hidden="true">⌄</span></summary><div>{locales.map((item) => <Link key={item} className={item === locale ? "active" : ""} href={hrefs[item]} hrefLang={item} lang={item === "zh" ? "zh-CN" : item}><span>{localeNames[item]}</span><small>{item === "zh" ? "ZH-CN" : item.toUpperCase()}</small>{item === locale ? <b aria-hidden="true">✓</b> : null}</Link>)}</div></details>
+            <details className="language-menu" name="site-menu"><summary aria-label={localized("Dili değiştir", "Change language", "Sprache ändern", "切换语言")}><span className="language-menu-code" aria-hidden="true">{locale.toUpperCase()}</span><span className="language-menu-label">{localeNames[locale]}</span><span className="language-menu-chevron" aria-hidden="true">⌄</span></summary><div>{locales.map((item) => <Link key={item} className={item === locale ? "active" : ""} href={hrefs[item]} hrefLang={item} lang={item === "zh" ? "zh-CN" : item}><span>{localeNames[item]}</span><small>{item === "zh" ? "ZH-CN" : item.toUpperCase()}</small>{item === locale ? <b aria-hidden="true">✓</b> : null}</Link>)}</div></details>
             <ThemeToggle locale={locale} />
-            <details className="mobile-menu">
+            <details className="mobile-menu" name="site-menu">
               <summary aria-label={localized("Mobil menü", "Mobile menu", "Mobiles Menü", "移动菜单")}><span className="mobile-menu-open-icon" aria-hidden="true">☰</span><span className="mobile-menu-close-icon" aria-hidden="true">×</span></summary>
               <div className="mobile-menu-panel">
                 <div className="mobile-menu-heading"><strong>{localized("Nereden başlamak istersiniz?", "Where would you like to start?", "Wo möchten Sie beginnen?", "您想从哪里开始？")}</strong><span>{localized("Rehber okuyun, gündemi inceleyin veya bir soruyu tartışın.", "Read a guide, explore updates, or discuss a question.", "Ratgeber lesen, Meldungen einordnen oder Fragen diskutieren.", "阅读指南、探索动态或讨论问题。")}</span></div>
                 <div className="mobile-menu-product-grid">
-                  <Link className="mobile-menu-primary" href={pathFor(locale, "blog")}><b>□</b><span><strong>{t.nav.blog}</strong><small>{localized("Örneklerle öğrenin", "Learn with examples", "An Beispielen lernen", "通过实例学习")}</small></span></Link>
-                  <Link href={pathFor(locale, "news")}><b>◉</b><span><strong>{localized("Gündem", "Updates", "Aktuell", "动态")}</strong><small>{localized("Asıl kaynağı keşfedin", "Explore original sources", "Originalquellen entdecken", "探索原始来源")}</small></span></Link>
-                  <Link href={pathFor(locale, "community")}><b>◎</b><span><strong>{localized("Topluluk", "Community", "Community", "社区")}</strong><small>{localized("Sorun, tartışın, öğrenin", "Ask, discuss, learn", "Fragen, diskutieren, lernen", "提问、讨论、学习")}</small></span></Link>
+                  <Link className="mobile-menu-primary" href={pathFor(locale, "blog")}><b><LineIcon name="book" /></b><span><strong>{t.nav.blog}</strong><small>{localized("Örneklerle öğrenin", "Learn with examples", "An Beispielen lernen", "通过实例学习")}</small></span></Link>
+                  <Link href={pathFor(locale, "news")}><b><LineIcon name="news" /></b><span><strong>{localized("Gündem", "Updates", "Aktuell", "动态")}</strong><small>{localized("Asıl kaynağı keşfedin", "Explore original sources", "Originalquellen entdecken", "探索原始来源")}</small></span></Link>
+                  <Link href={pathFor(locale, "community")}><b><LineIcon name="chat" /></b><span><strong>{localized("Topluluk", "Community", "Community", "社区")}</strong><small>{localized("Sorun, tartışın, öğrenin", "Ask, discuss, learn", "Fragen, diskutieren, lernen", "提问、讨论、学习")}</small></span></Link>
                 </div>
                 <div className="mobile-menu-section"><strong>{localized("Yardımcı araçlar", "Supporting tools", "Hilfreiche Werkzeuge", "辅助工具")}</strong></div>
                 <div className="mobile-menu-product-grid">
-                  <Link href={pathFor(locale, "tools")}><b>⌕</b><span><strong>{t.nav.tools}</strong><small>{tools.length} · {localized("hemen kullan", "use now", "sofort nutzen", "立即使用")}</small></span></Link>
-                  <Link className="agent-nav-link" href={pathFor(locale, "agent")}><b>✦</b><span><strong>ByteQuant AI</strong><small>{localized("Hedefi plana çevir", "Turn a goal into a plan", "Ziel in Plan umwandeln", "把目标变成计划")}</small></span></Link>
-                  <Link className="workstation-nav-link" href={pathFor(locale, "workstation")}><b>⌘</b><span><strong>{localized("Görsel akışlar", "Visual flows", "Visuelle Abläufe", "可视化工作流")}</strong><small>{localized("Birden fazla aracı sırayla kullan", "Run several tools in order", "Mehrere Werkzeuge nacheinander nutzen", "按顺序使用多个工具")}</small></span></Link>
+                  <Link href={pathFor(locale, "tools")}><b><LineIcon name="tools" /></b><span><strong>{t.nav.tools}</strong><small>{tools.length} · {localized("hemen kullan", "use now", "sofort nutzen", "立即使用")}</small></span></Link>
+                  <Link className="agent-nav-link" href={pathFor(locale, "agent")}><b><LineIcon name="spark" /></b><span><strong>ByteQuant AI</strong><small>{localized("Hedefi plana çevir", "Turn a goal into a plan", "Ziel in Plan umwandeln", "把目标变成计划")}</small></span></Link>
+                  <Link className="workstation-nav-link" href={pathFor(locale, "workstation")}><b><LineIcon name="flow" /></b><span><strong>{localized("Görsel akışlar", "Visual flows", "Visuelle Abläufe", "可视化工作流")}</strong><small>{localized("Birden fazla aracı sırayla kullan", "Run several tools in order", "Mehrere Werkzeuge nacheinander nutzen", "按顺序使用多个工具")}</small></span></Link>
                 </div>
                 <div className="mobile-menu-section"><strong>{localized("Keşfet", "Explore", "Entdecken", "探索")}</strong><div><Link href={pathFor(locale, "about")}>↗ {t.nav.about}</Link><Link href={pathFor(locale, "standards")}>✓ {localized("Yayın ilkeleri", "Publishing standards", "Publikationsstandards", "发布标准")}</Link><Link href={pathFor(locale, "faq")}>? {t.nav.faq}</Link><Link href={pathFor(locale, "contact")}>@ {t.nav.contact}</Link></div></div>
                 <div className="mobile-menu-section mobile-language-section"><strong>{localized("Dil", "Language", "Sprache", "语言")}</strong><div>{locales.map((item) => <Link key={item} className={item === locale ? "active" : ""} href={hrefs[item]} hrefLang={item} lang={item === "zh" ? "zh-CN" : item}><span>{localeNames[item]}</span><small>{item === locale ? "✓" : item.toUpperCase()}</small></Link>)}</div></div>
@@ -88,7 +90,7 @@ export function SiteShell({ children, locale, alternateHref, languageHrefs, incl
             </details>
           </div>
         </div>
-      </header>
+      </SiteHeader>
       <main id="main-content"><AmbientScene />{children}</main>
       <footer className="site-footer">
         <div className="container footer-grid">
