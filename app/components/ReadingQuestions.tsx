@@ -21,7 +21,7 @@ export function ReadingQuestions({ locale, id, items }: Props) {
     </div>
     <div className="questions-columns">
       {[items.slice(0, mid), items.slice(mid)].map((group, index) => <div key={index}>
-        {group.map(([question, answer]) => <details key={question}>
+        {group.map(([question, answer], offset) => <details id={"answer-" + (index * mid + offset + 1)} key={question}>
           <summary>{question}</summary>
           <p>{answer}</p>
         </details>)}

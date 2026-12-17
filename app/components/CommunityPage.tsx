@@ -1,5 +1,7 @@
+import { practice } from "../lib/community-practice";
+import { CommunityArt } from "./CommunityArt";
 import Link from "next/link";
-import { absoluteUrl, languageTag, organizationId, pathFor, type Locale } from "../lib/site";
+import { absoluteUrl, languageTag, organizationId, websiteId, pathFor, type Locale } from "../lib/site";
 import { CommunityReadingGuide } from "./CommunityReadingGuide";
 import { CommunityComposer } from "./CommunityComposer";
 import { CommunityFeed } from "./CommunityFeed";
@@ -119,23 +121,41 @@ export function CommunityPage({ locale }: { locale: Locale }) {
   const [draft, publish, links, news, tools, ai, context, local, live, warning] = communityEntry[locale];
   const pageUrl = absoluteUrl(pathFor(locale, "community"));
   const title = ({tr:"ByteQuant Topluluğu",en:"ByteQuant Community",de:"ByteQuant Community",zh:"ByteQuant 社区"})[locale];
-  const intro = ({
-    tr:"Örnekleri bağlantı kurmadan ara ve sorunu taslak olarak hazırla. Gerçek gönderileri görmek için global akışa bağlan. Yayınlamak için profil gerekir.",
-    en:"Search examples and draft a question offline. Connect to the global feed to read real posts. Publishing requires a profile.",
-    de:"Beispiele offline durchsuchen und Fragen entwerfen. Für echte Beiträge mit dem globalen Feed verbinden. Veröffentlichen erfordert ein Profil.",
-    zh:"离线搜索示例并起草问题。连接全球动态即可阅读真实帖子，发布需个人资料。",
+  const [intro, connect, guide] = ({
+    tr:["Örnekleri incele, bir araç dene ya da sorunu taslak olarak yaz. Herkese açık akışı okumak için bağlanman, paylaşmak için profil oluşturman gerekir.", "Bağlantı", "Soru rehberi"],
+    en:["Explore examples, try a tool or draft a question. Connect to read public posts. You only need a profile to participate.", "Connection", "Question guide"],
+    de:["Beispiele ansehen, Werkzeuge testen oder eine Frage entwerfen. Zum Lesen öffentlicher Beiträge verbinden. Ein Profil ist erst zum Mitmachen nötig.", "Verbindung", "Fragehilfe"],
+    zh:["查看示例、试用工具或起草问题。连接后即可阅读公开帖子，参与发帖才需要个人资料。", "连接", "提问指南"],
   })[locale];
   const schema = [
-    { "@context": "https://schema.org", "@type": "CollectionPage", name: title, description: intro, url: pageUrl, inLanguage: languageTag(locale), isPartOf: { "@id": `${absoluteUrl(pathFor(locale, "home"))}#website` }, author: { "@id": organizationId } },
-    { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
+    { "@context": "https://schema.org", "@type": "CollectionPage", "@id": pageUrl + "#page", name: title, description: intro, url: pageUrl, inLanguage: languageTag(locale), isPartOf: { "@id": websiteId }, publisher: { "@id": organizationId }, isAccessibleForFree: true,
+      breadcrumb: { "@id": pageUrl + "#breadcrumb" },
+      hasPart: Object.entries(practice).map(([id, exercise]) => ({
+        "@type": "WebPageElement", "@id": pageUrl + "#" + id, url: pageUrl + "#" + id,
+        name: exercise.question[locale], text: exercise.sample + " " + exercise.check[locale], inLanguage: languageTag(locale),
+        author: { "@id": organizationId },
+      })),
+    },
+    { "@context": "https://schema.org", "@type": "BreadcrumbList", "@id": pageUrl + "#breadcrumb", itemListElement: [
       { "@type": "ListItem", position: 1, name: "ByteQuant", item: absoluteUrl(pathFor(locale,"home")) },
       { "@type": "ListItem", position: 2, name: title, item: pageUrl },
     ] },
-    { "@context": "https://schema.org", "@type": "HowTo", name: c.title, inLanguage: languageTag(locale), step: c.steps.map(([number, name, text], index) => ({ "@type": "HowToStep", position: index + 1, name: `${number} · ${name}`, text })) },
+    { "@context": "https://schema.org", "@type": "HowTo", name: hero.howTitle, isPartOf: { "@id": pageUrl + "#page" }, inLanguage: languageTag(locale), step: c.steps.map(([number, name, text], index) => ({ "@type": "HowToStep", position: index + 1, name: `${number} · ${name}`, text })) },
   ];
   return <SiteShell locale={locale} alternateHref={pathFor(locale === "tr" ? "en" : "tr", "community")} languageHrefs={{ tr: pathFor("tr", "community"), en: pathFor("en", "community"), de: pathFor("de", "community"), zh: pathFor("zh", "community") }}>
     <SchemaScript data={schema} />
-    <section className="desk-head"><div className="container"><div><h1>{title}</h1><p>{intro}</p></div><nav className="desk-links community-entry-actions" aria-label={title}><a href="#community-feed">{hero.read}</a><a href="#community-sharing-guide">{draft}</a><a href="#community-compose">{publish}</a></nav></div></section>
+    <section className="container community-welcome">
+      <div>
+        <h1>{title}</h1><p>{intro}</p>
+        <nav className="community-entry-actions" aria-label={title}>
+          <a href="#community-feed">{hero.read}</a>
+          <a href="#question-draft">{draft}</a>
+          <a href="#community-compose">{publish}</a>
+          <a href="#feed-connect">{connect}</a>
+        </nav>
+      </div>
+      <CommunityArt />
+    </section>
     <section className="section community-network-section community-x-network-section" id="global-community"><div className="container wide-container"><CommunityNetwork locale={locale} /></div></section>
     <CommunityReadingGuide locale={locale} />
     <section className="section community-secondary-tools community-x-secondary-tools"><div className="container">
@@ -148,6 +168,7 @@ export function CommunityPage({ locale }: { locale: Locale }) {
         <p className="community-entry-notice">{warning}</p>
       </section>
       <nav className="community-entry-related" aria-label={links}><h2>{links}</h2><p>{context}</p><ul>
+        <li><a href="#community-sharing-guide">{guide} ↑</a></li>
         <li><Link href={pathFor(locale, "news")}>{news} <span className="link-arrow" aria-hidden="true" /></Link></li>
         <li><Link href={pathFor(locale, "tools")}>{tools} <span className="link-arrow" aria-hidden="true" /></Link></li>
         <li><Link href={pathFor(locale, "agent")}>{ai} <span className="link-arrow" aria-hidden="true" /></Link></li>

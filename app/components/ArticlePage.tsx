@@ -53,8 +53,8 @@ export function ArticlePage({ post, locale }: { post: Post; locale: EditorialLoc
     {
       "@context": "https://schema.org", "@type": "BlogPosting", "@id": `${pageUrl}#article`, headline: post.title[locale], description: post.description[locale], url: pageUrl,
       datePublished: schemaDate(post.date), dateModified: schemaDate(modifiedDate), inLanguage: currentLanguage, isAccessibleForFree: true, articleSection: post.category[locale], wordCount,
-      mainEntityOfPage: { "@type": "WebPage", "@id": pageUrl }, isPartOf: { "@id": websiteId },
-      about: relatedTools.map((tool) => ({ "@type": "SoftwareApplication", name: tool.title[locale], url: absoluteUrl(toolPath(locale, tool.slug)) })),
+      mainEntityOfPage: { "@type": "WebPage", "@id": pageUrl, url: pageUrl, breadcrumb: { "@id": pageUrl + "#breadcrumb" } }, isPartOf: { "@id": websiteId },
+      about: relatedTools.map((tool) => ({ "@type": "SoftwareApplication", "@id": absoluteUrl(toolPath(locale, tool.slug)) + "#application", name: tool.title[locale], url: absoluteUrl(toolPath(locale, tool.slug)) })),
       author: { "@type": "Organization", "@id": `${siteUrl}/#editorial`, name: "ByteQuant Editorial", url: absoluteUrl(pathFor(locale, "about")), parentOrganization: { "@id": organizationId } },
       publisher: { "@id": organizationId }, citation: post.sources?.map((source) => source.url),
     },

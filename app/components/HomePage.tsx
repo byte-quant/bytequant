@@ -98,7 +98,7 @@ export function HomePage({ locale }: { locale: Locale }) {
     "@id": `${homeUrl}#page`,
     url: homeUrl,
     name: `ByteQuant · ${homeTitles[locale]}`,
-    description: homeIntro[locale],
+    description: homeIntro[locale], isAccessibleForFree: true,
     inLanguage: currentLanguage,
     isPartOf: { "@id": websiteId },
     publisher: { "@id": organizationId },
@@ -125,8 +125,8 @@ export function HomePage({ locale }: { locale: Locale }) {
     ],
     hasPart: {
       "@type": "WebPageElement", "@id": `${homeUrl}#faq`,
-      hasPart: readingFaqs.slice(0, 4).map(([name, text]) => ({
-        "@type": "Question", name, acceptedAnswer: { "@type": "Answer", text },
+      hasPart: readingFaqs.map(([name, text], index) => ({
+        "@type": "Question", url: homeUrl + "#answer-" + (index + 1), name, acceptedAnswer: { "@type": "Answer", text },
       })),
     },
   };

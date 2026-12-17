@@ -11,7 +11,7 @@ const copy = {
   zh:["哪一个正确？","正确","再试一次","查看解法","重新开始","是","否"]
 };
 
-export function ReasoningCheck({locale,problem,faq}:{locale:Locale;problem:Problem;faq:[string,string]}) {
+export function ReasoningCheck({locale,problem,faq,answerId}:{answerId:string;locale:Locale;problem:Problem;faq:[string,string]}) {
   const [question,right,other]=problem;
   const [choice,setChoice]=useState("");
   const [reveal,setReveal]=useState(false);
@@ -27,7 +27,7 @@ export function ReasoningCheck({locale,problem,faq}:{locale:Locale;problem:Probl
     <div aria-live="polite">
       {choice && <strong>{choice===right?labels[1]:labels[2]}</strong>}
     </div>
-    <details open={reveal} onToggle={event=>setReveal(event.currentTarget.open)}>
+    <details id={answerId} open={reveal} onToggle={event=>setReveal(event.currentTarget.open)}>
       <summary>{labels[3]}</summary>
       <code dir="auto">{faq[0]}</code>
       <p dir="auto">{faq[1]}</p>

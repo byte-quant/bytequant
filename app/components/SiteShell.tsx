@@ -1,3 +1,4 @@
+import { AnswerTarget } from "./AnswerTarget";
 import { SiteHeader } from "./SiteHeader";
 import { LineIcon } from "./LineIcon";
 import Link from "next/link";
@@ -49,6 +50,7 @@ export function SiteShell({ children, locale, alternateHref, languageHrefs, incl
       }`}</style>
       {includeGlobalSchema ? <SchemaScript data={globalSchema} /> : null}
       <a className="skip-link" href="#main-content">{localized("İçeriğe geç", "Skip to content", "Zum Inhalt", "跳到内容")}</a>
+      <AnswerTarget />
       <SiteHeader>
         <div className="container header-inner">
           <Link className="brand" href={pathFor(locale, "home")} aria-label={`${t.brand} ${t.nav.home}`}>
