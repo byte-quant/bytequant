@@ -1,3 +1,4 @@
+import { PageChapters } from "./PageChapters";
 import { LineIcon } from "./LineIcon";
 import "./KnowledgeStart.css";
 import Link from "next/link";
@@ -57,6 +58,7 @@ export function KnowledgeStart({ locale, tools, guides }: { locale: Locale; tool
           </Link>
         </li>)}</ul>
       </nav>
+      <PageChapters locale={locale} page="home" />
     </div>
 
     <PracticalCases locale={locale} />

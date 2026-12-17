@@ -1,9 +1,11 @@
 "use client";
 
+import "./GuideExplorer.css";
 import { fold } from "../lib/search-text";
 import { useReadingList } from "./useReadingList";
 import Link from "next/link";
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { LineIcon } from "./LineIcon";
+import { useRef, useMemo, useState, useSyncExternalStore } from "react";
 
 const subscribe = () => () => {};
 
@@ -98,8 +100,9 @@ const copy = {
 
 const localeTags: Record<ExplorerLocale, string> = { tr: "tr-TR", en: "en-US", de: "de-DE", zh: "zh-CN" };
 
-export function GuideExplorer({ items, locale, initialVisible = 18 }: { items: GuideExplorerItem[]; locale: ExplorerLocale; initialVisible?: number }) {
+export function GuideExplorer({ items, locale, initialVisible = 6 }: { items: GuideExplorerItem[]; locale: ExplorerLocale; initialVisible?: number }) {
   const text = copy[locale];
+  const gridRef = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState("");
   const ready = useSyncExternalStore(subscribe, () => true, () => false);
   const [savedOnly, setSavedOnly] = useState(false);
@@ -128,8 +131,14 @@ export function GuideExplorer({ items, locale, initialVisible = 18 }: { items: G
 
   return (
     <div className="guide-explorer" data-guide-explorer="progressive">
+      <noscript><style>{`
+        @layer base {
+          .desk .guide-explorer .guide-explorer-card[hidden] { display:grid !important; }
+        }
+        .desk .guide-explorer :is(.desk-reading,.guide-explorer-toolbar,.guide-explorer-summary,.guide-scope-row,.guide-show-more,.desk-save) { display:none; }
+      `}</style></noscript>
       <div className="desk-links desk-reading">
-        <button type="button" aria-pressed={savedOnly} onClick={() => {setSavedOnly(!savedOnly); setVisibleCount(initialVisible);}}>☆ {({tr:"Okuma listem",en:"Reading list",de:"Leseliste",zh:"阅读清单"})[locale]} · {ready ? stored.length : 0}</button>
+        <button type="button" aria-pressed={savedOnly} onClick={() => {setSavedOnly(!savedOnly); setVisibleCount(initialVisible);}}><LineIcon name="save" /> {({tr:"Okuma listem",en:"Reading list",de:"Leseliste",zh:"阅读清单"})[locale]} · {ready ? stored.length : 0}</button>
         {["PDF", "CSV", "JSON", ({tr:"Yapay zeka",en:"AI",de:"KI",zh:"AI"})[locale]].filter(key => items.some(i => fold(i.title).includes(fold(key)))).map(key =>
           <button type="button" key={key} aria-pressed={query === key} onClick={() => { reset(); setQuery(query === key ? "" : key); }}>{key}</button>)}
         {temporary && <small role="status">{({tr:"Liste yalnızca bu sekmede tutuluyor",en:"List available in this tab only",de:"Liste nur in diesem Tab",zh:"清单仅在本页有效"})[locale]}</small>}
@@ -138,7 +147,7 @@ export function GuideExplorer({ items, locale, initialVisible = 18 }: { items: G
         <label className="guide-search-field">
           <span>{text.searchLabel}</span>
           <span className="guide-search-control">
-            <span aria-hidden="true">⌕</span>
+            <LineIcon name="search" />
             <input
               type="search"
               value={query}
@@ -176,7 +185,7 @@ export function GuideExplorer({ items, locale, initialVisible = 18 }: { items: G
         {(savedOnly || query || category !== "all" || scope !== "all") ? <button type="button" onClick={reset}>{text.clear}</button> : null}
       </div>
       {filtered.length ? (
-        <div className="post-list-grid guide-explorer-grid">
+        <div className="post-list-grid guide-explorer-grid" ref={gridRef}>
           {filtered.map((item, index) => (
             <article className="guide-card guide-explorer-card" hidden={index >= visibleCount} key={`${item.kind ?? "guide"}-${item.slug}`} data-guide-entry={item.slug}>
               <div className={`guide-number guide-color-${index % 4}`}>{String(index + 1).padStart(2, "0")}</div>
@@ -186,18 +195,21 @@ export function GuideExplorer({ items, locale, initialVisible = 18 }: { items: G
                   {item.formattedDate ? <> · <time dateTime={item.date}>{item.formattedDate}</time></> : null}
                   {item.languageLabel ? <> · <b className="guide-language-badge">{item.languageLabel}</b></> : null}
                 </span>
-                <h2 lang={item.hrefLang}><Link href={item.href} hrefLang={item.hrefLang}>{item.title}</Link></h2>
+                <h2 id={`guide-${item.slug}`} lang={item.hrefLang}><Link href={item.href} hrefLang={item.hrefLang}>{item.title}</Link></h2>
                 <p lang={item.hrefLang}>{item.excerpt}</p>
                 <Link className="text-link" href={item.href} hrefLang={item.hrefLang}>{text.read} →</Link>
-                <button className="desk-save" type="button" aria-pressed={ready && stored.includes(item.href)} onClick={() => toggle(item.href)}>{ready && stored.includes(item.href) ? ({tr:"★ Listemde",en:"★ Saved",de:"★ Gespeichert",zh:"★ 已收藏"})[locale] : ({tr:"☆ Sonra oku",en:"☆ Read later",de:"☆ Später lesen",zh:"☆ 稍后阅读"})[locale]}</button>
+                <button className="desk-save" aria-describedby={`guide-${item.slug}`} type="button" aria-pressed={ready && stored.includes(item.href)} onClick={() => toggle(item.href)}><LineIcon name="save" /> {ready && stored.includes(item.href) ? ({tr:"Listemde",en:"Saved",de:"Gespeichert",zh:"已收藏"})[locale] : ({tr:"Sonra oku",en:"Read later",de:"Später lesen",zh:"稍后阅读"})[locale]}</button>
               </div>
             </article>
           ))}
         </div>
       ) : (
-        <div className="guide-explorer-empty" role="status"><span aria-hidden="true">⌕</span><div><h2>{text.emptyTitle}</h2><p>{text.emptyText}</p></div><button type="button" onClick={reset}>{text.clear}</button></div>
+        <div className="guide-explorer-empty" role="status"><LineIcon name="search" /><div><h2>{text.emptyTitle}</h2><p>{text.emptyText}</p></div><button type="button" onClick={reset}>{text.clear}</button></div>
       )}
-      {filtered.length > visibleCount ? <button className="guide-show-more" type="button" onClick={() => setVisibleCount((count) => count + initialVisible)}>{text.more}<span aria-hidden="true">↓</span></button> : null}
+      {filtered.length > visibleCount ? <button className="guide-show-more" type="button" onClick={() => {
+          setVisibleCount((count) => count + initialVisible);
+          requestAnimationFrame(() => gridRef.current?.children[shown]?.querySelector<HTMLAnchorElement>("h2 a")?.focus());
+        }}>{text.more}<span aria-hidden="true">↓</span></button> : null}
     </div>
   );
 }

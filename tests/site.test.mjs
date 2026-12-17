@@ -2,7 +2,7 @@ import { posts } from "../app/lib/posts.ts";
 import assert from "node:assert/strict";
 import { access, readFile, readdir } from "node:fs/promises";
 import test from "node:test";
-import { TOOL_PAGE_UPDATED } from "../app/lib/editorial-release.ts";
+import { TOOL_PAGE_UPDATED, toolPageDate } from "../app/lib/editorial-release.ts";
 
 const root = new URL("../out/", import.meta.url);
 const read = (path) => readFile(new URL(path, root), "utf8");
@@ -624,12 +624,12 @@ test("exports the 15 discovery tools and four new guides in every locale", async
     "regex-degistirme-laboratuvari", "markdown-tablo-olusturucu", "semver-karsilastirici",
   ];
   const localeRoots = ["araclar", "en/tools", "de/tools", "zh/tools"];
-  const pages = await Promise.all(localeRoots.flatMap((localeRoot) => slugs.map((slug) => read(`${localeRoot}/${slug}/index.html`))));
-  for (const page of pages) {
+  const pages = await Promise.all(localeRoots.flatMap((localeRoot) => slugs.map(async (slug) => ({ slug, page: await read(`${localeRoot}/${slug}/index.html`) }))));
+  for (const { slug, page } of pages) {
     assert.match(page, /WebApplication/);
     assert.match(page, /HowTo/);
     assert.match(page, /FAQPage/);
-    assert.match(page, new RegExp("dateModified[^<]*"+TOOL_PAGE_UPDATED));
+    assert.match(page, new RegExp('"dateModified":"' + toolPageDate(slug) + "T"));
   }
 
   const guideSlugs = [

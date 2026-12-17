@@ -1,0 +1,29 @@
+.hub-art { --pop:#db834b; color:var(--teal-dark); width:clamp(68px,8vw,96px); height:auto; flex:none; }
+.art-guides,.art-tools { color:#5355ac; --pop:#158f89; }
+[data-theme=dark] :is(.art-guides,.art-tools) { color:#c2c1ff; --pop:#6ed2c3; }
+.desk main .desk-head:has(.hub-art) { background:none; border:0; }
+.desk main .desk-head:has(.hub-art) > .container {
+  display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center;
+  gap:clamp(12px,2vw,26px); padding-block:clamp(22px,4vw,46px) 20px;
+}
+.desk main .desk-head:has(.hub-art) h1 { font-size:clamp(1.8rem,3.4vw,2.75rem); font-weight:660; line-height:1.13; letter-spacing:-.037em; text-wrap:balance; }
+.desk main .desk-head:has(.hub-art) p:not(.news-edition) { max-width:64ch; font-size:1rem; line-height:1.56; margin:8px 0 0; color:var(--muted); }
+.desk main .desk-head:has(.hub-art) :is(.blog-proof,.news-edition-meta) {
+  display:grid; grid-template-columns:auto; gap:4px; border-left:1px solid var(--line-strong);
+  padding:4px 0 4px 20px; background:none; color:var(--muted); font-size:.875rem; border-radius:0;
+}
+.desk main .desk-head .blog-proof > span { display:flex; flex-direction:row; align-items:baseline; gap:5px; padding:0; color:inherit; font-size:inherit; }
+.desk main .desk-head .blog-proof :is(a,strong) { display:inline-flex; gap:6px; align-items:center; font-size:inherit; color:var(--teal-dark); }
+.desk main .desk-head .blog-proof a { min-height:32px; text-decoration:underline; text-underline-offset:.2em; }
+@media(max-width:860px) {
+  .desk main .desk-head:has(.hub-art) > .container { grid-template-columns: minmax(0,1fr) auto; gap:10px; align-items:start; }
+  .desk main .desk-head .hub-art { grid-column:2; grid-row:1; width:clamp(46px,14vw,65px); }
+  .desk main .desk-head:has(.hub-art) > .container > :last-child { grid-column:1/-1; justify-self:start; }
+  .desk main .desk-head:has(.hub-art) :is(.blog-proof,.news-edition-meta) { display:flex; flex-wrap:wrap; align-items:center; gap:3px 15px; padding:0; border:0; }
+  .desk main .desk-head:has(.hub-art) h1 { font-size:clamp(1.56rem,6.7vw,2.1rem); }
+  .desk main .desk-head:has(.hub-art) p:not(.news-edition) { font-size:.94rem; }
+}
+@media(max-width:360px) {
+  .desk main .desk-head .hub-art { display:none; }
+  .desk main .desk-head:has(.hub-art) > .container { grid-template-columns:minmax(0,1fr); }
+}

@@ -8,6 +8,7 @@ const paths = {
   text: "M5 8V5h14v3M12 5v14M9 19h6",
   lab: "M9 3h6M10 3v7L4 20h16l-6-10V3M8 14h8",
   code: "M7 7l-5 5 5 5M17 7l5 5-5 5M14 4l-4 16",
+  search: "M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0zm-2 5 6 6",
   save: "M6 4h12v17l-6-4-6 4z",
   install: "M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4",
 };

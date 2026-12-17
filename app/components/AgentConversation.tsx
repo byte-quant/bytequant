@@ -1,5 +1,6 @@
 "use client";
 
+import { sampleEvent } from "./ExamplePrompt";
 import { contextSuggestions, resolveFastAnswer } from "../lib/agent-direct";
 import { names } from "../lib/quick-work";
 import Link from "next/link";
@@ -174,6 +175,18 @@ export function AgentConversation({ locale }: { locale: Locale }) {
       if (aiInitAbortRef.current === controller) aiInitAbortRef.current = null;
     }
   }, [ai.enabled, ai.failed, ai.loading, scheduleLeaseIdleRelease]);
+
+  useEffect(() => {
+    function prepareExample(event: Event) {
+      if (!(event instanceof CustomEvent) || typeof event.detail !== "string") return;
+      // The guide can fill an empty draft. Sending always takes a separate action.
+      if (!busy && !attachment && !visualFile && !goal.trim()) setGoal(event.detail);
+      inputRef.current?.focus({ preventScroll: true });
+      inputRef.current?.scrollIntoView({ block: "center" });
+    }
+    window.addEventListener(sampleEvent, prepareExample);
+    return () => window.removeEventListener(sampleEvent, prepareExample);
+  }, [attachment, busy, goal, visualFile]);
 
   useEffect(() => {
     if (prefillHandledRef.current) return;

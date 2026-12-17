@@ -9,7 +9,7 @@ const labels = {
   zh: ["常见问题", "联系我们"],
 };
 
-type Props = { locale: Locale; id: "faq" | "agent-faq"; items: readonly (readonly string[])[] };
+type Props = { locale: Locale; id: "faq" | "agent-faq" | "flow-faq"; items: readonly (readonly string[])[] };
 
 export function ReadingQuestions({ locale, id, items }: Props) {
   const [title, contact] = labels[locale];

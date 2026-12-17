@@ -1,3 +1,4 @@
+import { HubArt } from "./HubArt";
 import { guideTopics } from "../lib/guide-topics";
 import { posts, type EditorialLocale } from "../lib/posts";
 import { absoluteUrl, languageTag, organizationId, pageLanguageHrefs, pathFor, postPath, websiteId } from "../lib/site";
@@ -37,7 +38,7 @@ export function BlogIndex({ locale }: { locale: EditorialLocale }) {
   return (
     <SiteShell locale={locale} alternateHref={alternateHref} languageHrefs={pageLanguageHrefs("blog")}>
       <SchemaScript data={schema} />
-      <section className="desk-head"><div className="container"><div><h1>{ui.title}</h1><p>{ui.intro}</p></div><div className="blog-proof"><span><strong>{orderedPosts.length}</strong> {ui.depth}</span><span><a href={locale === "tr" ? "/feed.xml" : `/${locale}/feed.xml`} aria-label={ui.rss}>RSS <span className="link-arrow" aria-hidden="true" /></a></span><span><strong>TR · EN · DE · ZH</strong> {ui.languages}</span></div></div></section>
+      <section className="desk-head"><div className="container"><HubArt kind="guides" /><div><h1>{ui.title}</h1><p>{ui.intro}</p></div><div className="blog-proof"><span><strong>{orderedPosts.length}</strong> {ui.depth}</span><span><a href={locale === "tr" ? "/feed.xml" : `/${locale}/feed.xml`} aria-label={ui.rss}>RSS <span className="link-arrow" aria-hidden="true" /></a></span><span><strong>TR · EN · DE · ZH</strong> {ui.languages}</span></div></div></section>
       <section id="guides" className="section blog-list-section"><div className="container"><GuideExplorer items={explorerItems} locale={locale} /></div></section>
       <section className="section editorial-policy"><div className="container"><div><span className="kicker">{ui.approach}</span><h2>{ui.methodTitle}</h2></div><div className="editorial-points">{ui.points.map((point, index) => <p key={point}><strong>{String(index + 1).padStart(2, "0")}</strong>{point}</p>)}</div></div></section>
     </SiteShell>

@@ -1,9 +1,40 @@
-/* Keep a real starter visible and all optional workflow complexity available. */
-.workstation-first-run{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-block:0 12px}
-.workstation-first-run h2{margin:0;font-size:clamp(1.2rem,2vw,1.6rem);line-height:1.25}
-.workstation-first-run p{margin:.35rem 0 0;color:var(--muted);line-height:1.45}
-.workstation-first-run button{min-height:44px;flex:none}
-.workspace-other-templates>summary,.workstation-optional-guide>summary{cursor:pointer;line-height:1.45;overflow-wrap:anywhere}
-.workspace-other-templates>summary{padding-block:12px;font-weight:675;border-top:1px solid var(--line)}
-.workspace-other-templates[open]>summary{margin-bottom:10px}
-@media(max-width:620px){.workstation-first-run{display:grid;grid-template-columns:minmax(0,1fr)}.workstation-first-run button{width:100%;white-space:normal;text-align:start}}
+/* The editor is always dark. Keep all starter controls in the same palette. */
+.desk #workstation-app .workstation-app :is(h2,h3,h4) { color:var(--ws-text); }
+.desk #workstation-app .workstation-app .kicker { color:#82e5db; }
+.desk #workstation-app .workstation-toolbar>div:last-child button { min-height:48px; }
+.desk #workstation-app #guided-workspace-title { scroll-margin-block:120px; }
+.workstation-app:has(#workspace-start) .workstation-grid.guided-mode { min-height:0; }
+.workstation-app #workspace-start {
+  background:linear-gradient(125deg,#102a40,#0b1a2c 85%); color:var(--ws-text);
+  border:0; border-bottom:1px solid var(--ws-border); border-radius:0;
+}
+#workspace-start .workspace-first-run { display:flex; align-items:center; justify-content:space-between; gap:18px; margin-bottom:14px; }
+#workspace-start .workspace-first-run h2 { color:inherit; margin:0; font-size:clamp(1.3rem,2vw,1.65rem); line-height:1.22; }
+#workspace-start .workspace-first-run p { margin:.45rem 0 0; color:#c7d7e6; line-height:1.5; }
+#workspace-start .workspace-first-run button { min-height:46px; background:#83e5d6; color:#072e36; border:none; border-radius:12px; font-weight:680; box-shadow:none; white-space:normal; }
+#workspace-start .workspace-first-run button:hover { background:#b2f4e9; }
+.workspace-preview { display:flex; gap:10px 18px; flex-wrap:wrap; padding:0; margin:18px 0 6px; list-style:none; }
+.workspace-preview li { display:flex; align-items:center; gap:8px; color:#def4f6; font-weight:550; font-size:.9rem; }
+.workspace-preview li span { flex:none; display:grid; place-items:center; width:26px; height:26px; border-radius:50%; color:#93f2e1; background:#184455; font-size:.78rem; }
+.workspace-other-templates>summary,.workstation-optional-guide>summary { cursor:pointer; line-height:1.45; overflow-wrap:anywhere; }
+#workspace-start .workspace-other-templates>summary { padding-top:14px; min-height:44px; font-weight:650; border-top:1px solid var(--ws-border); color:#9fe7e5; }
+#workspace-start .workspace-other-templates[open]>summary { margin-bottom:10px; }
+#workspace-start .desk-actions h2 { color:var(--ws-text); font-size:1.1rem; }
+#workspace-start .desk-actions input { color:var(--text); background:var(--surface); }
+#workspace-start .desk-steps button { background:var(--ws-panel-2); color:var(--ws-text); border:1px solid var(--ws-border); }
+#workspace-start .desk-steps button :is(small,span,strong) { color:inherit; }
+#workspace-start .desk-steps button:hover { border-color:var(--ws-accent); }
+.desk #workstation-app :focus-visible { outline:3px solid #94ffed; outline-offset:3px; }
+.desk main .workstation-boundary-grid h2 { font-weight:660; font-size:clamp(1.42rem,2.6vw,2rem); letter-spacing:-.024em; line-height:1.25; margin:6px 0 12px; }
+.desk main .workstation-boundary-grid p { font-size:1rem; line-height:1.6; }
+.desk main .workflow-return .container>div>span { font-size:.79rem; line-height:1.4; letter-spacing:.05em; }
+.desk main .workstation-boundary-grid ol { display:grid; gap:0; border-block:1px solid var(--line); }
+.desk main .workstation-boundary-grid ol li { padding:16px 0; border:none; background:none; box-shadow:none; border-radius:0; }
+.desk main .workstation-boundary-grid ol li+li { border-top:1px solid var(--line); }
+.desk main .workflow-return { padding-block:32px; background:#0c363f; color:white; }
+.desk main .workflow-return h2 { font-size:clamp(1.25rem,2vw,1.6rem); line-height:1.28; max-width:42ch; color:white; }
+@media(max-width:760px) {
+  #workspace-start .workspace-first-run { display:grid; grid-template-columns:minmax(0,1fr); }
+  #workspace-start .workspace-first-run button { width:100%; }
+  .workspace-preview { display:grid; gap:8px; }
+}
