@@ -251,7 +251,7 @@ Supporting localized tool libraries:
 - [Aspect Ratio Calculator](https://bytequant.org/araclar/en-boy-orani-hesaplayici): simplifies aspect ratios and calculates proportional target dimensions without uploading an image.
 - [CSS clamp() Generator](https://bytequant.org/araclar/css-clamp-olusturucu): creates a reviewable fluid CSS value from bounded viewport and size inputs.
 - [Business Day Calculator](https://bytequant.org/araclar/is-gunu-hesaplayici): counts weekdays between UTC calendar dates with user-supplied holiday dates.
-- [Time Zone Meeting Planner](https://bytequant.org/araclar/zaman-dilimi-toplanti-planlayici): compares IANA time zones using browser data and avoids hard-coded UTC offsets.
+- [Time Zone Meeting Planner](https://bytequant.org/araclar/zaman-dilimi-toplanti-planlayici): converts a local meeting date and time between user-supplied fixed UTC offsets; verify the offsets for the meeting date.
 - [Tip and Bill Splitter](https://bytequant.org/araclar/bahsis-hesap-bolusturucu): calculates bill, tip, per-person total, and transparent rounding differences.
 - [Regex Replacement Lab](https://bytequant.org/araclar/regex-degistirme-laboratuvari): previews bounded regular-expression replacements with unsafe-pattern guards and never executes code.
 - [Markdown Table Generator](https://bytequant.org/araclar/markdown-tablo-olusturucu): converts delimited text to an escaped, alignment-aware Markdown table.

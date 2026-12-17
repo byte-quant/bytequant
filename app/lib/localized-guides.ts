@@ -1,3 +1,4 @@
+import { focusPlanningCopy, focusPlanningSlug, focusPlanningUpdated } from "./focus-planning-guide";
 import { exampleGuideTools } from "./editorial-examples";
 import { learningLocalizedGuides } from "./learning-guides";
 import type { ArticleSection } from "./posts";
@@ -429,18 +430,54 @@ localizedGuides.push(
     },
   },
   {
-    slug: "global-team-planning-time-zones-business-days", date: "2026-07-22", relatedTools: ["zaman-dilimi-toplanti-planlayici", "is-gunu-hesaplayici", "bahsis-hesap-bolusturucu", "markdown-tablo-olusturucu"],
+    slug: "global-team-planning-time-zones-business-days", date: "2026-07-22", updated: "2026-12-17",
+    relatedTools: ["zaman-dilimi-toplanti-planlayici", "is-gunu-hesaplayici", "markdown-tablo-olusturucu"],
+    sources: [{ title: { de: "IANA-Zeitzonendatenbank", zh: "IANA 时区数据库" }, url: "https://www.iana.org/time-zones" }],
     copy: {
-      de: { title: "Zeitzonen- und Arbeitstageplanung für globale Teams", excerpt: "Termine und Lieferdaten mit sichtbaren Sommerzeit-, Feiertags- und Einschlussregeln planen.", description: "Leitfaden für verteilte Teams mit IANA-Zonen, UTC-sicherer Arbeitstagezählung und Markdown-Tabellen.", category: "Alltagsproduktivität", readTime: "10 Min.", sections: [
-        { heading: "IANA-Zonen statt Abkürzungen", paragraphs: ["EST oder CST ist mehrdeutig und verdeckt Sommerzeit. IANA-Namen wie Europe/Berlin erlauben dem Browser den korrekten Offset für das gewählte Datum.", "Die Quelle sollte ISO mit Z oder Offset enthalten; auch das lokale Datum ist anzuzeigen, weil die Umrechnung Mitternacht überschreiten kann."], bullets: ["UTC oder expliziten Offset nutzen.", "Lokales Datum zeigen.", "Termin menschlich bestätigen."] },
-        { heading: "Wochentage sind keine Rechtsfrist", paragraphs: ["Montag-bis-Freitag-Zählung kennt nationale Feiertage, halbe Tage und Firmenkalender nicht automatisch. Feiertage und Endpunktregel müssen explizit sein.", "UTC-Arithmetik verhindert Sommerzeitfehler; rechtliche Fristen benötigen dennoch eine autoritative Quelle."] },
-        { heading: "Entscheidung als Tabelle teilen", paragraphs: ["Eine Markdown-Tabelle kann ISO-Quelle, IANA-Zone, lokalen Termin und Bestätigung getrennt dokumentieren.", "Sie sendet keine Einladung. Bestätigung und Kalenderänderungen müssen vor der Freigabe ergänzt werden."] },
-      ] },
-      zh: { title: "全球团队的时区与工作日规划", excerpt: "把夏令时、节假日和起止日规则明确显示，减少会议与交付日期错误。", description: "使用 IANA 时区、UTC 安全工作日计算与 Markdown 表格的分布式团队指南。", category: "日常效率", readTime: "约 10 分钟", sections: [
-        { heading: "使用 IANA 时区而非缩写", paragraphs: ["EST、CST 等缩写可能有多种含义并隐藏夏令时。Europe/Berlin 等 IANA 名称可让浏览器按所选日期应用正确偏移。", "源时间应为带 Z 或明确偏移的 ISO，并显示本地日期，因为转换可能跨越午夜。"], bullets: ["使用 UTC 或明确偏移。", "显示本地日期。", "发送邀请前人工确认。"] },
-        { heading: "工作日不等于法律期限", paragraphs: ["周一至周五计算不会自动知道国家节假日、半天或公司日历；节假日与端点包含规则必须明确。", "UTC 日期运算可避免夏令时偏差，但法律期限仍需权威来源。"] },
-        { heading: "把决定整理为表格", paragraphs: ["Markdown 表格可分别记录源 ISO、IANA 时区、本地时间与确认状态。", "它不会发送邀请；发布前仍需加入人工确认和日历变更。"] },
-      ] },
+      de: {
+        title: "Zeitzonen- und Arbeitstageplanung für globale Teams",
+        excerpt: "Rechnen Sie einen Termin um 14:00 Uhr in UTC um und prüfen Sie Arbeitstage und eingetragene Feiertage im Lieferzeitraum.",
+        description: "Tragen Sie Ortszeit und UTC-Abweichung getrennt ein. Am 28. Juli 2026 entspricht 14:00 Uhr bei +03:00 genau 11:00 Uhr UTC.",
+        category: "Alltagsproduktivität", readTime: "5 Min.",
+        sections: [
+          { heading: "Ortszeit und UTC-Abweichung getrennt eingeben", paragraphs: [
+            "Tragen Sie im Terminplaner 2026-07-28T14:00 unter „Lokales Datum und Uhrzeit“ ein, +03:00 unter „Quell-UTC-Abweichung“ und +00:00 unter „Ziel-UTC-Abweichungen“. Hängen Sie weder Z noch +03:00 an die Ortszeit an.",
+            "Das erwartete Ergebnis lautet 28. Juli, 11:00 Uhr UTC: 14:00 Uhr minus drei Stunden. Zeigt der Planer etwas anderes an, prüfen Sie die Umrechnung in einem anderen Kalender, bevor Sie Einladungen verschicken. Beim Wechsel über Mitternacht muss auch das Datum stimmen.",
+            "Das Formular arbeitet mit festen Abweichungen. Geben Sie keine Städte oder IANA-Namen wie Europe/Berlin ein. Ermitteln Sie die Abweichung für den konkreten Termin in einem Kalender, der solche Zeitzonen unterstützt. Das Formular ermittelt Sommerzeitregeln nicht selbst.",
+          ] },
+          { heading: "Start und Ende zählen, Feiertage geben Sie selbst ein", paragraphs: [
+            "Wählen Sie im Arbeitstage-Rechner 2026-07-24 als „Startdatum (einschließlich)“ und 2026-07-27 als „Enddatum (einschließlich)“. Beide Tage zählen. Ohne Feiertage ergeben Freitag und Montag zwei Arbeitstage; dazwischen liegen zwei Wochenendtage.",
+            "Soll der Freitag im Beispiel frei sein, geben Sie 2026-07-24 unter „Feiertage (optional, pro Zeile ein Datum im Format YYYY-MM-DD)“ ein. Erwartet werden 1 Arbeitstag, 2 Wochenendtage und 1 ausgeschlossener Feiertag. Schreiben Sie jeden weiteren Feiertag in eine eigene Zeile im Format YYYY-MM-DD. Prüfen Sie die Daten im Kalender, falls die Zahlen abweichen.",
+            "Ein Datum wie 2026-02-30 gibt es nicht. Verwenden Sie kein Ergebnis mit ungültigen Datumsangaben oder einem Enddatum vor dem Startdatum. Der Rechner ergänzt keine Feiertage, Ersatzruhetage, halben Tage oder betrieblichen Kalender. Für Rechtsfristen ist er nicht gedacht.",
+          ] },
+          { heading: "Beim Teilen auch Datum und Annahmen notieren", paragraphs: [
+            "Notieren Sie in der Tabelle Datum und Uhrzeit in UTC sowie die Ortszeit samt Datum und UTC-Abweichung der Teilnehmenden. Ist die IANA-Zone bekannt, führen Sie sie getrennt von der numerischen Abweichung auf.",
+            "Notieren Sie für den Lieferzeitraum die gezählten Tage und ausgenommenen Feiertage. Die Tabelle verschickt weder Einladungen noch Aktualisierungen. Prüfen Sie die Abweichungen erneut, wenn der Termin verschoben wird.",
+          ] },
+        ],
+      },
+      zh: {
+        title: "全球团队的时区与工作日规划",
+        excerpt: "把 14:00 的会议时间换成 UTC，再核对交付日期范围内的工作日和手动填写的节假日。",
+        description: "在不同栏位填写本地时间和 UTC 偏移。2026 年 7 月 28 日，UTC+03:00 的 14:00 对应 UTC 11:00。",
+        category: "日常效率", readTime: "约 5 分钟",
+        sections: [
+          { heading: "把本地时间和 UTC 偏移分开填写", paragraphs: [
+            "在会议规划器的“本地日期和时间”中填写 2026-07-28T14:00，“源 UTC 偏移”填 +03:00，“目标 UTC 偏移”填 +00:00。不要在本地时间后面加 Z 或 +03:00。",
+            "预期结果是 7 月 28 日 11:00 UTC：从 14:00 减去 3 小时。如果工具显示的结果不同，请在发送邀请前用其他日历核实。转换跨过午夜时，也要检查日期是否改变。",
+            "此表单只使用固定 UTC 偏移，不接受城市名或 Europe/Berlin 这样的 IANA 时区名称。请用支持时区名称的日历查询会议当天适用的偏移，再填入数字；表单不会自动查找夏令时规则。",
+          ] },
+          { heading: "计入起止日期，节假日自己填写", paragraphs: [
+            "在工作日计算器中，将“开始日期（含）”选为 2026-07-24，“结束日期（含）”选为 2026-07-27。起止两天都计入。若不填节假日，周五和周一共 2 个工作日，中间有 2 个周末日。",
+            "若在这个例子中把周五设为休假，请在“节假日日期（可选，每行一个 YYYY-MM-DD）”填写 2026-07-24。预期结果为 1 个工作日、2 个周末日、1 个排除的节假日。其他节假日用 YYYY-MM-DD 格式，每行一个。如果结果不同，请在日历中逐日核对。",
+            "2026-02-30 不是有效日期。如果有无效日期，或结束日期早于开始日期，请不要使用计算结果。工具不会自动补录法定节假日、补休日、半天假或公司日历，也不能用于确定法律期限。",
+          ] },
+          { heading: "共享表格时同时注明日期", paragraphs: [
+            "在表格中记录 UTC 日期和时间、每位参与者的本地日期和时间，以及当日适用的偏移。若知道 IANA 时区名称，可以单列一栏，不要与数字偏移混用。",
+            "交付日期一栏应注明计入了哪些日期、排除了哪些节假日。表格不会发送邀请或通知；会议改期时要重新核对偏移。",
+          ] },
+        ],
+      },
     },
   },
 );
@@ -510,6 +547,13 @@ localizedGuides.push(
 
 localizedGuides.push(...learningLocalizedGuides, ...expansionLocalizedGuides, ...essentialLocalizedGuides, ...precisionLocalizedGuides, ...frontierLocalizedGuides, ...stageTwoLocalizedGuides, ...stageThreeLocalizedGuides, ...studioLocalizedGuides, ...insightLocalizedGuides);
 for (const guide of localizedGuides) guide.relatedTools = canonicalGuideToolSlugs(guide.relatedTools);
+
+const focusPlanningGuide = localizedGuides.find(({ slug }) => slug === focusPlanningSlug);
+if (focusPlanningGuide) {
+  focusPlanningGuide.copy.de = { ...focusPlanningGuide.copy.de, ...focusPlanningCopy.de };
+  focusPlanningGuide.copy.zh = { ...focusPlanningGuide.copy.zh, ...focusPlanningCopy.zh };
+  focusPlanningGuide.updated = focusPlanningUpdated;
+}
 
 export const legacyLocalizedGuideSlugs = {
   "lokale-produktivitaet-prompt-text-datum-workflow": "local-prompt-text-date-workflow",
