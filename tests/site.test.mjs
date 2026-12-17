@@ -997,7 +997,7 @@ test("ships the July 26 depth, local-social, and supply-chain quality pass", asy
     read("zh/blog/local-agent-workstation-verifiable-planning/index.html"),
     readSource("app/components/CommunityFeed.tsx"),
     readSource("app/components/CommunityComposer.tsx"),
-    readSource("app/components/AgenticAssistant.tsx"),
+    readSource("app/components/AgentConversation.tsx"),
     readSource("app/components/ExpansionWorkbenches.tsx"),
     readSource("app/components/NewsFeedClient.tsx"),
     readSource("app/lib/generated-news.ts"),
@@ -1023,9 +1023,10 @@ test("ships the July 26 depth, local-social, and supply-chain quality pass", asy
   assert.match(communitySource, /does not fake those features or counts/i);
   assert.doesNotMatch(communitySource, /simulatedGlobalCount|fakeMemberCount/);
 
-  assert.match(agentSource, /specialistCopy/);
-  assert.match(agentSource, /workflow architect/i);
-  assert.match(agentSource, /not separate LLMs/i);
+  assert.match(agentSource, /3 local checks/);
+  assert.match(agentSource, /Tool order, privacy, and delivery quality were reviewed by separate rule sets/);
+  assert.match(agentSource, /<p>\{t\.expertText\}<\/p>/);
+  assert.match(await read("ajan/index.html"), /agent-conversation-welcome/);
   assert.match(toolSource, /SMART goal contract/);
   assert.match(toolSource, /Decision-focused meeting agenda/);
   assert.match(toolSource, /Closure gate/);
