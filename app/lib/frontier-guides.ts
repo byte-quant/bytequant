@@ -1,3 +1,4 @@
+import { csvDeliverySlug, csvDeliverySections, csvDeliveryUpdated, csvDeliverySources, csvDeliveryDescription } from "./csv-delivery-guide";
 import { toolName } from "./guide-tool-links";
 import type { Locale } from "./site";
 import type { ArticleSection, Post } from "./posts";
@@ -126,6 +127,7 @@ function appliedBullet(locale: Locale, guide: Guide, index: number) {
 }
 
 function sections(locale: Locale, guide: Guide): ArticleSection[] {
+  if (guide.slug === csvDeliverySlug) return csvDeliverySections[locale];
   return headings[locale].map((heading, index) => ({
     heading,
     paragraphs: [paragraphs[locale][index](guide), appliedDetail(locale, guide, index)],
@@ -151,13 +153,19 @@ const publishedGuides = guides.slice(0, 15).map((guide) => ({
 }));
 
 export const frontierPosts: Post[] = publishedGuides.map((guide) => ({
-  slug: guide.slug, relatedTools: guide.relatedTools, date: "2026-08-02", updated: "2026-08-02", readTime: { tr: "18 dk", en: "17 min" }, title: { tr: guide.title.tr, en: guide.title.en }, excerpt: { tr: guide.excerpt.tr, en: guide.excerpt.en }, description: { tr: `${guide.excerpt.tr} Uygulama adımları, olumsuz testler, doğrulama ölçütleri ve güven sınırlarıyla ayrıntılı rehber.`, en: `${guide.excerpt.en} A detailed guide with implementation steps, negative tests, verification criteria, and trust boundaries.` }, category: { tr: guide.category.tr, en: guide.category.en }, visualSuggestion: { tr: "Yerel işlem adımlarını, hata kapılarını ve insan onayını gösteren erişilebilir akış diyagramı.", en: "An accessible flow diagram showing local processing, failure gates, and human approval." }, sections: { tr: sections("tr", guide), en: sections("en", guide) },
+  slug: guide.slug, relatedTools: guide.relatedTools, date: "2026-08-02",
+  updated: guide.slug === csvDeliverySlug ? csvDeliveryUpdated : "2026-08-02",
+  ...(guide.slug === csvDeliverySlug ? { sources: csvDeliverySources } : {}),
+  readTime: guide.slug === csvDeliverySlug ? { tr: "4 dk", en: "4 min" } : { tr: "18 dk", en: "17 min" }, title: { tr: guide.title.tr, en: guide.title.en }, excerpt: { tr: guide.excerpt.tr, en: guide.excerpt.en }, description: guide.slug === csvDeliverySlug ? csvDeliveryDescription : { tr: `${guide.excerpt.tr} Uygulama adımları, olumsuz testler, doğrulama ölçütleri ve güven sınırlarıyla ayrıntılı rehber.`, en: `${guide.excerpt.en} A detailed guide with implementation steps, negative tests, verification criteria, and trust boundaries.` }, category: { tr: guide.category.tr, en: guide.category.en }, visualSuggestion: { tr: "Yerel işlem adımlarını, hata kapılarını ve insan onayını gösteren erişilebilir akış diyagramı.", en: "An accessible flow diagram showing local processing, failure gates, and human approval." }, sections: { tr: sections("tr", guide), en: sections("en", guide) },
 }));
 
 export const frontierLocalizedGuides: LocalizedGuide[] = publishedGuides.map((guide) => ({
-  slug: guide.slug, relatedTools: guide.relatedTools, date: "2026-08-02", updated: "2026-08-02", copy: {
-    de: { title: guide.title.de, excerpt: guide.excerpt.de, description: `${guide.excerpt.de} Ausführlich mit Negativtests, Prüfkriterien und Vertrauensgrenzen.`, category: guide.category.de, readTime: "17 Min.", sections: sections("de", guide) },
-    zh: { title: guide.title.zh, excerpt: guide.excerpt.zh, description: `${guide.excerpt.zh} 包含详细步骤、负面测试、核验标准与信任边界。`, category: guide.category.zh, readTime: "约 17 分钟", sections: sections("zh", guide) },
+  slug: guide.slug, relatedTools: guide.relatedTools, date: "2026-08-02",
+  updated: guide.slug === csvDeliverySlug ? csvDeliveryUpdated : "2026-08-02",
+  ...(guide.slug === csvDeliverySlug ? { sources: csvDeliverySources } : {}),
+  copy: {
+    de: { title: guide.title.de, excerpt: guide.excerpt.de, description: guide.slug === csvDeliverySlug ? csvDeliveryDescription.de : `${guide.excerpt.de} Ausführlich mit Negativtests, Prüfkriterien und Vertrauensgrenzen.`, category: guide.category.de, readTime: guide.slug === csvDeliverySlug ? "4 Min." : "17 Min.", sections: sections("de", guide) },
+    zh: { title: guide.title.zh, excerpt: guide.excerpt.zh, description: guide.slug === csvDeliverySlug ? csvDeliveryDescription.zh : `${guide.excerpt.zh} 包含详细步骤、负面测试、核验标准与信任边界。`, category: guide.category.zh, readTime: guide.slug === csvDeliverySlug ? "约 4 分钟" : "约 17 分钟", sections: sections("zh", guide) },
   },
 }));
 

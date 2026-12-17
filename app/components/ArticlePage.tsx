@@ -1,3 +1,4 @@
+import { csvDeliveryPractice } from "../lib/csv-delivery-guide";
 import { guideModified } from "../lib/guide-cases";
 import { ExperimentLab } from "./ExperimentLab";
 import { experiments } from "../lib/experiments";
@@ -37,6 +38,7 @@ export function ArticlePage({ post, locale }: { post: Post; locale: EditorialLoc
   const relatedTools = post.relatedTools
     .map((slug) => getTool(slug))
     .filter((tool): tool is Tool => Boolean(tool));
+  const practiceTools = csvDeliveryPractice(post.slug, locale, relatedTools);
   const primaryTool = relatedTools[0];
   const isFourLanguageGuide = Boolean(getLocalizedGuide(post.slug));
   const formattedDate = new Intl.DateTimeFormat(currentLanguage, {
@@ -47,7 +49,7 @@ export function ArticlePage({ post, locale }: { post: Post; locale: EditorialLoc
   }).format(new Date(`${post.date}T00:00:00.000Z`));
   const modifiedDate = guideModified(post.slug,locale,post.updated ?? post.date);
   const formattedModifiedDate = new Intl.DateTimeFormat(currentLanguage, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${modifiedDate}T00:00:00.000Z`));
-  const visibleArticleText = [guideExampleText(post.slug, locale), post.title[locale], post.description[locale], post.excerpt[locale], ...post.sections[locale].flatMap((section) => [section.heading, ...section.paragraphs, ...(section.bullets ?? [])]), guideValidationText(post.title[locale], post.description[locale], locale, relatedTools)].join(" ");
+  const visibleArticleText = [guideExampleText(post.slug, locale), post.title[locale], post.description[locale], post.excerpt[locale], ...post.sections[locale].flatMap((section) => [section.heading, ...section.paragraphs, ...(section.bullets ?? [])]), guideValidationText(post.title[locale], post.description[locale], locale, practiceTools)].join(" ");
   const wordCount = visibleArticleText.trim().split(/\s+/).length;
   const schema = [
     {
@@ -123,8 +125,8 @@ export function ArticlePage({ post, locale }: { post: Post; locale: EditorialLoc
             {post.sources && <section id="sources" className="article-sources"><span className="section-index"><i aria-hidden="true" className="link-arrow" /></span><h2>{ui.sourcesTitle}</h2><ol>{post.sources.map((source) => <li key={source.url}><a href={source.url} rel="noopener noreferrer">{source.title[locale]} <span className="link-arrow" aria-hidden="true" /></a></li>)}</ol></section>}
 
             <details className="lab-more"><summary>{locale === "tr" ? "Uygulama adımları ve sonuç kontrolü" : "Practice steps and result checks"}</summary>
-            <GuideActionPlan guideTitle={post.title[locale]} locale={locale} tools={relatedTools.map((tool) => ({ slug: tool.slug, title: tool.title[locale], href: toolPath(locale, tool.slug), prepare: tool.steps[locale][0], verify: tool.steps[locale][2] }))} />
-            <GuideValidationLab guideTitle={post.title[locale]} guideSummary={post.description[locale]} locale={locale} tools={relatedTools} />
+            <GuideActionPlan guideTitle={post.title[locale]} locale={locale} tools={practiceTools.map((tool) => ({ slug: tool.slug, title: tool.title[locale], href: toolPath(locale, tool.slug), prepare: tool.steps[locale][0], verify: tool.steps[locale][2] }))} />
+            <GuideValidationLab guideTitle={post.title[locale]} guideSummary={post.description[locale]} locale={locale} tools={practiceTools} />
             </details>
 
             <section className="article-related-tools" aria-labelledby="article-related-tools-title">
