@@ -2,20 +2,40 @@ import { readdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+const languages = new Map([["en", "en"], ["de", "de"], ["zh", "zh-CN"]]);
+
+// Static hosting cannot supply these HTTP headers. A meta CSP applies only to
+// subsequent resources, so put both policies before Next's preloads and scripts.
+// Keep the charset first and leave the policies and the hydration data intact.
+function orderPolicies(html) {
+  const end = html.indexOf("</head>");
+  if (end < 0) return html;
+  const head = html.slice(0, end);
+  const start = /<head>\s*<meta charset="utf-8"\s*\/?>/i;
+  if (!start.test(head)) return html;
+  const policy = /<meta (?:http-equiv="Content-Security-Policy"|name="referrer") [^>]+>/gi;
+  const tags = head.match(policy);
+  if (!tags) return html;
+  return head.replace(policy, "").replace(start, tag => tag + tags.join("")) + html.slice(end);
+}
+
 async function patchDirectory(directory, language) {
   const entries = await readdir(directory, { withFileTypes: true });
-
-  await Promise.all(entries.map(async (entry) => {
+  for (const entry of entries) {
     const path = join(directory, entry.name);
-    if (entry.isDirectory()) return patchDirectory(path, language);
-    if (!entry.isFile() || !entry.name.endsWith(".html")) return;
+    if (entry.isDirectory()) {
+      if (entry.name !== "_next") await patchDirectory(path, language ?? languages.get(entry.name) ?? "tr");
+      continue;
+    }
+    if (!entry.isFile() || !entry.name.endsWith(".html")) continue;
 
     const html = await readFile(path, "utf8");
-    const localized = html.replace(/(<html\b[^>]*?\s)lang="tr"/i, `$1lang="${language}"`);
-    if (localized !== html) await writeFile(path, localized, "utf8");
-  }));
+    const localized = language && language !== "tr"
+      ? html.replace(/(<html\b[^>]*?\s)lang="tr"/i, `$1lang="${language}"`)
+      : html;
+    const result = orderPolicies(localized);
+    if (result !== html) await writeFile(path, result, "utf8");
+  }
 }
 
-for (const [folder, language] of [["en", "en"], ["de", "de"], ["zh", "zh-CN"]]) {
-  await patchDirectory(fileURLToPath(new URL(`../out/${folder}/`, import.meta.url)), language);
-}
+await patchDirectory(fileURLToPath(new URL("../out/", import.meta.url)));

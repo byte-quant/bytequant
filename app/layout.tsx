@@ -9,6 +9,7 @@ const defaultTitle = "ByteQuant · Teknoloji rehberleri ve ücretsiz tarayıcı 
 const defaultDescription = "Kaynaklı teknoloji gündemini takip et, uygulamalı rehberlerle öğren. PDF, görsel ve tablo işlemlerini ücretsiz araçlarla tarayıcında yap.";
 
 export const metadata: Metadata = {
+  referrer: "strict-origin-when-cross-origin",
   metadataBase: new URL("https://bytequant.org"),
   title: { default: defaultTitle, template: "ByteQuant · %s" },
   description: defaultDescription,
@@ -30,7 +31,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="tr" suppressHydrationWarning data-scroll-behavior="smooth" data-bytequant-origin={BYTEQUANT_CANONICAL_ORIGIN}>
       <head>
         <meta httpEquiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://*.googlesyndication.com https://*.googleadservices.com https://*.doubleclick.net https://*.adtrafficquality.google https://fundingchoicesmessages.google.com; script-src-attr 'none'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googlesyndication.com https://*.googleusercontent.com https://*.doubleclick.net https://*.adtrafficquality.google; font-src 'self'; connect-src 'self' wss: https://*.googlesyndication.com https://*.googleadservices.com https://*.doubleclick.net https://*.adtrafficquality.google https://fundingchoicesmessages.google.com https://huggingface.co https://cdn-lfs.hf.co https://cas-bridge.xethub.hf.co https://raw.githubusercontent.com; frame-src https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com https://*.adtrafficquality.google; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; upgrade-insecure-requests" />
-        <meta httpEquiv="Referrer-Policy" content="strict-origin-when-cross-origin" />
         <script dangerouslySetInnerHTML={{ __html: "document.documentElement.lang=location.pathname.startsWith('/en/')||location.pathname==='/en'?'en':location.pathname.startsWith('/de/')||location.pathname==='/de'?'de':location.pathname.startsWith('/zh/')||location.pathname==='/zh'?'zh-CN':'tr'" }} />
         <meta name="bytequant:canonical-origin" content={BYTEQUANT_CANONICAL_ORIGIN} />
         <meta name="bytequant:build-signature" content={BYTEQUANT_BUILD_SIGNATURE} />
