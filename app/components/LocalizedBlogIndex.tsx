@@ -1,3 +1,4 @@
+import { HubArt } from "./HubArt";
 import { guideTopics } from "../lib/guide-topics";
 import { posts } from "../lib/posts";
 import { absoluteUrl, languageTag, pathFor, postPath, websiteId } from "../lib/site";
@@ -45,7 +46,7 @@ export function LocalizedBlogIndex({ locale }: { locale: "de" | "zh" }) {
   return (
     <SiteShell locale={locale} alternateHref="/en/blog" languageHrefs={{ tr: "/blog", en: "/en/blog", de: "/de/blog", zh: "/zh/blog" }}>
       <SchemaScript data={schema} />
-      <section className="desk-head"><div className="container"><div><span className="kicker">{isDe ? "Methoden, Grenzen und Beispiele" : "方法、限制与实例"}</span><h1>{isDe ? "Daten und Technik verstehen" : "数据与技术指南"}</h1><p>{isDe ? "Prozentwerte einordnen, Datenverluste finden und KI-Antworten prüfen." : "解读百分比、找出转换时丢失的数据，核对 AI 回答。"}</p></div><div className="blog-proof"><span><strong>{localizedGuides.length}</strong>{isDe ? " redaktionell lokalisierte Ratgeber" : " 篇编辑本地化指南"}</span><span><strong>{englishOnly.length}</strong>{isDe ? " klar markierte englische Originale" : " 篇清晰标注的英文原文"}</span><span><strong>RSS</strong><a className="text-link" href={locale === "de" ? "/de/feed.xml" : "/zh/feed.xml"} aria-label={isDe ? "Ratgeber-RSS-Feed öffnen" : "打开指南 RSS 订阅源"}>{isDe ? "Feed öffnen" : "打开订阅源"} <span className="link-arrow" aria-hidden="true" /></a></span></div></div></section>
+      <section className="desk-head"><div className="container"><HubArt kind="guides" /><div><span className="kicker">{isDe ? "Methoden, Grenzen und Beispiele" : "方法、限制与实例"}</span><h1>{isDe ? "Daten und Technik verstehen" : "数据与技术指南"}</h1><p>{isDe ? "Prozentwerte einordnen, Datenverluste finden und KI-Antworten prüfen." : "解读百分比、找出转换时丢失的数据，核对 AI 回答。"}</p></div><div className="blog-proof"><span><strong>{localizedGuides.length}</strong>{isDe ? " redaktionell lokalisierte Ratgeber" : " 篇编辑本地化指南"}</span><span><strong>{englishOnly.length}</strong>{isDe ? " klar markierte englische Originale" : " 篇清晰标注的英文原文"}</span><span><strong>RSS</strong><a className="text-link" href={locale === "de" ? "/de/feed.xml" : "/zh/feed.xml"} aria-label={isDe ? "Ratgeber-RSS-Feed öffnen" : "打开指南 RSS 订阅源"}>{isDe ? "Feed öffnen" : "打开订阅源"} <span className="link-arrow" aria-hidden="true" /></a></span></div></div></section>
       <section className="section localized-guide-library"><div className="container"><h2 className="sr-only">{isDe ? "DURCHSUCHBARE BIBLIOTHEK" : "可搜索指南库"}</h2><GuideExplorer items={explorerItems} locale={locale} /></div></section>
     </SiteShell>
   );

@@ -385,3 +385,23 @@
   .home-redesign .desk-route-copy small { font-size:.78rem; }
   .home-redesign .desk-start-routes a { align-content:start; }
 }
+
+.desk .home-redesign .case-related { min-width:32px; }
+/* Treat the digest as one reading column instead of stacking more tiles. */
+.desk .home-redesign .home-briefs .desk-home-digest {
+  padding-inline:clamp(16px,2.35vw,28px); background:var(--surface);
+  border-radius:22px; border:1px solid var(--line);
+}
+.home-redesign .desk-home-digest li+li { margin:0; border-top:1px solid var(--line); }
+.home-redesign .desk-home-digest article { border-radius:0; background:none; box-shadow:none; padding:20px 0 12px; }
+.home-redesign .home-briefs article h3 { text-wrap:pretty; font-weight:660; margin:7px 0; line-height:1.35; }
+.home-redesign .home-briefs article p { line-height:1.6; }
+.home-redesign .home-reading li:last-child article { border-bottom:none; }
+.home-redesign .home-next,.home-redesign .home-library { scroll-margin-top:90px; }
+@media(max-width:600px) {
+  .desk .home-redesign .desk-cases { padding-top:18px; }
+  .desk .home-redesign .desk-case-cards article { border-radius:19px; }
+  .desk .home-redesign .home-briefs { gap:26px; }
+  .desk .home-redesign .home-next { padding:20px 16px; border-radius:20px; }
+  .desk .home-redesign .workshop-panels { border-radius:18px; }
+}

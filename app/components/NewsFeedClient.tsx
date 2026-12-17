@@ -192,9 +192,12 @@ export function NewsFeedClient({ locale, items }: { locale: Locale; items: NewsI
         </details>
       </section>
       <footer>
-        <a className="news-source-action" href={item.url} target="_blank" rel="noreferrer noopener">{t.open} <span className="link-arrow" aria-hidden="true" /></a>
-        <button type="button" aria-pressed={validFavorites.includes(item.id)} onClick={() => toggle("favorites", item.id)}><span aria-hidden="true">{validFavorites.includes(item.id) ? "★" : "☆"}</span> {validFavorites.includes(item.id) ? t.saved : t.save}</button>
-        <details className="news-actions"><summary>{ui.tools}</summary><div>
+        <a className="news-source-action" href={item.url} hrefLang={item.sourceLanguage} target="_blank" rel="noreferrer noopener">{t.open} <span className="link-arrow" aria-hidden="true" /></a>
+        <button type="button" aria-pressed={validFavorites.includes(item.id)} onClick={() => toggle("favorites", item.id)}><svg viewBox="0 0 18 20" aria-hidden="true" width="16" height="18" stroke="currentColor" strokeWidth="1.6" fill={validFavorites.includes(item.id) ? "currentColor" : "none"}><path d="M3 2h12v16l-6-4-6 4Z"/></svg> {validFavorites.includes(item.id) ? t.saved : t.save}</button>
+        <details className="news-actions"><summary><span>{ui.tools}</span>
+          <svg aria-hidden="true" width="22" height="18" viewBox="0 0 22 18" fill="currentColor">
+            <circle cx="4" cy="9" r="1.8" /><circle cx="11" cy="9" r="1.8" /><circle cx="18" cy="9" r="1.8" />
+          </svg></summary><div>
           <button type="button" aria-pressed={reviewed.includes(item.id)} onClick={() => toggle("reviewed", item.id)}>{reviewed.includes(item.id) ? t.reviewed : t.markReviewed}</button>
           <button type="button" onClick={() => void share(item)}>{t.share}</button>
           <button type="button" className="news-quote-action" onClick={() => quoteInCommunity(item)}>{quoteCopy[locale]}</button>
@@ -203,13 +206,13 @@ export function NewsFeedClient({ locale, items }: { locale: Locale; items: NewsI
       </footer>
     </article>; })}{!visible.length && <div className="news-empty"><p>{savedOnly ? ui.noSaved : t.empty}</p><button type="button" onClick={resetFilters}>{resetCopy[locale]}</button></div>}</div>
     {visible.length < filtered.length && <button className="news-more" type="button" onClick={showMore}>{t.more} ↓</button>}
-    {archiveItem && archiveNote && <aside className="news-source-brief-prominent" data-news-note="editorial" aria-labelledby="news-archive-note-title">
+    {archiveItem && archiveNote && <section className="news-source-brief-prominent" data-news-note="editorial" aria-labelledby="news-archive-note-title">
       <small>{({ tr: "Arşivden okuma notu", en: "Reading note from the archive", de: "Lesenotiz aus dem Archiv", zh: "往期阅读笔记" })[locale]}</small>
       <h3 id="news-archive-note-title">{archiveNote.title}</h3>
       <p className="news-meta"><strong>{archiveItem.source}</strong><span aria-hidden="true">·</span><time dateTime={archiveItem.date}>{new Intl.DateTimeFormat(locale, { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(archiveItem.date))}</time></p>
       <p>{archiveNote.facts}</p>
-      <a href={archiveItem.url} target="_blank" rel="noreferrer noopener">{t.open} <span className="link-arrow" aria-hidden="true" /></a>
-    </aside>}
+      <a href={archiveItem.url} hrefLang={archiveItem.sourceLanguage} target="_blank" rel="noreferrer noopener">{t.open} <span className="link-arrow" aria-hidden="true" /></a>
+    </section>}
   </section>;
 }
 

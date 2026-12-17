@@ -1,3 +1,4 @@
+import { PageChapters } from "./PageChapters";
 import { practice } from "../lib/community-practice";
 import { CommunityArt } from "./CommunityArt";
 import Link from "next/link";
@@ -153,6 +154,7 @@ export function CommunityPage({ locale }: { locale: Locale }) {
           <a href="#community-compose">{publish}</a>
           <a href="#feed-connect">{connect}</a>
         </nav>
+        <PageChapters locale={locale} page="community" />
       </div>
       <CommunityArt />
     </section>

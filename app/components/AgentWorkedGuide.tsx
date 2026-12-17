@@ -1,3 +1,4 @@
+import { ExamplePrompt } from "./ExamplePrompt";
 import Link from "next/link";
 import { toolPath, type Locale } from "../lib/site";
 
@@ -63,6 +64,7 @@ export function AgentWorkedGuide({ locale }: { locale: Locale }) {
     <div className="agent-worked-grid">{text.cases.map(([title, first, next, output, explanation, slug]) => <article key={slug}>
       <h3>{title}</h3><dl><dt>{text.steps[0]}</dt><dd>{first}</dd><dt>{text.steps[1]}</dt><dd><pre>{next}</pre></dd><dt>{text.steps[2]}</dt><dd><code>{output}</code></dd></dl>
       <details><summary>{{tr:"Sonucu nasıl kontrol ederim?",en:"How do I check this?",de:"Wie prüfe ich das?",zh:"如何检查结果？"}[locale]}</summary><p>{explanation}</p></details>
+      <ExamplePrompt locale={locale} prompt={first} />
       <Link href={toolPath(locale, slug)}>{text.open} →</Link>
     </article>)}</div>
     <div className="agent-notes">

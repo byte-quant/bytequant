@@ -1,3 +1,4 @@
+import { HubArt } from "./HubArt";
 import "./ToolLibrarySurface.css";
 import { ToolPicker } from "./ToolPicker";
 import { checkpoints } from "../lib/task-checks";
@@ -79,6 +80,10 @@ export function ToolLibraryPage({ locale }: { locale: Locale }) {
     "@type": "CollectionPage",
     "@id": `${absoluteUrl(pathFor(locale, "tools"))}#collection`,
     name: t.title,
+    breadcrumb: { "@type": "BreadcrumbList", itemListElement: [
+      { "@type": "ListItem", position: 1, name: {tr:"Ana sayfa",en:"Home",de:"Startseite",zh:"首页"}[locale], item: absoluteUrl(pathFor(locale, "home")) },
+      { "@type": "ListItem", position: 2, name: t.title, item: absoluteUrl(pathFor(locale, "tools")) },
+    ] },
     description: t.intro,
     url: absoluteUrl(pathFor(locale, "tools")),
     inLanguage: language,
@@ -100,7 +105,7 @@ export function ToolLibraryPage({ locale }: { locale: Locale }) {
     <SiteShell locale={locale} alternateHref={pathFor(locale === "tr" ? "en" : "tr", "tools")} languageHrefs={pageLanguageHrefs("tools")}>
       <SchemaScript data={schema} />
       <div className="tool-library-surface">
-      <section className="desk-head"><div className="container"><div><h1>{({tr:"Araç kütüphanesi",en:"Tool library",de:"Werkzeugbibliothek",zh:"工具库"})[locale]}</h1><p>{publicTools.length} {t.count} · {t.privacy}</p></div>
+      <section className="desk-head"><div className="container"><HubArt kind="tools" /><div><h1>{({tr:"Araç kütüphanesi",en:"Tool library",de:"Werkzeugbibliothek",zh:"工具库"})[locale]}</h1><p>{publicTools.length} {t.count} · {t.privacy}</p></div>
         <Link className="secondary-button" href={pathFor(locale,"agent")}>{t.agent} →</Link>
       </div></section>
       <div className="container desk-catalog">
@@ -121,8 +126,12 @@ export function ToolLibraryPage({ locale }: { locale: Locale }) {
       <section className="section tool-library-content" id="categories">
         <div className="container">
           <h2>{t.categories}</h2>
+          <details className="library-advice">
+            <summary>{{tr:"Metin ve tablo araçları arasında nasıl seçim yaparım?",en:"Which text or table tool should I choose?",de:"Welches Text- oder Tabellenwerkzeug passt?",zh:"如何选择文本或表格工具？"}[locale]}</summary>
           <p>{({tr:"İki belgeyi yan yana okumak için metin farkını, sözcüklerin ne kadar örtüştüğünü ölçmek için metin benzerliğini seç. Aynı sözcüklerden oluşan iki cümle farklı kişilere sorumluluk yükleyebilir.",en:"Choose a text diff to read edits side by side. Choose text similarity to measure word overlap. Two sentences with the same words can still assign a task to different people.",de:"Ein Textvergleich zeigt Änderungen nebeneinander. Textähnlichkeit misst die Wortüberschneidung. Dieselben Wörter können die Verantwortung trotzdem unterschiedlichen Personen zuweisen.",zh:"逐项查看改动时选择文本差异，衡量词语重合时使用文本相似度。两个句子即使词汇完全相同，也可能把责任交给不同的人。"})[locale]}</p>
           <p>{({tr:"Tabloyla çalışıyorsan önce CSV inceleyicide sütunları kontrol et. Yalnızca seçili alanları paylaşacaksan sütun seçiciyle yeni bir dosya hazırla. Dönüştürmeden önce başlıkları ve satır sayısını aslıyla karşılaştır.",en:"For a spreadsheet, inspect the columns in the CSV viewer first. To share selected fields, create a separate file with the column selector. Check headers and row counts against the original before conversion.",de:"Bei Tabellen zuerst die Spalten im CSV-Prüfer ansehen. Mit der Spaltenauswahl eine eigene Datei für die Weitergabe anlegen. Vor der Umwandlung Überschriften und Zeilenzahl mit dem Original vergleichen.",zh:"处理表格时先在 CSV 检查器查看列。若只分享部分字段，用列选择器另存一份。转换前与原文件核对标题和行数。"})[locale]}</p>
+          </details>
+          <div className="category-shelves">
           {categoryKeys.map((key) => <details className="desk-category" id={`category-${key}`} key={key}>
             <summary><span className={`category-dot category-${key}`}>{categories[key].mark}</span>
               <span><strong>{categories[key].label[locale]}</strong><small>{categories[key].description[locale]}</small></span>
@@ -130,6 +139,7 @@ export function ToolLibraryPage({ locale }: { locale: Locale }) {
             </summary>
             <div className="tool-grid">{publicTools.filter((tool) => tool.category === key).map((tool) => <ToolCard key={tool.slug} tool={tool} locale={locale} />)}</div>
           </details>)}
+          </div>
         </div>
       </section>
       </div>
