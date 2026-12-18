@@ -85,8 +85,8 @@ for (const locale of ["tr", "en", "de", "zh"]) {
     assert.equal((await run("sade-dil-kontrolu", f.plain)).metrics[1][1], f.plainCount);
     assert.equal((await run("paragraf-gecis-analizoru", f.para)).metrics[1][1], f.linkCount);
     if (locale === "zh") {
-      assert.match(copy, /2 句.+1 句/);
-      assert.equal((await run("cumle-uzunluk-dagilimi", "先选择照片。再检查大小。")).metrics[0][1], 1);
+      assert.match(copy, /两种写法都计为 2 句/);
+      assert.equal((await run("cumle-uzunluk-dagilimi", "先选择照片。再检查大小。")).metrics[0][1], 2);
     }
   });
 }

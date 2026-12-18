@@ -1,3 +1,4 @@
+import { sampleInputs, sampleValues } from "../app/lib/localized-samples.ts";
 import {writeFileSync} from "node:fs";
 import {frontierDemos, runFrontierTool} from "../app/components/FrontierWorkbenches.tsx";
 import {precisionDemos, runPrecisionTool} from "../app/components/PrecisionWorkbenches.tsx";
@@ -33,11 +34,12 @@ function scenario(slug,lang) {
       ()=>discovery.processTool(slug,input,secondary,lang)];
   }
   if (definitions[slug]) {
-    const {demo,fields:list} = definitions[slug];
+    const {fields:list} = definitions[slug];
+    const demo = sampleValues(slug, lang, list, definitions[slug].demo);
     return [fields(list,demo), () => runStudioTool(slug,demo,lang)];
   }
   if (essentialTools.some(tool=>tool.slug===slug)) {
-    const list = fieldsFor(slug);
+    const list = fieldsFor(slug, lang);
     return [fields(list,values(list)), () => runEssentialTool(slug,values(list),lang)];
   }
   const editable = guidedCalculatorFields[slug];
@@ -48,7 +50,7 @@ function scenario(slug,lang) {
   const demo = frontierDemos[slug] ?? precisionDemos[slug] ?? stageTwoDemos[slug]
     ?? (examples[slug] && {input:examples[slug][0],secondary:examples[slug][1]});
   if (!demo) return;
-  const {input,secondary="",mode="default"} = demo;
+  const {input,secondary="",mode="default"} = sampleInputs(slug,lang,demo);
   const fn = frontierDemos[slug] ? runFrontierTool : precisionDemos[slug] ? runPrecisionTool : processTool;
   return [[["",input],["",secondary]].filter(([,v])=>v), () => stageTwoDemos[slug]
     ? runStageTwoTool(slug,input,secondary,lang) : fn(slug,input,secondary,mode,lang)];

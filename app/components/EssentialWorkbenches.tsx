@@ -1,5 +1,6 @@
 "use client";
 
+import { localizedSample } from "../lib/localized-samples";
 import { countBusinessDays } from "../lib/business-day-count";
 import { parseCsv } from "../lib/csv-conversion";
 import { formatCsvRows } from "../lib/csv-table-operations";
@@ -39,7 +40,13 @@ const label = {
   text: four("Metin / liste", "Text / list", "Text / Liste", "文本 / 列表"), count: four("Adet", "Count", "Anzahl", "数量"),
 };
 
-export function fieldsFor(slug: string): Field[] {
+export function fieldsFor(slug: string, locale: Locale = "tr"): Field[] {
+  const fields = defaultFields(slug);
+  const translated = localizedSample(slug, locale);
+  return translated ? fields.map((field, i) => ({...field, demo: translated[i] ?? field.demo})) : fields;
+}
+
+function defaultFields(slug: string): Field[] {
   switch (slug) {
     case "bahsis-hesap-bolusturucu": return [f("subtotal", four("Hesap tutarı", "Bill subtotal", "Rechnungsbetrag", "账单金额"), "1200", "number"), f("tax", four("Vergi / servis tutarı", "Tax / service amount", "Steuer / Servicebetrag", "税费 / 服务费"), "120", "number"), f("tip", four("Bahşiş (%)", "Tip (%)", "Trinkgeld (%)", "小费 (%)"), "10", "number"), f("people", label.people, "4", "number"), f("tipOnTax", four("Bahşiş hesabı", "Tip basis", "Trinkgeldbasis", "小费计算基础"), "no", "select", undefined, [{ value: "no", label: four("Vergi hariç", "Before tax", "Ohne Steuer", "税前") }, { value: "yes", label: four("Vergi dahil", "Including tax", "Mit Steuer", "含税") }])];
     case "en-boy-orani-hesaplayici": return [f("width", four("Genişlik", "Width", "Breite", "宽度"), "1920", "number"), f("height", four("Yükseklik", "Height", "Höhe", "高度"), "1080", "number"), f("target", four("Yeni genişlik", "New width", "Neue Breite", "新宽度"), "1280", "number")];
@@ -212,7 +219,7 @@ export async function runEssentialTool(slug: string, values: Record<string, stri
 }
 
 export function EssentialWorkbench({ slug, locale }: { slug: string; locale: Locale }) {
-  const fields = useMemo(() => fieldsFor(slug), [slug]);
+  const fields = useMemo(() => fieldsFor(slug, locale), [slug, locale]);
   const [values, setValues] = useState<Record<string, string>>(() => Object.fromEntries(fields.map((field) => [field.key, field.type === "select" ? field.demo : ""])));
   const [output, setOutput] = useState("");
   const [metrics, setMetrics] = useState<Result["metrics"]>([]);

@@ -1,3 +1,4 @@
+import { practicalSteps } from "./practical-steps";
 import { chineseCases } from "./frontier-cases-zh";
 import { operationChecks, taskExamples } from "./operation-checks";
 import type { Locale } from "./site";
@@ -22,13 +23,6 @@ const categoryBoundary: Record<ToolCategory, L> = {
   research: l("Kaynaklara ağ isteği yapılmaz; doğruluk, erişilebilirlik ve kaliteyi birincil kaynaktan doğrulayın.", "No source is fetched; verify accuracy, availability, and quality at the primary source.", "Quellen werden nicht abgerufen; Richtigkeit und Qualität an der Primärquelle prüfen.", "工具不会联网获取来源；请在第一手来源核验准确性、可用性与质量。"),
 };
 
-
-const steps: Record<Locale, string[]> = {
-  tr: ["Güvenli örneği yükleyin veya kendi verinizi girin.", "İşlemi cihazınızda çalıştırıp hata, uyarı ve ölçümleri inceleyin.", "Çıktıyı hedef ortam ve sınır vakalarıyla doğrulayın."],
-  en: ["Load the safe example or enter your own data.", "Run it on-device and inspect errors, warnings, and metrics.", "Validate the output in the target environment and with edge cases."],
-  de: ["Sicheres Beispiel laden oder eigene Daten eingeben.", "Lokal ausführen und Fehler, Warnungen und Kennzahlen prüfen.", "Ausgabe im Zielsystem und mit Grenzfällen validieren."],
-  zh: ["加载安全示例或输入自己的数据。", "在设备端运行并检查错误、警告与指标。", "在目标环境和边界案例中验证输出。"],
-};
 
 const specs: Spec[] = [
   { slug: "prompt-negatif-kisit-denetleyici", category: "prompt", mark: "247", title: l("Prompt Negatif Kısıt Denetleyici", "Prompt Negative-Constraint Auditor", "Prompt-Negativbedingungsprüfung", "提示词否定约束检查器"), purpose: l("Zorunluluk ve yasakların birbiriyle çeliştiği satırları bulun.", "Find lines where requirements and prohibitions conflict.", "Widersprüche zwischen Pflichten und Verboten finden.", "查找要求与禁止项相互冲突的行。") },
@@ -121,7 +115,7 @@ function toTool(spec: Spec): BaseTool {
       zh: `${spec.purpose.zh}${chineseCases[spec.slug]}${check.zh}${boundary.zh}`,
     },
     useCases: taskExamples(spec.slug,spec.purpose),
-    steps,
+    steps: practicalSteps(spec.slug),
   };
 }
 

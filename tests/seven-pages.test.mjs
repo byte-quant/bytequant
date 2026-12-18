@@ -45,7 +45,7 @@ test("all 28 entry pages expose one identity, navigation and valid in-page desti
 
 test("sitemap dates follow the tool revision, not the build clock", () => {
   for (const slug of ["is-gunu-hesaplayici", "zaman-bloklama-plani", "zaman-dilimi-toplanti-planlayici", "http-durum-kodu-gezgini"]) {
-    assert.equal(toolPageDate(slug), "2026-12-17");
+    assert.equal(toolPageDate(slug), "2026-12-18");
   }
   assert.equal(toolPageDate("metin-temizleyici"), TOOL_PAGE_UPDATED);
 });
