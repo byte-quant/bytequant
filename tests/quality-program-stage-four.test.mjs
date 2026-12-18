@@ -28,10 +28,10 @@ test("Stage 4 adds an accessible, privacy-preserving guide explorer", async () =
 
 test("Stage 4 preserves every editorial record and language distinction", () => {
   assert.ok(posts.length >= 100, "TR/EN guide inventory unexpectedly shrank");
-  assert.ok(localizedGuides.length >= 70, "DE/ZH localized guide inventory unexpectedly shrank");
+  assert.equal(localizedGuides.length, posts.length, "DE/ZH coverage must match TR/EN");
   const localizedSlugs = new Set(localizedGuides.map((guide) => guide.slug));
   assert.equal(localizedSlugs.size, localizedGuides.length, "localized guide slugs must remain unique");
-  assert.ok(posts.some((post) => !localizedSlugs.has(post.slug)), "language-labelled English originals should remain available");
+  assert.deepEqual(localizedSlugs, new Set(posts.map(post => post.slug)), "a guide is missing its translations");
   for (const guide of localizedGuides) {
     assert.ok(guide.copy.de.title.length > 20, `${guide.slug}: shallow German title`);
     assert.ok(guide.copy.zh.title.length > 6, `${guide.slug}: shallow Chinese title`);
