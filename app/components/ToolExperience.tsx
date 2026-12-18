@@ -36,7 +36,8 @@ function readFavorites() {
 }
 
 function firstInput(scope: HTMLElement | null) {
-  return scope?.querySelector<HTMLTextAreaElement>("textarea:not([readonly]):not([disabled])")
+  return scope?.querySelector<HTMLTextAreaElement>('[hidden] textarea[data-agent-input]')
+    ?? scope?.querySelector<HTMLTextAreaElement>("textarea:not([readonly]):not([disabled])")
     ?? scope?.querySelector<HTMLInputElement>('input:is([type="text"],[type="search"],[type="url"],[type="email"],:not([type])):not([readonly]):not([disabled])')
     ?? null;
 }
@@ -76,7 +77,7 @@ export function ToolExperience({ slug, title, locale, related, compare }: { slug
 
   useEffect(() => {
     if (hasInlineStatus) return;
-    const scope = document.querySelector<HTMLElement>(".workbench");
+    const scope = document.querySelector<HTMLElement>(".workbench, .tool-workbench");
     if (!scope) return;
     let completionTimer = 0;
     const inspect = () => {
@@ -107,7 +108,7 @@ export function ToolExperience({ slug, title, locale, related, compare }: { slug
         const raw = sessionStorage.getItem(transferKey); if (!raw) return;
         const value = JSON.parse(raw) as TransferRecord;
         if (value?.version !== 1 || value.targetSlug !== slug || Date.now() - value.createdAt > transferLifetime || typeof value.value !== "string" || value.value.length > maxTransferLength) { sessionStorage.removeItem(transferKey); return; }
-        const field = firstInput(document.querySelector<HTMLElement>(".workbench"));
+        const field = firstInput(document.querySelector<HTMLElement>(".workbench, .tool-workbench"));
         if (!field) return;
         setNativeValue(field, value.value); sessionStorage.removeItem(transferKey); setNotice(t.transferred); setState("ready");
         field.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -125,12 +126,12 @@ export function ToolExperience({ slug, title, locale, related, compare }: { slug
   }
 
   function refreshComparison() {
-    const scope = document.querySelector<HTMLElement>(".workbench");
+    const scope = document.querySelector<HTMLElement>(".workbench, .tool-workbench");
     setBefore(firstInput(scope)?.value.trim() ?? ""); setAfter(readableOutput(scope));
   }
 
   function transfer() {
-    const value = readableOutput(document.querySelector<HTMLElement>(".workbench"));
+    const value = readableOutput(document.querySelector<HTMLElement>(".workbench, .tool-workbench"));
     if (!value || !target || !relatedMap.has(target)) { setNotice(t.noOutput); return; }
     const record: TransferRecord = { version: 1, fromSlug: slug, targetSlug: target, value, createdAt: Date.now() };
     try { sessionStorage.setItem(transferKey, JSON.stringify(record)); window.location.assign(toolPath(locale, target)); }
@@ -138,7 +139,7 @@ export function ToolExperience({ slug, title, locale, related, compare }: { slug
   }
 
   function transferToWorkspace() {
-    const value = readableOutput(document.querySelector<HTMLElement>(".workbench"));
+    const value = readableOutput(document.querySelector<HTMLElement>(".workbench, .tool-workbench"));
     if (!value || !target || !relatedMap.has(target)) { setNotice(t.noOutput); return; }
     const record: WorkspaceToolStart = { version: 1, toolSlug: target, input: value, locale, createdAt: Date.now() };
     try { sessionStorage.setItem(WORKSPACE_TOOL_START_KEY, JSON.stringify(record)); window.location.assign(pathFor(locale, "workstation")); }

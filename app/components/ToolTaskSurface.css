@@ -1,0 +1,162 @@
+.desk #tool-workbench .field-label[hidden] { display: none; }
+.desk #tool-workbench .task-input-mode {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .75rem;
+  margin-bottom: .5rem;
+  color: var(--text);
+}
+.desk #tool-workbench .task-input-mode button {
+  min-height: 44px;
+  padding: .5rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-soft);
+  font-weight: 650;
+  color: var(--teal-dark);
+}
+.desk #tool-workbench .task-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 16px;
+  margin-block: 6px 20px;
+}
+.desk #tool-workbench .task-fields label {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-width: 0;
+  gap: 6px;
+  font-size: .93rem;
+  color: var(--text);
+  font-weight: 600;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.desk #tool-workbench .task-fields :is(input:not([type=checkbox]), textarea) {
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid color-mix(in srgb, var(--muted) 65%, var(--surface));
+  border-radius: 12px;
+  font: 450 1rem/1.5 var(--font-mono), monospace;
+  font-variant-numeric: tabular-nums;
+  padding: .7rem .8rem;
+}
+.desk #tool-workbench .task-fields :is(input, textarea):focus-visible {
+  outline: 3px solid var(--teal-dark);
+  outline-offset: 2px;
+}
+.desk #tool-workbench .task-fields .task-long { grid-column: 1/-1; }
+.desk #tool-workbench .task-fields label.task-check-option {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  min-height: 48px;
+  gap: .8rem;
+  cursor: pointer;
+}
+.desk #tool-workbench .task-fields input[type=checkbox] {
+  flex: 0 0 1.25rem;
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: var(--teal-dark);
+}
+.desk #tool-workbench .task-style-preview {
+  display: grid;
+  place-items: center;
+  min-height: 162px;
+  overflow: hidden;
+  border-radius: 16px;
+  background-color: var(--surface-soft);
+  margin: 8px 0 16px;
+}
+.desk #tool-workbench .task-style-preview span {
+  border-radius: 14px;
+  padding: 1.25rem;
+  background: var(--surface);
+  color: var(--text);
+}
+.desk #tool-workbench .review-hint {
+  display: block;
+  line-height: 1.6;
+  color: var(--muted);
+  margin-block: .4rem 1rem;
+  font-size: .94rem;
+}
+.desk #tool-workbench :is(.local-badge, .pipeline-step-label, .color-swatch span, .qr-result small, .strength-heading span, .safety-callout small, .runtime-context span) {
+  font-size: .8rem;
+  letter-spacing: normal;
+  line-height: 1.5;
+}
+.desk main .tool-reference-link p,
+.desk #tool-workbench :is(.html-code-panel pre, .seo-output pre, .conversion-card code, .conversion-card strong, .color-values code, .color-values span, .qr-result p, .metric-strip span, .mask-options span, .safety-callout p, .safety-callout strong, .serp-preview span, .grade-builder span, .grade-result-overview span, .password-warnings strong) {
+  font-size: .85rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.desk main .tool-answer-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: none;
+}
+.desk main #how-to .tool-editorial-heading h2 {
+  margin: .5rem 0 0;
+  font-size: clamp(1.3rem, 2.4vw, 1.85rem);
+  line-height: 1.25;
+  max-width: 48ch;
+  text-wrap: balance;
+}
+.desk main #how-to .tool-editorial-review {
+  padding: clamp(1rem, 3vw, 2.25rem);
+  border: 1px solid var(--line);
+  box-shadow: none;
+  border-radius: 20px;
+  overflow-wrap: anywhere;
+}
+.desk main #how-to .tool-editorial-grid ol {
+  max-width: 74ch;
+  padding-left: 1.5rem;
+  line-height: 1.65;
+}
+.desk main #how-to ol li::marker { color: var(--teal-dark); font-weight: 700; }
+.desk main #how-to .case-reading {
+  margin-block: 1.4rem;
+  border: 0;
+  border-inline-start: .2rem solid var(--teal-dark);
+  border-radius: 0;
+  background: transparent;
+  padding: 0 clamp(.85rem, 2vw, 1.5rem);
+  line-height: 1.7;
+  max-width: 76ch;
+}
+.desk #how-to .task-demo { padding: 0; background: var(--surface-soft); }
+.desk #how-to .task-demo summary { padding: 1rem; color: var(--teal-dark); line-height: 1.5; }
+.desk #how-to .task-demo > div { padding: 0 1rem 1rem; margin-top: 0; }
+.desk #how-to .task-demo pre {
+  padding: .75rem;
+  font-size: .93rem;
+  background: var(--surface);
+  border-radius: .75rem;
+  color: var(--text);
+  white-space: pre-wrap;
+}
+.desk main .task-compare details:not([open]) {
+  border-width: 0 0 1px;
+  border-radius: 0;
+  background: transparent;
+}
+.desk main .task-compare details:not([open]) summary { padding-inline: 2px; }
+.desk main .task-compare summary:hover strong { color: var(--teal-dark); }
+.desk main :is(#tool-workbench, #how-to, #computed-example) { scroll-margin-top: 94px; }
+@media (max-width: 600px) {
+  .desk main .tool-answer-card .tool-answer-copy .kicker { display: none; }
+  .desk main .tool-answer-card nav { padding-top: 6px; }
+  .desk main #tool-workbench .workbench :is(input,textarea,select) { font-size: 1rem; }
+  .desk main #tool-workbench .workbench .result-panel { min-height: 0; }
+  .desk main #tool-workbench .result-panel pre:only-child { min-height: 0; }
+  .desk main .task-reading li a { padding-block: .7rem; }
+}

@@ -7,7 +7,7 @@ export function AnswerTarget() {
   useEffect(() => {
     function reveal() {
       const id = location.hash.slice(1);
-      if (!/^(answer|starter)-\d+$/.test(id)) return;
+      if (id !== "computed-example" && id !== "guide-practice" && !/^(answer|starter)-\d+$/.test(id)) return;
       const target = document.getElementById(id);
       if (target instanceof HTMLDetailsElement) {
         target.open = true;

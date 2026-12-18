@@ -8,9 +8,30 @@ import {fieldsFor, runEssentialTool} from "../app/components/EssentialWorkbenche
 import {essentialTools} from "../app/lib/essential-tools.ts";
 import {publicTools} from "../app/lib/tools.ts";
 
+import { sampleFields } from "../app/components/TaskInputs.tsx";
+import { reviewTasks } from "../app/lib/review-tasks.ts";
+import { productivityToolSlugs } from "../app/lib/productivity-tool-slugs.ts";
+import { discoveryToolSlugs } from "../app/lib/discovery-tool-slugs.ts";
+import * as productivity from "../app/components/ProductivityWorkbenches.tsx";
+import * as discovery from "../app/components/DiscoveryWorkbenches.tsx";
+
 const values = fields => Object.fromEntries(fields.map(f=>[f.key,f.demo]));
 function scenario(slug,lang) {
   const fields = (list, data) => list.map(f=>[f.label[lang], String(data[f.key] ?? "")]).filter(([,v])=>v);
+  const review=reviewTasks[slug];
+  if (review) {
+    const input=review.sample[lang];
+    return [[["",input]],()=>processTool(slug,input,"","default",lang)];
+  }
+  if(productivityToolSlugs.includes(slug)) {
+    const input=productivity.demoFor(slug);
+    return [sampleFields(slug,input,lang) ?? [[productivity.inputNames[slug][lang],input]],()=>productivity.processTool(slug,input,lang)];
+  }
+  if(discoveryToolSlugs.has(slug) && !essentialTools.some(tool=>tool.slug===slug)) {
+    const [input,secondary]=discovery.demoFor(slug);
+    return [[[discovery.inputNames[slug][lang],input],...(secondary?[[discovery.secondNames[slug][lang],secondary]]:[])],
+      ()=>discovery.processTool(slug,input,secondary,lang)];
+  }
   if (definitions[slug]) {
     const {demo,fields:list} = definitions[slug];
     return [fields(list,demo), () => runStudioTool(slug,demo,lang)];
@@ -34,7 +55,7 @@ function scenario(slug,lang) {
 }
 
 // Only public fixtures. Omit DOM-dependent, time-sensitive and generic checklist previews.
-const skip = new Set(["aria-erisebilir-ad-envanteri","html-dil-baslik-yapisi-denetleyici","adr-karar-kaydi-olusturucu","jwt-claim-politikasi-denetleyici","kaynak-guncellik-takipcisi","iddia-kanit-boslugu-inceleyici","ical-etkinlik-olusturucu","json-ornek-veri-uretici","prompt-varsayim-haritasi","prompt-risk-kaydi","prompt-cikti-sozlesmesi-testi","ajan-gorev-ayristirici","halusinasyon-risk-kontrol-listesi","rag-kaynak-kalite-puanlayici","model-karsilastirma-rubrigi"]);
+const skip = new Set(["prompt-sinirlandirici-ayirici","aria-erisebilir-ad-envanteri","html-dil-baslik-yapisi-denetleyici","adr-karar-kaydi-olusturucu","jwt-claim-politikasi-denetleyici","kaynak-guncellik-takipcisi","iddia-kanit-boslugu-inceleyici","ical-etkinlik-olusturucu","json-ornek-veri-uretici","csp-nonce-uretici","ulid-uretici-inceleyici"]);
 const results={};
 for (const {slug} of publicTools) {
   if (skip.has(slug)) continue;

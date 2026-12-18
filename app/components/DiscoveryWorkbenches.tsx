@@ -16,7 +16,7 @@ const labels = {
   zh: { local: "本地工作区", privacy: "输入保留在当前标签页", demo: "加载示例", clear: "清空", input: "输入", secondary: "设置 / 第二输入", run: "在我的设备上运行", running: "处理中…", output: "操作输出", copy: "复制", download: "下载", empty: "结果将显示在这里。", copied: "输出已复制。", downloaded: "输出已下载。", failed: "操作未能完成" },
 } as const;
 
-const inputNames: Record<string, Record<Locale, string>> = {
+export const inputNames: Record<string, Record<Locale, string>> = {
   "json-lines-donusturucu": { tr: "JSON dizisi veya NDJSON", en: "JSON array or NDJSON", de: "JSON-Array oder NDJSON", zh: "JSON 数组或 NDJSON" },
   "json-pointer-gezgini": { tr: "JSON belgesi", en: "JSON document", de: "JSON-Dokument", zh: "JSON 文档" },
   "sql-bicimlendirici-analizoru": { tr: "SQL sorgusu", en: "SQL query", de: "SQL-Abfrage", zh: "SQL 查询" },
@@ -34,13 +34,13 @@ const inputNames: Record<string, Record<Locale, string>> = {
   "semver-karsilastirici": { tr: "Sürümler (her satıra bir tane)", en: "Versions (one per line)", de: "Versionen (eine pro Zeile)", zh: "版本（每行一个）" },
 };
 
-const secondNames: Partial<Record<string, Record<Locale, string>>> = {
+export const secondNames: Partial<Record<string, Record<Locale, string>>> = {
   "json-pointer-gezgini": { tr: "JSON Pointer yolu", en: "JSON Pointer path", de: "JSON-Pointer-Pfad", zh: "JSON Pointer 路径" },
   "renk-kontrast-denetleyici": { tr: "Arka plan HEX rengi", en: "Background HEX color", de: "Hintergrundfarbe (HEX)", zh: "背景 HEX 颜色" },
   "regex-degistirme-laboratuvari": { tr: "1. satır: desen · 2. satır: değiştirme · 3. satır: bayraklar", en: "Line 1: pattern · line 2: replacement · line 3: flags", de: "Zeile 1: Muster · 2: Ersetzung · 3: Flags", zh: "第 1 行：模式 · 第 2 行：替换 · 第 3 行：标志" },
 };
 
-function demoFor(slug: string): [string, string] {
+export function demoFor(slug: string): [string, string] {
   const demos: Record<string, [string, string]> = {
     "json-lines-donusturucu": ['[{"id":1,"state":"ready"},{"id":2,"state":"done"}]', ""],
     "json-pointer-gezgini": ['{"users":[{"name":"Ada","roles":["editor","reviewer"]}]}', "/users/0/roles/1"],
@@ -70,7 +70,7 @@ type Semver = { raw: string; major: number; minor: number; patch: number; pre: s
 function semver(value: string): Semver { const match = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/u.exec(value.trim()); if (!match) throw new Error(`Invalid SemVer: ${value}`); return { raw: value.trim(), major: +match[1], minor: +match[2], patch: +match[3], pre: match[4]?.split(".") ?? [] }; }
 function compareSemver(a: Semver, b: Semver) { for (const key of ["major", "minor", "patch"] as const) if (a[key] !== b[key]) return a[key] - b[key]; if (!a.pre.length || !b.pre.length) return a.pre.length ? -1 : b.pre.length ? 1 : 0; for (let index = 0; index < Math.max(a.pre.length, b.pre.length); index += 1) { const left = a.pre[index]; const right = b.pre[index]; if (left === undefined) return -1; if (right === undefined) return 1; if (left === right) continue; const ln = /^\d+$/u.test(left); const rn = /^\d+$/u.test(right); if (ln && rn) return Number(left) - Number(right); if (ln !== rn) return ln ? -1 : 1; return left.localeCompare(right); } return 0; }
 
-function processTool(slug: string, input: string, secondary: string, locale: Locale): ToolResult {
+export function processTool(slug: string, input: string, secondary: string, locale: Locale): ToolResult {
   if (!input.trim()) throw new Error(pick(locale, { tr: "Önce girdi sağlayın.", en: "Provide input first.", de: "Geben Sie zuerst Daten ein.", zh: "请先提供输入。" }));
   if (input.length > 500_000) throw new Error("Input exceeds the 500,000 character limit.");
   const metric = (label: Record<Locale, string>, value: string | number): Metric => ({ label: label[locale], value });
