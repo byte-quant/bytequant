@@ -24,8 +24,8 @@ Stage 2 replaces repeated instructional copy with intent-aware guidance. It does
 | Unique HowTo step sets in every locale | 342 × 4 |
 | Intent-aware input/method/output/verification profiles | 40 |
 | TR/EN guides with multi-section depth | 119 |
-| DE/ZH guides with multi-section depth | 96 |
-| Total editorial guide records | 215 |
+| DE/ZH guides with multi-section depth | 119 |
+| Total editorial guide records | 238 |
 | Largest intentional input-profile family | 41 tools |
 
 ## Editorial decisions

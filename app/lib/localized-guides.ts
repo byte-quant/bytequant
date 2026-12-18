@@ -1,3 +1,6 @@
+import { aiGuides } from "./localized-ai-guides";
+import { developerGuides } from "./localized-developer-guides";
+import { webGuides } from "./localized-web-guides";
 import { localizedFileGuides } from "./localized-file-guides";
 import { focusPlanningCopy, focusPlanningSlug, focusPlanningUpdated } from "./focus-planning-guide";
 import { exampleGuideTools } from "./editorial-examples";
@@ -547,7 +550,7 @@ localizedGuides.push(
   },
 );
 
-localizedGuides.push(...learningLocalizedGuides, ...expansionLocalizedGuides, ...essentialLocalizedGuides, ...precisionLocalizedGuides, ...frontierLocalizedGuides.map(encodingLocalizedGuide), ...stageTwoLocalizedGuides, ...stageThreeLocalizedGuides, ...studioLocalizedGuides, ...insightLocalizedGuides, ...localizedFileGuides);
+localizedGuides.push(...learningLocalizedGuides, ...expansionLocalizedGuides, ...essentialLocalizedGuides, ...precisionLocalizedGuides, ...frontierLocalizedGuides.map(encodingLocalizedGuide), ...stageTwoLocalizedGuides, ...stageThreeLocalizedGuides, ...studioLocalizedGuides, ...insightLocalizedGuides, ...localizedFileGuides, ...aiGuides, ...developerGuides, ...webGuides);
 for (const guide of localizedGuides) guide.relatedTools = canonicalGuideToolSlugs(guide.relatedTools);
 
 const focusPlanningGuide = localizedGuides.find(({ slug }) => slug === focusPlanningSlug);

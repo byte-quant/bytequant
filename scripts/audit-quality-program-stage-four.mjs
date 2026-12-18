@@ -40,18 +40,21 @@ for (const locale of ["tr", "en"]) {
 }
 
 const localizedSlugs = new Set(localizedGuides.map((guide) => guide.slug));
-const englishOnly = posts.filter((post) => !localizedSlugs.has(post.slug));
+assert.deepEqual(localizedSlugs, new Set(posts.map(post => post.slug)), "all guides need four language versions");
 for (const locale of ["de", "zh"]) {
-  for (const guide of localizedGuides) assert.ok(htmlByLocale[locale].includes(`/${locale}/blog/${guide.slug}`), `${locale}: missing localized guide ${guide.slug}`);
-  for (const post of englishOnly) assert.ok(htmlByLocale[locale].includes(`/en/blog/${post.slug}`), `${locale}: missing labelled English guide ${post.slug}`);
-  const entries = htmlByLocale[locale].match(/data-guide-entry=/g) ?? [];
-  assert.equal(entries.length, localizedGuides.length + englishOnly.length, `${locale}: integrated library lost a guide card`);
-  assert.ok(htmlByLocale[locale].includes('hrefLang="en"') || htmlByLocale[locale].includes('hreflang="en"'), `${locale}: English originals lack a language signal`);
+  const cards = [...htmlByLocale[locale].matchAll(/<article[^>]*data-guide-entry="([^"]+)"[^>]*>([\s\S]*?)<\/article>/g)];
+  assert.equal(cards.length, posts.length, `${locale}: integrated library lost a guide card`);
+  assert.deepEqual(new Set(cards.map(([, slug]) => slug)), localizedSlugs);
+  for (const [, slug, card] of cards) {
+    const links = [...card.matchAll(/<a [^>]*href="([^"]+)"/g)].map(([, href]) => href);
+    assert.ok(links.length && links.every(href => href === `/${locale}/blog/${slug}/`), `${locale}: wrong destination for ${slug}`);
+    assert.ok(card.includes(`class="guide-language-badge">${locale === "de" ? "DE" : "简中"}</b>`), `${locale}: missing language badge for ${slug}`);
+  }
 }
 
 const report = `# AdSense quality program — Stage 4 discovery and release report
 
-Generated: 2026-12-12
+Generated: 2026-12-18
 
 ## Verified scope
 
@@ -59,7 +62,7 @@ Generated: 2026-12-12
 | --- | ---: |
 | Turkish and English guide records | ${posts.length} each |
 | German and Chinese localized guides | ${localizedGuides.length} each |
-| Clearly labelled English originals in DE/ZH library | ${englishOnly.length} |
+| Guide cards with verified local destinations and language labels in DE/ZH | ${localizedGuides.length * 2} |
 | Searchable, filterable guide indexes | 4 |
 | Protected ads.txt SHA-256 | ${expectedAdsHash} |
 
@@ -67,7 +70,7 @@ Generated: 2026-12-12
 
 - All four guide indexes now provide client-side search, topic filters, an accessible live result count, an empty state, and progressive reveal without a network request.
 - Every guide title, excerpt, category, and canonical link remains in the server-rendered HTML. Progressive reveal changes presentation only; it does not remove editorial records from discovery or structured data.
-- German and Chinese libraries combine localized material with explicitly labelled English originals, allowing readers to choose a language without mistaking an untranslated article for localized content.
+- German and Chinese libraries cover the full catalogue. Each card links to its own language edition.
 - The final CI path validates lint, licenses, build output, 11 earlier AdSense quality gates, Stage 4 discovery, structured data, canonical ownership, crawlability, security headers, and performance budgets before deployment.
 - The protected AdSense publisher identity, single Auto Ads loader, and seller record remain byte-for-byte unchanged.
 
@@ -75,4 +78,4 @@ This engineering report verifies implementation evidence. It does not promise Ad
 `;
 if (process.argv.includes("--write")) await writeFile(join(root, "docs/ADSENSE-QUALITY-PROGRAM-STAGE-4.md"), report, "utf8");
 else assert.equal(await readFile(join(root, "docs/ADSENSE-QUALITY-PROGRAM-STAGE-4.md"), "utf8"), report);
-console.log(`Stage 4 quality audit: PASS (${posts.length * 2 + (localizedGuides.length + englishOnly.length) * 2} discoverable guide records)`);
+console.log(`Stage 4 quality audit: PASS (${posts.length * 2 + localizedGuides.length * 2} discoverable guide records)`);
