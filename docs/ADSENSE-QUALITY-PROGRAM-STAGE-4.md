@@ -7,8 +7,8 @@ Generated: 2026-12-12
 | Check | Result |
 | --- | ---: |
 | Turkish and English guide records | 119 each |
-| German and Chinese localized guides | 91 each |
-| Clearly labelled English originals in DE/ZH library | 28 |
+| German and Chinese localized guides | 96 each |
+| Clearly labelled English originals in DE/ZH library | 23 |
 | Searchable, filterable guide indexes | 4 |
 | Protected ads.txt SHA-256 | 615d7aea69afeecc9d6cbdbd5692db5329ead488c685cfd6e73f5a67f5eebc61 |
 

@@ -1,3 +1,4 @@
+import { localizedFileGuides } from "./localized-file-guides";
 import { focusPlanningCopy, focusPlanningSlug, focusPlanningUpdated } from "./focus-planning-guide";
 import { exampleGuideTools } from "./editorial-examples";
 import { learningLocalizedGuides } from "./learning-guides";
@@ -14,7 +15,7 @@ import { insightLocalizedGuides } from "./insight-guides";
 import { canonicalGuideToolSlugs } from "./guide-tool-links";
 
 export type LocalizedGuideLocale = "de" | "zh";
-type GuideCopy = { title: string; excerpt: string; description: string; category: string; readTime: string; sections: ArticleSection[] };
+type GuideCopy = { sourceNote?: string; title: string; excerpt: string; description: string; category: string; readTime: string; sections: ArticleSection[] };
 export type LocalizedGuide = { slug: string; date: string; updated?: string; relatedTools: string[]; sources?: { title: Record<LocalizedGuideLocale, string>; url: string }[]; copy: Record<LocalizedGuideLocale, GuideCopy> };
 
 export const localizedGuides: LocalizedGuide[] = [
@@ -546,7 +547,7 @@ localizedGuides.push(
   },
 );
 
-localizedGuides.push(...learningLocalizedGuides, ...expansionLocalizedGuides, ...essentialLocalizedGuides, ...precisionLocalizedGuides, ...frontierLocalizedGuides.map(encodingLocalizedGuide), ...stageTwoLocalizedGuides, ...stageThreeLocalizedGuides, ...studioLocalizedGuides, ...insightLocalizedGuides);
+localizedGuides.push(...learningLocalizedGuides, ...expansionLocalizedGuides, ...essentialLocalizedGuides, ...precisionLocalizedGuides, ...frontierLocalizedGuides.map(encodingLocalizedGuide), ...stageTwoLocalizedGuides, ...stageThreeLocalizedGuides, ...studioLocalizedGuides, ...insightLocalizedGuides, ...localizedFileGuides);
 for (const guide of localizedGuides) guide.relatedTools = canonicalGuideToolSlugs(guide.relatedTools);
 
 const focusPlanningGuide = localizedGuides.find(({ slug }) => slug === focusPlanningSlug);
