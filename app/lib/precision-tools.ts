@@ -1,3 +1,4 @@
+import { practicalSteps } from "./practical-steps";
 import { taskExamples } from "./operation-checks";
 import type { Locale } from "./site";
 import type { ToolCategory } from "./tools";
@@ -19,16 +20,9 @@ const categoryDetail: Record<ToolCategory, L> = {
   research: { tr: "İddia, kaynak ve belirsizliği ayırır; doğruluk ve kaynak güvenilirliği yine elle doğrulanmalıdır.", en: "It separates claims, sources, and uncertainty; accuracy and source reliability still require manual verification.", de: "Trennt Aussagen, Quellen und Unsicherheit; Richtigkeit und Quellenqualität müssen manuell geprüft werden.", zh: "区分主张、来源与不确定性；准确性和来源可靠性仍需人工核验。" },
 };
 
-const commonSteps: Record<Locale, string[]> = {
-  tr: ["Hazır örneği yükleyin veya kendi verinizi girin.", "Yerel işlemi çalıştırıp uyarı ve ölçümleri inceleyin.", "Sonucu hedef ortamda ve sınır durumlarıyla doğrulayın."],
-  en: ["Load the safe demo or enter your own data.", "Run the local operation and inspect warnings and metrics.", "Validate the result in the target environment and with edge cases."],
-  de: ["Sicheres Beispiel laden oder eigene Daten eingeben.", "Lokale Verarbeitung starten und Warnungen sowie Kennzahlen prüfen.", "Ergebnis im Zielsystem und mit Grenzfällen validieren."],
-  zh: ["加载安全示例或输入自己的数据。", "运行本地处理并检查警告与指标。", "在目标环境和边界案例中验证结果。"],
-};
-
 function tool(spec: Spec): BaseTool {
   const detail = categoryDetail[spec.category];
-  return { ...spec, description: { tr: `${spec.short.tr} ${detail.tr}`, en: `${spec.short.en} ${detail.en}`, de: `${spec.short.de} ${detail.de}`, zh: `${spec.short.zh}${detail.zh}` }, useCases: taskExamples(spec.slug,spec.short), steps: commonSteps };
+  return { ...spec, description: { tr: `${spec.short.tr} ${detail.tr}`, en: `${spec.short.en} ${detail.en}`, de: `${spec.short.de} ${detail.de}`, zh: `${spec.short.zh}${detail.zh}` }, useCases: taskExamples(spec.slug,spec.short), steps: practicalSteps(spec.slug) };
 }
 
 const specs: Spec[] = [

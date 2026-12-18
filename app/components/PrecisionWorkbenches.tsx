@@ -1,5 +1,6 @@
 "use client";
 
+import { sampleInputs } from "../lib/localized-samples";
 import { GuidedPairInput } from "./GuidedPairInput";
 
 import { useMemo, useState } from "react";
@@ -262,7 +263,7 @@ export function runPrecisionTool(slug: string, input: string, secondary = "", mo
 }
 
 export function PrecisionWorkbench({ slug, locale }: { slug: string; locale: Locale }) {
-  const t = ui[locale]; const tool = getTool(slug); const demo = precisionDemos[slug] ?? { input: "" };
+  const t = ui[locale]; const tool = getTool(slug); const demo = sampleInputs(slug, locale, precisionDemos[slug] ?? { input: "" });
   const primaryGuide = useMemo(() => inputGuide(demo.input, t), [demo.input, t]);
   const secondaryGuide = useMemo(() => inputGuide(demo.secondary ?? "", t), [demo.secondary, t]);
   const [input, setInput] = useState(""); const [secondary, setSecondary] = useState(""); const [mode, setMode] = useState("default"); const [output, setOutput] = useState(""); const [metrics, setMetrics] = useState<Array<[string, string | number]>>([]); const [warning, setWarning] = useState(""); const [state, setState] = useState<"idle" | "busy" | "success" | "error">("idle"); const [message, setMessage] = useState("");

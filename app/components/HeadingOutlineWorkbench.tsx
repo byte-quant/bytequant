@@ -2,6 +2,7 @@
 
 import { useId, useRef, useState } from "react";
 import { inspectAtxHeadings, type HeadingIssue, type HeadingReport, type HeadingRow } from "../lib/heading-outline";
+import { headingSamples } from "../lib/localized-samples";
 import type { Locale } from "../lib/site";
 import "./HeadingOutlineWorkbench.css";
 
@@ -32,8 +33,7 @@ const copies = {
     "copy": "Raporu kopyala",
     "copied": "Rapor kopyalandı.",
     "failed": "Kopyalama yapılamadı. Rapor metnini elle seçebilirsiniz.",
-    "download": "Raporu indir",
-    "demo": "# Kılavuz\n\n### Teslim\n## Kontrol\n## Kontrol"
+    "download": "Raporu indir"
   },
   "en": {
     "title": "Inspect Markdown headings",
@@ -61,8 +61,7 @@ const copies = {
     "copy": "Copy report",
     "copied": "Report copied.",
     "failed": "Copy failed. You can select the report text instead.",
-    "download": "Download report",
-    "demo": "# Guide\n\n### Delivery\n## Review\n## Review"
+    "download": "Download report"
   },
   "de": {
     "title": "Markdown-Überschriften prüfen",
@@ -90,8 +89,7 @@ const copies = {
     "copy": "Bericht kopieren",
     "copied": "Bericht kopiert.",
     "failed": "Kopieren fehlgeschlagen. Wählen Sie den Berichtstext aus.",
-    "download": "Bericht herunterladen",
-    "demo": "# Anleitung\n\n### Versand\n## Prüfung\n## Prüfung"
+    "download": "Bericht herunterladen"
   },
   "zh": {
     "title": "检查 Markdown 标题",
@@ -119,8 +117,7 @@ const copies = {
     "copy": "复制报告",
     "copied": "已复制报告。",
     "failed": "复制失败。您可以手动选择报告文本。",
-    "download": "下载报告",
-    "demo": "# 指南\n\n### 交付\n## 复核\n## 复核"
+    "download": "下载报告"
   }
 };
 
@@ -168,7 +165,7 @@ export function HeadingOutlineWorkbench({ locale }: { locale: Locale }) {
             onKeyDown={event => { if ((event.ctrlKey || event.metaKey) && event.key === "Enter") { event.preventDefault(); run(); } }} />
           <div className="heading-outline-actions">
             <button type="button" className="primary-button" data-agent-run onClick={run}>{t.run}</button>
-            <button type="button" className="secondary-button" onClick={() => { edit(t.demo); field.current?.focus(); }}>{t.sample}</button>
+            <button type="button" className="secondary-button" onClick={() => { edit(headingSamples[locale]); field.current?.focus(); }}>{t.sample}</button>
             <button type="button" className="ghost-button" onClick={() => { edit(""); field.current?.focus(); }}>{t.clear}</button>
           </div>
           <p id={id + "-scope"}>{t.scope}</p>

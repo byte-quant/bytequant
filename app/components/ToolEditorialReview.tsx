@@ -1,3 +1,4 @@
+import { ToolComparison } from "./ToolComparison";
 import { exportNotes } from "../lib/export-notes";
 import { fieldLessons } from "../lib/field-lessons";
 import { ReasoningCheck } from "./ReasoningCheck";
@@ -53,6 +54,7 @@ export function ToolEditorialReview({ tool, locale, faq }: { tool: Tool; locale:
         <h3>{({ tr: "Uygulama adımları", en: "Practical steps", de: "Praktische Schritte", zh: "实际操作步骤" })[locale]}</h3>
         <ol>{tool.steps[locale].map((step, index) => <li id={`how-to-step-${index + 1}`} key={index}>{step}</li>)}</ol>
       </div>
+      <ToolComparison slug={tool.slug} locale={locale} />
       {!tool.steps[locale].some(step=>step.includes(guidance.boundary[locale])) && <aside className="task-limit"><strong>{t.boundary}</strong>{guidance.boundary[locale]}</aside>}
       {exportNotes[tool.slug] && <aside className="case-reading"><p>{exportNotes[tool.slug][locale]}</p></aside>}
       {lesson && <article className="case-reading"><h3>{lesson[0]}</h3>{lesson.slice(1).map(text=><p key={text}>{text}</p>)}</article>}

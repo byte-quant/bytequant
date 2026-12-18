@@ -160,3 +160,42 @@
   .desk main #tool-workbench .result-panel pre:only-child { min-height: 0; }
   .desk main .task-reading li a { padding-block: .7rem; }
 }
+
+.desk main #how-to .tool-comparison {
+  grid-column: 1 / -1;
+  min-width: 0;
+  margin: 1.25rem 0;
+  padding: clamp(.9rem, 2.5vw, 1.5rem);
+  border-radius: 1rem;
+  background: var(--surface-soft);
+  scroll-margin-top: 6rem;
+}
+.tool-comparison figcaption { font-weight: 700; line-height: 1.4; }
+.tool-comparison .comparison-values {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  margin: .8rem 0;
+  gap: .6rem;
+}
+.comparison-values > div {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: .75rem;
+  display: flex;
+  align-items: baseline;
+  gap: .75rem;
+  padding: .85rem;
+  min-width: 0;
+}
+.comparison-values span { color: var(--teal-dark); font-weight: 700; font-size: .8rem; }
+.comparison-values code {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: .95rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.desk main .tool-comparison p { margin: 0; max-width: 70ch; line-height: 1.65; }
+.desk main .tool-comparison a { display: inline-flex; align-items: center; min-height: 44px; }

@@ -1,5 +1,6 @@
 "use client";
 
+import { sampleValues } from "../lib/localized-samples";
 import { useMemo, useState } from "react";
 import type { Locale } from "../lib/site";
 import { getTool } from "../lib/tools";
@@ -147,7 +148,7 @@ export function StudioWorkbench({ slug, locale }: { slug: string; locale: Locale
   const definition = definitions[slug]; const t = ui[locale]; const tool = getTool(slug); const [values, setValues] = useState<Values>({}); const [result, setResult] = useState<Result | null>(null); const [state, setState] = useState<"idle" | "busy" | "success" | "error">("idle"); const [message, setMessage] = useState(""); const fields = useMemo(() => definition?.fields ?? [], [definition]);
   const resetResult = () => { setResult(null); setState("idle"); setMessage(""); };
   function setValue(key: string, value: string | boolean) { setValues((current) => ({ ...current, [key]: value })); resetResult(); }
-  function loadDemo() { setValues({ ...definition.demo }); resetResult(); }
+  function loadDemo() { setValues(sampleValues(slug, locale, definition.fields, definition.demo)); resetResult(); }
   async function run() { if (state === "busy") return; setState("busy"); setMessage(""); await new Promise<void>((resolve) => requestAnimationFrame(() => resolve())); try { setResult(runStudioTool(slug, values, locale)); setState("success"); } catch (error) { setResult(null); setState("error"); setMessage(error instanceof Error ? error.message : String(error)); } }
   async function copy() { if (!result?.output) return; try { await navigator.clipboard.writeText(result.output); } catch { setState("error"); setMessage(t.error); } }
   function download() { if (!result?.output) return; const url = URL.createObjectURL(new Blob([result.output], { type: "text/plain;charset=utf-8" })); const anchor = document.createElement("a"); anchor.href = url; anchor.download = `bytequant-${slug}.txt`; anchor.click(); setTimeout(() => URL.revokeObjectURL(url), 0); }

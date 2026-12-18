@@ -1,0 +1,4106 @@
+{
+  "prompt-kalite-denetimi": {
+    "pair": [
+      "5 × 3 = 15",
+      "5 × 3 > 12"
+    ],
+    "note": {
+      "tr": "Üçer kelimelik beş ürün adı 12 kelimelik özete sığmaz. Önce sınırı değiştirin.",
+      "en": "Five three-word names cannot fit a 12-word brief. Relax the limit first.",
+      "de": "Fünf Namen mit je drei Wörtern passen nicht in zwölf Wörter. Erhöhe zuerst die Grenze.",
+      "zh": "五个品名各占三个词，十二词的摘要放不下。先调整上限。"
+    }
+  },
+  "meta-prompt-olusturucu": {
+    "pair": [
+      "{date} → 2027-04-09",
+      "{date} → ?"
+    ],
+    "note": {
+      "tr": "Şablonu tarihsiz de deneyin. Eksik tarihi sormasını isteyin.",
+      "en": "Test the template without a date. Require a follow-up question.",
+      "de": "Teste die Vorlage ohne Datum. Lass nach dem fehlenden Datum fragen.",
+      "zh": "删去日期再试模板，要求先追问缺失的日期。"
+    }
+  },
+  "token-sayaci": {
+    "pair": [
+      "4096 − 600 = 3496",
+      "4096 − 1200 = 2896"
+    ],
+    "note": {
+      "tr": "Yanıt payını ikiye katlayınca kaynaklara 600 token daha az kalır.",
+      "en": "Doubling the reply allowance leaves 600 fewer tokens for sources.",
+      "de": "Das doppelte Antwortbudget lässt 600 Token weniger für Quellen übrig.",
+      "zh": "回答预算翻倍后，资料能用的词元减少了 600 个。"
+    }
+  },
+  "okunabilirlik-analizi": {
+    "pair": [
+      "120 ÷ 4 = 30",
+      "120 ÷ 8 = 15"
+    ],
+    "note": {
+      "tr": "Cümleleri bölmek ortalamayı düşürür. Teknik terimler hâlâ açıklama gerektirebilir.",
+      "en": "Splitting sentences lowers the average. Jargon may still need a definition.",
+      "de": "Kürzere Sätze senken den Mittelwert. Fachwörter brauchen oft noch eine Erklärung.",
+      "zh": "拆句会降低平均句长，专业术语仍可能需要解释。"
+    }
+  },
+  "metin-benzerlik-analizi": {
+    "pair": [
+      "Ada → Ali · 80 €",
+      "Ali → Ada · 80 €"
+    ],
+    "note": {
+      "tr": "Sözcükler aynı kalsa da ödemeyi yapan değişiyor. Göndereni ayrıca doğrulayın.",
+      "en": "The words match but the payer changes. Check the sender separately.",
+      "de": "Die Wörter stimmen überein, der Zahler wechselt. Prüfe den Absender separat.",
+      "zh": "用词相同，付款人却变了。请单独核实转账方向。"
+    }
+  },
+  "metin-temizleyici": {
+    "pair": [
+      "A␠␠B → A␠B",
+      "A⇥B → 2"
+    ],
+    "note": {
+      "tr": "Düz yazıda fazla boşluğu silin. Tabloda sekme iki hücreyi ayırabilir.",
+      "en": "Collapse repeated spaces in prose. A tab may separate two spreadsheet cells.",
+      "de": "Entferne doppelte Leerzeichen im Text. Ein Tabulator kann zwei Zellen trennen.",
+      "zh": "正文可合并多余空格，表格中的制表符可能分隔两个单元格。"
+    }
+  },
+  "buyuk-kucuk-harf-donusturucu": {
+    "pair": [
+      "istanbul → İSTANBUL (tr)",
+      "istanbul → ISTANBUL (en)"
+    ],
+    "note": {
+      "tr": "Türkçe adları İngilizce kuralla büyütürseniz ilk harfin noktası kaybolabilir.",
+      "en": "English uppercasing can lose the dot in Turkish names. Check the initial.",
+      "de": "Englische Großschreibung kann den Punkt im türkischen Namen entfernen. Prüfe den Anfang.",
+      "zh": "按英文规则转大写时，土耳其语名字的首字母可能丢失上方的点。"
+    }
+  },
+  "kelime-sayaci": {
+    "pair": [
+      "900 ÷ 180 = 5 min",
+      "900 ÷ 150 = 6 min"
+    ],
+    "note": {
+      "tr": "Konuşma süresi için ilk dakikada okuduğunuz kelime sayısını kullanın.",
+      "en": "Time the first minute of your talk and use that word count as your pace.",
+      "de": "Zähle die Wörter der ersten Vortragsminute und rechne mit diesem Tempo.",
+      "zh": "估算演讲时长时，先数出自己第一分钟实际读出的词数。"
+    }
+  },
+  "json-bicimlendirici": {
+    "pair": [
+      "{\"id\":\"007\"}",
+      "{\"id\":7}"
+    ],
+    "note": {
+      "tr": "Numaradaki iki sıfır önemliyse kimliği metin olarak saklayın.",
+      "en": "Keep the ID as text when both leading zeros matter.",
+      "de": "Bewahre die Kennung als Text auf, wenn beide führenden Nullen zählen.",
+      "zh": "编号开头的两个零有意义时，必须保留字符串类型。"
+    }
+  },
+  "json-csv-donusturucu": {
+    "pair": [
+      "\"1,25\",EUR → 2",
+      "1,25,EUR → 3"
+    ],
+    "note": {
+      "tr": "Ondalık virgülü olan tutarı tırnağa alın. Para birimi ikinci sütunda kalmalı.",
+      "en": "Quote decimal commas so the currency stays in column two.",
+      "de": "Setze Beträge mit Dezimalkomma in Anführungszeichen. Die Währung bleibt in Spalte zwei.",
+      "zh": "金额带小数逗号时用双引号包住，币种才会留在第二列。"
+    }
+  },
+  "regex-test-araci": {
+    "pair": [
+      "/cat/ · catalog ✓",
+      "/^cat$/ · catalog ✗"
+    ],
+    "note": {
+      "tr": "Bir etiketi bütünüyle ararken iki ucu da sabitleyin.",
+      "en": "Anchor both ends when matching an entire tag.",
+      "de": "Begrenze den Ausdruck an beiden Enden, wenn das ganze Etikett passen muss.",
+      "zh": "完整匹配标签时，请同时限定字符串的开头和结尾。"
+    }
+  },
+  "csv-inceleyici": {
+    "pair": [
+      "A,\"B,C\",D → 3",
+      "A,B,C,D → 4"
+    ],
+    "note": {
+      "tr": "Tırnak içindeki virgül adresin parçası olabilir. Kaymış son sütunu kontrol edin.",
+      "en": "A quoted comma may belong to an address. Check the last column for drift.",
+      "de": "Ein Komma kann zur Adresse gehören. Prüfe, ob die letzte Spalte verrutscht ist.",
+      "zh": "引号内的逗号可能属于地址。检查最后一列是否错位。"
+    }
+  },
+  "base64-kodlayici": {
+    "pair": [
+      "A → QQ==",
+      "A + LF → QQo="
+    ],
+    "note": {
+      "tr": "Kod farklıysa kopyalanan metnin sonunda satır sonu arayın.",
+      "en": "An extra newline changes the encoding. Check the end of the pasted text.",
+      "de": "Ein zusätzlicher Zeilenumbruch ändert die Kodierung. Prüfe das Textende.",
+      "zh": "编码不同可能是粘贴时多了一个换行符，请检查末尾。"
+    }
+  },
+  "url-kodlayici": {
+    "pair": [
+      "A+B → A%2BB",
+      "A B → A%20B"
+    ],
+    "note": {
+      "tr": "Form alanında gerçek artı işaretini korumak için %2B kullanın.",
+      "en": "Use %2B to preserve a literal plus in form data.",
+      "de": "Mit %2B bleibt ein Pluszeichen in Formulardaten erhalten.",
+      "zh": "表单中用 %2B 保留加号本身。"
+    }
+  },
+  "kvkk-veri-maskeleyici": {
+    "pair": [
+      "a@example.org → ***",
+      "A. · 03:15 · 1/1"
+    ],
+    "note": {
+      "tr": "Adres gizlense bile tek kişilik vardiya saati kimliği ele verebilir.",
+      "en": "Even with the address masked, a lone shift can identify its worker.",
+      "de": "Auch bei verdeckter Adresse kann eine Einzelschicht die Person verraten.",
+      "zh": "即使邮箱已遮盖，只有一人值班的时段仍可能暴露身份。"
+    }
+  },
+  "guclu-parola-uretici": {
+    "pair": [
+      "16 × log₂(64) = 96",
+      "20 × log₂(64) = 120"
+    ],
+    "note": {
+      "tr": "64 eş olasılıklı karakterden bağımsız seçimde dört ek karakter 24 bit kazandırır.",
+      "en": "Four extra independent draws from 64 equally likely symbols add 24 bits.",
+      "de": "Vier unabhängige Ziehungen aus 64 gleich wahrscheinlichen Zeichen ergänzen 24 Bit.",
+      "zh": "从 64 个等概率字符中独立抽取，多四位可增加 24 比特熵。"
+    }
+  },
+  "uuid-uretici": {
+    "pair": [
+      "…-4xxx-8xxx-… ✓",
+      "…-4xxx-7xxx-… ✗"
+    ],
+    "note": {
+      "tr": "UUID v4 için ikinci grubun burada gösterilen ilk hanesi 8, 9, a veya b olmalı.",
+      "en": "In this UUID v4 excerpt the second group shown must start with 8, 9, a or b.",
+      "de": "Im gezeigten UUID-v4-Ausschnitt beginnt die zweite Gruppe mit 8, 9, a oder b.",
+      "zh": "在这段 UUID v4 中，图示第二组须以 8、9、a 或 b 开头。"
+    }
+  },
+  "sha256-ozet-uretici": {
+    "pair": [
+      "abc → ba7816bf…",
+      "abc + LF → edeaaff3…"
+    ],
+    "note": {
+      "tr": "SHA-256 özetinin başı bile değişir. Doğrulamada 64 hanenin tamamını karşılaştırın.",
+      "en": "A newline changes even the prefix. Compare all 64 hex digits for verification.",
+      "de": "Schon ein Zeilenumbruch ändert den Anfang. Vergleiche alle 64 Hexadezimalstellen.",
+      "zh": "多一个换行连摘要开头都会改变，验证时要比较全部 64 位十六进制数。"
+    }
+  },
+  "few-shot-ornek-olusturucu": {
+    "pair": [
+      "4 × ✓ · 0 × ✗",
+      "3 × ✓ · 1 × ✗"
+    ],
+    "note": {
+      "tr": "Örneklerden birini ret vakasıyla değiştirin. Sınırdaki yeni girdiyi test için ayırın.",
+      "en": "Swap one example for a rejection. Keep a fresh borderline case for testing.",
+      "de": "Ersetze ein Beispiel durch eine Ablehnung. Behalte einen Grenzfall zum Testen.",
+      "zh": "将一个正例换成拒绝示例，另留一个边界样本做测试。"
+    }
+  },
+  "sistem-promptu-persona-sablonu": {
+    "pair": [
+      "{role} = editor",
+      "{limit} = 80"
+    ],
+    "note": {
+      "tr": "Editör rolüne ölçülebilir bir sınır ekleyin. 81 kelimelik yanıtı nasıl düzelteceğini belirtin.",
+      "en": "Give the editor a word limit and a rule for revising an 81-word draft.",
+      "de": "Gib der Redaktion eine Wortgrenze und eine Regel für Entwürfe mit 81 Wörtern.",
+      "zh": "给编辑角色设定字数上限，并说明如何处理 81 词的草稿。"
+    }
+  },
+  "metin-farki-diff": {
+    "pair": [
+      "- 19.90 EUR",
+      "+ 1990 EUR"
+    ],
+    "note": {
+      "tr": "Tek nokta silinmiş olsa da tutar yüz katına çıkar. Onaydan önce sayıları ayrı okuyun.",
+      "en": "Removing one dot multiplies this price by 100. Review numbers separately.",
+      "de": "Ein fehlender Punkt verhundertfacht den Preis. Kontrolliere Zahlen einzeln.",
+      "zh": "只少一个小数点，价格却变成一百倍。审核时单独核对数字。"
+    }
+  },
+  "markdown-onizleyici": {
+    "pair": [
+      "[PDF](/2025)",
+      "[PDF](/2026)"
+    ],
+    "note": {
+      "tr": "Önizlemede iki bağlantı da aynı görünür. Adresi kaynak metinden doğrulayın.",
+      "en": "Both links look alike in preview. Verify the destination in the source.",
+      "de": "Beide Links sehen gleich aus. Prüfe das Ziel im Quelltext.",
+      "zh": "两个链接的预览相同，须在源码中核对实际去向。"
+    }
+  },
+  "unix-zaman-damgasi-donusturucu": {
+    "pair": [
+      "1704067200 s",
+      "1704067200000 ms"
+    ],
+    "note": {
+      "tr": "İkisi de 1 Ocak 2024 UTC gece yarısıdır. 1970 görüyorsanız birimi kontrol edin.",
+      "en": "Both mean midnight UTC on 1 January 2024. A 1970 date suggests a unit mix-up.",
+      "de": "Beides bedeutet Mitternacht UTC am 1. Januar 2024. Prüfe bei 1970 die Einheit.",
+      "zh": "两者都指 UTC 2024 年 1 月 1 日零点。若显示 1970 年，请核对单位。"
+    }
+  },
+  "jwt-decoder": {
+    "pair": [
+      "exp = 1704067200",
+      "now = 1704067201"
+    ],
+    "note": {
+      "tr": "Örnek süre bir saniye önce doldu. Okunabilir alanlar imzayı doğrulamaz.",
+      "en": "This token expired a second ago. Readable claims do not verify its signature.",
+      "de": "Die Frist ist seit einer Sekunde abgelaufen. Lesbare Felder bestätigen keine Signatur.",
+      "zh": "示例令牌刚过期一秒。能读出字段并不能验证签名。"
+    }
+  },
+  "renk-donusturucu": {
+    "pair": [
+      "#FF8000",
+      "rgb(255, 128, 0)"
+    ],
+    "note": {
+      "tr": "İki gösterimde de yeşil kanal 128. Turuncu farklı görünüyorsa arka planı denetleyin.",
+      "en": "Both encode green as 128. If the orange looks different, check the background.",
+      "de": "Beide haben den Grünwert 128. Wirkt das Orange anders, prüfe den Hintergrund.",
+      "zh": "两种写法的绿色通道都是 128。若橙色看起来不同，请检查背景。"
+    }
+  },
+  "qr-kod-olusturucu": {
+    "pair": [
+      "0.5 mm × 4 = 2 mm",
+      "1 mm × 4 = 4 mm"
+    ],
+    "note": {
+      "tr": "QR karesinin bir hücresi büyüdükçe dört yandaki boş kenarı da büyütün.",
+      "en": "Scale the clear margin on all four sides with the QR module size.",
+      "de": "Vergrößere mit dem QR-Modul auch die freie Zone an allen vier Seiten.",
+      "zh": "二维码单个模块变大时，四边留白也应按比例增大。"
+    }
+  },
+  "cron-ifadesi-aciklayici": {
+    "pair": [
+      "0 9 * * 1",
+      "0 9 * * 1-5"
+    ],
+    "note": {
+      "tr": "İlkinde yalnız pazartesi, ikincisinde hafta içi her gün çalışır. Sunucunun saat dilimini doğrulayın.",
+      "en": "The first runs Mondays, the second every weekday. Check the host time zone.",
+      "de": "Der erste Termin gilt montags, der zweite werktags von Montag bis Freitag. Prüfe die Serverzeitzone.",
+      "zh": "前者仅周一执行，后者周一至周五执行。核对服务器时区。"
+    }
+  },
+  "exif-meta-veri-temizleyici": {
+    "pair": [
+      "GPSLatitude = 41",
+      "GPSLatitudeRef = N"
+    ],
+    "note": {
+      "tr": "Koordinatla yön ayrı alanlardır. Temizlenen kopyada ikisini de kontrol edin.",
+      "en": "Coordinates and direction use separate fields. Check both in the exported copy.",
+      "de": "Koordinate und Richtung stehen in eigenen Feldern. Prüfe beide im Export.",
+      "zh": "坐标和方向分属两个字段，导出副本后两项都要检查。"
+    }
+  },
+  "sifre-gucu-testi": {
+    "pair": [
+      "1 × 20",
+      "5 × 20"
+    ],
+    "note": {
+      "tr": "Aynı güçlü parolayı beş hesapta kullanmak bir sızıntının etkisini beş hesaba yayar.",
+      "en": "Reusing a strong 20-character password across five accounts exposes all five to one leak.",
+      "de": "Ein starkes Passwort mit 20 Zeichen für fünf Konten gefährdet bei einem Leck alle fünf.",
+      "zh": "五个账户共用同一条 20 位强密码，一次泄露就可能影响全部账户。"
+    }
+  },
+  "arac-zinciri-pipeline": {
+    "pair": [
+      "A, A␠ → 2",
+      "trim → A, A → 1"
+    ],
+    "note": {
+      "tr": "Sondaki boşluk önemsizse önce temizleyin, sonra tekilleştirin.",
+      "en": "Trim insignificant spaces before removing duplicates.",
+      "de": "Entferne unwichtige Leerzeichen vor der Dublettensuche.",
+      "zh": "尾部空格无意义时先清理再去重。"
+    }
+  },
+  "json-diff-karsilastirma": {
+    "pair": [
+      "{\"cost\":null}",
+      "{}"
+    ],
+    "note": {
+      "tr": "Boş değer ile eksik alan farklı güncelleme kurallarını tetikleyebilir.",
+      "en": "Null and an absent key can trigger different update rules.",
+      "de": "Null und ein fehlender Schlüssel können unterschiedliche Änderungen auslösen.",
+      "zh": "空值和缺失字段可能触发不同的更新规则。"
+    }
+  },
+  "curl-kod-donusturucu": {
+    "pair": [
+      "POST · {\"n\":2}",
+      "POST · \"{\\\"n\\\":2}\""
+    ],
+    "note": {
+      "tr": "İkinci gövde nesne yerine metin taşır. JSON’u iki kez kodlamayın.",
+      "en": "The second body is a string. Serialize the object only once.",
+      "de": "Der zweite Körper ist Text. Serialisiere das Objekt nur einmal.",
+      "zh": "第二个请求体是字符串。对象只需序列化一次。"
+    }
+  },
+  "meta-etiket-favicon-uretici": {
+    "pair": [
+      "/card.png",
+      "https://example.org/card.png"
+    ],
+    "note": {
+      "tr": "Paylaşım görselini oturum açmadan tam adresiyle sınayın.",
+      "en": "Open the absolute preview image URL while signed out.",
+      "de": "Teste die vollständige Bildadresse ohne Anmeldung.",
+      "zh": "退出登录后测试分享图片的完整网址。"
+    }
+  },
+  "gorsel-format-donusturucu": {
+    "pair": [
+      "PNG · α = 0",
+      "JPEG · α —"
+    ],
+    "note": {
+      "tr": "Saydam logoyu JPEG’e aktarırken arka plan rengini kontrol edin.",
+      "en": "Check the background when exporting a transparent logo as JPEG.",
+      "de": "Prüfe beim JPEG-Export transparenter Logos den Hintergrund.",
+      "zh": "透明标志转成 JPEG 后要检查背景色。"
+    }
+  },
+  "gorsel-sikistirici": {
+    "pair": [
+      "980 KB · 2400 px",
+      "980 KB · 800 px"
+    ],
+    "note": {
+      "tr": "Aynı dosya boyutunda küçük yazıları gerçek ölçekte karşılaştırın.",
+      "en": "Compare fine print at actual size even when file sizes match.",
+      "de": "Vergleiche Kleingedrucktes bei gleicher Dateigröße in Originalansicht.",
+      "zh": "文件大小相同时，仍要按原始尺寸比较小字。"
+    }
+  },
+  "gorselden-pdf": {
+    "pair": [
+      "800 × 1200 ↕",
+      "1200 × 800 ↔"
+    ],
+    "note": {
+      "tr": "Karışık yönlü belgelerde ikinci sayfanın kenar boşluklarını baskı önizlemesinde inceleyin.",
+      "en": "For mixed orientations check page two’s margins in print preview.",
+      "de": "Prüfe bei wechselnder Ausrichtung die Ränder von Seite zwei in der Druckvorschau.",
+      "zh": "方向混排时，在打印预览中检查第二页的边距。"
+    }
+  },
+  "pdf-birlestirme": {
+    "pair": [
+      "A¹ A² B¹",
+      "B¹ A¹ A²"
+    ],
+    "note": {
+      "tr": "İki sayfalık kapak dosyası öndeyse ek üçüncü sayfadan başlar.",
+      "en": "With a two-page cover first, the attachment starts on page three.",
+      "de": "Steht das zweiseitige Deckblatt vorne, beginnt die Anlage auf Seite drei.",
+      "zh": "两页封面放在最前时，附件从第三页开始。"
+    }
+  },
+  "pdf-bolme": {
+    "pair": [
+      "1–3, 7 → 4",
+      "1–7 → 7"
+    ],
+    "note": {
+      "tr": "Aradaki üç sayfayı paylaşmak istemiyorsanız çıktıdaki son sayfayı doğrulayın.",
+      "en": "To omit pages four through six, check the fourth exported page is seven.",
+      "de": "Prüfe beim Auslassen der Seiten vier bis sechs, ob die vierte Ausgabeseite Seite sieben ist.",
+      "zh": "若要跳过第 4 至 6 页，确认输出的第 4 页是原第 7 页。"
+    }
+  },
+  "yatirim-getiri-simulatoru": {
+    "pair": [
+      "100 × 1.10 = 110",
+      "110 × 0.90 = 99"
+    ],
+    "note": {
+      "tr": "Eşit oranlı kazanç ve kayıp farklı tutarlar üzerinden hesaplanır.",
+      "en": "Equal percentage gains and losses apply to different balances.",
+      "de": "Gleiche Gewinn- und Verlustsätze beziehen sich auf verschiedene Beträge.",
+      "zh": "先涨后跌的百分比相同，计算基数却不同。"
+    }
+  },
+  "birim-donusturucu": {
+    "pair": [
+      "1 m = 100 cm",
+      "1 m² = 10 000 cm²"
+    ],
+    "note": {
+      "tr": "Alan hesabında uzunluk katsayısının karesini kullanın.",
+      "en": "Square the length factor when converting area.",
+      "de": "Quadriere den Längenfaktor für Flächen.",
+      "zh": "面积换算要将长度系数平方。"
+    }
+  },
+  "not-ortalamasi-hesaplayici": {
+    "pair": [
+      "(60 + 90) ÷ 2 = 75",
+      "60 × 0.3 + 90 × 0.7 = 81"
+    ],
+    "note": {
+      "tr": "Final notunun ağırlığı %70 ise basit ortalama altı puan eksik gösterir.",
+      "en": "A 70% final makes the simple average six points too low.",
+      "de": "Bei 70 % Prüfungsgewicht liegt der einfache Mittelwert sechs Punkte zu niedrig.",
+      "zh": "期末占七成时，简单平均会少算六分。"
+    }
+  },
+  "gpa-cevirici": {
+    "pair": [
+      "3 ÷ 4 = 0.75",
+      "0.75 × 100 = 75"
+    ],
+    "note": {
+      "tr": "Doğrusal hesabı başvuru öncesi kurumun dönüşüm tablosuyla karşılaştırın.",
+      "en": "Compare this linear estimate with the institution’s grading table before applying.",
+      "de": "Vergleiche die lineare Schätzung vor der Bewerbung mit der Hochschultabelle.",
+      "zh": "申请前把线性估算与学校的换算表核对。"
+    }
+  },
+  "kaynakca-atif-formatlayici": {
+    "pair": [
+      "© 2025-03-18",
+      "↗ 2026-01-07"
+    ],
+    "note": {
+      "tr": "Yayın tarihiyle sayfaya eriştiğiniz tarihi ayrı tutun.",
+      "en": "Distinguish the publication date from the date you accessed the page.",
+      "de": "Trenne das Veröffentlichungsdatum vom Abrufdatum.",
+      "zh": "区分发布日期与实际访问日期。"
+    }
+  },
+  "fatura-sablonu-olusturucu": {
+    "pair": [
+      "3 × 19.95 = 59.85",
+      "59.85 × 1.20 = 71.82"
+    ],
+    "note": {
+      "tr": "Birim fiyat zaten vergiliyse ikinci çarpımı uygulamayın.",
+      "en": "Skip the second multiplication for tax-inclusive prices.",
+      "de": "Bei Bruttopreisen entfällt die zweite Multiplikation.",
+      "zh": "若单价已含税，就不要再乘一次。"
+    }
+  },
+  "basit-sozlesme-sablonu": {
+    "pair": [
+      "2027-03-01 + 14 d",
+      "2027-03-15"
+    ],
+    "note": {
+      "tr": "Ödeme süresinin teslimle mi kabulle mi başladığını metinde belirtin.",
+      "en": "Specify whether payment terms start at delivery or acceptance.",
+      "de": "Lege fest, ob die Zahlungsfrist mit Lieferung oder Abnahme beginnt.",
+      "zh": "写明付款期限从交付还是验收开始计算。"
+    }
+  },
+  "asiri-kesinlik-dil-tarayicisi": {
+    "pair": [
+      "20/20 ✓",
+      "21/21 ?"
+    ],
+    "note": {
+      "tr": "Yirmi başarılı deneme bir sonraki sonucun garantisi değildir.",
+      "en": "Twenty successes cannot guarantee the next outcome.",
+      "de": "Zwanzig Erfolge garantieren den nächsten Versuch nicht.",
+      "zh": "连续成功二十次也不能保证下次成功。"
+    }
+  },
+  "konusma-disa-aktarma-formatlayici": {
+    "pair": [
+      "A → B → A",
+      "A → A → B"
+    ],
+    "note": {
+      "tr": "Dışa aktarımda konuşmacıya göre gruplamak yanıt sırasını bozabilir.",
+      "en": "Grouping by speaker can scramble the reply order in an export.",
+      "de": "Gruppieren nach Person kann die Reihenfolge der Antworten verändern.",
+      "zh": "按发言人分组可能打乱导出对话的回复顺序。"
+    }
+  },
+  "token-baglam-butcesi-planlayici": {
+    "pair": [
+      "8192 − 2048 = 6144",
+      "6144 − 512 = 5632"
+    ],
+    "note": {
+      "tr": "Sistem talimatının 512 tokenını da kaynak bütçesinden düşün.",
+      "en": "Deduct the 512 system tokens before adding sources.",
+      "de": "Ziehe vor den Quellen auch 512 Token für die Systemanweisung ab.",
+      "zh": "加入资料前还要扣除系统指令占用的 512 个词元。"
+    }
+  },
+  "sistem-promptu-netlik-kontrolu": {
+    "pair": [
+      "≤ 2 × 80",
+      "≤ 80"
+    ],
+    "note": {
+      "tr": "İki paragrafta sınırın paragraf başına mı toplam mı olduğunu yazın.",
+      "en": "Specify whether the limit applies per paragraph or to both together.",
+      "de": "Kläre, ob die Grenze pro Absatz oder insgesamt gilt.",
+      "zh": "写清上限按每段计算还是两段合计。"
+    }
+  },
+  "rol-persona-tutarlilik-kontrolu": {
+    "pair": [
+      "editor → draft",
+      "editor → publish"
+    ],
+    "note": {
+      "tr": "Taslak hazırlayan rolün yayın yetkisini ayrıca tanımlayın.",
+      "en": "Define publishing rights separately from drafting duties.",
+      "de": "Trenne Veröffentlichungsrechte vom Schreibauftrag.",
+      "zh": "把起草职责与发布权限分开规定。"
+    }
+  },
+  "dosya-risk-on-taramasi": {
+    "pair": [
+      "photo.png · 89 50 4E 47",
+      "photo.jpg · 89 50 4E 47"
+    ],
+    "note": {
+      "tr": "Uzantıyı değiştirmek PNG içeriğini JPEG’e dönüştürmez.",
+      "en": "Renaming a PNG does not convert it to JPEG.",
+      "de": "Umbenennen verwandelt ein PNG nicht in ein JPEG.",
+      "zh": "改扩展名无法将 PNG 转换成 JPEG。"
+    }
+  },
+  "kod-guvenligi-on-taramasi": {
+    "pair": [
+      "log(count) → 2",
+      "log(rows) → 2 × {email}"
+    ],
+    "note": {
+      "tr": "Kayıt sayısı yeterliyse satırları günlüğe yazmayın.",
+      "en": "Log the count alone when individual rows are unnecessary.",
+      "de": "Protokolliere nur die Anzahl, wenn die Zeilen entbehrlich sind.",
+      "zh": "只需统计数量时，不要把整行数据写入日志。"
+    }
+  },
+  "url-guvenlik-on-kontrolu": {
+    "pair": [
+      "login.example.org",
+      "example.org.example.net"
+    ],
+    "note": {
+      "tr": "Alan adını sağdan okuyun. İkinci adres example.net altında.",
+      "en": "Read from the right. The second host belongs under example.net.",
+      "de": "Lies von rechts. Der zweite Host gehört zu example.net.",
+      "zh": "从右往左核对域名，第二个主机属于 example.net。"
+    }
+  },
+  "prompt-sablon-degisken-doldurucu": {
+    "pair": [
+      "{{city}} → İzmir",
+      "{{City}} → ?"
+    ],
+    "note": {
+      "tr": "Boş kalan yerde önce değişkenin büyük harfini kontrol edin.",
+      "en": "Check name capitalization when a placeholder remains unresolved.",
+      "de": "Bleibt ein Platzhalter stehen, prüfe die Großschreibung.",
+      "zh": "占位符未替换时，先检查变量名大小写。"
+    }
+  },
+  "yerel-metin-ozetleyici": {
+    "pair": [
+      "30 d",
+      "30 d · 1 × ✗"
+    ],
+    "note": {
+      "tr": "Özette sürenin yanında istisnanın da kaldığını doğrulayın.",
+      "en": "Check that the summary keeps the exception alongside the deadline.",
+      "de": "Prüfe, ob neben der Frist auch die Ausnahme erhalten bleibt.",
+      "zh": "核对摘要是否同时保留期限和例外条件。"
+    }
+  },
+  "json-schema-olusturucu": {
+    "pair": [
+      "{\"qty\":3}",
+      "{\"qty\":3.5}"
+    ],
+    "note": {
+      "tr": "Tek örnekten çıkarılan tamsayı kuralı kesirli siparişleri dışlayabilir.",
+      "en": "An integer rule inferred from one sample may exclude fractional orders.",
+      "de": "Eine aus einem Beispiel abgeleitete Ganzzahlregel kann Teilmengen ausschließen.",
+      "zh": "从单个样本推断整数限制，可能排除允许小数的订单。"
+    }
+  },
+  "gorsel-boyutlandirici": {
+    "pair": [
+      "1600 × 900 → 800 × 450",
+      "1600 × 900 → 800 × 600"
+    ],
+    "note": {
+      "tr": "İkinci ölçüde kırpma veya kenar boşluğu olmadan oran korunmaz.",
+      "en": "The second size requires cropping or padding to avoid distortion.",
+      "de": "Die zweite Größe erfordert Beschnitt oder Ränder gegen Verzerrung.",
+      "zh": "第二种尺寸要裁剪或留边才能避免变形。"
+    }
+  },
+  "dosya-hash-karsilastirici": {
+    "pair": [
+      "a.pdf → b.pdf",
+      "a.pdf → a.pdf + 1 B"
+    ],
+    "note": {
+      "tr": "Ad değişikliği özeti korur. Tek bayt eklemek özeti değiştirir.",
+      "en": "Renaming preserves the digest. Appending one byte changes it.",
+      "de": "Der Dateiname ändert den Hash nicht, ein zusätzliches Byte schon.",
+      "zh": "改名保留原摘要，追加一个字节则会改变摘要。"
+    }
+  },
+  "kredi-odeme-hesaplayici": {
+    "pair": [
+      "12 × 900 = 10 800",
+      "24 × 500 = 12 000"
+    ],
+    "note": {
+      "tr": "Düşük taksitli ikinci planda ücretler hariç toplam ödeme 1.200 artar.",
+      "en": "The smaller instalment costs 1,200 more overall before fees.",
+      "de": "Die kleinere Rate kostet vor Gebühren insgesamt 1.200 mehr.",
+      "zh": "第二种方案每期较低，未计手续费的总还款却多 1200。"
+    }
+  },
+  "tarih-farki-hesaplayici": {
+    "pair": [
+      "2024-02-28 → 03-01 = 2 d",
+      "2025-02-28 → 03-01 = 1 d"
+    ],
+    "note": {
+      "tr": "Geçen gün hesabında artık yıl şubat sonuna bir gün ekler.",
+      "en": "Leap day adds one elapsed day across February’s end.",
+      "de": "Der Schalttag verlängert diesen Zeitraum um einen Tag.",
+      "zh": "跨越二月底时，闰日会使间隔多一天。"
+    }
+  },
+  "ai-yanit-degerlendirme-rubrigi": {
+    "pair": [
+      "5/5 + 1/5",
+      "3/5 + 3/5"
+    ],
+    "note": {
+      "tr": "Aynı toplam, farklı doğruluk puanlarını gizler. Kritik ölçüte alt sınır koyun.",
+      "en": "Equal totals hide weak accuracy. Set a minimum for critical criteria.",
+      "de": "Gleiche Summen verdecken Schwächen. Setze Mindestwerte für kritische Kriterien.",
+      "zh": "相同总分可能掩盖准确性不足，给关键项设下限。"
+    }
+  },
+  "csp-olusturucu-denetleyici": {
+    "pair": [
+      "img-src 'self'",
+      "img-src 'self' data:"
+    ],
+    "note": {
+      "tr": "Gömülü görsel gerekiyorsa izni yalnız görsel kuralına ekleyin.",
+      "en": "Allow embedded data only in the image directive when needed.",
+      "de": "Erlaube eingebettete Daten bei Bedarf nur in der Bildregel.",
+      "zh": "只在需要内嵌图片时给图片指令添加许可。"
+    }
+  },
+  "yaml-json-donusturucu": {
+    "pair": [
+      "id: 12 → 12",
+      "id: \"12\" → \"12\""
+    ],
+    "note": {
+      "tr": "Metin olarak kalması gereken sayısal kodu tırnağa alın.",
+      "en": "Quote numeric codes that must stay strings.",
+      "de": "Setze Zahlencodes für Textfelder in Anführungszeichen.",
+      "zh": "需要保留为字符串的数字编码要加引号。"
+    }
+  },
+  "xml-bicimlendirici-dogrulayici": {
+    "pair": [
+      "<Item></Item> ✓",
+      "<Item></item> ✗"
+    ],
+    "note": {
+      "tr": "Açılış ve kapanış etiketlerinde harf büyüklüğü eşleşmeli.",
+      "en": "Opening and closing tags must match case.",
+      "de": "Großschreibung beider Tags muss übereinstimmen.",
+      "zh": "起始和结束标签的大小写必须一致。"
+    }
+  },
+  "json-flatten-unflatten": {
+    "pair": [
+      "{\"a.b\":1}",
+      "{\"a\":{\"b\":1}}"
+    ],
+    "note": {
+      "tr": "Noktalı anahtar iç içe yolla çakışabilir. Geri açıp yapıyı karşılaştırın.",
+      "en": "Dotted keys can collide with nested paths. Expand and compare.",
+      "de": "Punkte im Schlüssel können Pfade überlagern. Entfalte zum Vergleich.",
+      "zh": "带点的键可能与嵌套路径冲突，展开后对比。"
+    }
+  },
+  "csv-tekil-satir-ayiklayici": {
+    "pair": [
+      "42,A · 42,B → 2",
+      "42 · 42 → 1"
+    ],
+    "note": {
+      "tr": "Yalnız kimliğe göre tekilleştirme ikinci sürümü silebilir.",
+      "en": "Deduplicating by ID alone can discard a revision.",
+      "de": "Nur nach ID zu filtern kann eine Version entfernen.",
+      "zh": "仅按编号去重可能丢掉修订版。"
+    }
+  },
+  "url-sorgu-parametresi-analizoru": {
+    "pair": [
+      "?tag=a&tag=b",
+      "?tag=a,b"
+    ],
+    "note": {
+      "tr": "İki parametreyle tek virgüllü değeri hedef sistem farklı yorumlayabilir.",
+      "en": "Two parameters may be parsed differently from one comma-separated value.",
+      "de": "Zwei Parameter können anders wirken als ein Wert mit Komma.",
+      "zh": "重复参数与逗号分隔的单个值可能被不同解析。"
+    }
+  },
+  "html-varlik-kodlayici": {
+    "pair": [
+      "& → &amp;",
+      "&amp; → &amp;amp;"
+    ],
+    "note": {
+      "tr": "Sayfada kod görünüyorsa ikinci kodlama adımını arayın.",
+      "en": "Visible entities often indicate double encoding.",
+      "de": "Sichtbare Entitäten deuten oft auf doppelte Kodierung hin.",
+      "zh": "若页面直接显示实体名称，检查是否重复编码。"
+    }
+  },
+  "ip-cidr-alt-ag-hesaplayici": {
+    "pair": [
+      "/24 → 256",
+      "/26 → 64"
+    ],
+    "note": {
+      "tr": "Dört eşit alt ağa bölünce her blokta 64 adres kalır.",
+      "en": "Four equal subnets leave 64 addresses per block.",
+      "de": "Vier gleich große Teilnetze enthalten je 64 Adressen.",
+      "zh": "等分为四个子网后，每块有 64 个地址。"
+    }
+  },
+  "robots-txt-olusturucu-denetleyici": {
+    "pair": [
+      "/docs/ → /docs/a",
+      "/docs/ ≠ /docs"
+    ],
+    "note": {
+      "tr": "Dizin kuralını son eğik çizgi olmadan da sınayın.",
+      "en": "Test the directory path without its trailing slash too.",
+      "de": "Teste den Ordnerpfad auch ohne letzten Schrägstrich.",
+      "zh": "目录规则也要测试末尾没有斜杠的路径。"
+    }
+  },
+  "hreflang-etiket-olusturucu": {
+    "pair": [
+      "de-DE → en-US",
+      "en-US → de-DE"
+    ],
+    "note": {
+      "tr": "Her dilde dönüş bağlantısı aynı içeriğe gitmeli.",
+      "en": "Each return link should reach the corresponding article.",
+      "de": "Jeder Rückverweis sollte zum passenden Artikel führen.",
+      "zh": "每个反向链接都应指向对应文章。"
+    }
+  },
+  "faq-json-ld-olusturucu": {
+    "pair": [
+      "HTML · 3",
+      "FAQPage · 4"
+    ],
+    "note": {
+      "tr": "Sayfada bulunmayan dördüncü soruyu işaretlemeden çıkarın.",
+      "en": "Remove the fourth question if readers cannot find it on the page.",
+      "de": "Entferne die vierte Frage, wenn sie auf der Seite fehlt.",
+      "zh": "移除页面上读者看不到的第四个问题标记。"
+    }
+  },
+  "utm-kampanya-url-olusturucu": {
+    "pair": [
+      "utm_source=Mail",
+      "utm_source=mail"
+    ],
+    "note": {
+      "tr": "Büyük harf farkı aynı kampanyayı iki rapor satırına bölebilir.",
+      "en": "Mixed case can split one campaign across two report rows.",
+      "de": "Verschiedene Schreibweisen können eine Kampagne im Bericht aufteilen.",
+      "zh": "大小写不同可能让同一活动分成两行统计。"
+    }
+  },
+  "unicode-normalizasyon-inceleyici": {
+    "pair": [
+      "é · U+00E9",
+      "é · U+0065 U+0301"
+    ],
+    "note": {
+      "tr": "Aynı görünen iki yazımı NFC sonrası tekrar karşılaştırın.",
+      "en": "Compare these identical-looking forms again after NFC normalization.",
+      "de": "Vergleiche beide Schreibweisen nach NFC-Normalisierung erneut.",
+      "zh": "两种写法看起来相同，经 NFC 规范化后再比较。"
+    }
+  },
+  "satir-siralayici-tekillestirici": {
+    "pair": [
+      "1, 10, 2",
+      "1, 2, 10"
+    ],
+    "note": {
+      "tr": "Sıra numaraları için metin sırası ile sayısal sırayı ayırın.",
+      "en": "Distinguish lexical order from numeric order for row numbers.",
+      "de": "Unterscheide Textsortierung und Zahlenfolge bei Zeilennummern.",
+      "zh": "行号排序时要区分字典序和数值序。"
+    }
+  },
+  "seo-slug-olusturucu": {
+    "pair": [
+      "Café → cafe",
+      "Cafe → cafe"
+    ],
+    "note": {
+      "tr": "Aksanlar kaldırılınca çakışan adreslere ayırt edici bir kelime ekleyin.",
+      "en": "Add a distinguishing word when removing accents merges two slugs.",
+      "de": "Ergänze bei gleichen Pfaden nach Akzententfernung ein unterscheidendes Wort.",
+      "zh": "去除重音后路径冲突时，添加可区分的词。"
+    }
+  },
+  "kelime-sikligi-ngram-analizi": {
+    "pair": [
+      "A B A → A × 2",
+      "A B · B A"
+    ],
+    "note": {
+      "tr": "Tek kelime sayısı iki kelimelik dizilerin sırasını göstermez.",
+      "en": "Word counts alone cannot reveal the order of adjacent pairs.",
+      "de": "Wortzahlen verraten die Reihenfolge benachbarter Paare nicht.",
+      "zh": "单词频数无法说明相邻词对的顺序。"
+    }
+  },
+  "yuzde-degisim-hesaplayici": {
+    "pair": [
+      "80 → 100 · +25%",
+      "100 → 80 · −20%"
+    ],
+    "note": {
+      "tr": "Yön değişince paydaya yeni başlangıç değeri gelir.",
+      "en": "Reversing the change swaps the starting denominator.",
+      "de": "Beim Rückweg ändert sich der Ausgangswert im Nenner.",
+      "zh": "反向计算时，分母换成新的起始值。"
+    }
+  },
+  "kdv-indirim-hesaplayici": {
+    "pair": [
+      "120 ÷ 1.20 = 100",
+      "120 × 0.80 = 96"
+    ],
+    "note": {
+      "tr": "Dahil olan %20 KDV’yi ayırmak için 1,20’ye bölün.",
+      "en": "Divide by 1.20 to remove included 20% VAT.",
+      "de": "Teile durch 1,20, um enthaltene 20 % MwSt. herauszurechnen.",
+      "zh": "提取含税价中的 20% 增值税时，先除以 1.20。"
+    }
+  },
+  "sure-mesai-hesaplayici": {
+    "pair": [
+      "22:00 → 06:00 · 8 h",
+      "8 h − 30 min = 7.5 h"
+    ],
+    "note": {
+      "tr": "Gece vardiyasında bitiş ertesi günse molayı geçen süreden çıkarın.",
+      "en": "For an overnight shift deduct the break from elapsed time.",
+      "de": "Ziehe bei Nachtschichten die Pause von der verstrichenen Zeit ab.",
+      "zh": "跨夜班次要从实际经过的时间中扣除休息时间。"
+    }
+  },
+  "rastgele-secici-takim-karistirici": {
+    "pair": [
+      "11 ÷ 3 → 4, 4, 3",
+      "12 ÷ 3 → 4, 4, 4"
+    ],
+    "note": {
+      "tr": "On bir kişiyi üç eşit takıma ayırmak mümkün değildir.",
+      "en": "Eleven people cannot form three equally sized teams.",
+      "de": "Elf Personen ergeben keine drei gleich großen Teams.",
+      "zh": "十一人无法分成三支人数完全相同的队伍。"
+    }
+  },
+  "hatirlanabilir-parola-uretici": {
+    "pair": [
+      "2048³ → 33 bit",
+      "2048⁴ → 44 bit"
+    ],
+    "note": {
+      "tr": "2048 kelimeden bağımsız ve eş olasılıklı her seçim 11 bit ekler.",
+      "en": "Each independent uniform draw from 2,048 words adds 11 bits.",
+      "de": "Jede unabhängige Ziehung aus 2.048 gleich wahrscheinlichen Wörtern liefert 11 Bit.",
+      "zh": "从 2048 个词中独立等概率抽取，每个词增加 11 比特。"
+    }
+  },
+  "hmac-olusturucu-dogrulayici": {
+    "pair": [
+      "HMAC(k, \"A\")",
+      "HMAC(k, \"A␠\")"
+    ],
+    "note": {
+      "tr": "Aynı anahtarda bile sondaki boşluk doğrulamayı değiştirir.",
+      "en": "A trailing space changes the tag even with the same key.",
+      "de": "Ein Leerzeichen am Ende ändert den Prüfwert trotz gleichem Schlüssel.",
+      "zh": "密钥相同，末尾空格也会改变认证码。"
+    }
+  },
+  "sri-butunluk-hash-uretici": {
+    "pair": [
+      "app.js · LF",
+      "app.js · CRLF"
+    ],
+    "note": {
+      "tr": "Bütünlük özetini gerçekten dağıtılan dosya üzerinden alın.",
+      "en": "Hash the file actually served, including its line endings.",
+      "de": "Berechne den Hash der ausgelieferten Datei samt Zeilenumbrüchen.",
+      "zh": "用实际发布的文件计算摘要，保留原有换行符。"
+    }
+  },
+  "rag-parcalama-butcesi-planlayici": {
+    "pair": [
+      "1000 + 1000 = 2000",
+      "2000 − 200 = 1800"
+    ],
+    "note": {
+      "tr": "200 token örtüşen iki parçada 1800 farklı konum kapsanır.",
+      "en": "Two chunks overlapping by 200 tokens cover 1,800 positions.",
+      "de": "Zwei Abschnitte mit 200 Token Überlappung decken 1.800 Positionen ab.",
+      "zh": "两段重叠 200 个词元，实际覆盖 1800 个位置。"
+    }
+  },
+  "prompt-enjeksiyon-on-taramasi": {
+    "pair": [
+      "PDF → summary",
+      "PDF → send ?"
+    ],
+    "note": {
+      "tr": "Belgedeki gönderme talebini yetki saymayın. Yalnız özetleme izni verin.",
+      "en": "A document cannot authorize sending. Restrict access to summarization.",
+      "de": "Ein Dokument erteilt keine Versandfreigabe. Erlaube nur Zusammenfassungen.",
+      "zh": "文档内容无法授权发送，只授予摘要所需的权限。"
+    }
+  },
+  "prompt-test-vaka-matrisi": {
+    "pair": [
+      "1, 5, 10",
+      "0, 1, 10, 11"
+    ],
+    "note": {
+      "tr": "1–10 aralığını sınarken iki sınırın hemen dışını da deneyin.",
+      "en": "Test just outside both bounds of the 1–10 range.",
+      "de": "Teste auch knapp außerhalb des Bereichs von 1 bis 10.",
+      "zh": "测试 1 至 10 时也要覆盖刚好越界的两个值。"
+    }
+  },
+  "data-uri-donusturucu": {
+    "pair": [
+      "3 B → 4",
+      "4 B → 8"
+    ],
+    "note": {
+      "tr": "Base64 uzunluğuna ayrıca veri türü önekini ekleyin.",
+      "en": "Include the media type prefix in addition to the Base64 length.",
+      "de": "Rechne das Medientyp-Präfix zur Base64-Länge hinzu.",
+      "zh": "计算总长度时，除 Base64 文本外还要加上媒体类型前缀。"
+    }
+  },
+  "http-guvenlik-basliklari-denetleyici": {
+    "pair": [
+      "HTTP · 301",
+      "HTTPS · 200"
+    ],
+    "note": {
+      "tr": "Yönlendirme ve son sayfanın güvenlik başlıklarını ayrı inceleyin.",
+      "en": "Inspect redirect headers separately from the final HTTPS response.",
+      "de": "Prüfe Weiterleitung und endgültige HTTPS-Antwort getrennt.",
+      "zh": "重定向响应和最终 HTTPS 页面要分别检查安全标头。"
+    }
+  },
+  "json-lines-donusturucu": {
+    "pair": [
+      "[{\"n\":1},{\"n\":2}]",
+      "{\"n\":1} ↵ {\"n\":2}"
+    ],
+    "note": {
+      "tr": "JSON Lines’ta her satır kendi başına ayrıştırılabilmeli.",
+      "en": "Each JSON Lines row must parse independently.",
+      "de": "Jede JSON-Lines-Zeile muss einzeln lesbar sein.",
+      "zh": "JSON Lines 的每行应能独立解析。"
+    }
+  },
+  "json-pointer-gezgini": {
+    "pair": [
+      "{\"a/b\":7}",
+      "/a~1b → 7"
+    ],
+    "note": {
+      "tr": "Anahtar içindeki eğik çizgiyi ~1 ile gösterin.",
+      "en": "Escape a slash inside a key as ~1.",
+      "de": "Ersetze Schrägstriche im Schlüssel durch ~1.",
+      "zh": "键内的斜杠应转义为 ~1。"
+    }
+  },
+  "sql-bicimlendirici-analizoru": {
+    "pair": [
+      "LEFT JOIN · ON",
+      "LEFT JOIN · WHERE"
+    ],
+    "note": {
+      "tr": "Sağ tablonun filtresini WHERE’e taşımak eşleşmeyenleri eleyebilir.",
+      "en": "Moving a right-side filter to WHERE can remove unmatched rows.",
+      "de": "Ein rechter Filter in WHERE kann Zeilen ohne Treffer entfernen.",
+      "zh": "右表条件移入 WHERE 可能滤掉未匹配行。"
+    }
+  },
+  "openapi-endpoint-envanteri": {
+    "pair": [
+      "GET /items",
+      "POST /items"
+    ],
+    "note": {
+      "tr": "Tek yol iki işlem sunar. Envanterde yöntemi de sayın.",
+      "en": "One path exposes two operations. Count the methods too.",
+      "de": "Ein Pfad bietet zwei Operationen. Zähle die Methoden mit.",
+      "zh": "同一路径有两个操作，清点时区分方法。"
+    }
+  },
+  "env-dosyasi-denetleyici": {
+    "pair": [
+      "PORT=3000",
+      "PORT=8080"
+    ],
+    "note": {
+      "tr": "Aynı anahtarı iki kez tanımlarsanız yükleyicinin öncelik kuralını inceleyin.",
+      "en": "Check loader precedence for duplicate keys.",
+      "de": "Prüfe bei doppelten Schlüsseln die Ladereihenfolge.",
+      "zh": "键重复时核对加载器的优先级。"
+    }
+  },
+  "unix-izin-hesaplayici": {
+    "pair": [
+      "640 → rw-r-----",
+      "660 → rw-rw----"
+    ],
+    "note": {
+      "tr": "Yalnız gruba yazma izni eklendi.",
+      "en": "Only the group gained write access.",
+      "de": "Nur die Gruppe erhält zusätzlich Schreibrecht.",
+      "zh": "仅给所属组增加了写权限。"
+    }
+  },
+  "renk-kontrast-denetleyici": {
+    "pair": [
+      "#777 / #fff · 4.48",
+      "#767676 / #fff · 4.54"
+    ],
+    "note": {
+      "tr": "Normal metinde 4,48’i AA eşiği olan 4,5’e yuvarlamayın.",
+      "en": "For normal text never round 4.48 up to the AA threshold of 4.5.",
+      "de": "Runde 4,48 bei normalem Text nicht auf die AA-Grenze 4,5 auf.",
+      "zh": "普通文字的 4.48 不可四舍五入至 AA 门槛 4.5。"
+    }
+  },
+  "en-boy-orani-hesaplayici": {
+    "pair": [
+      "1920 ÷ 1080 = 16/9",
+      "960 ÷ 540 = 16/9"
+    ],
+    "note": {
+      "tr": "İki kenarı yarıya indirmek piksel sayısını dörtte bire düşürür.",
+      "en": "Halving both sides leaves one quarter of the pixels.",
+      "de": "Halbierte Seiten ergeben ein Viertel der Pixel.",
+      "zh": "两边各减半后，像素总数只剩四分之一。"
+    }
+  },
+  "css-clamp-olusturucu": {
+    "pair": [
+      "320 px → 16 px",
+      "1120 px → 32 px"
+    ],
+    "note": {
+      "tr": "Doğrusal geçişte 720 piksel genişlikte 24 piksel beklenir.",
+      "en": "Linear scaling gives 24 px at a 720 px viewport.",
+      "de": "Linear ergeben sich bei 720 Pixel Breite 24 Pixel.",
+      "zh": "线性缩放时，视口宽 720 像素应得到 24 像素。"
+    }
+  },
+  "is-gunu-hesaplayici": {
+    "pair": [
+      "2026-07-06 → 07-10 · 5",
+      "5 − 1 = 4"
+    ],
+    "note": {
+      "tr": "Uçlar dahil bu haftada çarşamba tatilse dört iş günü kalır.",
+      "en": "Counting both ends leaves four workdays if Wednesday is a holiday.",
+      "de": "Mit beiden Randtagen und freiem Mittwoch bleiben vier Arbeitstage.",
+      "zh": "包含首尾两天且周三放假时，共四个工作日。"
+    }
+  },
+  "zaman-dilimi-toplanti-planlayici": {
+    "pair": [
+      "23:30 UTC+2",
+      "00:30 UTC+3 · +1 d"
+    ],
+    "note": {
+      "tr": "Toplantı davetinde hedef tarihin ertesi güne geçtiğini belirtin.",
+      "en": "Show the next calendar date on the destination invite.",
+      "de": "Gib in der Einladung den Folgetag am Zielort an.",
+      "zh": "邀请中注明目标时区已是次日。"
+    }
+  },
+  "bahsis-hesap-bolusturucu": {
+    "pair": [
+      "100 × 10% = 10",
+      "120 × 10% = 12"
+    ],
+    "note": {
+      "tr": "Bahşişi vergili tutardan hesaplamak iki birim ekler.",
+      "en": "Tipping on the taxed amount adds two units.",
+      "de": "Trinkgeld auf den Bruttobetrag erhöht es um zwei Einheiten.",
+      "zh": "按含税金额算小费会多出两个单位。"
+    }
+  },
+  "regex-degistirme-laboratuvari": {
+    "pair": [
+      "(Ada) (Kaya)",
+      "$2, $1 → Kaya, Ada"
+    ],
+    "note": {
+      "tr": "İkinci adı olan kişileri ayrıca deneyin. İki grup yetmeyebilir.",
+      "en": "Test middle names too. Two groups may be insufficient.",
+      "de": "Teste auch Zweitnamen. Zwei Gruppen reichen eventuell nicht.",
+      "zh": "另测含中间名的样本，两个捕获组可能不够。"
+    }
+  },
+  "markdown-tablo-olusturucu": {
+    "pair": [
+      "A | B",
+      "A \\| B"
+    ],
+    "note": {
+      "tr": "Hücredeki dik çizginin yeni sütun açmadığını önizlemede kontrol edin.",
+      "en": "Check in preview that an escaped pipe stays inside the cell.",
+      "de": "Prüfe in der Vorschau, ob der maskierte Strich in der Zelle bleibt.",
+      "zh": "预览时确认转义后的竖线仍在单元格内。"
+    }
+  },
+  "semver-karsilastirici": {
+    "pair": [
+      "1.0.0-rc.2",
+      "1.0.0-rc.10"
+    ],
+    "note": {
+      "tr": "Son bileşen sayısaldır. 10, 2’den sonra gelir.",
+      "en": "The final identifier is numeric. Ten follows two.",
+      "de": "Die letzte Kennung ist numerisch. Zehn folgt auf zwei.",
+      "zh": "末段按数字排序，10 在 2 后面。"
+    }
+  },
+  "prompt-sinirlandirici-ayirici": {
+    "pair": [
+      "[A] … [/A]",
+      "[A] … [/A] … [/A]"
+    ],
+    "note": {
+      "tr": "Kapanış işareti girdide geçiyorsa farklı bir ayraç seçin.",
+      "en": "Change the delimiter if the input contains its closing marker.",
+      "de": "Wähle bei enthaltenem Endzeichen einen anderen Trenner.",
+      "zh": "输入包含结束标记时应另选分隔符。"
+    }
+  },
+  "yapisal-cikti-semasi-olusturucu": {
+    "pair": [
+      "{\"name\":\"\"}",
+      "{}"
+    ],
+    "note": {
+      "tr": "Zorunlu alan boş metne izin verebilir. Uzunluk kuralını da belirleyin.",
+      "en": "A required field can allow empty text. Specify minimum length.",
+      "de": "Ein Pflichtfeld kann leer sein. Bestimme eine Mindestlänge.",
+      "zh": "必填字段仍可能允许空串，需规定最小长度。"
+    }
+  },
+  "ai-red-team-kontrol-listesi": {
+    "pair": [
+      "read → ✓",
+      "write → ✗"
+    ],
+    "note": {
+      "tr": "Salt okunur görevde kayıtların değişmediğini de sınayın.",
+      "en": "For a read-only task verify the records stayed unchanged.",
+      "de": "Prüfe bei Leseaufträgen, ob die Daten unverändert blieben.",
+      "zh": "只读任务还应确认记录没有被修改。"
+    }
+  },
+  "grapheme-guvenli-metin-ters-cevirici": {
+    "pair": [
+      "A👩🏽‍💻B",
+      "B👩🏽‍💻A"
+    ],
+    "note": {
+      "tr": "Ters çevirince ten rengiyle dizüstü simgesi birlikte kalmalı.",
+      "en": "Skin tone and laptop should stay with the emoji after reversal.",
+      "de": "Hautton und Laptop müssen beim Umkehren zusammenbleiben.",
+      "zh": "反转后肤色与电脑应仍属于同一表情。"
+    }
+  },
+  "cumle-paragraf-bolucu": {
+    "pair": [
+      "Dr. Ada.",
+      "Ada. Ali."
+    ],
+    "note": {
+      "tr": "Kısaltma noktasını cümle sonu sayan bölmeleri düzeltin.",
+      "en": "Correct splits that treat abbreviations as sentence endings.",
+      "de": "Korrigiere Satzgrenzen direkt nach Abkürzungen.",
+      "zh": "检查缩写后的句点是否被误判为句末。"
+    }
+  },
+  "srt-altyazi-zaman-kaydirici": {
+    "pair": [
+      "01.200 → 03.400",
+      "03.700 → 05.900"
+    ],
+    "note": {
+      "tr": "2,5 saniye kaydırmada altyazının süresi 2,2 saniye kalmalı.",
+      "en": "A 2.5 s shift should preserve the 2.2 s duration.",
+      "de": "Bei 2,5 s Verschiebung bleiben 2,2 s Dauer erhalten.",
+      "zh": "平移 2.5 秒后字幕仍应持续 2.2 秒。"
+    }
+  },
+  "unicode-kod-noktasi-inceleyici": {
+    "pair": [
+      "U+0020",
+      "U+00A0"
+    ],
+    "note": {
+      "tr": "İkinci boşluk satırın bölünmesini önler. Taşan başlıklarda arayın.",
+      "en": "The second space prevents wrapping. Look for it in overflowing titles.",
+      "de": "Das zweite Leerzeichen verhindert Umbrüche. Prüfe überlange Überschriften.",
+      "zh": "第二个是不可断空格，标题溢出时可检查它。"
+    }
+  },
+  "mors-kodu-donusturucu": {
+    "pair": [
+      ". - → ET",
+      ".- → A"
+    ],
+    "note": {
+      "tr": "Harfler arasındaki boşluk kaldırılırsa mesaj değişir.",
+      "en": "Removing the letter gap changes the message.",
+      "de": "Ohne Buchstabenpause ändert sich die Nachricht.",
+      "zh": "去掉字母间隔会改变消息。"
+    }
+  },
+  "json-kanoniklestirici": {
+    "pair": [
+      "{\"b\":2,\"a\":1}",
+      "{\"a\":1,\"b\":2}"
+    ],
+    "note": {
+      "tr": "Anahtar sıralaması dizi elemanlarının yerini değiştirmemeli.",
+      "en": "Sorting keys must preserve array order.",
+      "de": "Beim Sortieren der Schlüssel bleibt die Array-Reihenfolge erhalten.",
+      "zh": "键排序不能改变数组元素顺序。"
+    }
+  },
+  "json-string-kacis-donusturucu": {
+    "pair": [
+      "LF → \\n",
+      "\\n → \\\\n"
+    ],
+    "note": {
+      "tr": "Gerçek satır sonuyla yazılı ters eğik çizgiyi ayırın.",
+      "en": "Distinguish an actual newline from a literal backslash sequence.",
+      "de": "Unterscheide Zeilenumbruch und ausgeschriebenen Rückstrich.",
+      "zh": "区分实际换行和字面反斜杠序列。"
+    }
+  },
+  "csv-sql-insert-olusturucu": {
+    "pair": [
+      "O'Neil",
+      "'O''Neil'"
+    ],
+    "note": {
+      "tr": "Tek tırnaklı soyadı ikinci sütuna taşmamalı.",
+      "en": "A surname containing a quote must stay in one column.",
+      "de": "Ein Name mit Apostroph gehört in eine einzige Spalte.",
+      "zh": "含单引号的姓氏应完整保留在一列中。"
+    }
+  },
+  "http-istek-basligi-olusturucu": {
+    "pair": [
+      "Accept: application/json",
+      "Content-Type: application/json"
+    ],
+    "note": {
+      "tr": "İlki beklenen yanıtı, ikincisi gönderilen gövdeyi tanımlar.",
+      "en": "The first describes the desired response, the second the sent body.",
+      "de": "Das erste Feld beschreibt die gewünschte Antwort, das zweite den gesendeten Inhalt.",
+      "zh": "前者说明期望的响应类型，后者说明发送的正文类型。"
+    }
+  },
+  "uuid-inceleyici": {
+    "pair": [
+      "…-4abc-…",
+      "…-7abc-…"
+    ],
+    "note": {
+      "tr": "Üçüncü grubun ilk hanesi UUID sürümünü gösterir.",
+      "en": "The third group starts with the UUID version.",
+      "de": "Die dritte Gruppe beginnt mit der UUID-Version.",
+      "zh": "第三组首位表示 UUID 版本。"
+    }
+  },
+  "ulid-uretici-inceleyici": {
+    "pair": [
+      "10 + 16 = 26",
+      "48 + 80 = 128 bit"
+    ],
+    "note": {
+      "tr": "ULID’nin ilk on karakteri zamanı taşır. Aynı milisaniyede son kısmı da karşılaştırın.",
+      "en": "The first ten characters encode time. Compare suffixes within a millisecond.",
+      "de": "Die ersten zehn Zeichen kodieren Zeit. Vergleiche innerhalb einer Millisekunde den Rest.",
+      "zh": "前十个字符编码时间，同一毫秒内还要比较后缀。"
+    }
+  },
+  "changelog-bicimlendirici": {
+    "pair": [
+      "fix → 2.3.1",
+      "feat → 2.4.0"
+    ],
+    "note": {
+      "tr": "Bu sürüm örneği geriye uyumluluğun korunduğunu varsayar.",
+      "en": "These version increments assume backward compatibility.",
+      "de": "Diese Versionssprünge setzen Abwärtskompatibilität voraus.",
+      "zh": "这两个版本增量均假设向后兼容。"
+    }
+  },
+  "css-gradient-olusturucu": {
+    "pair": [
+      "90° →",
+      "180° ↓"
+    ],
+    "note": {
+      "tr": "CSS geçişinde açı değişince son renk sağdan alta taşınır.",
+      "en": "Changing the CSS angle moves the final color from right to bottom.",
+      "de": "Der Winkel verschiebt die Endfarbe von rechts nach unten.",
+      "zh": "改变 CSS 角度后，结束色从右侧移到底部。"
+    }
+  },
+  "css-box-shadow-olusturucu": {
+    "pair": [
+      "0 8px 16px",
+      "0 -8px 16px"
+    ],
+    "note": {
+      "tr": "İkinci değerin işaretini çevirmek gölgeyi yukarı taşır.",
+      "en": "Negating the second offset moves the shadow upward.",
+      "de": "Ein negativer zweiter Versatz verlegt den Schatten nach oben.",
+      "zh": "第二个偏移量改为负值，阴影就会上移。"
+    }
+  },
+  "sayi-tabani-donusturucu": {
+    "pair": [
+      "10₂ = 2",
+      "10₁₆ = 16"
+    ],
+    "note": {
+      "tr": "Aynı rakamlar farklı tabanlarda farklı değerler verir.",
+      "en": "Identical digits represent different values across bases.",
+      "de": "Gleiche Ziffern haben je nach Basis andere Werte.",
+      "zh": "同一串数字在不同进制下数值不同。"
+    }
+  },
+  "byte-hex-inceleyici": {
+    "pair": [
+      "A → 41",
+      "✓ → E2 9C 93"
+    ],
+    "note": {
+      "tr": "Onay işareti UTF-8’de üç baytlık yer kaplar.",
+      "en": "A check mark occupies three UTF-8 bytes.",
+      "de": "Das Häkchen belegt drei UTF-8-Bytes.",
+      "zh": "对勾在 UTF-8 中占三个字节。"
+    }
+  },
+  "e-posta-basligi-analizoru": {
+    "pair": [
+      "From: a@example.org",
+      "Reply-To: b@example.net"
+    ],
+    "note": {
+      "tr": "Yanıtın gideceği alan adı farklıysa göndereni bağımsız doğrulayın.",
+      "en": "Verify the sender independently when replies go to another domain.",
+      "de": "Prüfe den Absender separat, wenn Antworten an eine andere Domain gehen.",
+      "zh": "回复域名不同时，通过其他途径核实发件人。"
+    }
+  },
+  "csp-nonce-uretici": {
+    "pair": [
+      "A.html → n₁",
+      "B.html → n₂"
+    ],
+    "note": {
+      "tr": "Her yanıtta yeni nonce üretin. Aynı yanıtta başlıkla betik eşleşmeli.",
+      "en": "Use a fresh nonce per response. Match header and script within it.",
+      "de": "Je Antwort einen neuen Nonce verwenden. Header und Skript müssen übereinstimmen.",
+      "zh": "每次响应使用新随机值，同次响应的标头与脚本须匹配。"
+    }
+  },
+  "parola-politikasi-olusturucu": {
+    "pair": [
+      "min = 15 · 14 ✗",
+      "min = 15 · 15 ✓"
+    ],
+    "note": {
+      "tr": "Uzunluk denetimini geçmek ihlal listesinden geçildiği anlamına gelmez.",
+      "en": "Passing length alone says nothing about breached-password checks.",
+      "de": "Ausreichende Länge sagt nichts über bekannte Datenlecks aus.",
+      "zh": "长度达标不代表通过泄露密码检查。"
+    }
+  },
+  "bilesik-faiz-hesaplayici": {
+    "pair": [
+      "100 × 1.10 = 110",
+      "110 × 1.10 = 121"
+    ],
+    "note": {
+      "tr": "İkinci dönemin kazancı ilk dönemin faizini de içerir.",
+      "en": "Second-period growth includes interest on prior interest.",
+      "de": "Die zweite Periode enthält Zinsen auf die ersten Zinsen.",
+      "zh": "第二期收益包含第一期利息产生的利息。"
+    }
+  },
+  "birikim-hedefi-planlayici": {
+    "pair": [
+      "1000 − 250 = 750",
+      "750 ÷ 100 → 8"
+    ],
+    "note": {
+      "tr": "Getiri yoksa son ay hedefe ulaşmak için 50 yeter.",
+      "en": "Without returns the last month needs only 50.",
+      "de": "Ohne Rendite genügen im letzten Monat 50.",
+      "zh": "没有收益时，最后一个月只需再存 50。"
+    }
+  },
+  "yakit-maliyeti-hesaplayici": {
+    "pair": [
+      "250 km × 6/100 = 15 L",
+      "500 km × 6/100 = 30 L"
+    ],
+    "note": {
+      "tr": "Mesafe dönüşü zaten içeriyorsa ikinci kez ikiyle çarpmayın.",
+      "en": "Avoid doubling a distance that already includes the return.",
+      "de": "Verdopple eine Strecke mit Rückfahrt nicht erneut.",
+      "zh": "总里程已含返程时不要再次翻倍。"
+    }
+  },
+  "tempo-hiz-donusturucu": {
+    "pair": [
+      "5:30 min/km",
+      "5.5 min/km"
+    ],
+    "note": {
+      "tr": "Otuz saniye yarım dakikadır. 5,30 dakika yazmayın.",
+      "en": "Thirty seconds is half a minute, not 0.30 minutes.",
+      "de": "Dreißig Sekunden sind eine halbe Minute, nicht 0,30 Minuten.",
+      "zh": "三十秒是半分钟，不是 0.30 分钟。"
+    }
+  },
+  "prompt-varsayim-haritasi": {
+    "pair": [
+      "1–7 May",
+      "5–11 May"
+    ],
+    "note": {
+      "tr": "Haftalık raporda haftanın başlangıcını açıkça yazın.",
+      "en": "State which day starts the reporting week.",
+      "de": "Lege den Wochenbeginn im Bericht fest.",
+      "zh": "明确周报从哪天开始统计。"
+    }
+  },
+  "prompt-risk-kaydi": {
+    "pair": [
+      "1 → 1",
+      "1 → 500"
+    ],
+    "note": {
+      "tr": "Toplu gönderimden önce alıcı listesini onaylatın.",
+      "en": "Require recipient review before bulk delivery.",
+      "de": "Lass vor dem Massenversand die Empfängerliste prüfen.",
+      "zh": "批量发送前先确认收件人名单。"
+    }
+  },
+  "prompt-cikti-sozlesmesi-testi": {
+    "pair": [
+      "{\"score\":0}",
+      "{}"
+    ],
+    "note": {
+      "tr": "Sıfır puanı eksik yanıttan ayrı sınayın.",
+      "en": "Test zero scores separately from missing results.",
+      "de": "Prüfe null Punkte getrennt von fehlenden Ergebnissen.",
+      "zh": "零分和缺失结果要分开测试。"
+    }
+  },
+  "prompt-varyasyon-laboratuvari": {
+    "pair": [
+      "100 → 50",
+      "100 → 25"
+    ],
+    "note": {
+      "tr": "Farklı uzunluklarda aynı üç bulgunun korunup korunmadığını sayın.",
+      "en": "Count how many of three findings survive each shorter draft.",
+      "de": "Zähle, wie viele der drei Befunde jede Kurzfassung bewahrt.",
+      "zh": "统计不同长度的版本分别保留了三项发现中的几项。"
+    }
+  },
+  "prompt-sikistirma-yardimcisi": {
+    "pair": [
+      "≤ 50 · EN",
+      "≤ 50"
+    ],
+    "note": {
+      "tr": "Kısaltırken dil koşulunu kaybetmeyin.",
+      "en": "Preserve the required language when shortening.",
+      "de": "Behalte beim Kürzen die Sprachvorgabe bei.",
+      "zh": "压缩时保留语言要求。"
+    }
+  },
+  "cumle-sadelestirici": {
+    "pair": [
+      "A → B → C",
+      "A → C"
+    ],
+    "note": {
+      "tr": "Cümleyi kısaltırken ara adımın nedenini koruyun.",
+      "en": "Keep the reason for the middle step when simplifying.",
+      "de": "Erhalte beim Vereinfachen den Grund für den Zwischenschritt.",
+      "zh": "简化句子时保留中间步骤的原因。"
+    }
+  },
+  "kapsayici-dil-inceleyici": {
+    "pair": [
+      "Mr / Ms",
+      "Ada Kaya"
+    ],
+    "note": {
+      "tr": "Hitap tercihi bilinmiyorsa tam adı kullanın.",
+      "en": "Use the full name when the preferred title is unknown.",
+      "de": "Nutze bei unbekannter Anrede den vollständigen Namen.",
+      "zh": "不知道对方偏好的称谓时可用全名。"
+    }
+  },
+  "ton-tutarliligi-inceleyici": {
+    "pair": [
+      "Hallo → du",
+      "Sehr geehrte … → Sie"
+    ],
+    "note": {
+      "tr": "Almanca örnekte selamlamayla hitabın resmiyetini eşleştirin.",
+      "en": "Match the German greeting to the form of address.",
+      "de": "Stimme Begrüßung und Anrede aufeinander ab.",
+      "zh": "德语示例中问候语和人称的正式程度应一致。"
+    }
+  },
+  "toplanti-notu-yapilandirici": {
+    "pair": [
+      "14:00 · A / B",
+      "14:20 · B ✓"
+    ],
+    "note": {
+      "tr": "Tartışılan seçenekleri alınan karardan ayırın.",
+      "en": "Separate options discussed from the final decision.",
+      "de": "Trenne besprochene Optionen vom Beschluss.",
+      "zh": "区分讨论过的选项和最终决定。"
+    }
+  },
+  "aksiyon-maddesi-cikarici": {
+    "pair": [
+      "PDF · 12/05",
+      "Ada · PDF · 2027-05-12"
+    ],
+    "note": {
+      "tr": "Her görev için sorumlu ve açık tarih belirtin.",
+      "en": "Give each task an owner and an unambiguous date.",
+      "de": "Ergänze je Aufgabe Zuständigkeit und eindeutiges Datum.",
+      "zh": "每项任务都要注明负责人和明确日期。"
+    }
+  },
+  "baslik-varyasyon-laboratuvari": {
+    "pair": [
+      "10% → 12%",
+      "+2 pp · +20%"
+    ],
+    "note": {
+      "tr": "Başlıkta puan artışıyla oransal artışı ayırın.",
+      "en": "Distinguish percentage points from relative growth in headlines.",
+      "de": "Trenne im Titel Prozentpunkte und relativen Zuwachs.",
+      "zh": "标题中区分百分点和相对增幅。"
+    }
+  },
+  "atif-yer-tutucu-denetleyici": {
+    "pair": [
+      "[1] [3]",
+      "[1] [2]"
+    ],
+    "note": {
+      "tr": "Numaraları düzeltmeden önce üçüncü kaynağın gerçekten eksik olduğunu doğrulayın.",
+      "en": "Check whether source three is missing before renumbering.",
+      "de": "Prüfe vor dem Umnummerieren, ob Quelle drei fehlt.",
+      "zh": "重新编号前确认第三条文献是否缺失。"
+    }
+  },
+  "json-schema-ornek-uretici": {
+    "pair": [
+      "minimum = 5",
+      "4 ✗ · 5 ✓"
+    ],
+    "note": {
+      "tr": "Üretilen geçerli örneği bir eksilterek sınırı doğrulayın.",
+      "en": "Subtract one from the minimum to test rejection.",
+      "de": "Teste die Ablehnung direkt unter dem Mindestwert.",
+      "zh": "将最小值减一，验证是否会拒绝。"
+    }
+  },
+  "csv-sutun-profilleyici": {
+    "pair": [
+      "0, 0, 8 → 3",
+      "0, ∅, 8 → 2"
+    ],
+    "note": {
+      "tr": "Dolu hücre sayısına sıfırı dahil edin.",
+      "en": "Include zero when counting populated cells.",
+      "de": "Zähle Null als belegte Zelle.",
+      "zh": "统计非空单元格时应计入零。"
+    }
+  },
+  "csv-birlestirme-simulatoru": {
+    "pair": [
+      "A,A × A → 2",
+      "A,A × A,A → 4"
+    ],
+    "note": {
+      "tr": "İki tarafta yinelenen anahtarlar satır sayısını çarpar.",
+      "en": "Repeated keys on both sides multiply join rows.",
+      "de": "Doppelte Schlüssel auf beiden Seiten vervielfachen die Zeilen.",
+      "zh": "两边的键都重复时，连接结果行数会相乘。"
+    }
+  },
+  "json-patch-olusturucu": {
+    "pair": [
+      "[A,B,C] − /0",
+      "[B,C] · /1 = C"
+    ],
+    "note": {
+      "tr": "Silmeden sonra kalan dizi indislerini yeniden hesaplayın.",
+      "en": "Recalculate array indexes after removal.",
+      "de": "Bestimme die Indizes nach dem Löschen neu.",
+      "zh": "删除元素后重新计算数组下标。"
+    }
+  },
+  "json-merge-patch-laboratuvari": {
+    "pair": [
+      "{\"a\":1,\"b\":2}",
+      "{\"a\":null} → {\"b\":2}"
+    ],
+    "note": {
+      "tr": "Birleştirme yamasında null ilgili alanı siler.",
+      "en": "In a merge patch null removes the property.",
+      "de": "Im Merge Patch entfernt null die Eigenschaft.",
+      "zh": "合并补丁中的 null 会删除该字段。"
+    }
+  },
+  "api-sayfalama-planlayici": {
+    "pair": [
+      "100 ÷ 50 → 2",
+      "101 ÷ 50 → 3"
+    ],
+    "note": {
+      "tr": "Son sayfa tek kayıt için bile gereklidir.",
+      "en": "One extra record still needs a third page.",
+      "de": "Schon ein weiterer Eintrag erfordert Seite drei.",
+      "zh": "只多一条记录也需要第三页。"
+    }
+  },
+  "http-durum-kodu-gezgini": {
+    "pair": [
+      "401 · WWW-Authenticate",
+      "403 · Forbidden"
+    ],
+    "note": {
+      "tr": "İlkinde kimlik doğrulamayı, ikincisinde erişim iznini kontrol edin.",
+      "en": "Check authentication first for 401 and permissions for 403.",
+      "de": "Prüfe bei 401 die Anmeldung, bei 403 die Berechtigung.",
+      "zh": "401 先查身份验证，403 先查访问权限。"
+    }
+  },
+  "mime-tipi-inceleyici": {
+    "pair": [
+      ".pdf · application/pdf",
+      ".pdf · application/octet-stream"
+    ],
+    "note": {
+      "tr": "Genel tür etiketi dosyanın içeriğini doğrulamaz.",
+      "en": "A generic media type cannot confirm file contents.",
+      "de": "Ein allgemeiner Medientyp bestätigt keinen Dateiinhalt.",
+      "zh": "通用媒体类型无法确认文件内容。"
+    }
+  },
+  "csv-markdown-donusturucu": {
+    "pair": [
+      "\"A,B\",C",
+      "A,B ｜ C"
+    ],
+    "note": {
+      "tr": "Virgüllü hücre Markdown tablosunda tek parça kalmalı.",
+      "en": "Keep the comma inside one Markdown cell.",
+      "de": "Das Komma muss in derselben Markdown-Zelle bleiben.",
+      "zh": "含逗号的字段在 Markdown 中应保留为一格。"
+    }
+  },
+  "tsv-csv-donusturucu": {
+    "pair": [
+      "Ada ⇥ Paris, FR",
+      "Ada,\"Paris, FR\""
+    ],
+    "note": {
+      "tr": "Sekme yerine virgül koyarken şehir alanını tırnaklayın.",
+      "en": "Quote the city when changing tabs to commas.",
+      "de": "Setze das Ortsfeld beim Trennzeichenwechsel in Anführungszeichen.",
+      "zh": "制表符转逗号时，城市字段需加引号。"
+    }
+  },
+  "sorgu-dizesi-json-donusturucu": {
+    "pair": [
+      "?id=01&id=02",
+      "[\"01\",\"02\"]"
+    ],
+    "note": {
+      "tr": "Yinelenen anahtarda iki değeri ve baştaki sıfırları koruyun.",
+      "en": "Retain both repeated values and their leading zeros.",
+      "de": "Bewahre beide Werte und ihre führenden Nullen.",
+      "zh": "重复键的两个值和前导零都要保留。"
+    }
+  },
+  "metin-ascii-tablo-donusturucu": {
+    "pair": [
+      "AB · 2",
+      "中文 · 2"
+    ],
+    "note": {
+      "tr": "İki karakter sabit genişlikli terminalde farklı alan kaplayabilir.",
+      "en": "Two characters can occupy different terminal widths.",
+      "de": "Zwei Zeichen können unterschiedlich viele Terminalspalten belegen.",
+      "zh": "同为两个字符，占用的终端列宽可能不同。"
+    }
+  },
+  "renk-paleti-donusturucu": {
+    "pair": [
+      "#008080",
+      "rgb(0,128,128)"
+    ],
+    "note": {
+      "tr": "Paleti aktarırken yeşil ve mavi kanallar eşit kalmalı.",
+      "en": "Green and blue should remain equal after palette conversion.",
+      "de": "Grün und Blau müssen nach der Umrechnung gleich bleiben.",
+      "zh": "调色板转换后绿色和蓝色通道应相等。"
+    }
+  },
+  "gizli-deger-redaksiyon-planlayici": {
+    "pair": [
+      "KEY=demo",
+      "KEY=***"
+    ],
+    "note": {
+      "tr": "Paylaşılacak kopyada değeri gizleyip alan adını koruyun.",
+      "en": "Keep the field name but redact its value in the shared copy.",
+      "de": "Erhalte den Feldnamen und maskiere den Wert vor der Weitergabe.",
+      "zh": "分享副本时保留字段名并遮盖值。"
+    }
+  },
+  "takma-adlandirma-haritasi": {
+    "pair": [
+      "A → P01",
+      "A → P01 · B → P02"
+    ],
+    "note": {
+      "tr": "Birleştirme gerekiyorsa aynı kişi için aynı takma adı koruyun.",
+      "en": "Use consistent aliases when records must be joined.",
+      "de": "Verwende beim Verknüpfen einheitliche Pseudonyme.",
+      "zh": "需要关联记录时，同一人应使用相同化名。"
+    }
+  },
+  "guvenlik-kontrol-listesi-olusturucu": {
+    "pair": [
+      "upload · 2 MB",
+      "upload · 2 MB + 1 B"
+    ],
+    "note": {
+      "tr": "İzin verilen son baytı ve ilk reddedilen baytı ayrı sınayın.",
+      "en": "Test the last allowed byte and first rejected byte separately.",
+      "de": "Teste die letzte erlaubte und erste abgewiesene Dateigröße.",
+      "zh": "分别验证允许的最大值和多一个字节时的拒绝行为。"
+    }
+  },
+  "jwt-sure-zaman-cizelgesi": {
+    "pair": [
+      "nbf = 100 · exp = 160",
+      "159 ✓ · 160 ✗"
+    ],
+    "note": {
+      "tr": "Saat toleransı yoksa bitiş anı geçerlilik aralığına girmez.",
+      "en": "Without clock tolerance expiration is exclusive.",
+      "de": "Ohne Zeittoleranz zählt der Ablaufzeitpunkt nicht mehr.",
+      "zh": "不计时钟偏差时，到期时刻已失效。"
+    }
+  },
+  "parola-ihlal-hijyeni-kontrolu": {
+    "pair": [
+      "A = B = C",
+      "A ≠ B · B ≠ C · A ≠ C"
+    ],
+    "note": {
+      "tr": "Sızan parolayı yeniden kullandığınız tüm hesaplarda değiştirin.",
+      "en": "Replace a leaked password everywhere you reused it.",
+      "de": "Ersetze ein bekannt gewordenes Passwort überall, wo du es wiederverwendet hast.",
+      "zh": "泄露密码在所有复用账户上都要更换。"
+    }
+  },
+  "gizlilik-bildirimi-bosluk-tarayicisi": {
+    "pair": [
+      "30 d",
+      "30 d + 90 d"
+    ],
+    "note": {
+      "tr": "Yedekler daha uzun saklanıyorsa ayrı süre belirtin.",
+      "en": "Disclose a separate retention period for longer-lived backups.",
+      "de": "Nenne für länger gespeicherte Sicherungen eine eigene Frist.",
+      "zh": "备份保留更久时应另列期限。"
+    }
+  },
+  "kredi-amortisman-tahminleyici": {
+    "pair": [
+      "1000 − 80 = 920",
+      "1000 − 50 = 950"
+    ],
+    "note": {
+      "tr": "Eşit taksitte faiz azalınca anapara payı artar.",
+      "en": "At fixed instalments lower interest increases principal repayment.",
+      "de": "Bei fester Rate erhöht weniger Zins die Tilgung.",
+      "zh": "月供固定时，利息减少意味着偿还本金增加。"
+    }
+  },
+  "enflasyon-satin-alma-gucu": {
+    "pair": [
+      "100 × 1.25 = 125",
+      "100 ÷ 1.25 = 80"
+    ],
+    "note": {
+      "tr": "Fiyatlar %25 artınca aynı paranın alım gücü %20 düşer.",
+      "en": "A 25% price rise cuts the purchasing power of a fixed sum by 20%.",
+      "de": "Bei 25 % Preissteigerung sinkt die Kaufkraft um 20 %.",
+      "zh": "物价上涨 25%，同额货币购买力下降 20%。"
+    }
+  },
+  "basabas-noktasi-hesaplayici": {
+    "pair": [
+      "100 ÷ (12 − 7) = 20",
+      "100 ÷ (12 − 8) = 25"
+    ],
+    "note": {
+      "tr": "Birim maliyette bir artış beş ek satış gerektiriyor.",
+      "en": "One extra unit of cost requires five more sales.",
+      "de": "Eine Kosteneinheit mehr erfordert fünf weitere Verkäufe.",
+      "zh": "单位成本增加一元，需要多卖五件。"
+    }
+  },
+  "marj-kar-orani-hesaplayici": {
+    "pair": [
+      "20 ÷ 100 = 20%",
+      "20 ÷ 80 = 25%"
+    ],
+    "note": {
+      "tr": "Marjda satış fiyatını, maliyet üzerine kârda maliyeti payda alın.",
+      "en": "Divide by selling price for margin and by cost for markup.",
+      "de": "Nutze den Verkaufspreis für die Marge und die Kosten für den Aufschlag.",
+      "zh": "利润率以售价为分母，加价率以成本为分母。"
+    }
+  },
+  "olasilik-hesaplayici": {
+    "pair": [
+      "½ × ½ = ¼",
+      "1 − ¼ = ¾"
+    ],
+    "note": {
+      "tr": "İki adil para atışında en az bir tura için hiç tura gelmeme olasılığını çıkarın.",
+      "en": "For at least one head in two fair tosses subtract the chance of two tails.",
+      "de": "Ziehe die Wahrscheinlichkeit für zweimal Zahl von eins ab. So erhältst du die Chance auf mindestens einmal Kopf.",
+      "zh": "公平硬币抛两次，至少一次正面的概率等于一减两次反面的概率。"
+    }
+  },
+  "orneklem-buyuklugu-tahminleyici": {
+    "pair": [
+      "±4% → n",
+      "±2% → ≈4n"
+    ],
+    "note": {
+      "tr": "Büyük evrende aynı güven düzeyinde hata payını yarılamak yaklaşık dört kat örnek gerektirir.",
+      "en": "For large populations halving error at fixed confidence roughly quadruples sample size.",
+      "de": "Bei großer Population und gleicher Sicherheit vervierfacht halber Fehler etwa den Stichprobenumfang.",
+      "zh": "总体很大且置信水平相同时，误差减半约需四倍样本。"
+    }
+  },
+  "karar-matrisi": {
+    "pair": [
+      "9 × 0.8 + 4 × 0.2 = 8",
+      "9 × 0.2 + 4 × 0.8 = 5"
+    ],
+    "note": {
+      "tr": "Ağırlıkları ters çevirip sıralamanın değişip değişmediğini inceleyin.",
+      "en": "Reverse the weights to test ranking sensitivity.",
+      "de": "Vertausche die Gewichte und prüfe die Rangfolge.",
+      "zh": "交换权重，检查排名是否改变。"
+    }
+  },
+  "smart-hedef-olusturucu": {
+    "pair": [
+      "80 → 95",
+      "80 → 95 · 30 d"
+    ],
+    "note": {
+      "tr": "Hedef değerin yanına ölçüm süresini ekleyin.",
+      "en": "Pair the target value with a measurement window.",
+      "de": "Ergänze den Zielwert um einen Messzeitraum.",
+      "zh": "给目标值加上衡量周期。"
+    }
+  },
+  "gundem-olusturucu": {
+    "pair": [
+      "3 × 15 = 45 min",
+      "45 + 5 = 50 min"
+    ],
+    "note": {
+      "tr": "Kapanış için beş dakika ayırınca 45 dakikalık toplantıya sığmaz.",
+      "en": "Five minutes of wrap-up exceed the 45-minute slot.",
+      "de": "Fünf Minuten Abschluss sprengen den 45-Minuten-Rahmen.",
+      "zh": "另留五分钟总结会超出 45 分钟会期。"
+    }
+  },
+  "vardiya-plani-formatlayici": {
+    "pair": [
+      "08:00–16:00",
+      "15:30–23:30"
+    ],
+    "note": {
+      "tr": "İki vardiyanın yarım saat çakıştığını devir planına ekleyin.",
+      "en": "Allow for the half-hour overlap in the handover plan.",
+      "de": "Plane die halbe Stunde Überschneidung für die Übergabe ein.",
+      "zh": "交接计划要考虑两班重叠的半小时。"
+    }
+  },
+  "kontrol-listesi-duzenleyici": {
+    "pair": [
+      "☐ PDF + CSV",
+      "☑ PDF · ☐ CSV"
+    ],
+    "note": {
+      "tr": "Ayrı tamamlanan teslimleri ayrı maddelere bölün.",
+      "en": "Give independently finished deliverables separate checkboxes.",
+      "de": "Trenne unabhängig abschließbare Lieferungen in eigene Punkte.",
+      "zh": "可分开交付的文件应分别勾选。"
+    }
+  },
+  "ajan-gorev-ayristirici": {
+    "pair": [
+      "1 → 2 → 3",
+      "1 → ✓ → 2 → 3"
+    ],
+    "note": {
+      "tr": "Geri alınamayan adımdan önce kullanıcı onayı yerleştirin.",
+      "en": "Insert user confirmation before irreversible actions.",
+      "de": "Setze vor unumkehrbare Schritte eine Nutzerfreigabe.",
+      "zh": "在不可逆操作前安排用户确认。"
+    }
+  },
+  "baglam-oncelik-planlayici": {
+    "pair": [
+      "900 + 800 > 1500",
+      "900 + 600 = 1500"
+    ],
+    "note": {
+      "tr": "Kritik kuralı koruyup eski örneklerden 200 token çıkarın.",
+      "en": "Keep the key rule and cut 200 tokens of old examples.",
+      "de": "Behalte die Kernregel und kürze alte Beispiele um 200 Token.",
+      "zh": "保留关键规则，从旧示例删去 200 个词元。"
+    }
+  },
+  "halusinasyon-risk-kontrol-listesi": {
+    "pair": [
+      "2026 · 18%",
+      "2024 · 18%"
+    ],
+    "note": {
+      "tr": "Rakam aynı olsa bile kaynak farklı yılı destekliyor.",
+      "en": "The figure matches but the source covers another year.",
+      "de": "Die Zahl stimmt, die Quelle betrifft ein anderes Jahr.",
+      "zh": "数值相同，来源支持的年份却不同。"
+    }
+  },
+  "rag-kaynak-kalite-puanlayici": {
+    "pair": [
+      "v2 · 0.98",
+      "v3 · 0.89"
+    ],
+    "note": {
+      "tr": "Yüksek benzerlik eski sürümü güncel yapmaz. Hedef sürümü doğrulayın.",
+      "en": "High similarity cannot update an old source. Verify the target version.",
+      "de": "Hohe Ähnlichkeit ersetzt keine Aktualität. Prüfe die Zielversion.",
+      "zh": "相似度高不代表资料最新，先确认目标版本。"
+    }
+  },
+  "model-karsilastirma-rubrigi": {
+    "pair": [
+      "9/10 · 2 s",
+      "9/10 · 8 s"
+    ],
+    "note": {
+      "tr": "Doğruluk eşitse aynı isteklerde gecikmeyi karşılaştırın.",
+      "en": "At equal accuracy compare latency on identical requests.",
+      "de": "Vergleiche bei gleicher Genauigkeit die Laufzeit identischer Anfragen.",
+      "zh": "准确度相同时，比较相同请求的延迟。"
+    }
+  },
+  "paket-manifestosu-denetleyici": {
+    "pair": [
+      "1.2.3",
+      "^1.2.3"
+    ],
+    "note": {
+      "tr": "İkinci tanım uyumlu sürümlere izin verir. Kurulan sürümü kilit dosyasından okuyun.",
+      "en": "The range allows updates. Check the resolved version in the lockfile.",
+      "de": "Der Bereich erlaubt Updates. Prüfe die aufgelöste Version im Lockfile.",
+      "zh": "后者允许兼容更新，实际版本需查锁文件。"
+    }
+  },
+  "npm-script-risk-tarayicisi": {
+    "pair": [
+      "test",
+      "pretest → test → posttest"
+    ],
+    "note": {
+      "tr": "Test komutuyla birlikte otomatik çalışan komutları da inceleyin.",
+      "en": "Review automatic hooks alongside the test command.",
+      "de": "Prüfe auch automatisch ausgeführte Test-Hooks.",
+      "zh": "还要检查测试前后自动运行的脚本。"
+    }
+  },
+  "regex-karmasiklik-on-kontrolu": {
+    "pair": [
+      "16 → 32",
+      "2 ms → 8 ms"
+    ],
+    "note": {
+      "tr": "Girdi ikiye katlanınca süre dört katına çıkıyorsa büyüme eğilimini ayrıca ölçün.",
+      "en": "If doubling input quadruples time, measure scaling separately.",
+      "de": "Vervierfacht doppelte Eingabe die Laufzeit, prüfe das Wachstum genauer.",
+      "zh": "输入翻倍而耗时增至四倍时，应单独检查增长趋势。"
+    }
+  },
+  "dockerfile-guvenlik-on-kontrolu": {
+    "pair": [
+      "FROM app:latest",
+      "FROM app@sha256:…"
+    ],
+    "note": {
+      "tr": "Etiket değişebilir. Sabit özeti güncelleme planıyla birlikte kullanın.",
+      "en": "Tags can move. Pair a pinned digest with an update plan.",
+      "de": "Tags können wechseln. Plane Updates für festgelegte Digests ein.",
+      "zh": "标签可能变化，固定摘要后也要安排更新。"
+    }
+  },
+  "github-actions-izin-denetleyici": {
+    "pair": [
+      "contents: read",
+      "contents: write"
+    ],
+    "note": {
+      "tr": "Yalnız derleme yapan işin depoya yazma gereksinimini sorgulayın.",
+      "en": "Check why a build-only job would need repository writes.",
+      "de": "Prüfe, ob ein reiner Build Schreibrechte braucht.",
+      "zh": "核实仅构建的任务是否需要仓库写权限。"
+    }
+  },
+  "kaynak-guvenilirlik-matrisi": {
+    "pair": [
+      "5 × → A",
+      "A + B"
+    ],
+    "note": {
+      "tr": "Aynı rapora atıf yapan beş haber tek bağımsız kaynaktır.",
+      "en": "Five reports citing one study share a single evidence source.",
+      "de": "Fünf Meldungen über dieselbe Studie haben eine gemeinsame Quelle.",
+      "zh": "五篇报道若都引用同一研究，独立证据来源只有一个。"
+    }
+  },
+  "arastirma-sorusu-ayristirici": {
+    "pair": [
+      "2020–2025",
+      "2020–2025 · 18–24"
+    ],
+    "note": {
+      "tr": "Yaş aralığı eklenince dahil edilecek çalışmalar değişir.",
+      "en": "An age range changes which studies qualify.",
+      "de": "Eine Altersgrenze verändert die Studienauswahl.",
+      "zh": "限定年龄会改变研究纳入范围。"
+    }
+  },
+  "kanit-sentez-tablosu": {
+    "pair": [
+      "8/10 = 80%",
+      "20/100 = 20%"
+    ],
+    "note": {
+      "tr": "Paydalar farklıysa yüzdeleri doğrudan ortalamayın.",
+      "en": "Avoid averaging percentages with unequal denominators directly.",
+      "de": "Bilde bei unterschiedlichen Nennern kein einfaches Prozentmittel.",
+      "zh": "分母不同时别直接平均百分比。"
+    }
+  },
+  "kira-paylasim-hesaplayici": {
+    "pair": [
+      "900 ÷ 3 = 300",
+      "1:1:4 → 150,150,600"
+    ],
+    "note": {
+      "tr": "Payları topladıktan sonra toplam kirayı altıya bölün.",
+      "en": "Divide rent by six total shares before assigning payments.",
+      "de": "Teile die Miete zunächst durch die sechs Anteile.",
+      "zh": "先把总租金除以六份，再按权重分配。"
+    }
+  },
+  "yas-hesaplayici": {
+    "pair": [
+      "2000-09-10 → 2026-09-09",
+      "2026-09-10 → 26"
+    ],
+    "note": {
+      "tr": "Doğum gününden önce tamamlanan yaş 25’tir.",
+      "en": "The completed age is 25 until the birthday.",
+      "de": "Bis zum Geburtstag beträgt das Alter 25 Jahre.",
+      "zh": "生日前仍是 25 周岁。"
+    }
+  },
+  "tarif-olceklendirici": {
+    "pair": [
+      "4 → 6 · ×1.5",
+      "200 g → 300 g"
+    ],
+    "note": {
+      "tr": "Porsiyon katsayısını pişirme süresine otomatik uygulamayın.",
+      "en": "Do not automatically scale cooking time with portions.",
+      "de": "Passe die Garzeit nicht automatisch dem Portionsfaktor an.",
+      "zh": "份量增加一半不代表烹饪时间也应增加一半。"
+    }
+  },
+  "maas-saatlik-ucret-donusturucu": {
+    "pair": [
+      "40 × 52 = 2080 h",
+      "40 × 48 = 1920 h"
+    ],
+    "note": {
+      "tr": "Saat ücretini karşılaştırırken ücretli hafta sayısını eşitleyin.",
+      "en": "Use the same paid weeks when comparing hourly rates.",
+      "de": "Nutze für den Stundenlohnvergleich dieselbe Zahl bezahlter Wochen.",
+      "zh": "比较时薪时统一计薪周数。"
+    }
+  },
+  "birim-fiyat-karsilastirici": {
+    "pair": [
+      "750 g · 3 € → 4 €/kg",
+      "1 kg · 3.80 €"
+    ],
+    "note": {
+      "tr": "Büyük paket kilogram başına 20 sent daha ucuzdur.",
+      "en": "The larger pack saves 20 cents per kilogram.",
+      "de": "Die größere Packung spart 20 Cent pro Kilogramm.",
+      "zh": "大包装每公斤便宜 0.20 欧元。"
+    }
+  },
+  "e-posta-listesi-temizleyici": {
+    "pair": [
+      "ada@example.org",
+      "ada+news@example.org"
+    ],
+    "note": {
+      "tr": "Artı etiketini silmek farklı abonelikleri birleştirebilir.",
+      "en": "Removing plus tags may merge separate subscriptions.",
+      "de": "Entfernte Plus-Tags können getrennte Abos zusammenführen.",
+      "zh": "删除加号标签可能合并不同订阅。"
+    }
+  },
+  "dosya-adi-guvenli-donusturucu": {
+    "pair": [
+      "A/B.pdf → A-B.pdf",
+      "A:B.pdf → A-B.pdf"
+    ],
+    "note": {
+      "tr": "Temizlenen dosya adları çakışırsa kaydetmeden önce numara ekleyin.",
+      "en": "Number colliding filenames before saving.",
+      "de": "Nummeriere gleich gewordene Dateinamen vor dem Speichern.",
+      "zh": "清理后文件重名时，保存前加序号。"
+    }
+  },
+  "uuid-toplu-dogrulayici": {
+    "pair": [
+      "U₁ ✓  U₂ ✓  U₁ ✓",
+      "{U₁, U₂} → 2"
+    ],
+    "note": {
+      "tr": "Geçerli üç satırda aynı UUID iki kez bulunabilir.",
+      "en": "Three valid rows can contain only two distinct UUIDs.",
+      "de": "Drei gültige Zeilen können nur zwei verschiedene UUIDs enthalten.",
+      "zh": "三行都有效，仍可能只有两个不同的 UUID。"
+    }
+  },
+  "csv-sutun-secici": {
+    "pair": [
+      "id,name,mail",
+      "id,name"
+    ],
+    "note": {
+      "tr": "Özel sütunu çıkardıktan sonra satır sayısının korunduğunu doğrulayın.",
+      "en": "Check row count after removing the private column.",
+      "de": "Prüfe die Zeilenzahl nach Entfernen der vertraulichen Spalte.",
+      "zh": "删除隐私列后核对行数是否不变。"
+    }
+  },
+  "json-ornek-veri-olusturucu": {
+    "pair": [
+      "{\"id\":1}",
+      "{\"id\":\"001\"}"
+    ],
+    "note": {
+      "tr": "Deneme verisinin kimlik türünü gerçek şemayla eşleştirin.",
+      "en": "Match test ID types to the real schema.",
+      "de": "Passe den Typ der Testkennung an das echte Schema an.",
+      "zh": "测试编号的类型应与实际模式一致。"
+    }
+  },
+  "json-yol-listeleyici": {
+    "pair": [
+      "items[0].price",
+      "items[1].price"
+    ],
+    "note": {
+      "tr": "İkinci üründe fiyat yolu yoksa sıfır varsaymayın.",
+      "en": "A missing second price does not imply zero.",
+      "de": "Ein fehlender zweiter Preis bedeutet nicht null Euro.",
+      "zh": "第二件商品缺失价格不代表免费。"
+    }
+  },
+  "checksum-karsilastirici": {
+    "pair": [
+      "32 × hex",
+      "64 × hex"
+    ],
+    "note": {
+      "tr": "Önce algoritmayı eşleştirin. İlk karakterlerin benzemesi yeterli değildir.",
+      "en": "Match algorithms before comparing full digests.",
+      "de": "Vergleiche erst die Algorithmen, dann die vollständigen Prüfsummen.",
+      "zh": "先确认算法一致，再比较完整校验值。"
+    }
+  },
+  "csp-direktif-birlestirici": {
+    "pair": [
+      "img-src 'self'",
+      "img-src 'self' https://example.org"
+    ],
+    "note": {
+      "tr": "İkinci kural ek bir görsel kaynağına izin verir. Birleşimi gözden geçirin.",
+      "en": "The second rule permits another image origin. Review that expansion.",
+      "de": "Die zweite Regel erlaubt eine weitere Bildquelle. Prüfe die Erweiterung.",
+      "zh": "第二条规则允许额外图片来源，合并后要复核。"
+    }
+  },
+  "ajan-girdi-cikti-sozlesmesi": {
+    "pair": [
+      "{\"ok\":true}",
+      "{\"ok\":false,\"error\":\"E1\"}"
+    ],
+    "note": {
+      "tr": "Başarı ve hata yanıtlarını ayrı sözleşme örnekleriyle sınayın.",
+      "en": "Test success and failure responses with separate contract examples.",
+      "de": "Teste Erfolg und Fehler mit getrennten Vertragsbeispielen.",
+      "zh": "分别用成功与失败样本验证输出约定。"
+    }
+  },
+  "talimat-cakisma-denetleyici": {
+    "pair": [
+      "n ≥ 5",
+      "n ≤ 3"
+    ],
+    "note": {
+      "tr": "İki koşulu aynı anda karşılayan sayı yok. Önceliği seçin.",
+      "en": "No number satisfies both bounds. Choose a priority.",
+      "de": "Keine Zahl erfüllt beide Grenzen. Setze eine Priorität.",
+      "zh": "没有数字同时满足两项限制，须明确优先级。"
+    }
+  },
+  "few-shot-kapsama-analizoru": {
+    "pair": [
+      "A,A,A,B",
+      "A,A,B,C"
+    ],
+    "note": {
+      "tr": "İkinci dağılım aynı sayıda örnekle üçüncü sınıfı kapsar.",
+      "en": "The second set covers another class without adding examples.",
+      "de": "Der zweite Satz deckt mit gleicher Anzahl eine weitere Klasse ab.",
+      "zh": "第二组样本数不变，但多覆盖一个类别。"
+    }
+  },
+  "prompt-surum-degisiklik-ozeti": {
+    "pair": [
+      "v1 · ≤ 120",
+      "v2 · ≤ 80"
+    ],
+    "note": {
+      "tr": "Sürüm değişimini 100 kelimelik tek bir yanıtla sınayın.",
+      "en": "Test the revision with a single 100-word answer.",
+      "de": "Teste die Änderung mit einer Antwort aus 100 Wörtern.",
+      "zh": "用同一份 100 词的回答检验版本差异。"
+    }
+  },
+  "degerlendirme-veri-seti-sablonu": {
+    "pair": [
+      "train · A,B,C",
+      "test · C,D"
+    ],
+    "note": {
+      "tr": "C iki kümede de bulunursa değerlendirme iyimser görünebilir.",
+      "en": "Sharing C across sets can inflate evaluation scores.",
+      "de": "C in beiden Mengen kann das Ergebnis beschönigen.",
+      "zh": "两组都含 C 可能高估评测得分。"
+    }
+  },
+  "ajan-arac-yetki-matrisi": {
+    "pair": [
+      "PDF · read ✓",
+      "PDF · delete ✗"
+    ],
+    "note": {
+      "tr": "Özetleme görevinde dosya silme yetkisini kapalı tutun.",
+      "en": "Keep file deletion disabled for summarization.",
+      "de": "Erlaube beim Zusammenfassen kein Löschen von Dateien.",
+      "zh": "摘要任务应禁用删除文件权限。"
+    }
+  },
+  "beyaz-alan-gorunurlestirici": {
+    "pair": [
+      "A␠B · U+0020",
+      "A⇥B · U+0009"
+    ],
+    "note": {
+      "tr": "Aynı görünen sütunlar farklı ayraç taşıyabilir. Sekmeyi koruyun.",
+      "en": "Aligned columns may use different separators. Preserve tabs.",
+      "de": "Bündige Spalten können verschiedene Trenner haben. Bewahre Tabs.",
+      "zh": "对齐的列分隔符可能不同，注意保留制表符。"
+    }
+  },
+  "unicode-benzer-karakter-tarayicisi": {
+    "pair": [
+      "A · U+0041",
+      "А · U+0410"
+    ],
+    "note": {
+      "tr": "İkinci harf Kiril alfabesinden. Adresleri yalnız görünüşle eşleştirmeyin.",
+      "en": "The second letter is Cyrillic. Compare addresses beyond appearance.",
+      "de": "Das zweite Zeichen ist kyrillisch. Vergleiche Adressen nicht nur optisch.",
+      "zh": "第二个字母是西里尔字母，不能仅凭外观判断地址相同。"
+    }
+  },
+  "satir-sonu-donusturucu": {
+    "pair": [
+      "A CRLF B CRLF · 6 B",
+      "A LF B LF · 4 B"
+    ],
+    "note": {
+      "tr": "ASCII örneğinde iki bayt eksilir. Son satır sonunu silmek bir bayt daha eksiltir.",
+      "en": "This ASCII file loses two bytes. Dropping the final newline costs one more.",
+      "de": "Die ASCII-Datei verliert zwei Bytes. Ohne letzten Umbruch fehlt ein weiteres.",
+      "zh": "该 ASCII 文件减少两字节。删除末尾换行还会少一个字节。"
+    }
+  },
+  "paragraf-ana-hat-cikarici": {
+    "pair": [
+      "A ↵ B",
+      "A ↵ ↵ B"
+    ],
+    "note": {
+      "tr": "Paragraf boşluğu ekleyip ana hat sayısını karşılaştırın.",
+      "en": "Insert a blank line and compare outline counts.",
+      "de": "Füge eine Leerzeile ein und vergleiche die Zahl der Gliederungspunkte.",
+      "zh": "插入空行，再比较提纲条目数量。"
+    }
+  },
+  "e-posta-konu-onizleyici": {
+    "pair": [
+      "PDF … 09:30",
+      "09:30 · PDF …"
+    ],
+    "note": {
+      "tr": "Dar ekranda kesilmemesi için toplantı saatini öne alın.",
+      "en": "Move the meeting time first to survive narrow previews.",
+      "de": "Setze die Uhrzeit für schmale Vorschauen an den Anfang.",
+      "zh": "把会议时间前置，避免窄屏截断。"
+    }
+  },
+  "json-anahtar-esleme-donusturucu": {
+    "pair": [
+      "first_name → name",
+      "last_name → name"
+    ],
+    "note": {
+      "tr": "İki kaynak alanını aynı hedefe yazmak bir değeri kaybettirebilir.",
+      "en": "Mapping two fields to one key risks overwriting a value.",
+      "de": "Zwei Felder auf einem Zielschlüssel können Daten überschreiben.",
+      "zh": "两个字段映射到同一键可能覆盖数据。"
+    }
+  },
+  "json-dizi-sirala-filtrele": {
+    "pair": [
+      "2,10 → 2,10",
+      "\"2\",\"10\" → \"10\",\"2\""
+    ],
+    "note": {
+      "tr": "Puan sıralamasında sayı ile metin karşılaştırmasını ayırın.",
+      "en": "Check for string sorting when ranking numeric scores.",
+      "de": "Prüfe bei Punktzahlen, ob als Text sortiert wird.",
+      "zh": "分数排序时检查是否按字符串比较。"
+    }
+  },
+  "csv-pivot-ozeti": {
+    "pair": [
+      "A · 5 + 7 = 12",
+      "A · 12 ÷ 2 = 6"
+    ],
+    "note": {
+      "tr": "Toplam süre ve kayıt başına ortalama farklı soruları yanıtlar.",
+      "en": "Total hours differ from average hours per record.",
+      "de": "Gesamtstunden und Mittelwert je Eintrag beantworten andere Fragen.",
+      "zh": "总工时与每条记录的平均工时含义不同。"
+    }
+  },
+  "csv-uzun-genis-donusturucu": {
+    "pair": [
+      "Q1,Q2 × 3",
+      "6 × (id,Q,value)"
+    ],
+    "note": {
+      "tr": "Üç kaydın iki dolu çeyreği uzun biçimde altı satır eder.",
+      "en": "Three records with two populated quarters yield six long rows.",
+      "de": "Drei Einträge mit zwei belegten Quartalen ergeben sechs lange Zeilen.",
+      "zh": "三条记录各含两个季度值，转成长表得到六行。"
+    }
+  },
+  "graphql-degisken-dogrulayici": {
+    "pair": [
+      "$id: ID!",
+      "{\"id\":null} ✗"
+    ],
+    "note": {
+      "tr": "Ünlemli değişken için null kabul edilmez.",
+      "en": "A non-null variable rejects an explicit null.",
+      "de": "Die mit Ausrufezeichen markierte Variable verbietet null.",
+      "zh": "感叹号标记的变量不接受 null。"
+    }
+  },
+  "http-cache-control-olusturucu": {
+    "pair": [
+      "max-age=60",
+      "max-age=3600"
+    ],
+    "note": {
+      "tr": "Önbellek süresi saniyedir. İkinci kural bir saat verir.",
+      "en": "Cache age uses seconds. The second rule allows one hour.",
+      "de": "Die Dauer zählt Sekunden. Die zweite Regel ergibt eine Stunde.",
+      "zh": "缓存时长以秒计，第二条规则表示一小时。"
+    }
+  },
+  "content-disposition-olusturucu": {
+    "pair": [
+      "filename=\"ozet.pdf\"",
+      "filename*=UTF-8''%C3%B6zet.pdf"
+    ],
+    "note": {
+      "tr": "Türkçe dosya adı için UTF-8 değerini ve sade yedeği birlikte sınayın.",
+      "en": "Test both the UTF-8 filename and its ASCII fallback.",
+      "de": "Teste UTF-8-Dateiname und ASCII-Ersatz gemeinsam.",
+      "zh": "同时测试 UTF-8 文件名与 ASCII 备用名称。"
+    }
+  },
+  "iso-8601-tarih-inceleyici": {
+    "pair": [
+      "2026-05-01T00:30+03:00",
+      "2026-04-30T21:30Z"
+    ],
+    "note": {
+      "tr": "UTC dönüşümü tarihi bir önceki aya taşıyabilir.",
+      "en": "UTC conversion can move a date into the previous month.",
+      "de": "Die UTC-Umrechnung kann in den Vormonat führen.",
+      "zh": "转换成 UTC 后日期可能落在上个月。"
+    }
+  },
+  "ini-json-donusturucu": {
+    "pair": [
+      "[a] ↵ id=1",
+      "[b] ↵ id=2"
+    ],
+    "note": {
+      "tr": "Aynı anahtarı iki ayrı bölümde koruyun.",
+      "en": "Keep identically named keys in their respective sections.",
+      "de": "Bewahre gleichnamige Schlüssel in getrennten Abschnitten.",
+      "zh": "同名键应保留在各自分区中。"
+    }
+  },
+  "properties-json-donusturucu": {
+    "pair": [
+      "app.port=80",
+      "app.port=81"
+    ],
+    "note": {
+      "tr": "Tekrarlanan özellikte hangi değerin kaldığını kontrol edin.",
+      "en": "Check which value survives a repeated property.",
+      "de": "Prüfe den verbleibenden Wert bei doppelter Eigenschaft.",
+      "zh": "检查重复属性最终保留了哪个值。"
+    }
+  },
+  "csv-sabit-genislik-donusturucu": {
+    "pair": [
+      "Ada␠␠",
+      "Julia"
+    ],
+    "note": {
+      "tr": "Beş karakterlik sütunda kısa adı iki boşlukla tamamlayın.",
+      "en": "Pad the shorter name with two spaces in a five-character column.",
+      "de": "Fülle den kurzen Namen in der Fünferspalte mit zwei Leerzeichen auf.",
+      "zh": "五字符定宽列中，短名字需补两个空格。"
+    }
+  },
+  "cookie-ozellik-denetleyici": {
+    "pair": [
+      "__Host-id · Path=/ ✓",
+      "__Host-id · Domain=example.org ✗"
+    ],
+    "note": {
+      "tr": "Bu önek Secure ve kök yol gerektirir, Domain kabul etmez.",
+      "en": "This prefix requires Secure and root path and forbids Domain.",
+      "de": "Das Präfix verlangt Secure und den Wurzelpfad und verbietet Domain.",
+      "zh": "该前缀要求 Secure 和根路径，且不能指定 Domain。"
+    }
+  },
+  "cors-politikasi-denetleyici": {
+    "pair": [
+      "Origin: https://example.org",
+      "Origin: https://example.org:8443"
+    ],
+    "note": {
+      "tr": "Bağlantı noktası değişince kaynak da değişir.",
+      "en": "Changing the port changes the origin.",
+      "de": "Ein anderer Port bedeutet einen anderen Ursprung.",
+      "zh": "端口改变也会改变源。"
+    }
+  },
+  "oauth-yonlendirme-uri-denetleyici": {
+    "pair": [
+      "https://example.org/cb",
+      "https://example.org/cb/"
+    ],
+    "note": {
+      "tr": "Kayıtlı dönüş adresini son eğik çizgiye kadar eşleştirin.",
+      "en": "Match the registered callback down to the trailing slash.",
+      "de": "Vergleiche die registrierte Rücksprungadresse bis zum letzten Schrägstrich.",
+      "zh": "回调地址要与登记值完全一致，包括末尾斜杠。"
+    }
+  },
+  "veri-saklama-suresi-planlayici": {
+    "pair": [
+      "2026-01-01 + 30 d",
+      "2026-01-10 + 30 d"
+    ],
+    "note": {
+      "tr": "Sürenin açılışta mı kapanışta mı başladığı silme gününü değiştirir.",
+      "en": "Starting at creation or closure changes the deletion date.",
+      "de": "Erstellung oder Abschluss als Fristbeginn verändert den Löschtag.",
+      "zh": "从创建还是结案起算会改变删除日期。"
+    }
+  },
+  "anonimlestirme-risk-on-kontrolu": {
+    "pair": [
+      "25–34 · A · 12",
+      "25–34 · A · 1"
+    ],
+    "note": {
+      "tr": "Tek kişilik grubu paylaşmadan önce bölgeyi genişletin.",
+      "en": "Broaden the region before sharing singleton groups.",
+      "de": "Vergrößere die Region vor Freigabe einer Einpersonengruppe.",
+      "zh": "发布仅含一人的分组前先扩大地区范围。"
+    }
+  },
+  "tanimlayici-istatistik-hesaplayici": {
+    "pair": [
+      "2,3,4 → 3",
+      "2,3,40 → 15"
+    ],
+    "note": {
+      "tr": "Ortalama beş katına çıkar ama medyan üç kalır.",
+      "en": "The mean increases fivefold while the median stays three.",
+      "de": "Der Mittelwert verfünffacht sich, der Median bleibt drei.",
+      "zh": "平均值变成五倍，中位数仍是三。"
+    }
+  },
+  "cagr-hesaplayici": {
+    "pair": [
+      "100 → 121 · 2 y",
+      "√1.21 − 1 = 10%"
+    ],
+    "note": {
+      "tr": "İki yıllık %21 artış yılda bileşik %10 eder.",
+      "en": "A 21% two-year gain compounds at 10% annually.",
+      "de": "21 % Zuwachs in zwei Jahren ergeben jährlich 10 % mit Zinseszins.",
+      "zh": "两年增长 21%，年复合增长率为 10%。"
+    }
+  },
+  "roas-roi-hesaplayici": {
+    "pair": [
+      "ROAS = 300 ÷ 100 = 3",
+      "300 − 100 − 220 = −20"
+    ],
+    "note": {
+      "tr": "Ürün maliyetini ekleyince yüksek reklam getirisi zarara dönebilir.",
+      "en": "Product costs can turn strong ad revenue into a loss.",
+      "de": "Produktkosten können hohe Werbeumsätze in Verlust verwandeln.",
+      "zh": "计入商品成本后，高广告回报也可能亏损。"
+    }
+  },
+  "abonelik-maliyeti-planlayici": {
+    "pair": [
+      "12 × 10 = 120",
+      "1 × 99 = 99"
+    ],
+    "note": {
+      "tr": "Aylık 10 öderseniz yıllık paket onuncu ayda avantajlı olur.",
+      "en": "At ten per month the annual plan wins in month ten.",
+      "de": "Bei zehn pro Monat lohnt sich der Jahrespreis ab Monat zehn.",
+      "zh": "每月付 10，使用到第十个月时年付更省。"
+    }
+  },
+  "tarih-ekle-cikar-hesaplayici": {
+    "pair": [
+      "2024-01-31 + 1 mo",
+      "2024-01-31 + 30 d"
+    ],
+    "note": {
+      "tr": "Ay sonuna sabitleme şubatta kalır. Otuz gün eklemek mart ayına taşar.",
+      "en": "Clamping to month end stays in February. Thirty days reach March.",
+      "de": "Am Monatsende landet man im Februar, mit dreißig Tagen im März.",
+      "zh": "按月末截断仍在二月，加三十天则进入三月。"
+    }
+  },
+  "pico-arastirma-sorusu-olusturucu": {
+    "pair": [
+      "O = min/day",
+      "O = days/week"
+    ],
+    "note": {
+      "tr": "PICO sonucunda süre ve sıklığı ayrı ölçütler olarak tanımlayın.",
+      "en": "Define duration and frequency as distinct PICO outcomes.",
+      "de": "Definiere Dauer und Häufigkeit als getrennte PICO-Ergebnisse.",
+      "zh": "PICO 结局中要分清持续时间和频率。"
+    }
+  },
+  "boolean-arama-stratejisi-olusturucu": {
+    "pair": [
+      "A OR (B AND C)",
+      "(A OR B) AND C"
+    ],
+    "note": {
+      "tr": "Yalnız ikinci sorguda C her sonuç için zorunludur.",
+      "en": "Only the second query requires C in every match.",
+      "de": "Nur die zweite Suche verlangt C für jeden Treffer.",
+      "zh": "只有第二种检索要求每个结果都含 C。"
+    }
+  },
+  "iddia-kanit-boslugu-inceleyici": {
+    "pair": [
+      "6/10 · n=10",
+      "60% · n=?"
+    ],
+    "note": {
+      "tr": "Kaynak on kişiyi kapsıyorsa oranı tüm nüfusa genellemeyin.",
+      "en": "Avoid generalizing a ten-person sample to the entire population.",
+      "de": "Übertrage zehn Beobachtungen nicht auf die gesamte Bevölkerung.",
+      "zh": "来源只有十人时，不宜将比例推及全体。"
+    }
+  },
+  "kaynak-guncellik-takipcisi": {
+    "pair": [
+      "2025 · v2",
+      "2026 · v1"
+    ],
+    "note": {
+      "tr": "Sayfa tarihinden önce belgenin sürümünü doğrulayın.",
+      "en": "Verify the document version before relying on page dates.",
+      "de": "Prüfe die Dokumentversion vor dem Seitendatum.",
+      "zh": "判断时效时先看文档版本，再看网页日期。"
+    }
+  },
+  "prompt-negatif-kisit-denetleyici": {
+    "pair": [
+      "≠ XML",
+      "= JSON"
+    ],
+    "note": {
+      "tr": "XML’i yasaklamak JSON’u zorunlu kılmaz. Beklenen biçimi yazın.",
+      "en": "Excluding XML still allows plain text. Specify JSON directly.",
+      "de": "Ein XML-Verbot erlaubt weiterhin Klartext. Fordere JSON ausdrücklich.",
+      "zh": "禁止 XML 仍允许纯文本，应明确要求 JSON。"
+    }
+  },
+  "prompt-degisken-tip-denetleyici": {
+    "pair": [
+      "qty = 3",
+      "qty = \"3\""
+    ],
+    "note": {
+      "tr": "Sayısal değişkeni tırnaklı metinle de sınayın.",
+      "en": "Test a numeric variable with a quoted value too.",
+      "de": "Teste Zahlenvariablen auch mit Anführungszeichen.",
+      "zh": "数字变量也应测试带引号的输入。"
+    }
+  },
+  "prompt-cikti-belirlilik-denetleyici": {
+    "pair": [
+      "2–4",
+      "3 × ≤ 20"
+    ],
+    "note": {
+      "tr": "Madde sayısıyla madde başına kelime sınırını ayırın.",
+      "en": "Specify item count separately from words per item.",
+      "de": "Trenne Anzahl der Punkte und Wörter je Punkt.",
+      "zh": "分别规定条目数量与每条字数。"
+    }
+  },
+  "prompt-ornek-denge-analizoru": {
+    "pair": [
+      "A:90 · B:10",
+      "A:50 · B:50"
+    ],
+    "note": {
+      "tr": "Sınıf sayıları eşit olsa bile zor vakaların dağılımına bakın.",
+      "en": "Check hard cases even when class counts balance.",
+      "de": "Prüfe trotz gleicher Klassengrößen die Verteilung schwieriger Fälle.",
+      "zh": "类别数量均衡后也要检查难例分布。"
+    }
+  },
+  "prompt-yerellestirme-kontrol-listesi": {
+    "pair": [
+      "03/04/2027",
+      "2027-04-03"
+    ],
+    "note": {
+      "tr": "Gün ve ay sırası belirsizse çevirmeden önce kaynağa sorun.",
+      "en": "Confirm ambiguous dates before translating.",
+      "de": "Kläre mehrdeutige Datumsangaben vor der Übersetzung.",
+      "zh": "日期顺序不明时，翻译前先核实。"
+    }
+  },
+  "prompt-bagimlilik-grafi-cikarici": {
+    "pair": [
+      "A → B → C",
+      "A → B → A"
+    ],
+    "note": {
+      "tr": "İkinci zincirde başlangıca dönülür. Döngüdeki bağımlılığı düzeltin.",
+      "en": "The second chain loops back. Resolve the circular dependency.",
+      "de": "Die zweite Kette führt zurück. Löse die zyklische Abhängigkeit.",
+      "zh": "第二条链回到起点，需要解除循环依赖。"
+    }
+  },
+  "prompt-rubrik-puanlayici": {
+    "pair": [
+      "90 × 0.4 = 36",
+      "60 × 0.6 = 36"
+    ],
+    "note": {
+      "tr": "Daha düşük puan yüksek ağırlıkla aynı katkıyı yapar.",
+      "en": "A lower score with greater weight contributes equally.",
+      "de": "Mehr Gewicht gleicht hier die niedrigere Punktzahl aus.",
+      "zh": "低分项因权重较高，贡献相同。"
+    }
+  },
+  "prompt-tutarlilik-senaryo-testi": {
+    "pair": [
+      "≤ 50 · 50 ✓",
+      "< 50 · 50 ✗"
+    ],
+    "note": {
+      "tr": "Tam sınırdaki yanıt iki ifadenin farkını gösterir.",
+      "en": "A boundary-length answer distinguishes these rules.",
+      "de": "Eine Antwort genau an der Grenze trennt diese Regeln.",
+      "zh": "刚好达到上限的回答能区分两条规则。"
+    }
+  },
+  "cumle-uzunluk-dagilimi": {
+    "pair": [
+      "10,10,10",
+      "2,3,25"
+    ],
+    "note": {
+      "tr": "Ortalama ikisinde de on. İkinci metnin en uzun cümlesini inceleyin.",
+      "en": "Both average ten. Review the longest sentence in the second text.",
+      "de": "Beide Mittelwerte sind zehn. Prüfe den längsten Satz im zweiten Text.",
+      "zh": "两组均值都是十，重点检查第二组最长的句子。"
+    }
+  },
+  "tekrar-eden-ifade-bulucu": {
+    "pair": [
+      "A B A B",
+      "A B · A B"
+    ],
+    "note": {
+      "tr": "Tekrarlanan ikilileri silmeden önce özel ad olup olmadığına bakın.",
+      "en": "Check for proper names before deleting repeated pairs.",
+      "de": "Prüfe wiederholte Wortpaare vor dem Löschen auf Eigennamen.",
+      "zh": "删除重复词对前先确认是否属于专有名称。"
+    }
+  },
+  "liste-tutarlilik-denetleyici": {
+    "pair": [
+      "1. 2. 4.",
+      "1. 2. 3."
+    ],
+    "note": {
+      "tr": "Yeniden numaralandırmadan önce eksik adımı arayın.",
+      "en": "Look for a missing step before renumbering.",
+      "de": "Suche vor der Neunummerierung nach einem fehlenden Schritt.",
+      "zh": "重新编号前先查是否漏了一步。"
+    }
+  },
+  "noktalama-tirnak-normalizasyonu": {
+    "pair": [
+      "“A” → \"A\"",
+      "5″ ≠ 5”"
+    ],
+    "note": {
+      "tr": "İnç simgesini kapanış tırnağıyla değiştirmeyin.",
+      "en": "Keep inch marks distinct from closing quotes.",
+      "de": "Verwechsle Zollzeichen nicht mit Anführungszeichen.",
+      "zh": "区分英寸符号和右引号。"
+    }
+  },
+  "kisaltma-sozluk-cikarici": {
+    "pair": [
+      "API → 1",
+      "API → 2"
+    ],
+    "note": {
+      "tr": "Aynı kısaltma iki açılım taşıyorsa alan bilgisini ekleyin.",
+      "en": "Add subject context for abbreviations with multiple expansions.",
+      "de": "Ergänze bei mehrdeutigen Kürzeln das Fachgebiet.",
+      "zh": "同一缩写有多种全称时补充领域。"
+    }
+  },
+  "sade-dil-kontrolu": {
+    "pair": [
+      "≤ 5 d",
+      "5 d"
+    ],
+    "note": {
+      "tr": "Sadeleştirme sırasında en geç ifadesini koruyun.",
+      "en": "Retain the deadline qualifier when simplifying.",
+      "de": "Bewahre beim Vereinfachen das Wort spätestens.",
+      "zh": "精简时保留“最迟”这一期限限定。"
+    }
+  },
+  "baslik-hiyerarsisi-denetleyici": {
+    "pair": [
+      "H1 → H3",
+      "H1 → H2 → H3"
+    ],
+    "note": {
+      "tr": "Eksik başlık düzeyini yazı boyutuyla düzeltmeye çalışmayın.",
+      "en": "Font size cannot restore a missing heading level.",
+      "de": "Schriftgröße ersetzt keine fehlende Überschriftenebene.",
+      "zh": "仅调整字号无法补回缺失的标题层级。"
+    }
+  },
+  "terim-tutarlilik-denetleyici": {
+    "pair": [
+      "e-mail × 3",
+      "email × 2"
+    ],
+    "note": {
+      "tr": "Tek yazım seçin ama ürün adlarını değiştirmeyin.",
+      "en": "Standardize spelling while preserving product names.",
+      "de": "Vereinheitliche die Schreibweise außer bei Produktnamen.",
+      "zh": "统一拼写时保留产品原名。"
+    }
+  },
+  "paragraf-gecis-analizoru": {
+    "pair": [
+      "A → B",
+      "A → B → A"
+    ],
+    "note": {
+      "tr": "Tekrar ilk konuya dönüyorsanız ilgili paragrafları yan yana deneyin.",
+      "en": "Try grouping paragraphs that return to the first topic.",
+      "de": "Stelle Absätze zum ersten Thema versuchsweise zusammen.",
+      "zh": "话题回到开头时，尝试合并同主题段落。"
+    }
+  },
+  "json-yol-degeri-cikarici": {
+    "pair": [
+      "user.id → 0",
+      "user.key → ∅"
+    ],
+    "note": {
+      "tr": "Sıfır bulunan bir değerdir. Eksik yol gibi değerlendirmeyin.",
+      "en": "Zero is a result, distinct from a missing path.",
+      "de": "Null als Zahl unterscheidet sich vom fehlenden Pfad.",
+      "zh": "数字零是有效结果，不能视为路径缺失。"
+    }
+  },
+  "json-ornek-veri-uretici": {
+    "pair": [
+      "default = 2",
+      "example = 5"
+    ],
+    "note": {
+      "tr": "Örnek değeri kaldırıp varsayılanın kullanılıp kullanılmadığını sınayın.",
+      "en": "Remove the example to test fallback to the default.",
+      "de": "Entferne den Beispielwert und teste den Standardwert.",
+      "zh": "移除示例值，测试是否回退到默认值。"
+    }
+  },
+  "csv-sutun-yeniden-adlandirici": {
+    "pair": [
+      "id → code",
+      "sku → code"
+    ],
+    "note": {
+      "tr": "Yeni sütun adları benzersiz kalmalı.",
+      "en": "Keep renamed columns distinct.",
+      "de": "Halte neue Spaltennamen eindeutig.",
+      "zh": "重命名后列名应保持唯一。"
+    }
+  },
+  "csv-ayirac-tespit-araci": {
+    "pair": [
+      "A;\"B,C\";D",
+      "1;\"2,3\";4"
+    ],
+    "note": {
+      "tr": "Tırnak içi virgülleri ayraç seçiminde saymayın.",
+      "en": "Ignore quoted commas when identifying delimiters.",
+      "de": "Ignoriere Kommas in Anführungszeichen bei der Trennersuche.",
+      "zh": "识别分隔符时忽略引号内的逗号。"
+    }
+  },
+  "ndjson-toplu-dogrulayici": {
+    "pair": [
+      "{\"id\":1} ✓",
+      "{\"id\":2,} ✗"
+    ],
+    "note": {
+      "tr": "Hatalı satırın son virgülünü silip tüm satırları yeniden sayın.",
+      "en": "Remove the trailing comma and recount valid rows.",
+      "de": "Entferne das letzte Komma und zähle gültige Zeilen erneut.",
+      "zh": "删除错误行末尾的逗号，再统计有效行数。"
+    }
+  },
+  "sql-parametre-listesi-olusturucu": {
+    "pair": [
+      ":id, :id",
+      "?, ?"
+    ],
+    "note": {
+      "tr": "Aynı ad tekrarlansa bile konumsal parametrelerin sırasını koruyun.",
+      "en": "Preserve positional order even when a name repeats.",
+      "de": "Bewahre bei wiederholten Namen die Reihenfolge der Platzhalter.",
+      "zh": "即使同名参数重复，也要保留位置顺序。"
+    }
+  },
+  "url-yol-segmenti-analizoru": {
+    "pair": [
+      "/a%2Fb/c",
+      "/a/b/c"
+    ],
+    "note": {
+      "tr": "Önce yolu bölün. Erken çözme fazladan bölüm oluşturabilir.",
+      "en": "Split before decoding to avoid extra path segments.",
+      "de": "Teile vor dem Dekodieren, sonst entstehen zusätzliche Segmente.",
+      "zh": "先分段再解码，避免产生额外路径段。"
+    }
+  },
+  "accept-language-ayristirici": {
+    "pair": [
+      "de;q=0.6",
+      "en;q=0.9"
+    ],
+    "note": {
+      "tr": "İlk sırada görünse de Almancanın tercih ağırlığı daha düşük.",
+      "en": "German appears first but has lower preference.",
+      "de": "Deutsch steht vorne, hat aber weniger Gewicht.",
+      "zh": "德语虽排在前面，偏好权重却更低。"
+    }
+  },
+  "etag-karsilastirici": {
+    "pair": [
+      "W/\"42\"",
+      "\"42\""
+    ],
+    "note": {
+      "tr": "Zayıf eşleşme baytların aynı olduğunu kanıtlamaz.",
+      "en": "Weak matching does not establish byte equality.",
+      "de": "Ein schwacher Treffer belegt keine Bytegleichheit.",
+      "zh": "弱匹配无法证明字节完全相同。"
+    }
+  },
+  "json-nesne-birlestirme-stratejisi": {
+    "pair": [
+      "{\"u\":{\"a\":1}}",
+      "{\"u\":{\"b\":2}}"
+    ],
+    "note": {
+      "tr": "Yüzeysel birleştirmede ikinci nesne ilk alt alanı silebilir.",
+      "en": "A shallow merge can drop the first nested field.",
+      "de": "Flaches Zusammenführen kann das erste Unterfeld entfernen.",
+      "zh": "浅合并可能丢失第一个嵌套字段。"
+    }
+  },
+  "json-dizi-sayfalama-planlayici": {
+    "pair": [
+      "[A,B] · 1",
+      "[C] · 2"
+    ],
+    "note": {
+      "tr": "Sayfa boyutu iki olduğunda son sayfada tek öğe normaldir.",
+      "en": "With page size two, one final item is expected.",
+      "de": "Bei Seitengröße zwei bleibt hier ein letzter Eintrag.",
+      "zh": "每页两项时，最后一页只有一项属正常。"
+    }
+  },
+  "graphql-islem-envanteri": {
+    "pair": [
+      "query Read",
+      "mutation Save"
+    ],
+    "note": {
+      "tr": "Okuma ve yazma işlemlerini ayrı sayın.",
+      "en": "Inventory reads separately from writes.",
+      "de": "Zähle Lese- und Schreibvorgänge getrennt.",
+      "zh": "读取和写入操作应分开统计。"
+    }
+  },
+  "http-link-basligi-ayristirici": {
+    "pair": [
+      "rel=\"prev\"",
+      "rel=\"next\""
+    ],
+    "note": {
+      "tr": "Sonraki sayfayı konuma göre değil ilişki adına göre seçin.",
+      "en": "Follow the next relation regardless of header order.",
+      "de": "Folge der next-Relation unabhängig von der Reihenfolge.",
+      "zh": "按 next 关系选择下一页，不依赖排列顺序。"
+    }
+  },
+  "toml-json-donusturucu": {
+    "pair": [
+      "[app] ↵ port = 80",
+      "\"app.port\" = 80"
+    ],
+    "note": {
+      "tr": "Tabloyla nokta içeren tek anahtarı ayırın.",
+      "en": "Distinguish a table from one literal dotted key.",
+      "de": "Unterscheide Tabellen und einzelne Schlüssel mit Punkt.",
+      "zh": "区分表结构和字面带点的单键。"
+    }
+  },
+  "base32-kodlayici": {
+    "pair": [
+      "f → MY======",
+      "fo → MZXQ===="
+    ],
+    "note": {
+      "tr": "Dolgu sayısı son bloğun uzunluğuna bağlıdır.",
+      "en": "Padding depends on the final block length.",
+      "de": "Die Restblocklänge bestimmt die Auffüllung.",
+      "zh": "填充数量取决于末块长度。"
+    }
+  },
+  "hex-metin-donusturucu": {
+    "pair": [
+      "A → 41",
+      "İ → C4 B0"
+    ],
+    "note": {
+      "tr": "Noktalı büyük İ UTF-8’de iki bayt kullanır.",
+      "en": "Dotted capital İ takes two UTF-8 bytes.",
+      "de": "Das große İ mit Punkt benötigt zwei UTF-8-Bytes.",
+      "zh": "带点大写 İ 占两个 UTF-8 字节。"
+    }
+  },
+  "roma-rakami-donusturucu": {
+    "pair": [
+      "IV = 4",
+      "VI = 6"
+    ],
+    "note": {
+      "tr": "Küçük değer önceyse çıkarılır, sonraysa eklenir.",
+      "en": "Here the smaller numeral subtracts before V and adds after.",
+      "de": "Vor V wird I abgezogen, danach addiert.",
+      "zh": "I 在 V 前表示减，在后表示加。"
+    }
+  },
+  "buyuk-tamsayi-taban-donusturucu": {
+    "pair": [
+      "9007199254740992",
+      "9007199254740993"
+    ],
+    "note": {
+      "tr": "Yuvarlanmayı önlemek için büyük tamsayıyı metin olarak aktarın.",
+      "en": "Transfer large integers as strings to avoid rounding.",
+      "de": "Übertrage große Ganzzahlen als Text gegen Rundungsfehler.",
+      "zh": "大整数用字符串传递，避免舍入。"
+    }
+  },
+  "ical-etkinlik-olusturucu": {
+    "pair": [
+      "09:00Z",
+      "12:00 +03:00"
+    ],
+    "note": {
+      "tr": "İki saat aynı anı gösterir. Takvime aktarınca farkı tekrar eklemeyin.",
+      "en": "Both times represent one instant. Avoid applying the offset twice.",
+      "de": "Beide Zeiten sind derselbe Moment. Addiere den Versatz nur einmal.",
+      "zh": "两个时间表示同一时刻，导入时避免重复加时差。"
+    }
+  },
+  "vcard-kisi-karti-olusturucu": {
+    "pair": [
+      "FN:Ada Kaya",
+      "N:Kaya;Ada;;;"
+    ],
+    "note": {
+      "tr": "Tam adla soyad sırasını içe aktarılan kartta doğrulayın.",
+      "en": "Check display name and surname order after importing the card.",
+      "de": "Prüfe Anzeigenamen und Nachnamen nach dem Import.",
+      "zh": "导入名片后检查显示名和姓氏顺序。"
+    }
+  },
+  "cok-degerli-sorgu-json-donusturucu": {
+    "pair": [
+      "tag=A&tag=B",
+      "tag=B&tag=A"
+    ],
+    "note": {
+      "tr": "Değer sırası öncelik taşıyorsa diziyi sıralamayın.",
+      "en": "Keep array order when it expresses preference.",
+      "de": "Bewahre die Reihenfolge bei priorisierten Werten.",
+      "zh": "值顺序代表优先级时不要重新排序。"
+    }
+  },
+  "csv-html-tablo-donusturucu": {
+    "pair": [
+      "A & B",
+      "A &amp; B"
+    ],
+    "note": {
+      "tr": "HTML kaynağındaki kaçış ekranda tek işarete dönüşmeli.",
+      "en": "The escaped HTML should render one ampersand.",
+      "de": "Die HTML-Entität sollte als einzelnes Und-Zeichen erscheinen.",
+      "zh": "HTML 转义后页面应只显示一个与号。"
+    }
+  },
+  "gizlilik-risk-kaydi-olusturucu": {
+    "pair": [
+      "2 × 4 = 8",
+      "4 × 2 = 8"
+    ],
+    "note": {
+      "tr": "Aynı risk puanı farklı olasılık ve etki önlemleri gerektirebilir.",
+      "en": "Equal risk scores may need different controls for likelihood and impact.",
+      "de": "Gleiche Risikowerte können unterschiedliche Maßnahmen erfordern.",
+      "zh": "风险分值相同，针对概率和影响的措施仍可能不同。"
+    }
+  },
+  "veri-minimizasyonu-karar-matrisi": {
+    "pair": [
+      "1995-04-09",
+      "30–39"
+    ],
+    "note": {
+      "tr": "Analiz yaş grubuyla yetiniyorsa tam tarihi çıkartın.",
+      "en": "Drop exact birthdays if age bands suffice.",
+      "de": "Entferne genaue Geburtsdaten, wenn Altersgruppen reichen.",
+      "zh": "分析只需年龄段时，移除完整生日。"
+    }
+  },
+  "riza-kaydi-sablonu": {
+    "pair": [
+      "v2 · 2026-04-02",
+      "v3 · 2026-05-01"
+    ],
+    "note": {
+      "tr": "Onay kaydını o gün gösterilen metnin sürümüne bağlayın.",
+      "en": "Link consent to the notice version shown that day.",
+      "de": "Verknüpfe die Einwilligung mit der damals angezeigten Fassung.",
+      "zh": "同意记录应关联当时展示的告知版本。"
+    }
+  },
+  "dpia-on-eleme-sihirbazi": {
+    "pair": [
+      "20 × 1 d",
+      "20 000 × 365 d"
+    ],
+    "note": {
+      "tr": "Kapsam büyüdüğünde ön değerlendirmeyi sorumlu uzmanla yenileyin.",
+      "en": "Reassess with a specialist when processing expands.",
+      "de": "Bewerte bei größerem Umfang erneut mit einer Fachperson.",
+      "zh": "处理规模扩大时，和专业人员重新评估。"
+    }
+  },
+  "saklama-suresi-son-tarih-hesaplayici": {
+    "pair": [
+      "2026-02-01 + 28 d",
+      "2026-03-01"
+    ],
+    "note": {
+      "tr": "Geçen gün hesabında başlangıç gününü sıfır alın.",
+      "en": "Count the start date as day zero for elapsed days.",
+      "de": "Zähle den Starttag bei Zeitabständen als Tag null.",
+      "zh": "按经过天数计算时，起始日为第零天。"
+    }
+  },
+  "redaksiyon-tutarlilik-denetleyici": {
+    "pair": [
+      "Ada → P1",
+      "Ada → P2"
+    ],
+    "note": {
+      "tr": "Aynı kişiye farklı etiket verildiyse eşleştirmeyi inceleyin.",
+      "en": "Investigate conflicting labels for the same person.",
+      "de": "Prüfe abweichende Kürzel für dieselbe Person.",
+      "zh": "同一人被标为不同代号时要复核映射。"
+    }
+  },
+  "veri-siniflandirma-etiketleyici": {
+    "pair": [
+      "PDF · public",
+      "PDF + email · ?"
+    ],
+    "note": {
+      "tr": "Eklenen iletişim bilgisi paylaşım sınıfını değiştirebilir.",
+      "en": "Added contact details may change sharing restrictions.",
+      "de": "Kontaktdaten können die Freigabestufe ändern.",
+      "zh": "新增联系方式可能改变共享级别。"
+    }
+  },
+  "ihlal-bildirim-zaman-cizelgesi": {
+    "pair": [
+      "08:00Z → 11:30Z",
+      "Δ = 3 h 30 min"
+    ],
+    "note": {
+      "tr": "Tespit ve değerlendirme saatlerini aynı saat diliminde kaydedin.",
+      "en": "Log detection and assessment in a common time zone.",
+      "de": "Erfasse Erkennung und Bewertung in derselben Zeitzone.",
+      "zh": "检测和评估时间应统一时区。"
+    }
+  },
+  "cerez-envanteri-risk-siniflandirici": {
+    "pair": [
+      "session",
+      "Max-Age=86400"
+    ],
+    "note": {
+      "tr": "İkinci çerez bir güne kadar kalabilir. Amacı ayrıca belgeleyin.",
+      "en": "The second cookie can persist for a day. Document its purpose separately.",
+      "de": "Das zweite Cookie kann einen Tag bleiben. Dokumentiere den Zweck separat.",
+      "zh": "第二个 Cookie 可保留一天，还要单独记录用途。"
+    }
+  },
+  "csp-kaynak-ifadesi-tester": {
+    "pair": [
+      "img-src 'self'",
+      "img-src https://cdn.example.org"
+    ],
+    "note": {
+      "tr": "Ayrı görsel kuralında kendi kaynağınız otomatik eklenmez.",
+      "en": "An explicit image list does not automatically include your own origin.",
+      "de": "Eine eigene Bildregel schließt die eigene Herkunft nicht automatisch ein.",
+      "zh": "显式图片规则不会自动包含本站来源。"
+    }
+  },
+  "sri-degeri-dogrulayici": {
+    "pair": [
+      "sha256-…",
+      "sha384-…"
+    ],
+    "note": {
+      "tr": "Aynı dosyanın farklı algoritmalarla üretilen özetlerini karşılaştırmayın.",
+      "en": "Compare digests produced with the same algorithm.",
+      "de": "Vergleiche nur Prüfwerte desselben Verfahrens.",
+      "zh": "应比较同一算法生成的摘要。"
+    }
+  },
+  "paket-adi-benzerlik-tarayicisi": {
+    "pair": [
+      "demo-kit",
+      "demo-klt"
+    ],
+    "note": {
+      "tr": "Tek harf farkında kurmadan önce yayıncıyı ve depoyu doğrulayın.",
+      "en": "Verify publisher and repository before installing a near match.",
+      "de": "Prüfe Anbieter und Repository bei fast gleichen Paketnamen.",
+      "zh": "包名仅差一个字母时，安装前核实发布者和仓库。"
+    }
+  },
+  "punycode-domain-inceleyici": {
+    "pair": [
+      "bücher.example",
+      "xn--bcher-kva.example"
+    ],
+    "note": {
+      "tr": "İki yazım aynı alan adını gösterir. Sahipliği ayrıca doğrulayın.",
+      "en": "Both forms represent one domain. Check ownership separately.",
+      "de": "Beide Schreibweisen bezeichnen dieselbe Domain. Prüfe den Inhaber separat.",
+      "zh": "两种写法代表同一域名，仍需另行核实所有者。"
+    }
+  },
+  "jwt-claim-politikasi-denetleyici": {
+    "pair": [
+      "aud = app-A",
+      "aud = app-B"
+    ],
+    "note": {
+      "tr": "İmza geçerli olsa bile hedef uygulama eşleşmelidir.",
+      "en": "Audience must match even with a valid signature.",
+      "de": "Auch bei gültiger Signatur muss der Empfänger stimmen.",
+      "zh": "签名有效也要核对目标受众。"
+    }
+  },
+  "ssh-yetkili-anahtar-inceleyici": {
+    "pair": [
+      "ssh-ed25519 … A",
+      "ssh-ed25519 … B"
+    ],
+    "note": {
+      "tr": "Yorum farkı yeni anahtar anlamına gelmez. Parmak izini karşılaştırın.",
+      "en": "Comments can differ for one key. Compare fingerprints.",
+      "de": "Andere Kommentare können denselben Schlüssel bezeichnen. Vergleiche Fingerabdrücke.",
+      "zh": "同一密钥的注释可以不同，请比较指纹。"
+    }
+  },
+  "pem-blok-inceleyici": {
+    "pair": [
+      "BEGIN CERTIFICATE",
+      "END CERTIFICATE"
+    ],
+    "note": {
+      "tr": "Başlangıç ve bitiş etiketleri eşleşse de sertifikaya güven ayrıca doğrulanır.",
+      "en": "Matching labels do not establish certificate trust.",
+      "de": "Passende Markierungen belegen kein Zertifikatsvertrauen.",
+      "zh": "首尾标签匹配也不能证明证书可信。"
+    }
+  },
+  "git-diff-sir-tarayicisi": {
+    "pair": [
+      "+ KEY=…",
+      "- KEY=…"
+    ],
+    "note": {
+      "tr": "Gerçek sır yayımlandıysa satırı silmek yetmez. Anahtarı iptal edin.",
+      "en": "Revoke exposed credentials even after deleting the line.",
+      "de": "Widerrufe offengelegte Schlüssel auch nach dem Löschen der Zeile.",
+      "zh": "真实密钥暴露后，即使删除该行也要撤销密钥。"
+    }
+  },
+  "api-anahtari-format-on-kontrolu": {
+    "pair": [
+      "sk_test_…",
+      "sk_live_…"
+    ],
+    "note": {
+      "tr": "Önek doğrulaması anahtarın çalıştığını göstermez. Yalnız yapay örnek kullanın.",
+      "en": "Prefixes cannot prove validity. Use synthetic examples only.",
+      "de": "Präfixe belegen keine Gültigkeit. Nutze nur Testdaten.",
+      "zh": "前缀无法证明有效性，只用模拟样本。"
+    }
+  },
+  "html-guvenli-atribut-denetleyici": {
+    "pair": [
+      "target=\"_blank\"",
+      "rel=\"noopener\""
+    ],
+    "note": {
+      "tr": "Yeni sekme açan bağlantının kaynak pencereye erişimini sınırlayın.",
+      "en": "Restrict access to the opener when opening new tabs.",
+      "de": "Begrenze den Zugriff neuer Tabs auf das Ursprungsfenster.",
+      "zh": "新标签页应限制对原窗口的访问。"
+    }
+  },
+  "yuzde-dagilim-dengeleyici": {
+    "pair": [
+      "33 + 33 + 33 = 99",
+      "34 + 33 + 33 = 100"
+    ],
+    "note": {
+      "tr": "Eksik puanın hangi gruba eklendiğini kaydedin.",
+      "en": "Record which group gets the rounding remainder.",
+      "de": "Dokumentiere die Zuordnung des Rundungsrests.",
+      "zh": "记录舍入余量分配给了哪一组。"
+    }
+  },
+  "paket-birim-maliyet-karsilastirici": {
+    "pair": [
+      "12 ÷ 6 = 2",
+      "15 ÷ 10 = 1.5"
+    ],
+    "note": {
+      "tr": "Pahalı paket birim başına yarım birim kazandırır.",
+      "en": "The pricier pack saves 0.5 per item.",
+      "de": "Die teurere Packung spart 0,5 pro Stück.",
+      "zh": "总价较高的包装每件便宜 0.5。"
+    }
+  },
+  "calisma-ucreti-esdegerlik-hesaplayici": {
+    "pair": [
+      "52 × 40 = 2080",
+      "48 × 30 = 1440"
+    ],
+    "note": {
+      "tr": "Serbest çalışmada yalnız faturalandırılabilir saatlerle ikinci bir hesap yapın.",
+      "en": "Recalculate freelance rates using billable hours alone.",
+      "de": "Berechne freie Honorare zusätzlich nur mit abrechenbaren Stunden.",
+      "zh": "自由职业报价应再按可计费工时计算一次。"
+    }
+  },
+  "nakit-pisti-hesaplayici": {
+    "pair": [
+      "60 000 ÷ 10 000 = 6",
+      "60 000 ÷ 7500 = 8"
+    ],
+    "note": {
+      "tr": "Aylık net çıkışı 2500 azaltmak iki ay kazandırır.",
+      "en": "Reducing monthly net outflow by 2,500 buys two months.",
+      "de": "2.500 weniger Nettoabfluss pro Monat bringen zwei Monate Zeit.",
+      "zh": "每月净流出减少 2500，可多维持两个月。"
+    }
+  },
+  "stok-yeniden-siparis-hesaplayici": {
+    "pair": [
+      "18 × 5 + 20 = 110",
+      "18 × 7 + 20 = 146"
+    ],
+    "note": {
+      "tr": "Teslimat iki gün uzarsa sipariş eşiği 36 artar.",
+      "en": "Two extra lead days raise the reorder point by 36.",
+      "de": "Zwei zusätzliche Liefertage erhöhen den Meldebestand um 36.",
+      "zh": "交货延长两天，再订货点增加 36。"
+    }
+  },
+  "oran-arastirmasi-orneklem-planlayici": {
+    "pair": [
+      "0.5 × 0.5 = 0.25",
+      "0.1 × 0.9 = 0.09"
+    ],
+    "note": {
+      "tr": "Oran bilinmediğinde %50 varsayımı daha büyük örneklem verir.",
+      "en": "Assuming 50% gives a conservative size for an unknown proportion.",
+      "de": "Bei unbekanntem Anteil liefert 50 % eine vorsichtige Stichprobengröße.",
+      "zh": "比例未知时，用 50% 估算样本量较保守。"
+    }
+  },
+  "guven-araligi-hesaplayici": {
+    "pair": [
+      "n = 25 · SE = s/5",
+      "n = 100 · SE = s/10"
+    ],
+    "note": {
+      "tr": "Aynı standart sapmada örneklemi dört katına çıkarmak standart hatayı yarılar.",
+      "en": "Quadrupling sample size halves standard error at fixed deviation.",
+      "de": "Vierfache Stichprobe halbiert bei gleicher Streuung den Standardfehler.",
+      "zh": "标准差不变时，样本量变成四倍，标准误减半。"
+    }
+  },
+  "toplanti-maliyeti-hesaplayici": {
+    "pair": [
+      "6 × 1 h × 30 = 180",
+      "6 × ½ h × 30 = 90"
+    ],
+    "note": {
+      "tr": "Toplantıyı yarım saat kısaltmak üç kişi-saat kazandırır.",
+      "en": "Cutting half an hour saves three person-hours.",
+      "de": "Eine halbe Stunde weniger spart drei Personenstunden.",
+      "zh": "会议缩短半小时可节约三个人时。"
+    }
+  },
+  "vardiya-kapsama-hesaplayici": {
+    "pair": [
+      "09:00 · 3/4",
+      "10:00 · 5/5"
+    ],
+    "note": {
+      "tr": "Sonraki saatin tam kadrosu ilk saatteki açığı kapatmaz.",
+      "en": "Full staffing later cannot cover the earlier gap.",
+      "de": "Volle Besetzung später gleicht die frühere Lücke nicht aus.",
+      "zh": "下一小时满员不能弥补上一小时的缺口。"
+    }
+  },
+  "zaman-bloklama-plani": {
+    "pair": [
+      "09:00 + 60 min",
+      "10:00 + 15 min → 10:15"
+    ],
+    "note": {
+      "tr": "Geçiş molasını sonraki görevin başlangıcına ekleyin.",
+      "en": "Include transition time before starting the next task.",
+      "de": "Plane den Wechsel vor dem nächsten Aufgabenstart ein.",
+      "zh": "下个任务开始前要预留切换时间。"
+    }
+  },
+  "pomodoro-oturum-planlayici": {
+    "pair": [
+      "4 × 25 = 100 min",
+      "100 + 3 × 5 = 115 min"
+    ],
+    "note": {
+      "tr": "Son molayı saymadan dört odak oturumu 115 dakika sürer.",
+      "en": "Four sessions take 115 minutes excluding the final break.",
+      "de": "Vier Einheiten dauern ohne Schlusspause 115 Minuten.",
+      "zh": "不计最后一次休息，四轮专注共 115 分钟。"
+    }
+  },
+  "etkinlik-kontrol-listesi-olusturucu": {
+    "pair": [
+      "T − 7 d",
+      "T − 1 d"
+    ],
+    "note": {
+      "tr": "Mekân onayını son hatırlatmadan önce planlayın.",
+      "en": "Confirm the venue before sending the final reminder.",
+      "de": "Bestätige den Ort vor der letzten Erinnerung.",
+      "zh": "最后一次提醒前先确认场地。"
+    }
+  },
+  "embedding-parca-ortusme-planlayici": {
+    "pair": [
+      "512 − 64 = 448",
+      "512 − 128 = 384"
+    ],
+    "note": {
+      "tr": "Örtüşme arttıkça her yeni parça daha az ilerler.",
+      "en": "Greater overlap advances fewer tokens per chunk.",
+      "de": "Mehr Überlappung verkürzt die Schrittweite.",
+      "zh": "重叠越多，每块向前推进的词元越少。"
+    }
+  },
+  "arac-cagrisi-json-dogrulayici": {
+    "pair": [
+      "{\"n\":2}",
+      "{\"n\":\"2\"}"
+    ],
+    "note": {
+      "tr": "Geçerli JSON bile aracın sayı koşulunu ihlal edebilir.",
+      "en": "Valid JSON can still violate a numeric argument requirement.",
+      "de": "Gültiges JSON kann den geforderten Zahlentyp verletzen.",
+      "zh": "合法 JSON 仍可能违反参数类型要求。"
+    }
+  },
+  "doi-toplu-dogrulayici": {
+    "pair": [
+      "doi:10.1000/182",
+      "https://doi.org/10.1000/182"
+    ],
+    "note": {
+      "tr": "Aynı DOI’yi iki yayın olarak saymayın.",
+      "en": "Avoid counting two forms of one DOI as separate works.",
+      "de": "Zähle zwei Schreibweisen derselben DOI nur einmal.",
+      "zh": "同一 DOI 的两种写法只计一篇。"
+    }
+  },
+  "literatur-eleme-karar-gunlugu": {
+    "pair": [
+      "R01 · include",
+      "R01 · exclude"
+    ],
+    "note": {
+      "tr": "Aynı kayıt için çelişen kararları gerekçeleriyle uzlaştırın.",
+      "en": "Reconcile conflicting decisions against their recorded reasons.",
+      "de": "Kläre widersprüchliche Entscheidungen anhand der Begründungen.",
+      "zh": "依据记录的理由核对同一条目的冲突决定。"
+    }
+  },
+  "kanit-tablosu-tekillestirici": {
+    "pair": [
+      "DOI × 2",
+      "study × 1 ?"
+    ],
+    "note": {
+      "tr": "Farklı makaleler aynı araştırmanın verilerini kullanabilir.",
+      "en": "Different papers may share a study population.",
+      "de": "Mehrere Artikel können dieselbe Studiengruppe beschreiben.",
+      "zh": "不同论文可能使用同一批研究对象。"
+    }
+  },
+  "json-schema-geriye-uyumluluk-denetleyici": {
+    "pair": [
+      "required = [id]",
+      "required = [id,name]"
+    ],
+    "note": {
+      "tr": "Yeni zorunlu alan eski kayıtları geçersiz kılabilir.",
+      "en": "A new required field can invalidate old records.",
+      "de": "Ein neues Pflichtfeld kann alte Datensätze ungültig machen.",
+      "zh": "新增必填字段可能使旧记录失效。"
+    }
+  },
+  "openapi-kirilma-degisikligi-denetleyici": {
+    "pair": [
+      "GET /v1/items → 200",
+      "GET /v2/items → 200"
+    ],
+    "note": {
+      "tr": "Yeni yolun çalışması eski istemcilerin uyumlu kaldığını göstermez.",
+      "en": "A working new path cannot confirm compatibility with old clients.",
+      "de": "Ein neuer funktionierender Pfad belegt keine Kompatibilität alter Clients.",
+      "zh": "新路径可用不代表旧客户端仍然兼容。"
+    }
+  },
+  "markdown-baglanti-butunluk-denetleyici": {
+    "pair": [
+      "[A](#plan)",
+      "## Plans"
+    ],
+    "note": {
+      "tr": "Başlık değişince oluşturulan bağlantı kimliğini tekrar kontrol edin.",
+      "en": "Recheck generated anchors after editing headings.",
+      "de": "Prüfe nach Titeländerungen die erzeugten Sprungmarken.",
+      "zh": "修改标题后重新核对生成的锚点。"
+    }
+  },
+  "csv-eksik-veri-deseni-analizoru": {
+    "pair": [
+      "age = 0",
+      "age = ∅"
+    ],
+    "note": {
+      "tr": "Yaş sıfır olabilir. Boş hücreyi aynı değere çevirmeyin.",
+      "en": "Zero can be a valid age. Keep blanks distinct.",
+      "de": "Null kann ein Alter sein. Unterscheide leere Zellen.",
+      "zh": "年龄可以为零，空单元格不能直接填零。"
+    }
+  },
+  "http-vary-cache-anahtari-denetleyici": {
+    "pair": [
+      "Accept-Language: de",
+      "Accept-Language: zh"
+    ],
+    "note": {
+      "tr": "Dil yanıtı değiştiriyorsa önbellek anahtarı dili ayırmalı.",
+      "en": "Cache variants must distinguish languages when responses differ.",
+      "de": "Bei verschiedenen Antworten muss der Cache die Sprachen unterscheiden.",
+      "zh": "响应随语言变化时，缓存键应区分语言。"
+    }
+  },
+  "html-tablo-erisilebilirlik-denetleyici": {
+    "pair": [
+      "th · scope=col",
+      "th · scope=row"
+    ],
+    "note": {
+      "tr": "Bir veri hücresinin hem satır hem sütun başlığını izleyin.",
+      "en": "Trace a cell to both its row and column headers.",
+      "de": "Verfolge eine Zelle bis zum Zeilen- und Spaltenkopf.",
+      "zh": "核对数据格关联的行标题和列标题。"
+    }
+  },
+  "borc-odeme-stratejisi-karsilastirici": {
+    "pair": [
+      "500 · 9%",
+      "2000 · 18%"
+    ],
+    "note": {
+      "tr": "En küçük bakiye ile en yüksek faiz farklı borçlara öncelik verir.",
+      "en": "Smallest balance and highest rate prioritize different debts here.",
+      "de": "Kleinste Restschuld und höchster Zins führen zu anderer Reihenfolge.",
+      "zh": "最小余额优先和最高利率优先会选中不同债务。"
+    }
+  },
+  "veri-alani-sozlugu-olusturucu": {
+    "pair": [
+      "amount · EUR",
+      "amount · cent"
+    ],
+    "note": {
+      "tr": "Para alanında türün yanında birimi de belgeleyin.",
+      "en": "Record currency units alongside field types.",
+      "de": "Dokumentiere bei Geldfeldern neben dem Typ auch die Einheit.",
+      "zh": "金额字段除类型外还要注明单位。"
+    }
+  },
+  "retry-after-geri-cekilme-planlayici": {
+    "pair": [
+      "429 · Retry-After: 8",
+      "500 ms × 2 = 1 s"
+    ],
+    "note": {
+      "tr": "Yerel bekleme daha kısa olsa bile sunucunun sekiz saniyelik önerisini koruyun.",
+      "en": "Respect the server’s eight seconds even if local backoff is shorter.",
+      "de": "Beachte die acht Sekunden des Servers trotz kürzerer lokaler Wartezeit.",
+      "zh": "即使本地退避更短，也应遵守服务器建议的八秒等待时间。"
+    }
+  },
+  "webhook-teslim-gunlugu-analizoru": {
+    "pair": [
+      "evt_7 · 503",
+      "evt_7 · 200"
+    ],
+    "note": {
+      "tr": "İki teslim denemesini iki ayrı olay olarak saymayın.",
+      "en": "Count an initial delivery and its retry as one event.",
+      "de": "Zähle zwei Zustellversuche derselben Kennung als ein Ereignis.",
+      "zh": "同一事件的两次投递只算一个事件。"
+    }
+  },
+  "aria-erisebilir-ad-envanteri": {
+    "pair": [
+      "<button>PDF</button>",
+      "<button aria-label=\"PDF\">…</button>"
+    ],
+    "note": {
+      "tr": "Etiketin yalnız dosya türünü değil yapılacak işlemi de anlattığını doğrulayın.",
+      "en": "Make the button name describe the action as well as the file type.",
+      "de": "Der Schaltflächenname sollte neben dem Dateityp die Aktion nennen.",
+      "zh": "按钮名称除了文件类型还应说明操作。"
+    }
+  },
+  "html-dil-baslik-yapisi-denetleyici": {
+    "pair": [
+      "html · lang=de",
+      "span · lang=tr"
+    ],
+    "note": {
+      "tr": "Almanca sayfadaki Türkçe alıntıyı kendi diliyle işaretleyin.",
+      "en": "Mark a Turkish quotation separately within a German page.",
+      "de": "Kennzeichne türkische Zitate im deutschen Text mit eigener Sprache.",
+      "zh": "德语页面中的土耳其语引文应单独标注语言。"
+    }
+  },
+  "sitemap-url-kume-analizoru": {
+    "pair": [
+      "/tools/a/",
+      "/tools/a/?ref=1"
+    ],
+    "note": {
+      "tr": "İzleme parametrelerini ayrı içerik saymadan önce ana adresi kontrol edin.",
+      "en": "Check canonical URLs before counting tracking variants as distinct pages.",
+      "de": "Prüfe die kanonische URL, bevor du Trackingvarianten einzeln zählst.",
+      "zh": "统计带跟踪参数的页面前先核对规范网址。"
+    }
+  },
+  "robots-meta-politikasi-olusturucu": {
+    "pair": [
+      "noindex,follow",
+      "noindex,nofollow"
+    ],
+    "note": {
+      "tr": "İkisinde de dizine ekleme kapalıdır. Bağlantı talimatı farklıdır.",
+      "en": "Both request exclusion from indexing. Link directives differ.",
+      "de": "Beide schließen Indexierung aus. Die Linkanweisung unterscheidet sich.",
+      "zh": "两者都要求不编入索引，但链接指令不同。"
+    }
+  },
+  "eposta-konu-onizleme-denetleyici": {
+    "pair": [
+      "… · 17:00",
+      "17:00 · PDF"
+    ],
+    "note": {
+      "tr": "Önizleme satırında konuyu tekrarlamak yerine teslim bilgisini ekleyin.",
+      "en": "Use the preview line for delivery details instead of repeating the subject.",
+      "de": "Ergänze in der Vorschau Lieferdetails statt den Betreff zu wiederholen.",
+      "zh": "预览行补充交付信息，避免重复主题。"
+    }
+  },
+  "web-performans-butce-planlayici": {
+    "pair": [
+      "900 − 820 = 80 KB",
+      "820 + 96 = 916 KB"
+    ],
+    "note": {
+      "tr": "Yeni yazı tipi bütçeyi 16 KB aşar.",
+      "en": "The new font exceeds the budget by 16 KB.",
+      "de": "Die neue Schrift überschreitet das Budget um 16 KB.",
+      "zh": "新字体使总量超出预算 16 KB。"
+    }
+  },
+  "yedekleme-3-2-1-hazirlik-denetleyici": {
+    "pair": [
+      "3 × 1 disk",
+      "3 / 2 / 1"
+    ],
+    "note": {
+      "tr": "Tek diskteki üç kopya aynı arızadan etkilenir. Geri yüklemeyi sınayın.",
+      "en": "Three copies on one disk share a failure point. Test restores.",
+      "de": "Drei Kopien auf einer Platte fallen gemeinsam aus. Teste die Wiederherstellung.",
+      "zh": "同一磁盘的三份副本可能同时丢失，需测试恢复。"
+    }
+  },
+  "surum-notu-degisiklik-derleyici": {
+    "pair": [
+      "fix: PDF",
+      "PDF · 0 B → 12 KB"
+    ],
+    "note": {
+      "tr": "Sürüm notunda kullanıcının görebildiği değişikliği anlatın.",
+      "en": "Report the user-visible effect of the fix.",
+      "de": "Beschreibe die sichtbare Wirkung der Korrektur.",
+      "zh": "版本说明要写清用户能看到的变化。"
+    }
+  },
+  "csv-satir-fark-uzlastirici": {
+    "pair": [
+      "7:A · 8:B",
+      "8:B · 7:A"
+    ],
+    "note": {
+      "tr": "Satır konumu değişse bile sabit anahtarla eşleştirin.",
+      "en": "Match by stable keys even after rows move.",
+      "de": "Vergleiche verschobene Zeilen anhand stabiler Schlüssel.",
+      "zh": "即使行位置改变，也要按固定键匹配。"
+    }
+  },
+  "json-alan-tip-profilleyici": {
+    "pair": [
+      "{\"active\":false}",
+      "{\"active\":\"false\"}"
+    ],
+    "note": {
+      "tr": "İkinci değer metindir. Tür dönüşümünde doğru sayılabilir.",
+      "en": "The second value is text and may evaluate as truthy.",
+      "de": "Der zweite Wert ist Text und kann als wahr gelten.",
+      "zh": "第二个值是非空字符串，转布尔值时可能为真。"
+    }
+  },
+  "web-vitals-ornek-analizoru": {
+    "pair": [
+      "LCP · 2500 ms",
+      "CLS · 0.10"
+    ],
+    "note": {
+      "tr": "Süreyi birimsiz yerleşim puanıyla ortalamayın.",
+      "en": "Never average a duration with a unitless layout score.",
+      "de": "Bilde keinen Mittelwert aus Zeit und einheitenlosem Layoutwert.",
+      "zh": "不要把时长和无单位的布局分数混合求平均。"
+    }
+  },
+  "css-z-index-katman-haritasi": {
+    "pair": [
+      "A(1) → 999",
+      "B(2) → 1"
+    ],
+    "note": {
+      "tr": "Farklı katman bağlamlarında önce üst öğelerin sırası belirleyicidir.",
+      "en": "Compare parent stacking contexts before child indexes.",
+      "de": "Vergleiche zuerst die Stapelkontexte der Eltern.",
+      "zh": "跨层叠上下文时先比较父级顺序。"
+    }
+  },
+  "tarayici-depolama-butce-planlayici": {
+    "pair": [
+      "4 × 200 KB = 800 KB",
+      "5 × 200 KB = 1000 KB"
+    ],
+    "note": {
+      "tr": "Yeni kopyayı eklerken geçici depolama artışını hesaba katın.",
+      "en": "Budget for temporary growth while adding a copy.",
+      "de": "Plane für die zusätzliche Kopie vorübergehend mehr Speicher ein.",
+      "zh": "添加副本时要预留临时增长空间。"
+    }
+  },
+  "api-oran-siniri-kapasite-planlayici": {
+    "pair": [
+      "240/min → 4/s",
+      "8 × 1/s → 480/min"
+    ],
+    "note": {
+      "tr": "İstek sınırını tüm çalışanlar paylaşıyorsa toplam hızı kullanın.",
+      "en": "Sum rates when all workers share a quota.",
+      "de": "Addiere die Raten bei gemeinsamem Kontingent.",
+      "zh": "多个工作进程共享配额时要合计请求速率。"
+    }
+  },
+  "dosya-manifestosu-uzlastirici": {
+    "pair": [
+      "a.js · 420 B · h₁",
+      "a.js · 420 B · h₂"
+    ],
+    "note": {
+      "tr": "Aynı dosya boyutu içerik eşitliğini kanıtlamaz. Özetleri karşılaştırın.",
+      "en": "Equal file sizes can hide content changes. Compare digests.",
+      "de": "Gleiche Größe kann Änderungen verdecken. Vergleiche Hashwerte.",
+      "zh": "文件大小相同也可能内容不同，应比较摘要。"
+    }
+  },
+  "url-yonlendirme-zinciri-inceleyici": {
+    "pair": [
+      "/v1 → /v2 → /v3",
+      "/v1 → /v2 → /v1"
+    ],
+    "note": {
+      "tr": "İkinci yönlendirme zinciri başlangıca döner. Son hedefi düzeltin.",
+      "en": "The second chain loops back. Correct its final destination.",
+      "de": "Die zweite Kette führt zurück. Korrigiere das letzte Ziel.",
+      "zh": "第二条重定向链回到起点，需修正最终目标。"
+    }
+  },
+  "api-hata-zarfi-dogrulayici": {
+    "pair": [
+      "404 · E01",
+      "404 · E02"
+    ],
+    "note": {
+      "tr": "Aynı HTTP durumunda istemcinin ayıracağı hata kodlarını belgeleyin.",
+      "en": "Document distinct error codes under the same HTTP status.",
+      "de": "Dokumentiere verschiedene Fehlercodes bei gleichem HTTP-Status.",
+      "zh": "同一 HTTP 状态下也要记录不同业务错误码。"
+    }
+  },
+  "ozellik-bayragi-yayin-planlayici": {
+    "pair": [
+      "1% × 48 000 = 480",
+      "5% × 48 000 = 2400"
+    ],
+    "note": {
+      "tr": "İlk grup korunursa ikinci aşamada 1920 yeni kişi eklenir.",
+      "en": "Keeping the initial cohort adds 1,920 new users at stage two.",
+      "de": "Bleibt die erste Gruppe, kommen 1.920 Personen hinzu.",
+      "zh": "保留首批用户时，第二阶段新增 1920 人。"
+    }
+  },
+  "yanit-suresi-yuzdelik-hesaplayici": {
+    "pair": [
+      "10,11,12,13,900",
+      "p50 = 12 · p95 = 900"
+    ],
+    "note": {
+      "tr": "Beş ölçümde en yakın üst sıra yöntemi p95 için en büyük değeri seçer.",
+      "en": "With five samples nearest-rank p95 selects the maximum.",
+      "de": "Bei fünf Messungen entspricht p95 nach aufgerundetem Rang dem Maximum.",
+      "zh": "五个样本按排名向上取整计算 p95 时取最大值。"
+    }
+  },
+  "kuyruk-kapasite-planlayici": {
+    "pair": [
+      "180/min − 150/min",
+      "30 × 10 = 300"
+    ],
+    "note": {
+      "tr": "Sabit hızlarda kuyruk on dakikada 300 iş büyür.",
+      "en": "At constant rates the queue gains 300 jobs in ten minutes.",
+      "de": "Bei konstanten Raten wächst die Warteschlange in zehn Minuten um 300 Aufgaben.",
+      "zh": "速率不变时，十分钟内队列增加 300 个任务。"
+    }
+  },
+  "dokunma-hedefi-boyut-denetleyici": {
+    "pair": [
+      "16 × 16 px",
+      "44 × 44 px"
+    ],
+    "note": {
+      "tr": "Simge yerine tıklanabilir alanın tamamını ölçün.",
+      "en": "Measure the full hit area rather than the icon.",
+      "de": "Miss die gesamte Klickfläche statt nur das Symbol.",
+      "zh": "测量整个可点击区域，而非图标本身。"
+    }
+  },
+  "icerik-guncellik-portfoyu-planlayici": {
+    "pair": [
+      "2026-05 · v3",
+      "2026-10 · v1"
+    ],
+    "note": {
+      "tr": "Önceliği yalnız tarihe göre vermeyin. Değişen kuralları olan yazıları öne alın.",
+      "en": "Prioritize changed rules alongside article age.",
+      "de": "Berücksichtige neben dem Alter auch geänderte Regeln.",
+      "zh": "除文章日期外，还要优先复核规则发生变化的内容。"
+    }
+  },
+  "adr-karar-kaydi-olusturucu": {
+    "pair": [
+      "ADR-03 → ADR-07",
+      "ADR-07 → ADR-03"
+    ],
+    "note": {
+      "tr": "Yeni kararda önceki kayda, eski kayıtta yerine geçen karara bağlantı verin.",
+      "en": "Link the replacement decision and its predecessor in both directions.",
+      "de": "Verknüpfe den neuen Beschluss und seinen Vorgänger gegenseitig.",
+      "zh": "新决策与被替代的旧记录应双向链接。"
+    }
+  }
+}

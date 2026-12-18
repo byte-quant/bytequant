@@ -1,6 +1,6 @@
 import { guideModified } from "./lib/guide-cases";
 import { newsGeneratedAt } from "./lib/generated-news";
-import { TOOL_PAGE_UPDATED, HUB_UPDATED, toolPageDate } from "./lib/editorial-release";
+import { INFO_PAGE_UPDATED, HUB_UPDATED, toolPageDate } from "./lib/editorial-release";
 import type { MetadataRoute } from "next";
 import { posts } from "./lib/posts";
 import { publicTools as tools } from "./lib/tools";
@@ -14,7 +14,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const updated = new Date(CONTENT_REVIEW_DATE_TIME);
   const staticKeys = ["home", "tools", "agent", "workstation", "community", "news", "blog", "about", "standards", "privacy", "cookies", "terms", "contact", "faq"] as const;
   const hubRelease = new Date(HUB_UPDATED + "T09:00:00+03:00");
-  const release=new Date(TOOL_PAGE_UPDATED+"T00:00:00+03:00");
+  const release=new Date(INFO_PAGE_UPDATED+"T00:00:00+03:00");
   const feedDate=new Date(newsGeneratedAt);
   const translated=new Map(localizedGuides.map(guide=>[guide.slug,guide]));
   function hubModified(key: typeof staticKeys[number]) {
