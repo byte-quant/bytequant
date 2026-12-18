@@ -59,16 +59,18 @@ test("shared tool experience never treats a not-ready placeholder as completed o
 });
 
 test("line sorter publishes a complete Agent handoff contract and hydration-safe retry", async () => {
-  const [demand, productivity, bridge] = await Promise.all([
+  const [demand, productivity, inputs, bridge] = await Promise.all([
     read("app/components/DemandWorkbenches.tsx"),
     read("app/components/ProductivityWorkbenches.tsx"),
+    read("app/components/TaskInputs.tsx"),
     read("app/components/AgentToolBridge.tsx"),
   ]);
   assert.match(demand, /className="workbench-inputs" data-agent-contract="single-text-v1"/);
   assert.match(demand, /textarea data-agent-input data-agent-key="input"/);
   assert.match(demand, /select data-agent-mode/);
   assert.match(productivity, /data-agent-contract="single-text-v1"/);
-  assert.match(productivity, /textarea data-agent-input data-agent-key="input"/);
+  assert.match(productivity, /<TaskInputs slug=\{slug\}/);
+  assert.match(inputs, /textarea data-agent-input data-agent-key="input"/);
   assert.match(demand, /value: "stable-unique"/);
   assert.match(demand, /if \(option !== "stable-unique"\)/);
   assert.match(bridge, /step\.operation === "deduplicate" \? "stable-unique"/);

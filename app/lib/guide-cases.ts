@@ -78,5 +78,5 @@ export const guideCases: Record<string, Partial<Record<Locale,string>>> = {
 };
 
 export function guideModified(slug:string,locale:Locale,previous:string) {
-  return guideCases[slug]?.[locale] ? "2026-12-13" : previous;
+  return previous < "2026-12-13" && guideCases[slug]?.[locale] ? "2026-12-13" : previous;
 }

@@ -30,6 +30,10 @@ const copy = {
     method: "工具实际如何工作？", input: "开始前的输入检查", output: "如何解读输出？", scenarios: "三个实际使用场景", action: "执行", check: "验收信号", boundary: "使用结果前的停止条件", next: "安全的下一步", worked: "可复现的决策记录", situation: "实际需求", fixture: "试用示例", evidence: "成功证据", failure: "出现以下情况应停止并修正",
   },
 } as const;
+export function hasVerifiedDemo(slug: string) {
+  return Object.hasOwn(results, slug);
+}
+
 export function ToolEditorialReview({ tool, locale, faq }: { tool: Tool; locale: Locale; faq:[string,string][] }) {
   const t = copy[locale];
   const guidance = getToolGuidanceDetails(tool);
@@ -52,7 +56,7 @@ export function ToolEditorialReview({ tool, locale, faq }: { tool: Tool; locale:
       {!tool.steps[locale].some(step=>step.includes(guidance.boundary[locale])) && <aside className="task-limit"><strong>{t.boundary}</strong>{guidance.boundary[locale]}</aside>}
       {exportNotes[tool.slug] && <aside className="case-reading"><p>{exportNotes[tool.slug][locale]}</p></aside>}
       {lesson && <article className="case-reading"><h3>{lesson[0]}</h3>{lesson.slice(1).map(text=><p key={text}>{text}</p>)}</article>}
-      {demo && <details className="task-demo">
+      {demo && <details className="task-demo" id="computed-example">
         <summary>{{tr:"Örnek veriyi ve hesaplanan sonucu incele",en:"Inspect sample data and computed result",de:"Beispieldaten und Ergebnis ansehen",zh:"查看示例输入与实际结果"}[locale]}</summary>
         <div><section><h3>{{tr:"Örnek girdi",en:"Sample input",de:"Beispieleingabe",zh:"输入示例"}[locale]}</h3>{demo.input.map(([label,value],i)=><pre key={i} dir="auto">{label && <b>{label} · </b>}{value}</pre>)}</section>
         <section><h3>{{tr:"Araç sonucu",en:"Tool result",de:"Ergebnis",zh:"运行结果"}[locale]}</h3><pre dir="auto">{demo.output}</pre></section></div>

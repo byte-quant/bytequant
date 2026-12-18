@@ -1,6 +1,78 @@
 import type { Locale } from "./site";
 
 export const fieldLessons: Record<string, Record<Locale,string[]>> = {
+  "json-ornek-veri-uretici": {
+    tr: ["Aynı alanda iki farklı örnek varsa","Şemada durum alanının example değeri “hazır”, default değeri “bekliyor” olsun. Araç örneği önce okuduğu için “hazır” üretir. Varsayılanı sınamak için example alanını kaldırıp tekrar çalıştırın. Bir örnek üretmek, uygulamanızın eksik bir değeri otomatik doldurduğunu kanıtlamaz."],
+    en: ["Two possible values for one field","Give a status field the example “ready” and default “waiting”. The generator picks the example first. Remove example and run again to see the default. Generating a sample cannot tell you whether your application fills in missing values at runtime."],
+    de: ["Zwei Werte für ein Feld","Setzen Sie im Statusfeld example auf „bereit“ und default auf „wartend“. Der Generator liest zuerst das Beispiel. Entfernen Sie example und prüfen Sie den Standardwert im zweiten Durchlauf. Ob die Anwendung fehlende Werte ergänzt, müssen Sie getrennt testen."],
+    zh: ["一个字段有两个候选值","把状态字段的 example 设为“就绪”，default 设为“等待”。生成器会优先使用示例值。删除 example 再运行即可看到默认值。生成样本无法证明实际应用会自动补齐缺失的字段。"]
+  },
+  "iddia-kanit-boslugu-inceleyici": {
+    tr: ["Bir ölçüm kaç kişiyi temsil ediyor?","“Tüm müşteriler daha hızlı işlem yaptı” iddiasını tek şubedeki 12 gözlemle eşleştirin. Sınırlama alanını boş bırakıp eksik bilgiyi kontrol edin. Ardından “yalnızca sabah vardiyası” yazın. Alan dolsa bile sonuç diğer şubeler için geçerli sayılmaz."],
+    en: ["Who was actually measured?","Pair “All customers checked out faster” with twelve observations at one branch. Leave the limitations field blank and check the gap. Then add “morning shift only”. The record is more complete, but it still says nothing about the other branches."],
+    de: ["Wer wurde tatsächlich erfasst?","Ordnen Sie „Alle Kunden waren schneller fertig“ zwölf Beobachtungen in einer Filiale zu. Lassen Sie die Einschränkungen zunächst leer. Ergänzen Sie dann „nur Frühschicht“. Der Eintrag ist vollständiger, über andere Filialen sagt er weiterhin nichts aus."],
+    zh: ["实际测量了哪些人？","用一家门店的 12 次观察来核对“所有顾客结账都更快”。先把局限性一栏留空，检查缺失项，再填入“仅限早班”。记录更完整了，但仍无法推断其他门店的情况。"]
+  },
+  "kaynak-guncellik-takipcisi": {
+    tr: ["Kontrol tarihi geçmiş bir fiyat listesi","Fiyat listesini 31 gün önce kontrol ettiyseniz ve inceleme aralığı 30 günse kayıt bir gün gecikmiştir. Aynı tarihte baktığınız 90 günlük kullanım kılavuzu hâlâ süresindedir. Fiyatı teklifinize eklemeden önce satıcıdan teyit edin."],
+    en: ["A price list one day overdue","A price list checked 31 days ago on a 30-day cycle is one day overdue. A manual reviewed on the same date with a 90-day cycle is still within its window. Confirm the price with the seller before including it in a quote."],
+    de: ["Wann muss die Preisliste geprüft werden?","Bei einem Prüfintervall von 30 Tagen ist eine vor 31 Tagen geprüfte Preisliste einen Tag überfällig. Ein gleichzeitig geprüftes Handbuch mit 90 Tagen Intervall ist noch im Plan. Bestätigen Sie den Preis vor einem Angebot beim Anbieter."],
+    zh: ["价目表逾期一天","如果 31 天前核对过价目表，复核周期为 30 天，它就逾期一天。同日核对的使用手册若周期为 90 天，仍在期限内。把价格写进报价单前，请再向卖家确认。"]
+  },
+  "kelime-sayaci": {
+    tr: ["Konuşma süresini prova ile karşılaştırın","600 kelimelik bir metin, dakikada 200 kelime hesabıyla yaklaşık üç dakika sürer. İlk 100 kelimeyi yüksek sesle okumak 40 saniye aldıysa kendi hızınızla süre dört dakikaya yaklaşır. Sahne geçişleri için ayrıca zaman ayırın."],
+    en: ["Time a rehearsal","A 600-word talk takes about three minutes at 200 words per minute. If the first hundred words take you 40 seconds aloud, the full script will take closer to four minutes. Allow extra time for slide changes."],
+    de: ["Die Rede einmal laut lesen","600 Wörter ergeben bei 200 Wörtern pro Minute rund drei Minuten. Brauchen Sie für die ersten 100 Wörter beim Vorlesen 40 Sekunden, dauert der Vortrag eher vier Minuten. Planen Sie Zeit für Folienwechsel ein."],
+    zh: ["试读后再估算演讲时长","按每分钟 200 个词估算，600 个英文单词大约需要 3 分钟。若试读前 100 个词用了 40 秒，按实际语速整篇更接近 4 分钟。还应为切换幻灯片留出时间。"]
+  },
+  "buyuk-kucuk-harf-donusturucu": {
+    tr: ["İzmir ile Iğdır aynı harfle mi başlıyor?","Türkçe sayfada “izmir ığdır” metnini büyük harfe çevirin. “İZMİR IĞDIR” sonucunda ilk şehir noktalı, ikinci şehir noktasız harfle başlar. Dönüşümü kişi adlarına uygulamadan önce sayfanın dilini kontrol edin."],
+    en: ["A city name changes with the page language","Uppercase “izmir” on the English page and you get “IZMIR”. On the Turkish page the same input gives “İZMİR”. Check the language before converting a directory of names, then compare the first few entries with their original spelling."],
+    de: ["Ortsnamen und Sprache","Wandeln Sie „izmir“ auf der deutschen Seite in Großbuchstaben um. Das Ergebnis lautet „IZMIR“. Auf der türkischen Seite erhalten Sie „İZMİR“. Prüfen Sie vor der Bearbeitung eines Verzeichnisses, welche Schreibweise Sie brauchen."],
+    zh: ["地名大小写与页面语言","在中文页面把“izmir”转成大写，结果为“IZMIR”。切换到土耳其语页面后，同一输入会得到“İZMİR”。批量处理姓名或地名之前，请先核对所需的拼写。"]
+  },
+  "uuid-uretici": {
+    tr: ["Aynı sipariş iki kez gönderilirse","Deneme siparişine bir UUID verin ve bağlantı kesilince aynı isteği yeniden gönderdiğinizi düşünün. Her denemede yeni kimlik üretmek, aynı siparişin iki farklı kayıt gibi görünmesine yol açabilir. Tekrarı tanımak için ilk kimliği saklayın ve sunucuda yinelenen istek kuralını ayrıca uygulayın."],
+    en: ["Retrying a single order","Give a test order a UUID and imagine a timeout before confirmation. Generating another ID for the retry can make a single order look like two. Keep the original for retries and implement duplicate handling on the server."],
+    de: ["Dieselbe Bestellung erneut senden","Vergeben Sie eine UUID für eine Testbestellung. Die Bestätigung bleibt aus. Eine neue Kennung beim zweiten Versuch kann wie eine zweite Bestellung wirken. Behalten Sie für Wiederholungen die erste Kennung und behandeln Sie Duplikate auf dem Server."],
+    zh: ["同一订单重试时","给测试订单分配一个 UUID。假设收到确认前连接超时，如果重试时生成新编号，一笔订单可能被当成两笔。重试时保留原编号，并在服务端单独处理重复请求。"]
+  },
+  "sha256-ozet-uretici": {
+    tr: ["Ekranda aynı görünen iki metin","Sonunda satır sonu olmadan abc yazın. Özet ba7816bf ile başlar. Ardından son harften sonra bir boşluk ekleyin. Başlangıç artık 5488613c olur. Kopyalama sırasında fark edilmeden eklenebilen bu tek bayt bütün özeti değiştirir."],
+    en: ["One space changes the digest","Type abc with no line break. Its digest begins with ba7816bf. Add one space after the c and the prefix changes to 5488613c. Check trailing whitespace when comparing text copied from two editors."],
+    de: ["Ein Leerzeichen verändert den Prüfwert","Geben Sie abc ohne Zeilenumbruch ein. Der Prüfwert beginnt mit ba7816bf. Mit einem Leerzeichen nach dem c beginnt er mit 5488613c. Vergleichen Sie bei Abweichungen auch unsichtbare Zeichen am Zeilenende."],
+    zh: ["一个空格就能改变摘要","输入 abc，末尾不加换行，摘要以 ba7816bf 开头。在 c 后加入一个空格，前缀变为 5488613c。比较两个编辑器里复制的文本时，请检查结尾是否多了空格。"]
+  },
+  "yakit-maliyeti-hesaplayici": {
+    tr: ["Dönüşü iki kez saymayın", "420 km tek yönse iki yolculuk seçin. 100 km’de 6,4 litre tüketimle gidiş dönüş 53,76 litre tutar. Litre fiyatı 48,50 TL ise yakıt gideri 2.607,36 TL olur. Navigasyon zaten 840 km gösteriyorsa yolculuk sayısını bire indirin."],
+    en: ["Did the route include the drive back?", "For 420 km each way, set trips to two. At 6.4 L per 100 km the car uses 53.76 L. At 48.50 TRY per litre that costs 2,607.36 TRY. If your route already shows 840 km, set trips to one."],
+    de: ["Ist die Rückfahrt schon enthalten?", "Bei 420 km pro Strecke und zwei Fahrten verbraucht das Auto mit 6,4 l pro 100 km insgesamt 53,76 l. Bei 48,50 TRY pro Liter kostet der Kraftstoff 2.607,36 TRY. Zeigt das Navi bereits 840 km, genügt eine Fahrt."],
+    zh: ["返程算了几次？", "单程 420 公里就填 2 次。按百公里 6.4 升计算，往返用油 53.76 升，每升 48.50 土耳其里拉，共 2,607.36 里拉。如果导航已经显示往返 840 公里，次数填 1。"]
+  },
+  "birikim-hedefi-planlayici": {
+    tr: ["Birikiminiz getiri sağlamazsa ne olur?", "50.000 TL’den 500.000 TL’ye ulaşmak için 450.000 TL eksik. Ayda 7.500 TL ayırırsanız sıfır getiriyle tam 60 ay gerekir. Oranı %6 yapınca model 52 ay bulur. Sekiz aylık fark, oranın değişmeden kalmasına bağlı."],
+    en: ["What if the savings earn nothing?", "Going from 50,000 to 500,000 leaves 450,000 to save. At 7,500 a month, a zero annual rate takes exactly 60 months. The model reaches the target in 52 months at 6%. That eight-month difference assumes the rate holds."],
+    de: ["Wie lange dauert es ohne Zinsen?", "Von 50.000 bis 500.000 fehlen 450.000. Bei monatlich 7.500 sind es ohne Zinsen genau 60 Monate. Mit 6 % pro Jahr erreicht das Modell das Ziel in 52 Monaten. Die acht Monate Unterschied setzen einen konstanten Zins voraus."],
+    zh: ["没有收益时要存多久？", "从 5 万到 50 万还差 45 万。每月存 7,500，零利率下正好要 60 个月。按年利率 6% 计算则需 52 个月。提前 8 个月的前提是利率保持不变。"]
+  },
+  "bilesik-faiz-hesaplayici": {
+    tr: ["Son ayın katkısı ne zaman faiz kazanır?", "Başlangıç 1.000 TL, yıllık oran %12 ve aylık katkı 100 TL olsun. İlk ayın sonunda 1.010 TL’ye katkı eklenir ve bakiye 1.110 TL olur. İkinci ayın getirisi bu tutarın %1’i olan 11,10 TL’dir. Son katkı dönem içinde faiz kazanmaz."],
+    en: ["When does the final deposit earn interest?", "Start with 1,000 at 12% a year and add 100 monthly. At the end of month one, 1,010 plus the deposit gives 1,110. Month two earns 1% of that balance, or 11.10. The final deposit earns no interest within the period."],
+    de: ["Ab wann wird die letzte Rate verzinst?", "Bei 1.000 Startkapital und 12 % im Jahr sind es nach dem ersten Monat 1.010. Mit der Monatsrate von 100 ergibt das 1.110. Im zweiten Monat fallen darauf 11,10 Zinsen an. Die letzte Rate wird innerhalb der Laufzeit nicht mehr verzinst."],
+    zh: ["最后一次存款何时起息？", "本金 1,000，年利率 12%，每月存 100。首月计息后为 1,010，月底存入后为 1,110。第二个月按这个余额的 1% 计息，得到 11.10。最后一笔存款在本期内没有利息。"]
+  },
+  "tempo-hiz-donusturucu": {
+    tr: ["5:15 ile 5,15 dakika aynı mı?", "10 kilometreyi 52:30 sürede koştuğunuzda kilometre başına 315 saniye düşer. Bu, 5 dakika 15 saniye ya da 5,25 dakikadır. Koşu bandına ondalık hız giriyorsanız 60 ÷ 5,25 hesabıyla yaklaşık 11,43 km/sa seçersiniz."],
+    en: ["Is 5:15 the same as 5.15 minutes?", "A 52:30 finish over 10 km takes 315 seconds per kilometre. That is five minutes and fifteen seconds, or 5.25 minutes. To set a treadmill in km/h, divide 60 by 5.25 to get about 11.43."],
+    de: ["Sind 5:15 auch 5,15 Minuten?", "Wer 10 km in 52:30 läuft, braucht 315 Sekunden pro Kilometer. Das sind fünf Minuten und fünfzehn Sekunden oder 5,25 Minuten. Für die Einstellung am Laufband ergibt 60 geteilt durch 5,25 etwa 11,43 km/h."],
+    zh: ["5:15 等于 5.15 分钟吗？", "10 公里用时 52 分 30 秒，每公里就是 315 秒，即 5 分 15 秒，换算成小数是 5.25 分钟。跑步机按时速设置时，用 60 除以 5.25，约为 11.43 公里/小时。"]
+  },
+  "srt-altyazi-zaman-kaydirici": {
+    tr: ["Altyazı başta doğru, sonda geçse", "İlk replikte de son replikte de yazı 1,5 saniye erken çıkıyorsa +1,5 saniye deneyin. İlk replik eşleşirken son replik iki saniye gecikiyorsa sabit kaydırma başı da bozar. İki zaman noktasını ayrı ayrı kontrol edin."],
+    en: ["Does the delay grow during playback?", "If the first and last captions both appear 1.5 seconds early, try +1.5 seconds. If the first is in sync and the last is two seconds late, a constant shift will move the start out of sync. Check both ends before saving."],
+    de: ["Wächst der Versatz im Lauf des Films?", "Erscheinen der erste und der letzte Untertitel jeweils 1,5 Sekunden zu früh, versuchen Sie +1,5 Sekunden. Passt der erste, während der letzte zwei Sekunden zu spät kommt, verschiebt eine konstante Korrektur auch den passenden Anfang."],
+    zh: ["字幕延迟会逐渐变大吗？", "首尾两句都早了 1.5 秒，可以尝试平移 +1.5 秒。如果第一句同步而最后一句晚了两秒，整体平移会让片头错位。保存前请分别检查开头和结尾。"]
+  },
   "roma-rakami-donusturucu": {
     "tr": [
       "Saat kadranındaki IIII neden reddediliyor?",

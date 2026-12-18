@@ -1,3 +1,4 @@
+import "./GuideReading.css";
 import { csvDeliveryPractice } from "../lib/csv-delivery-guide";
 import { guideModified } from "../lib/guide-cases";
 import { ExperimentLab } from "./ExperimentLab";
@@ -49,7 +50,11 @@ export function ArticlePage({ post, locale }: { post: Post; locale: EditorialLoc
   }).format(new Date(`${post.date}T00:00:00.000Z`));
   const modifiedDate = guideModified(post.slug,locale,post.updated ?? post.date);
   const formattedModifiedDate = new Intl.DateTimeFormat(currentLanguage, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${modifiedDate}T00:00:00.000Z`));
-  const visibleArticleText = [guideExampleText(post.slug, locale), post.title[locale], post.description[locale], post.excerpt[locale], ...post.sections[locale].flatMap((section) => [section.heading, ...section.paragraphs, ...(section.bullets ?? [])]), guideValidationText(post.title[locale], post.description[locale], locale, practiceTools)].join(" ");
+  const lead = post.description[locale].startsWith(post.excerpt[locale]) ? post.description[locale] : post.excerpt[locale];
+  const summary = lead === post.description[locale] || post.sections[locale].some(section => section.paragraphs.includes(post.description[locale])) ? "" : post.description[locale];
+  const contentsLabel = ui.inGuide;
+  const practiceLabel = isTr ? "Uygulama ve kontrol" : "Practice and check";
+  const visibleArticleText = [guideExampleText(post.slug, locale), post.title[locale], lead, summary, ...post.sections[locale].flatMap((section) => [section.heading, ...section.paragraphs, ...(section.bullets ?? [])]), guideValidationText(post.title[locale], post.description[locale], locale, practiceTools)].join(" ");
   const wordCount = visibleArticleText.trim().split(/\s+/).length;
   const schema = [
     {
@@ -83,7 +88,8 @@ export function ArticlePage({ post, locale }: { post: Post; locale: EditorialLoc
               {modifiedDate !== post.date && <><span>·</span><time dateTime={modifiedDate}>{ui.updated} {formattedModifiedDate}</time></>}
             </div>
             <h1>{post.title[locale]}</h1>
-            <p>{post.excerpt[locale]}</p>
+            <p>{lead}</p>
+            <nav className="guide-jumps" aria-label={contentsLabel}><a href="#guide-index">{contentsLabel} ↓</a><a href="#guide-practice">{practiceLabel} ↓</a></nav>
             <div className="byline">
               <BrandLogo />
               <div><Link href={pathFor(locale, "about")}><strong>ByteQuant Editorial</strong></Link><small>{ui.byline}</small></div>
@@ -92,7 +98,7 @@ export function ArticlePage({ post, locale }: { post: Post; locale: EditorialLoc
         </header>
 
         <div className="container article-layout">
-          <aside className="article-toc">
+          <aside className="article-toc" id="guide-index" aria-label={contentsLabel}>
             <strong>{ui.inGuide}</strong>
             {post.sections[locale].map((section, index) => (
               <a href={`#section-${index + 1}`} key={section.heading}>
@@ -109,10 +115,11 @@ export function ArticlePage({ post, locale }: { post: Post; locale: EditorialLoc
           </aside>
 
           <div className="article-body">
-            <div className="article-summary"><strong>{ui.short}</strong><p>{post.description[locale]}</p></div>
+            {summary && <div className="article-summary"><strong>{ui.short}</strong><p>{summary}</p></div>}
             {post.sections[locale].map((section, index) => (
               <section id={`section-${index + 1}`} key={section.heading}>
-                <span className="section-index">{String(index + 1).padStart(2, "0")}</span>
+                <a className="guide-up" href="#guide-index" aria-label={contentsLabel}>↑</a>
+                <span className="section-index" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
                 <h2>{section.heading}</h2>
                 {section.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
                 {section.bullets && <ul>{section.bullets.map((bullet) => <li key={bullet}>{bullet}</li>)}</ul>}
@@ -124,7 +131,7 @@ export function ArticlePage({ post, locale }: { post: Post; locale: EditorialLoc
 
             {post.sources && <section id="sources" className="article-sources"><span className="section-index"><i aria-hidden="true" className="link-arrow" /></span><h2>{ui.sourcesTitle}</h2><ol>{post.sources.map((source) => <li key={source.url}><a href={source.url} rel="noopener noreferrer">{source.title[locale]} <span className="link-arrow" aria-hidden="true" /></a></li>)}</ol></section>}
 
-            <details className="lab-more"><summary>{locale === "tr" ? "Uygulama adımları ve sonuç kontrolü" : "Practice steps and result checks"}</summary>
+            <details className="lab-more" id="guide-practice"><summary>{locale === "tr" ? "Uygulama adımları ve sonuç kontrolü" : "Practice steps and result checks"}</summary>
             <GuideActionPlan guideTitle={post.title[locale]} locale={locale} tools={practiceTools.map((tool) => ({ slug: tool.slug, title: tool.title[locale], href: toolPath(locale, tool.slug), prepare: tool.steps[locale][0], verify: tool.steps[locale][2] }))} />
             <GuideValidationLab guideTitle={post.title[locale]} guideSummary={post.description[locale]} locale={locale} tools={practiceTools} />
             </details>

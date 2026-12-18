@@ -574,7 +574,7 @@ function QueryRoundTripExample({ locale }: { locale: Locale }) {
 
 export function FrontierWorkbench({ slug, locale }: { slug: string; locale: Locale }) {
   const t = ui[locale], demo = frontierDemos[slug] ?? { input: "" }, tool = getTool(slug);
-  const primaryInputLabelId = slug === "zaman-bloklama-plani" || slug === "cok-degerli-sorgu-json-donusturucu" ? `${slug}-input-label` : undefined;
+  const primaryInputLabelId = `${slug}-input-label`;
   const options = useMemo(() => modeOptions[slug] ?? [], [slug]);
   const primaryGuide = useMemo(() => inputGuide(demo.input, t), [demo.input, t]);
   const secondaryGuide = useMemo(() => inputGuide(demo.secondary ?? "", t), [demo.secondary, t]);

@@ -935,11 +935,11 @@ test("exports the 55-tool expansion and localized evidence guides", async () => 
   ];
   const localeRoots = ["araclar", "en/tools", "de/tools", "zh/tools"];
   const pages = await Promise.all(localeRoots.flatMap((localeRoot) => sampleSlugs.map((slug) => read(`${localeRoot}/${slug}/index.html`))));
-  for (const page of pages) {
+  for (const [index, page] of pages.entries()) {
     assert.match(page, /WebApplication/);
     assert.match(page, /HowTo/);
     assert.match(page, /FAQPage/);
-    assert.match(page, new RegExp("dateModified[^<]*"+TOOL_PAGE_UPDATED));
+    assert.match(page, new RegExp("dateModified[^<]*"+toolPageDate(sampleSlugs[index % sampleSlugs.length])));
   }
   for (const localeRoot of ["blog", "en/blog", "de/blog", "zh/blog"]) {
     for (const slug of ["local-agent-workstation-verifiable-planning", "source-reliability-evidence-synthesis", "seo-aeo-geo-useful-tool-pages"]) {

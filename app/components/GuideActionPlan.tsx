@@ -30,9 +30,9 @@ export function GuideActionPlan({ guideTitle, locale, tools }: { guideTitle: str
   return (
     <section className="guide-action-plan" aria-labelledby="guide-action-plan-title" data-guide-action-plan="interactive">
       <header><div><span className="kicker">{t.eyebrow}</span><h2 id="guide-action-plan-title">{t.title}</h2><p>{t.intro(guideTitle, tools[0].title)}</p></div><div className="guide-plan-progress" aria-label={`${progress}% ${t.progress}`}><strong>{progress}%</strong><span>{completed.length}/{tools.length} {t.progress}</span><i><b style={{ width: `${progress}%` }} /></i></div></header>
-      <ol>{tools.map((tool, index) => { const checked = completed.includes(tool.slug); return <li key={tool.slug} className={checked ? "is-complete" : ""}><button type="button" aria-pressed={checked} onClick={() => toggle(tool.slug)}><span aria-hidden="true">{checked ? "✓" : String(index + 1).padStart(2, "0")}</span><span><strong>{tool.title}</strong><small><b>{t.prepare}:</b> {tool.prepare}</small><small><b>{t.verify}:</b> {tool.verify}</small></span></button><Link href={tool.href}>{t.open} →</Link></li>; })}</ol>
+      <ol>{tools.map((tool, index) => { const checked = completed.includes(tool.slug); return <li key={tool.slug} className={checked ? "is-complete" : ""}><button type="button" aria-pressed={checked} onClick={() => toggle(tool.slug)}><span aria-hidden="true">{checked ? "✓" : String(index + 1).padStart(2, "0")}</span><span><strong>{tool.title}</strong><small><b>{t.prepare}:</b> {tool.prepare}</small><small><b>{t.verify}:</b> {tool.verify}</small></span></button><Link href={tool.href} aria-label={t.open+" · "+tool.title}>{t.open} →</Link></li>; })}</ol>
       <footer><p>● {t.privacy(guideTitle)}</p><div><button type="button" className="secondary-button" onClick={() => { setCompleted([]); setMessage(""); }}>{t.reset}</button><button type="button" className="primary-button" onClick={copyPlan}>{t.copy}</button></div></footer>
-      <p className="sr-only" role="status" aria-live="polite">{message}</p>
+      <p className="guide-copy-status" role="status" aria-live="polite">{message}</p>
     </section>
   );
 }
