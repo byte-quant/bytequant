@@ -1,3 +1,6 @@
+import { mathAnswer } from "./agent-math";
+import { scienceAnswer } from "./agent-science";
+import { everydayAnswer } from "./agent-everyday";
 import { breakExample, durationAnswer } from "./agent-duration";
 import { comparePacks } from "./everyday-math";
 import { fold } from "./search-text";
@@ -275,7 +278,11 @@ export function resolveFastAnswer(input: string, locale: Locale, history: Contex
     const follow = documentFollowUp(text.replace(/^(?:peki |and |und |那)/u,"").replace(/[?!. ]+$/u,""),locale,previous);
     if (follow) return follow;
   }
-  return durationAnswer(input,locale,turns) ?? directAnswer(input,locale,previous && !continuation.test(text) ? previous : undefined);
+  const duration = durationAnswer(input, locale, turns);
+  if (duration) return duration;
+  const answer = mathAnswer(input, locale) ?? scienceAnswer(input, locale) ?? everydayAnswer(input, locale);
+  if (answer) return { answer };
+  return directAnswer(input,locale,previous && !continuation.test(text) ? previous : undefined);
 }
 
 export function contextSuggestions(history: ContextTurn[], locale: Locale): string[] {

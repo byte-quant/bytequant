@@ -199,3 +199,22 @@
 }
 .desk main .tool-comparison p { margin: 0; max-width: 70ch; line-height: 1.65; }
 .desk main .tool-comparison a { display: inline-flex; align-items: center; min-height: 44px; }
+
+.desk main .reason-check legend {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+.desk main .reason-check :is(button, code, p) {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.desk main .reason-check button { min-height: 44px; }
+.desk main .reason-check .practice-feedback:empty { margin: 0; }
+.desk main .reason-check .practice-feedback strong {
+  padding: .65rem .85rem;
+  background: var(--surface-soft);
+  border-radius: .75rem;
+  line-height: 1.55;
+}

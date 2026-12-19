@@ -16,7 +16,8 @@ export function ModelSources({locale}:{locale:Locale}){
       return <li key={name}>
         <strong>{name}</strong>
         <a href={"https://huggingface.co/Qwen/"+name+"/blob/main/LICENSE"}>{license} · {size}</a>
-        <a href={"https://huggingface.co/mlc-ai/"+name+"-q4f16_1-MLC"}>{mlc} · {size}</a>
+        <a href={"https://huggingface.co/mlc-ai/"+name+"-q4f16_1-MLC"}>{mlc} · {size} FP16</a>
+        <a href={"https://huggingface.co/mlc-ai/"+name+"-q4f32_1-MLC"}>{mlc} · {size} FP32</a>
       </li>;
     })}</ul>
     <p>{note}</p>

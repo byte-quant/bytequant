@@ -1,3 +1,4 @@
+import { practiceQuestions } from "../lib/practice-questions";
 import { ToolComparison } from "./ToolComparison";
 import { exportNotes } from "../lib/export-notes";
 import { fieldLessons } from "../lib/field-lessons";
@@ -75,7 +76,7 @@ export function ToolEditorialReview({ tool, locale, faq }: { tool: Tool; locale:
             <figcaption>{{tr:"Kontrol örneği",en:"Check example",de:"Kontrollbeispiel",zh:"核对示例"}[locale]}</figcaption>
             <code dir="ltr">{checkpoints[tool.slug]}</code>
           </figure>
-          <ReasoningCheck answerId={"answer-" + faq.length} key={tool.slug} locale={locale} problem={problems[tool.slug]} faq={faq[faq.length-1]} />
+          <ReasoningCheck prompt={practiceQuestions[tool.slug][locale]} answerId={"answer-" + faq.length} key={tool.slug} locale={locale} problem={problems[tool.slug]} faq={faq[faq.length-1]} />
         </div>
       </section>
       {example ? <EditorialExample example={example} locale={locale} /> : null}

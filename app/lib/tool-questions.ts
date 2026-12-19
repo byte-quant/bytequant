@@ -1,3 +1,4 @@
+import { practiceQuestions } from "./practice-questions";
 import type { Locale } from "./site";
 import { problems } from "./reasoning-problems";
 
@@ -317,11 +318,10 @@ const questions:Record<string,Record<Locale,Pair>>={
   }
 };
 export function toolQuestions(slug:string,locale:Locale):Pair[]{
-  const [prompt,right,other,proof]=problems[slug];
-  const [yes,no,or]=({tr:["Evet","Hayır","yoksa"],en:["Yes","No","or"],de:["Ja","Nein","oder"],zh:["是","否","还是"]})[locale];
+  const [prompt,right,,proof]=problems[slug];
+  const [yes,no]=({tr:["Evet","Hayır"],en:["Yes","No"],de:["Ja","Nein"],zh:["是","否"]})[locale];
   const display=(value:string)=>value==="✓"?yes:value==="✗"?no:value;
-  const alternatives=[display(right),display(other)].sort().join(" "+or+" ");
-  const check:Pair=[prompt+" — "+alternatives+(locale==="zh"?"？":"?"), display(right)+" · "+proof];
+  const check:Pair=[practiceQuestions[slug][locale]+" "+prompt, display(right)+" · "+proof];
   const custom=questions[slug]?.[locale];
   return custom?[custom,check]:[check];
 }
