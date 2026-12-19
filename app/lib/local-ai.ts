@@ -62,6 +62,32 @@ export const LOCAL_AI_PROFILES = {
   contextTokenBudget: number;
   maxOutputTokens: number;
 }>;
+// Both variants are pinned to the same WebLLM release. FP32 retains the selected
+// parameter count and 4-bit weights on adapters without half-precision shaders.
+export function localModelVariant(id: LocalAIProfileId, fp16: boolean) {
+  const profile = LOCAL_AI_PROFILES[id];
+  if (fp16) return profile;
+  return {
+    ...profile,
+    modelId: profile.modelId.replace("q4f16_1", "q4f32_1"),
+    modelUrl: profile.modelUrl.replace("q4f16_1", "q4f32_1"),
+    modelLibUrl: profile.modelLibUrl.replace("q4f16_1", "q4f32_1"),
+    vramRequiredMB: { lite: 1894.19, balanced: 2591.55, advanced: 4680.36 }[id],
+  };
+}
+
+async function detectLocalGPU() {
+  try {
+    const adapter = await navigator.gpu?.requestAdapter();
+    if (!adapter) return null;
+    return {
+      fp16: adapter.features.has("shader-f16"),
+      softwareGPU: adapter.info?.isFallbackAdapter === true,
+      bufferMB: adapter.limits.maxStorageBufferBindingSize / 1024 / 1024,
+    };
+  } catch { return null; }
+}
+
 /** Backward-compatible exports for existing audits and integrations. */
 export const LOCAL_AI_MODEL_ID = LOCAL_AI_PROFILES.lite.modelId;
 export const LOCAL_AI_MODEL_BASE_URL = LOCAL_AI_PROFILES.lite.modelUrl;
@@ -119,6 +145,8 @@ export type LocalAIEnvironment = {
   reason: string;
   recommendedProfile: LocalAIProfileId;
   cachedProfiles: LocalAIProfileId[];
+  fp16?: boolean;
+  softwareGPU?: boolean;
   deviceMemoryGB?: number;
   storageAvailableMB?: number;
   advancedEligible: boolean;
@@ -135,12 +163,12 @@ type LocalAIConfigSource = {
  * upstream revision. WebAssembly fetches do not support script-style SRI, so
  * the exact URL and model record are both checked before the engine starts.
  */
-export function buildAllowlistedLocalAIAppConfig(source: LocalAIConfigSource, profileId: LocalAIProfileId = "lite"): AppConfig {
+export function buildAllowlistedLocalAIAppConfig(source: LocalAIConfigSource, profileId: LocalAIProfileId = "lite", fp16 = true): AppConfig {
   if (source.modelVersion !== LOCAL_AI_RUNTIME_MODEL_VERSION
     || (source.modelLibURLPrefix !== LOCAL_AI_UPSTREAM_MODEL_LIB_PREFIX && source.modelLibURLPrefix !== LOCAL_AI_MODEL_LIB_PREFIX)) {
     throw new Error("local-ai-runtime-version-mismatch");
   }
-  const profile = LOCAL_AI_PROFILES[profileId];
+  const profile = localModelVariant(profileId, fp16);
   const record = source.prebuiltAppConfig.model_list.find((item) => item.model_id === profile.modelId);
   const pinnedPath = profile.modelLibUrl.slice(LOCAL_AI_MODEL_LIB_PREFIX.length);
   const expectedSourceLibrary = `${source.modelLibURLPrefix}${pinnedPath}`;
@@ -177,33 +205,27 @@ export function supportsLocalAI() {
 export async function inspectLocalAIEnvironment(): Promise<LocalAIEnvironment> {
   const capability = supportsLocalAI();
   if (!capability.supported) return { ...capability, recommendedProfile: "lite", cachedProfiles: [], advancedEligible: false };
-  const nav = navigator as Navigator & {
-    deviceMemory?: number;
-    gpu?: { requestAdapter(): Promise<{ limits?: { maxStorageBufferBindingSize?: number } } | null> };
-  };
+  const nav = navigator as Navigator & { deviceMemory?: number };
+  const gpu = await detectLocalGPU();
+  if (!gpu) return { supported: false, reason: "webgpu", recommendedProfile: "lite", cachedProfiles: [], advancedEligible: false };
   const storage = await navigator.storage?.estimate?.().catch(() => undefined);
   const storageAvailableMB = storage?.quota === undefined
     ? undefined
     : Math.max(0, storage.quota - (storage.usage ?? 0)) / 1024 / 1024;
-  let maxStorageBufferMB = 0;
-  try {
-    const adapter = await nav.gpu?.requestAdapter();
-    maxStorageBufferMB = Number(adapter?.limits?.maxStorageBufferBindingSize ?? 0) / 1024 / 1024;
-  } catch { /* capability probing must never block the instant agent */ }
-  const recommendedProfile: LocalAIProfileId = (nav.deviceMemory ?? 0) >= 8
-    && maxStorageBufferMB >= 128
+  const recommendedProfile: LocalAIProfileId = gpu.fp16 && !gpu.softwareGPU && (nav.deviceMemory ?? 0) >= 8
+    && gpu.bufferMB >= 128
     && (storageAvailableMB === undefined || storageAvailableMB >= 1800)
     ? "balanced"
     : "lite";
-  const advancedEligible = (nav.deviceMemory ?? 0) >= 12
-    && maxStorageBufferMB >= 128
+  const advancedEligible = !gpu.softwareGPU && (nav.deviceMemory ?? 0) >= 12
+    && gpu.bufferMB >= 128
     && (storageAvailableMB === undefined || storageAvailableMB >= 3_200);
   try {
     // Check the exact tensor manifest directly. Importing the full WebLLM runtime
     // merely to inspect cache state would add avoidable work to the first view.
     const cache = await caches.open("webllm/model");
     const cached = await Promise.all((Object.keys(LOCAL_AI_PROFILES) as LocalAIProfileId[]).map(async (profileId) => {
-      const profile = LOCAL_AI_PROFILES[profileId];
+      const profile = localModelVariant(profileId, gpu.fp16);
       const baseUrl = `${profile.modelUrl.replace(/\/$/u, "")}/resolve/main/`;
       const manifestResponse = await cache.match(new URL("tensor-cache.json", baseUrl).href);
       if (!manifestResponse) return null;
@@ -217,13 +239,15 @@ export async function inspectLocalAIEnvironment(): Promise<LocalAIEnvironment> {
       supported: true,
       reason: "ready",
       recommendedProfile,
+      fp16: gpu.fp16,
+      softwareGPU: gpu.softwareGPU,
       cachedProfiles: cached.filter((value): value is LocalAIProfileId => value !== null),
       deviceMemoryGB: nav.deviceMemory,
       storageAvailableMB,
       advancedEligible,
     };
   } catch {
-    return { supported: true, reason: "ready", recommendedProfile, cachedProfiles: [], deviceMemoryGB: nav.deviceMemory, storageAvailableMB, advancedEligible };
+    return { supported: true, reason: "ready", recommendedProfile, fp16: gpu.fp16, softwareGPU: gpu.softwareGPU, cachedProfiles: [], deviceMemoryGB: nav.deviceMemory, storageAvailableMB, advancedEligible };
   }
 }
 
@@ -246,61 +270,6 @@ export function isLikelyWorkflowRequest(value: string) {
     || /(?:\b(?:pdf|json|csv|png|jpe?g|webp)\b[^.!?\n]{0,24}\b(?:yap\p{L}*|hazırla\p{L}*|make|create|erstell\p{L}*)\b|(?:制作|生成).{0,12}(?:PDF|JSON|CSV))/iu.test(text);
   if (informationalTerms.test(text) && !workflowActionTerms.test(text) && !structuredPayload) return false;
   return structuredPayload || requestsAction;
-}
-
-function solveArithmeticExpression(source: string) {
-  const compact = source.replace(/[×·]/g, "*").replace(/÷/g, "/").replace(/(?<=\d),(?=\d)/g, ".").replace(/\s+/g, "");
-  if (!compact || compact.length > 120 || /[^\d.+\-*/()%]/u.test(compact)) return null;
-  const values: Array<number | string> = [];
-  let index = 0;
-  while (index < compact.length) {
-    const number = compact.slice(index).match(/^\d+(?:\.\d+)?/u)?.[0];
-    if (number) { values.push(Number(number)); index += number.length; continue; }
-    values.push(compact[index]); index += 1;
-  }
-  let cursor = 0;
-  const peek = () => values[cursor];
-  const take = () => values[cursor++];
-  const factor = (): number => {
-    const unary = peek();
-    if (unary === "+" || unary === "-") { take(); const value = factor(); return unary === "-" ? -value : value; }
-    let value: number;
-    if (peek() === "(") { take(); value = expression(); if (take() !== ")") throw new Error("parenthesis"); }
-    else { const token = take(); if (typeof token !== "number" || !Number.isFinite(token)) throw new Error("number"); value = token; }
-    if (peek() === "%") { take(); value /= 100; }
-    return value;
-  };
-  const term = (): number => {
-    let value = factor();
-    while (peek() === "*" || peek() === "/") {
-      const operator = take(); const right = factor();
-      if (operator === "/" && right === 0) throw new Error("division");
-      value = operator === "*" ? value * right : value / right;
-    }
-    return value;
-  };
-  const expression = (): number => {
-    let value = term();
-    while (peek() === "+" || peek() === "-") { const operator = take(); const right = term(); value = operator === "+" ? value + right : value - right; }
-    return value;
-  };
-  try {
-    const result = expression();
-    return cursor === values.length && Number.isFinite(result) && Math.abs(result) <= 1e15 ? result : null;
-  } catch { return null; }
-}
-
-function createArithmeticResponse(locale: Locale, goal: string) {
-  const trigger = /(?:hesapla|kaçtır|sonucu|calculate|what is|result|berechne|wie viel|ergebnis|计算|结果)/iu.test(goal);
-  const expression = goal.match(/[-+]?(?:\d+(?:[.,]\d+)?|\([^)]{1,80}\))(?:\s*(?:[+\-*/×÷]|\b(?:x)\b)\s*[-+]?(?:\d+(?:[.,]\d+)?%?|\([^)]{1,80}\)))+/iu)?.[0]?.replace(/\bx\b/giu, "*");
-  if (!expression || (!trigger && expression.trim() !== goal.trim())) return null;
-  const result = solveArithmeticExpression(expression);
-  if (result === null) return null;
-  const formatted = new Intl.NumberFormat(locale === "zh" ? "zh-CN" : locale, { maximumFractionDigits: 10 }).format(result);
-  return locale === "tr" ? `Sonuç: ${formatted}\n\nİşlem: ${expression.trim()}. Bu hızlı hesap cihazınızda yapıldı; finansal veya hukuki bir karar için kullanılan sayıları ayrıca doğrulayın.`
-    : locale === "de" ? `Ergebnis: ${formatted}\n\nRechnung: ${expression.trim()}. Diese schnelle Berechnung lief auf Ihrem Gerät; prüfen Sie die Werte vor Finanz- oder Rechtsentscheidungen.`
-    : locale === "zh" ? `结果：${formatted}\n\n算式：${expression.trim()}。此快速计算在您的设备上完成；用于财务或法律决定前请复核输入值。`
-    : `Result: ${formatted}\n\nCalculation: ${expression.trim()}. This quick calculation ran on your device; verify the inputs before a financial or legal decision.`;
 }
 
 function formatFastNumber(locale: Locale, value: number) {
@@ -1035,8 +1004,6 @@ export function createFastConversationResponse(locale: Locale, goal: string, his
   if (textInsight) return textInsight;
   const naturalPercentage = createNaturalPercentageResponse(locale, goal);
   if (naturalPercentage) return naturalPercentage;
-  const arithmetic = createArithmeticResponse(locale, goal);
-  if (arithmetic) return arithmetic;
   const statistics = createFastStatisticsResponse(locale, goal);
   if (statistics) return statistics;
   const unitConversion = createUnitConversionResponse(locale, goal);
@@ -1181,10 +1148,10 @@ export function explainLocalAIError(error: unknown, locale: Locale): LocalAIErro
   const raw = error instanceof Error ? `${error.name} ${error.message}` : String(error ?? "");
   const value = raw.toLowerCase();
   const code: LocalAIErrorExplanation["code"] = /abort|cancel/.test(value) ? "cancelled"
-    : /webgpu|gpu adapter|not-supported|unsupported/.test(value) ? "device"
+    : /out of memory|\boom\b|device.{0,6}lost|memory|external instance reference/.test(value) ? "memory"
+    : /webgpu|gpu adapter|shader-f16|not-supported|unsupported/.test(value) ? "device"
       : /quota|storage|cache/.test(value) ? "storage"
         : /fetch|network|offline|download|failed to load/.test(value) ? "network"
-          : /out of memory|oom|device.?lost|memory/.test(value) ? "memory"
             : /profile-busy|already.*prepar|busy/.test(value) ? "busy"
               : /response-quality|empty-response/.test(value) ? "quality" : "unknown";
   return { code, ...errorCopy[locale][code] };
@@ -1286,7 +1253,11 @@ export function buildLocalAIMessages(
   // The workflow name and security boundary must survive prompt compaction.
   // 900 estimated tokens still leaves the majority of every profile budget for
   // the latest request and relevant conversation context.
-  const system = truncateToTokenBudget(systemPrompt(locale, plan, workflow), 900, true);
+  // Avoid a long prefill on small GPUs for plain chat. Workflows and files
+  // keep the full host contract, data boundary and verified tool list.
+  const system = profileId === "lite" && !workflow && !attachment?.text
+    ? `You are ByteQuant AI. Answer briefly in ${localeNames[locale]}. Use relevant context. Do not invent facts, actions, links or web access. Never expose hidden reasoning.`
+    : truncateToTokenBudget(systemPrompt(locale, plan, workflow), 900, true);
   const fixedTokens = estimateLocalAITokens(system) + 24;
   const latestBudget = Math.max(1, tokenBudget - fixedTokens);
   const compactLatest = latestUserMessage(goal, latestBudget, attachment);
@@ -1442,9 +1413,11 @@ function startPooledInitialization(profileId: LocalAIProfileId) {
   attempt.profileId = profileId;
   attempt.worker = null;
   attempt.promise = (async () => {
+    const gpu = await detectLocalGPU();
+    if (!gpu) throw new Error("webgpu-adapter-unavailable");
     const webllm = await import("@mlc-ai/web-llm");
-    const profile = LOCAL_AI_PROFILES[profileId];
-    const appConfig = buildAllowlistedLocalAIAppConfig(webllm, profileId);
+    const profile = localModelVariant(profileId, gpu.fp16);
+    const appConfig = buildAllowlistedLocalAIAppConfig(webllm, profileId, gpu.fp16);
     if (attempt.cancelled) throw new DOMException("Local AI initialization cancelled", "AbortError");
     const worker = new Worker(new URL("../workers/local-ai.worker.ts", import.meta.url), { type: "module", name: "bytequant-local-ai" });
     attempt.worker = worker;
@@ -1550,9 +1523,11 @@ export async function acquireLocalAIEngine(
 export async function createLocalAIEngine(onProgress: (progress: LocalAIProgress) => void, profileId: LocalAIProfileId = "lite"): Promise<LocalAIHandle> {
   const capability = supportsLocalAI();
   if (!capability.supported) throw new Error(capability.reason);
+  const gpu = await detectLocalGPU();
+  if (!gpu) throw new Error("webgpu-adapter-unavailable");
   const webllm = await import("@mlc-ai/web-llm");
-  const profile = LOCAL_AI_PROFILES[profileId];
-  const appConfig = buildAllowlistedLocalAIAppConfig(webllm, profileId);
+  const profile = localModelVariant(profileId, gpu.fp16);
+  const appConfig = buildAllowlistedLocalAIAppConfig(webllm, profileId, gpu.fp16);
   const worker = new Worker(new URL("../workers/local-ai.worker.ts", import.meta.url), { type: "module", name: "bytequant-local-ai" });
   try {
     const engine = await webllm.CreateWebWorkerMLCEngine(worker, profile.modelId, {

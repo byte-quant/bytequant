@@ -9,7 +9,7 @@ import { canAutomatePlan, runAgentAutomation, type AgentAutomationResult } from 
 import { AGENT_SESSION_KEY, AGENT_VERSION, createAgentPlan, prepareAgentInput, readAgentSession, semanticToolSearch, translateAgentError, type AgentPlan } from "../lib/agent-core";
 import { AGENT_AUTO_PREPARE_KEY } from "../lib/agent-session";
 import { resolveAgentRequest } from "../lib/agent-request";
-import { acquireLocalAIEngine, buildLocalAIMessages, compactLocalAIConversationHistory, createFastConversationResponse, createFastFollowUpSuggestions, didFastConversationUseHistory, disposePooledLocalAIEngine, explainLocalAIError, inspectLocalAIEnvironment, LOCAL_AI_MODEL_ID, LOCAL_AI_PROFILES, readLocalAIAttachmentFile, readLocalAIConversationHistory, referencesLocalAIHistory, selectLocalAIConversationContext, streamLocalAI, supportsLocalAI, type LocalAIAttachment, type LocalAIConversationTurn, type LocalAIEnvironment, type LocalAILease, type LocalAIProfileId } from "../lib/local-ai";
+import { localModelVariant, acquireLocalAIEngine, buildLocalAIMessages, compactLocalAIConversationHistory, createFastConversationResponse, createFastFollowUpSuggestions, didFastConversationUseHistory, disposePooledLocalAIEngine, explainLocalAIError, inspectLocalAIEnvironment, LOCAL_AI_MODEL_ID, LOCAL_AI_PROFILES, readLocalAIAttachmentFile, readLocalAIConversationHistory, referencesLocalAIHistory, selectLocalAIConversationContext, streamLocalAI, supportsLocalAI, type LocalAIAttachment, type LocalAIConversationTurn, type LocalAIEnvironment, type LocalAILease, type LocalAIProfileId } from "../lib/local-ai";
 import { pathFor, toolPath, type Locale } from "../lib/site";
 import { publicTools as tools } from "../lib/tools";
 import { detectVisualIntent, VISUAL_MAX_FILE_BYTES } from "../lib/visual-studio";
@@ -157,9 +157,20 @@ export function AgentConversation({ locale }: { locale: Locale }) {
     if (!capability.supported) { setAIStatus("unsupported"); return null; }
     const controller = new AbortController();
     aiInitAbortRef.current = controller;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const watch = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        if (aiInitAbortRef.current !== controller) return;
+        controller.abort();
+        setAIError("model-download-timeout");
+        setAIStatus("error");
+      }, 120_000);
+    };
+    watch();
     setAIStatus("loading"); setAIError(""); setAIProgress({ progress: 0, text: ai.loading });
     try {
-      const lease = await acquireLocalAIEngine(setAIProgress, controller.signal, profileId);
+      const lease = await acquireLocalAIEngine(progress => { watch(); setAIProgress(progress); }, controller.signal, profileId);
       if (controller.signal.aborted) { lease.release(); return null; }
       aiLeaseRef.current = lease;
       setActiveProfile(lease.profileId);
@@ -168,10 +179,11 @@ export function AgentConversation({ locale }: { locale: Locale }) {
       try { sessionStorage.setItem(localAIOptInKey, lease.profileId); } catch { /* optional warm-up preference */ }
       return lease;
     } catch (error) {
-      if (error instanceof DOMException && error.name === "AbortError") return null;
+      if (controller.signal.aborted) return null;
       setAIStatus("error"); setAIError(error instanceof Error ? error.message : ai.failed);
       return null;
     } finally {
+      clearTimeout(timer);
       if (aiInitAbortRef.current === controller) aiInitAbortRef.current = null;
     }
   }, [ai.enabled, ai.failed, ai.loading, scheduleLeaseIdleRelease]);
@@ -221,7 +233,7 @@ export function AgentConversation({ locale }: { locale: Locale }) {
       void inspectLocalAIEnvironment().then((environment) => {
         if (disposed) return;
         setAIEnvironment(environment);
-        setSelectedProfile(environment.recommendedProfile);
+        if (!aiInitAbortRef.current && !aiLeaseRef.current) setSelectedProfile(environment.recommendedProfile);
         if (!environment.supported) { setAIStatus("unsupported"); return; }
         let preferred: LocalAIProfileId | null = null;
         try {
@@ -229,12 +241,10 @@ export function AgentConversation({ locale }: { locale: Locale }) {
           if (stored === "lite" || stored === "balanced" || stored === "advanced") preferred = stored;
           else if (stored === LOCAL_AI_MODEL_ID) preferred = "lite";
         } catch { /* preference is optional */ }
-        const cached = preferred && environment.cachedProfiles.includes(preferred)
-          ? preferred
-          : environment.cachedProfiles.includes(environment.recommendedProfile)
-            ? environment.recommendedProfile
-            : environment.cachedProfiles[0];
-        if (cached) { setSelectedProfile(cached); void enableLocalAI(cached); }
+        if (!environment.softwareGPU && preferred && environment.cachedProfiles.includes(preferred) && !aiInitAbortRef.current && !aiLeaseRef.current) {
+          setSelectedProfile(preferred);
+          void enableLocalAI(preferred);
+        }
       });
     });
     return () => { disposed = true; cancelAnimationFrame(frame); };
@@ -526,29 +536,40 @@ export function AgentConversation({ locale }: { locale: Locale }) {
       </div>}
     </section>}
 
-    {!turns.length && <details className="agent-more-prompts"><summary>{({tr:"Diğer örnek istekler",en:"More sample requests",de:"Weitere Beispiele",zh:"更多示例"})[locale]}</summary><div className="agent-starter-grid">{t.examples.map(([title, prompt]) => <button type="button" key={title} disabled={!!goal.trim() || busy} onClick={() => { setGoal(prompt); inputRef.current?.focus(); }}><span><i aria-hidden="true" className="link-arrow" /></span><strong>{title}</strong><small>{prompt}</small></button>)}</div></details>}
+    {!turns.length && <details className="agent-more-prompts"><summary>{({tr:"Diğer örnek istekler",en:"More sample requests",de:"Weitere Beispiele",zh:"更多示例"})[locale]}</summary><div className="agent-starter-grid">{[...([
+      { tr: ["Denklem", "2x + 3 = 11"], en: ["Equation", "2x + 3 = 11"], de: ["Gleichung", "2x + 3 = 11"], zh: ["方程", "2x + 3 = 11"] },
+      { tr: ["Fizik", "120 km yolu 2 saatte gidersem ortalama hızım kaç?"], en: ["Physics", "Average speed for 120 km in 2 hours?"], de: ["Physik", "Geschwindigkeit bei 120 km in 2 Stunden?"], zh: ["物理", "120千米用2小时，平均速度是多少？"] },
+      { tr: ["Kimya", "Ca(OH)2 mol kütlesi"], en: ["Chemistry", "Molar mass of Ca(OH)2"], de: ["Chemie", "Molmasse von Ca(OH)2"], zh: ["化学", "Ca(OH)2 的摩尔质量"] }
+    ] as const).map(sample => sample[locale]), ...t.examples].map(([title, prompt]) => <button type="button" key={title} disabled={!!goal.trim() || busy} onClick={() => { setGoal(prompt); inputRef.current?.focus(); }}><span><i aria-hidden="true" className="link-arrow" /></span><strong>{title}</strong><small>{prompt}</small></button>)}</div></details>}
 
     <details className={`agent-model-drawer ${aiStatus}`}>
       <summary><span aria-hidden="true">✦</span><div><strong>{aiStatus === "ready" ? message.active : ai.automatic}</strong><small>{aiStatus === "ready" ? `${activeModelLabel} · ${ai.enabled}` : ({tr:"İsteğe bağlı Qwen3.5 · İlk indirme yaklaşık 0,45–2,4 GB",en:"Optional Qwen3.5 · First download about 0.45–2.4 GB",de:"Optionales Qwen3.5 · Erster Download ca. 0,45–2,4 GB",zh:"可选 Qwen3.5 · 首次下载约 0.45–2.4 GB"})[locale]}</small></div><b>{aiStatus === "ready" ? "✓" : "+"}</b></summary>
     <section className={`agent-local-ai-panel agent-ai-auto ${aiStatus}`} aria-label={ai.automatic} aria-live="polite">
       <div><span aria-hidden="true">✦</span><div><strong>{aiStatus === "ready" ? message.active : message.inactive}</strong><small>{aiStatus === "unsupported" ? ai.unsupported : aiStatus === "error" ? ai.failed : aiStatus === "ready" ? `${activeModelLabel} · ${ai.intro}` : ai.intro}</small></div></div>
+      {aiEnvironment?.softwareGPU && aiStatus !== "ready" && <p role="note">{{
+        tr: "Tarayıcı yazılımsal grafik kullanıyor. Qwen yavaş çalışabilir veya belleği aşabilir. Donanım hızlandırmayı kontrol edin ya da indirmeden Hızlı modu kullanın.",
+        en: "Your browser is using software graphics. Qwen may run slowly or exceed memory limits. Check hardware acceleration or use Instant mode without downloading.",
+        de: "Der Browser nutzt Softwaregrafik. Qwen kann langsam laufen oder zu viel Speicher belegen. Prüfe die Hardwarebeschleunigung oder nutze den Schnellmodus ohne Download.",
+        zh: "浏览器正在使用软件图形加速。Qwen 可能较慢或超出内存限制。请检查硬件加速，或使用无需下载的快速模式。"
+      }[locale]}</p>}
       {aiStatus === "loading" ? <><div className="agent-ai-progress" role="status"><span><i style={{ width: `${Math.round(aiProgress.progress * 100)}%` }} /></span><small>{Math.round(aiProgress.progress * 100)}% · {ai.loading}</small></div><button type="button" onClick={disableLocalAI}>{ai.cancelLoad}</button></> : aiStatus === "ready" ? <span className="agent-ai-ready-badge">✓ {ai.enabled}</span> : aiStatus !== "unsupported" ? <button type="button" onClick={() => void enableLocalAI(selectedProfile)}>{ai.improve} · {selectedIsCached ? ai.cached : selectedModel.downloadLabel}</button> : null}
       <div className="agent-ai-mode-proof"><span>✓ {message.toolReady}</span><span>✓ {message.context}</span><span>{aiStatus === "ready" ? "✓" : "↓"} {aiStatus === "ready" ? message.active : message.once}</span></div>
       {aiStatus==="ready" && <button type="button" className="agent-ai-stop-model" onClick={disableLocalAI}>{ai.stopModel}</button>}
+        {aiIssue && aiStatus === "error" && <section className="agent-ai-friendly-error" role="alert"><strong>{aiIssue.title}</strong><p>{aiIssue.message}</p><small>{aiIssue.action}</small><button type="button" onClick={() => void enableLocalAI(selectedProfile)}>{modeText.retry}</button><details><summary>{locale === "tr" ? "Teknik ayrıntı" : locale === "de" ? "Technisches Detail" : locale === "zh" ? "技术详情" : "Technical detail"}</summary><code title={aiError}>{aiError.slice(0, 240)}</code></details></section>}
       <details className="agent-ai-settings"><summary>{ai.settings}<span>+</span></summary><div>
         <div className="agent-ai-profile-grid">
           {(["lite", "balanced", "advanced"] as LocalAIProfileId[]).map((profileId) => {
-            const profile = LOCAL_AI_PROFILES[profileId];
+            const profile = localModelVariant(profileId, aiEnvironment?.fp16 ?? true);
             const profileLabel = profileId === "advanced" ? ai.advanced : profileId === "balanced" ? ai.balanced : ai.lite;
             const profileText = profileId === "advanced" ? ai.advancedText : profileId === "balanced" ? ai.balancedText : ai.liteText;
             const advancedWarning = profileId === "advanced" && aiEnvironment && !aiEnvironment.advancedEligible && !aiEnvironment.cachedProfiles.includes("advanced");
-            return <button type="button" key={profileId} className={`${selectedProfile === profileId ? "selected" : ""}${advancedWarning ? " device-warning" : ""}`} aria-pressed={selectedProfile === profileId} disabled={aiStatus === "loading" || aiStatus === "ready"} onClick={() => setSelectedProfile(profileId)}><span><strong>{profileLabel}</strong><small>{profileText}</small></span><b>{profile.downloadLabel}</b>{aiEnvironment?.recommendedProfile === profileId && <em>{ai.recommended}</em>}{aiEnvironment?.cachedProfiles.includes(profileId) && <em>{ai.cached}</em>}{advancedWarning && <em>{ai.unavailableProfile}</em>}</button>;
+            return <button type="button" key={profileId} className={`${selectedProfile === profileId ? "selected" : ""}${advancedWarning ? " device-warning" : ""}`} aria-pressed={selectedProfile === profileId} disabled={aiStatus === "loading" || aiStatus === "ready"} onClick={() => setSelectedProfile(profileId)}><span><strong>{profileLabel}</strong><small>{profileText} · {aiEnvironment?.fp16 === false ? "FP32" : "FP16"} · ~{Math.ceil(profile.vramRequiredMB)} MB GPU</small></span><b>{profile.downloadLabel}</b>{aiEnvironment?.recommendedProfile === profileId && <em>{ai.recommended}</em>}{aiEnvironment?.cachedProfiles.includes(profileId) && <em>{ai.cached}</em>}{advancedWarning && <em>{ai.unavailableProfile}</em>}</button>;
           })}
         </div>
         <p>ⓘ {ai.download} {selectedIsCached ? ai.cached : selectedModel.downloadLabel}</p>
         <small className="agent-ai-disclosure">{ai.disclosure}</small>
 
-        {aiIssue && aiStatus === "error" && <section className="agent-ai-friendly-error" role="alert"><strong>{aiIssue.title}</strong><p>{aiIssue.message}</p><small>{aiIssue.action}</small><button type="button" onClick={() => void enableLocalAI(selectedProfile)}>{modeText.retry}</button><details><summary>{locale === "tr" ? "Teknik ayrıntı" : locale === "de" ? "Technisches Detail" : locale === "zh" ? "技术详情" : "Technical detail"}</summary><code title={aiError}>{aiError.slice(0, 240)}</code></details></section>}
+
       </div></details>
     </section></details>
 
