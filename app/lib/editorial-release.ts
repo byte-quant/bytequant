@@ -6,6 +6,11 @@ export const LAB_RELEASE = "2026-12-12";
 // Significant revisions only. Publishing the static bundle does not change these dates.
 export const HUB_UPDATED = "2026-12-17";
 const reviewedInDecember20 = new Set([
+  "kisaltma-sozluk-cikarici",
+  "prompt-bagimlilik-grafi-cikarici",
+  "csv-ayirac-tespit-araci",
+  "buyuk-tamsayi-taban-donusturucu",
+  "yuzde-dagilim-dengeleyici",
   "meta-prompt-olusturucu",
   "kelime-sayaci",
   "json-csv-donusturucu",

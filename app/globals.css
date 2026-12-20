@@ -2055,6 +2055,12 @@ main::before{
 .article-header h1,.page-hero h1,.info-hero h1,.article-body h2,.info-content h2{overflow-wrap:break-word;word-break:normal}
 .article-summary,.article-note,.limit-note,.info-faq-item,.channel-grid>a{max-width:100%}
 .article-summary p,.article-note p,.limit-note p,.info-content p{overflow-wrap:break-word}
+.guide-manual-copy {
+  display:block; width:100%; min-width:0; margin-top:12px; padding:12px;
+  border:1px solid var(--line); border-radius:12px; background:var(--surface);
+  color:var(--text); font:inherit; font-size:1rem; line-height:1.55; resize:vertical;
+}
+.guide-manual-copy:focus-visible { outline:2px solid var(--teal-dark); outline-offset:3px; }
 .guide-action-plan{margin:0 0 clamp(42px,7vw,72px);padding:clamp(20px,4vw,30px);border:1px solid color-mix(in srgb,var(--teal) 38%,var(--line));border-radius:20px;background:linear-gradient(145deg,color-mix(in srgb,var(--teal-soft) 35%,var(--surface)),var(--surface));box-shadow:var(--shadow-sm)}
 .guide-action-plan>header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:start}.guide-action-plan h2{margin:8px 0 10px;font-size:clamp(1.35rem,3vw,1.9rem);line-height:1.18}.guide-action-plan header p{max-width:66ch;margin:0!important;color:var(--muted)!important;font-size:14px!important;line-height:1.65!important}
 .guide-plan-progress{min-width:112px;padding:13px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}.guide-plan-progress strong,.guide-plan-progress span{display:block}.guide-plan-progress strong{color:var(--teal-dark);font:900 1.25rem/1 var(--font-mono)}.guide-plan-progress span{margin-top:6px;color:var(--muted);font-size:10px;font-weight:800}.guide-plan-progress i{display:block;height:5px;margin-top:10px;overflow:hidden;border-radius:99px;background:var(--line)}.guide-plan-progress i b{display:block;height:100%;border-radius:inherit;background:var(--teal);transition:width .2s ease}

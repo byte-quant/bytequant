@@ -719,7 +719,7 @@ export function CommunityNetwork({ locale }: { locale: Locale }) {
       <div className="community-network-disclosure"><span aria-hidden="true">ⓘ</span><p><strong>{networkText.readStep}</strong> {networkText.readStepBody} <strong>{networkText.shareStep}</strong> {networkText.shareStepBody}</p><details><summary>{t.explain}</summary><p>{networkText.consent} {t.explainBody}</p></details></div>
       <details className="community-connection-details"><summary>{networkText.connectionDetails}</summary><p>{t.relayDisclosure}</p><p>{networkText.relayHealth}: {relaySummary}</p></details>
       <div className="community-security-strip" aria-label={t.moderation}>{t.security.map((item, index) => <span key={item}><i>{index === 0 ? "✓" : index === 1 ? "◎" : "⌁"}</i>{item}</span>)}</div>
-      <div className="community-safety-live" role="note"><span aria-hidden="true">◉</span><p><strong>{reporting.safety}</strong>{reporting.safetyBody}</p><a href={pathFor(locale, "standards")}>{reporting.rules} →</a></div>
+      <div className="community-safety-live" role="note"><span aria-hidden="true">◉</span><p><strong>{reporting.safety}</strong>{reporting.safetyBody}</p><a href={pathFor(locale, "standards") + "/"}>{reporting.rules} →</a></div>
     </details>
 
         <section className={`community-global-composer${composerOpen ? " open" : ""}`} id="community-compose">

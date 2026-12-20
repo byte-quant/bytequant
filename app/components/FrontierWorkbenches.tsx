@@ -1,6 +1,7 @@
 "use client";
 
 import { headingSamples, sampleInputs } from "../lib/localized-samples";
+import { parseCsv as parseCsvRecords } from "../lib/csv-conversion";
 import { renameCsvColumns } from "../lib/csv-table-operations";
 
 import { checkRequirements } from "../lib/requirement-check";
@@ -38,6 +39,7 @@ const reviewBoundary = localized(
 );
 
 const generatedTerms: Record<string, Localized> = {
+  inconsistent: localized("Tutarsız", "Inconsistent", "Uneinheitlich", "不一致"),
   "heavy expression": localized("Ağır ifade", "heavy expression", "Umständliche Formulierung", "冗长表达"),
   "1–8 words": localized("1–8 sözcük", "1–8 words", "1–8 Wörter", "1–8 词"),
   "consider a shorter, direct alternative": localized("Daha kısa ve açık bir ifade deneyin", "consider a shorter, direct alternative", "Versuche eine kürzere, direkte Formulierung", "尝试更简短直接的说法"),
@@ -167,8 +169,24 @@ function localizeGeneratedOutput(output: string, locale: Locale) {
   }).join("\n");
 }
 
+const validationErrors: Record<string, Localized> = {
+  "empty-records": localized("Başlık ve örnek veri satırı girin.", "Enter a header and a sample row.", "Geben Sie eine Kopfzeile und eine Beispielzeile ein.", "请输入表头和一行示例数据。"),
+  "invalid-base-number": localized("from ve to için 2 ile 36 arasında birer tam sayı girin.", "Enter whole numbers from 2 to 36 for both from and to.", "Geben Sie für from und to ganze Zahlen von 2 bis 36 ein.", "from 和 to 都必须是 2 到 36 之间的整数。"),
+  "invalid-digits": localized("value alanını doldurun. Yalnızca kaynak tabana uygun rakam ve harfleri kullanın.", "Fill in value using only digits and letters valid in the source base.", "Füllen Sie value mit gültigen Ziffern und Buchstaben der Ausgangsbasis aus.", "请填写 value，只使用源进制允许的数字和字母。"),
+  "duplicate-key": localized("Aynı adı iki satıra yazmayın. Değerleri birleştirin veya farklı adlar seçin.", "A name occurs twice. Combine its values or give the rows distinct names.", "Ein Name kommt doppelt vor. Fassen Sie die Werte zusammen oder verwenden Sie verschiedene Namen.", "名称重复。请合并对应的值，或为两行使用不同的名称。"),
+  "invalid-allocation": localized("Her satıra ad ve sıfır veya daha büyük bir sayı yazın. Toplam sıfırdan büyük olmalı.", "Give each item a nonnegative value. The total must be positive and finite.", "Geben Sie jedem Eintrag einen nicht negativen Wert. Die Summe muss positiv und endlich sein.", "每项都应填写非负数，合计必须是有限的正数。"),
+  "invalid-step": localized("Her satıra tek bir adım yazın. Örnek biçim export:clean,check", "Use one named step per line, for example export:clean,check.", "Schreiben Sie einen benannten Schritt pro Zeile, etwa export:clean,check.", "每行填写一个有名称的步骤，例如 export:clean,check。"),
+};
+
+function uniqueValues(input: string) {
+  const values = pairs(input);
+  if (Object.keys(values).length !== lines(input).length) throw new Error("duplicate-key");
+  return values;
+}
+
 export function localizeFrontierError(error: unknown, locale: Locale) {
   const message = error instanceof Error ? error.message : String(error);
+  if (Object.hasOwn(validationErrors, message)) return validationErrors[message][locale];
   if (message==="invalid-calendar: YYYYMMDDTHHMMSSZ") return localized("Geçerli UTC tarihleri girin (20261213T093000Z). Bitiş başlangıçtan sonra olmalı.","Use valid UTC dates like 20261213T093000Z. End must follow start.","Gültige UTC-Zeiten wie 20261213T093000Z verwenden. Das Ende muss nach dem Beginn liegen.","请输入有效的 UTC 时间，如 20261213T093000Z。结束必须晚于开始。")[locale];
   if (message==="invalid-roman") return localized("1–3999 arasında tam sayı veya IV gibi standart Roma rakamları girin.","Enter 1–3999 or a canonical Roman numeral such as IV.","1–3999 oder eine römische Zahl wie IV eingeben.","请输入 1 至 3999 的整数或标准罗马数字，如 IV。")[locale];
   if (message==="invalid-session") return localized("Saati 09:30 gibi girin. Tam dakika ve 1–1000 arası oturum kullanın.","Use a time like 09:30, whole minutes and 1–1000 sessions.","Uhrzeit wie 09:30, ganze Minuten und 1–1000 Sitzungen eingeben.","时间请用 09:30 格式，分钟填整数，次数为 1–1000。")[locale];
@@ -302,7 +320,45 @@ async function runFrontierToolCore(slug: string, input: string, secondary = "", 
   if (slug === "prompt-cikti-belirlilik-denetleyici") { const vague = ["appropriate", "suitable", "good", "etc", "and so on", "uygun", "iyi", "vesaire", "benzeri", "passende", "gute", "合适", "良好"].filter((term) => input.toLocaleLowerCase().includes(term)); const anchors = [/(?:json|csv|table|list|tablo|liste)/i, /(?:schema|şema|required|zorunlu)/i, /(?:maximum|minimum|en fazla|en az)/i].filter((r) => r.test(input)).length; return { output: `Ambiguous terms: ${vague.join(", ") || "none found"}\nOutput-contract anchors: ${anchors}/3\n\nRecommendation: name the format, required fields, limits, and failure behaviour.`, metrics: [["vague terms", vague.length], ["anchors", anchors]], warning: boundary }; }
   if (slug === "prompt-ornek-denge-analizoru") { const allowedCases = new Set(["normal", "boundary", "negative", "adversarial"]); const records = lines(input).map((line, index) => { const cells = line.split("|").map((cell) => cell.trim()); if (cells.length !== 4 || cells.some((cell) => !cell)) throw new Error(`Row ${index + 1} must use class|case type|example input|expected output.`); const [label, caseType, exampleInput, expectedOutput] = cells; if (!allowedCases.has(caseType.toLocaleLowerCase())) throw new Error(`Row ${index + 1} case type must be normal, boundary, negative, or adversarial.`); return { label, caseType: caseType.toLocaleLowerCase(), exampleInput, expectedOutput }; }); const classCounts = new Map<string, number>(); const caseCounts = new Map<string, number>(); records.forEach((record) => { classCounts.set(record.label, (classCounts.get(record.label) ?? 0) + 1); caseCounts.set(record.caseType, (caseCounts.get(record.caseType) ?? 0) + 1); }); const duplicatePairs = records.length - new Set(records.map((record) => `${record.exampleInput}\u0000${record.expectedOutput}`.toLocaleLowerCase())).size; const outputShapes = new Set(records.map((record) => { try { const parsed = JSON.parse(record.expectedOutput); return Array.isArray(parsed) ? "json-array" : parsed && typeof parsed === "object" ? `json-object:${Object.keys(parsed).sort().join(",")}` : `json-${typeof parsed}`; } catch { return "plain-text"; } })); const classValues = [...classCounts.values()]; const classRatio = Math.max(...classValues) / Math.min(...classValues); const missingCases = [...allowedCases].filter((caseType) => !caseCounts.has(caseType)); const scenarioRows = [...allowedCases].map((caseType) => [caseType, caseCounts.get(caseType) ?? 0, caseCounts.has(caseType) ? "covered" : "missing"]); return { output: `${table([["case type", "count", "status"], ...scenarioRows])}\n\nClass ratio: ${format(classRatio, 2)}×\nDuplicate input/output pairs: ${duplicatePairs}\nExpected-output shapes: ${outputShapes.size}\nMissing scenario types: ${missingCases.length}`, metrics: [["examples", records.length], ["classes", classCounts.size], ["scenario types", caseCounts.size], ["duplicates", duplicatePairs], ["output shapes", outputShapes.size]], warning: boundary }; }
   if (slug === "prompt-yerellestirme-kontrol-listesi") { const extract = (v: string) => new Set([...(v.match(/\{\{[^}]+\}\}|https?:\/\/\S+|\b\d+(?:[.,]\d+)?\b/g) ?? [])]); const a = extract(input), b = extract(secondary); const missing = [...a].filter((x) => !b.has(x)), added = [...b].filter((x) => !a.has(x)); return { output: `Missing from translation: ${missing.join(", ") || "none"}\nUnexpected in translation: ${added.join(", ") || "none"}\n\nSource tokens: ${a.size}; translation tokens: ${b.size}`, metrics: [["missing", missing.length], ["unexpected", added.length]], warning: boundary }; }
-  if (slug === "prompt-bagimlilik-grafi-cikarici") { const graph = new Map(lines(input).map((r) => { const [n, deps = ""] = r.split(":"); return [n.trim(), deps.split(",").map((x) => x.trim()).filter(Boolean)]; })); const missing = [...graph.values()].flat().filter((d) => !graph.has(d)); const out: string[] = []; const state = new Map<string, number>(); const cycles: string[] = []; const visit = (n: string, trail: string[]) => { if (state.get(n) === 1) { cycles.push([...trail, n].join(" → ")); return; } if (state.get(n) === 2) return; state.set(n, 1); (graph.get(n) ?? []).forEach((d) => visit(d, [...trail, n])); state.set(n, 2); out.push(n); }; graph.forEach((_, n) => visit(n, [])); return { output: `Execution order: ${out.join(" → ")}\nMissing dependencies: ${[...new Set(missing)].join(", ") || "none"}\nCycles: ${cycles.join("; ") || "none"}`, metrics: [["steps", graph.size], ["cycles", cycles.length]], warning: boundary }; }
+  if (slug === "prompt-bagimlilik-grafi-cikarici") {
+    const graph = new Map<string, string[]>();
+    for (const row of lines(input)) {
+      const [name, dependencies = "", ...rest] = row.split(":");
+      const key = name.trim();
+      if (!key || rest.length) throw new Error("invalid-step");
+      if (graph.has(key)) throw new Error("duplicate-key");
+      graph.set(key, dependencies.split(",").map(d => d.trim()).filter(Boolean));
+    }
+    if (!graph.size) throw new Error("invalid-step");
+    const missing = new Set<string>();
+    const order: string[] = [], cycles: string[] = [], path: string[] = [];
+    const visited = new Set<string>();
+    const pending = new Set<string>();
+    function visit(key: string) {
+      const deps = graph.get(key);
+      if (!deps) { missing.add(key); return; }
+      if (visited.has(key)) return;
+      if (pending.has(key)) {
+        cycles.push([...path.slice(path.indexOf(key)), key].join(" → "));
+        return;
+      }
+      pending.add(key);
+      path.push(key);
+      deps.forEach(visit);
+      path.pop();
+      pending.delete(key);
+      visited.add(key);
+      order.push(key);
+    }
+    graph.forEach((_, key) => visit(key));
+    const label = (token: string) => translateGeneratedToken(token, locale);
+    const output = [
+      label("Execution order") + ": " + (missing.size || cycles.length ? "—" : order.join(" → ")),
+      label("Missing dependencies") + ": " + ([...missing].join(", ") || label("none")),
+      label("Cycles") + ": " + (cycles.join("; ") || label("none")),
+    ].join("\n");
+    return { output, metrics: [["steps", graph.size], ["cycles", cycles.length]], warning: boundary };
+  }
   if (slug === "prompt-rubrik-puanlayici") { const rows = lines(input).map((r) => { const [name, w, s] = r.split("|"); return { name, weight: num(w, name, 0), score: num(s, name, 0) }; }); const weight = rows.reduce((a, b) => a + b.weight, 0), total = rows.reduce((a, b) => a + b.weight * b.score, 0) / (weight || 1); return { output: `${table([["criterion", "weight", "score", "contribution"], ...rows.map((r) => [r.name, r.weight, r.score, format(r.weight * r.score / 100)])])}\n\nWeighted score: ${format(total, 2)}/100\nWeight total: ${format(weight)}%${weight !== 100 ? " ⚠ expected 100%" : " ✓"}`, metrics: [["score", format(total)], ["weight", `${weight}%`]], warning: boundary }; }
   if (slug === "cumle-uzunluk-dagilimi") { const sentences = input.split(/(?<=[.!?])\s+|(?<=[。！？])\s*/u).filter(Boolean); const lengths = sentences.map((s) => words(s).length); const long = lengths.filter((n) => n > 24).length; const average = lengths.length ? lengths.reduce((sum, value) => sum + value, 0) / lengths.length : 0; return { output: `${table([["bucket", "sentences"], ["1–8 words", lengths.filter((n) => n <= 8).length], ["9–16", lengths.filter((n) => n > 8 && n <= 16).length], ["17–24", lengths.filter((n) => n > 16 && n <= 24).length], ["25+", long]])}\n\nAverage sentence: ${format(average, 1)} words\nLongest sentence: ${Math.max(...lengths, 0)} words`, metrics: [["sentences", sentences.length], ["long", long], ["average words", format(average, 1)]], warning: boundary }; }
   if (slug === "sade-dil-kontrolu") { const sentences = input.split(/(?<=[.!?])\s+|(?<=[。！？])\s*/u).filter(Boolean); const jargonPattern = /(?:gerçekleştir(?:mek|meleri|ilmesi)?|kapsamında|hususunda|söz konusu|işbu|utili[sz]e|aforementioned|leverage|vorgenannte[nrms]?|diesbezüglich|上述|执行相关操作)/giu; const findings = [...input.matchAll(jargonPattern)].map((match) => [match.index ?? 0, match[0], "consider a shorter, direct alternative"]); const average = sentences.length ? sentences.reduce((sum, sentence) => sum + words(sentence).length, 0) / sentences.length : 0; return { output: findings.length ? `${table([["character", "heavy expression", "action"], ...findings])}\n\nAverage sentence: ${format(average, 1)} words.` : `✓ No built-in heavy-language signal found.\n\nAverage sentence: ${format(average, 1)} words.`, metrics: [["sentences", sentences.length], ["findings", findings.length], ["average words", format(average, 1)]], warning: boundary }; }
@@ -310,7 +366,23 @@ async function runFrontierToolCore(slug: string, input: string, secondary = "", 
   if (slug === "tekrar-eden-ifade-bulucu") { const w = words(input); const found: Array<[string, number]> = []; for (let n = 2; n <= 5; n += 1) { const map = new Map<string, number>(); for (let i = 0; i <= w.length - n; i += 1) { const phrase = w.slice(i, i + n).join(" "); map.set(phrase, (map.get(phrase) ?? 0) + 1); } map.forEach((count, phrase) => { if (count > 1) found.push([phrase, count]); }); } found.sort((a, b) => b[1] - a[1] || b[0].length - a[0].length); return { output: found.length ? table([["phrase", "count"], ...found.slice(0, 30)]) : "✓ No repeated two-to-five-word phrase found.", metrics: [["words", w.length], ["repeats", found.length]], warning: boundary }; }
   if (slug === "liste-tutarlilik-denetleyici") { const rows = lines(input); const styles = new Set(rows.map((r) => /^[-*+] /.test(r) ? r[0] : /^\d+[.)] /.test(r) ? "number" : "plain")); const contents = rows.map((r) => r.replace(/^(?:[-*+] |\d+[.)] )/u, "").trim()); const duplicates = contents.filter((v, i) => contents.indexOf(v) !== i); const punctuation = new Set(contents.map((v) => /[.!?;:]$/u.test(v))); return { output: `Styles: ${[...styles].join(", ")}\nDuplicate items: ${[...new Set(duplicates)].join("; ") || "none"}\nEnd-punctuation styles: ${punctuation.size}\n\n${styles.size > 1 || punctuation.size > 1 ? "⚠ Normalise list style before publication." : "✓ List style is consistent."}`, metrics: [["items", rows.length], ["styles", styles.size], ["duplicates", duplicates.length]], warning: boundary }; }
   if (slug === "noktalama-tirnak-normalizasyonu") { const output = input.replace(/[“”„]/g, '"').replace(/[‘’]/g, "'").replace(/\s*(?:—|–|--+)\s*/g, " — ").replace(/\s+([,.;:!?])/g, "$1").replace(/[ \t]{2,}/g, " ").trim(); return { output, metrics: [["changed characters", [...input].filter((ch, i) => ch !== output[i]).length], ["output length", output.length]], warning: boundary }; }
-  if (slug === "kisaltma-sozluk-cikarici") { const matches = input.match(/\b[A-ZÇĞİÖŞÜ][A-ZÇĞİÖŞÜ0-9-]{1,}\b/g) ?? []; const acronyms = [...new Set(matches)]; const rows = acronyms.map((a) => { const definition = new RegExp(`([\\p{L}][\\p{L} -]{2,80}) \\(${a.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\)`, "u").exec(input)?.[1]?.trim() ?? "not found"; return [a, matches.filter((v) => v === a).length, definition]; }); return { output: table([["acronym", "uses", "first definition"], ...rows]), metrics: [["acronyms", acronyms.length], ["undefined", rows.filter((r) => r[2] === "not found").length]], warning: boundary }; }
+  if (slug === "kisaltma-sozluk-cikarici") {
+    const counts = new Map<string, number>();
+    const definitions = new Map<string, string>();
+    // JavaScript word boundaries omit uppercase letters like İ, Ö and Ü.
+    const tokens = /(?<![\p{L}\p{N}_])\p{Lu}[\p{Lu}0-9-]*[\p{Lu}0-9](?![\p{L}\p{N}_])/gu;
+    for (const match of input.matchAll(tokens)) {
+      const key = match[0], start = match.index;
+      counts.set(key, (counts.get(key) ?? 0) + 1);
+      if (input[start - 1] !== "(" || input[start + key.length] !== ")" || definitions.has(key)) continue;
+      const prefix = input.slice(Math.max(0, start - 84), start - 1);
+      const definition = /([\p{L}][\p{L} -]{2,80}) $/u.exec(prefix)?.[1].trim();
+      if (definition) definitions.set(key, definition);
+    }
+    const labels = ["acronym", "uses", "first definition"].map(key => translateGeneratedToken(key, locale));
+    const rows = [...counts].map(([key, count]) => [key, count, definitions.get(key) ?? translateGeneratedToken("not found", locale)]);
+    return { output: table([labels, ...rows]), metrics: [["acronyms", counts.size], ["undefined", counts.size - definitions.size]], warning: boundary };
+  }
   if (slug === "baslik-hiyerarsisi-denetleyici") {
     const report = inspectAtxHeadings(input);
     if (report.kind === "limit") throw new Error(localized(
@@ -337,7 +409,31 @@ async function runFrontierToolCore(slug: string, input: string, secondary = "", 
     const result = renameCsvColumns(input, new Map(Object.entries(pairs(secondary))), locale);
     return { output: result.output, metrics: [["columns", result.columns], ["renamed", result.renamed], ["rows", result.rows]], warning: boundary };
   }
-  if (slug === "csv-ayirac-tespit-araci") { const candidates = [",", ";", "\t", "|"]; const raw = input.split(/\r?\n/u).filter(Boolean); const scored: Array<Array<string | number>> = candidates.map((d) => { const counts = raw.map((r) => r.split(d).length); return [d === "\t" ? "TAB" : d, counts[0], new Set(counts).size === 1 && counts[0] > 1 ? "strong" : counts[0] > 1 ? "inconsistent" : "absent"]; }); return { output: table([["candidate", "columns", "assessment"], ...scored]), metrics: [["rows", raw.length], ["strong candidates", scored.filter((r) => r[2] === "strong").length]], warning: boundary }; }
+  if (slug === "csv-ayirac-tespit-araci") {
+    const candidates = [",", ";", "\t", "|"];
+    let parsed = false;
+    let recordCount = 0;
+    let parseError: unknown;
+    const scored = candidates.map(delimiter => {
+      const label = delimiter === "\t" ? "TAB" : delimiter;
+      try {
+        const rows = parseCsvRecords(input, locale, delimiter).filter(row => row.length > 1 || row[0].trim());
+        parsed = true;
+        recordCount = rows.length;
+        const columns = rows[0]?.length ?? 0;
+        const consistent = rows.every(row => row.length === columns);
+        return [label, columns, columns < 2 ? "absent" : consistent ? "strong" : "inconsistent"];
+      } catch (error) {
+        // A valid quoted cell may be invalid under a different separator.
+        parseError = error;
+        return [label, "—", "inconsistent"];
+      }
+    });
+    if (!parsed) throw parseError;
+    if (!recordCount) throw new Error("empty-records");
+    return { output: table([["candidate", "columns", "assessment"], ...scored]),
+      metrics: [["rows", recordCount], ["strong candidates", scored.filter(row => row[2] === "strong").length]], warning: boundary };
+  }
   if (slug === "ndjson-toplu-dogrulayici") { const rows = input.split(/\r?\n/u); const findings = rows.map((row, i) => { if (!row.trim()) return [i + 1, "blank", "ignored"]; try { const v = JSON.parse(row); return [i + 1, Array.isArray(v) ? "array" : typeof v, "valid"]; } catch (e) { return [i + 1, "error", e instanceof Error ? e.message : String(e)]; } }); return { output: table([["line", "type", "result"], ...findings]), metrics: [["records", findings.filter((r) => r[1] !== "blank").length], ["errors", findings.filter((r) => r[1] === "error").length]], warning: boundary }; }
   if (slug === "sql-parametre-listesi-olusturucu") { const found = [...input.matchAll(/(?<!:):[A-Za-z_][\w]*|\$\d+|\?/g)].map((m) => m[0]); const unique = [...new Set(found)]; return { output: `${table([["parameter", "uses"], ...unique.map((p) => [p, found.filter((x) => x === p).length])])}\n\nSQL was inspected as text and never executed.`, metrics: [["parameters", unique.length], ["occurrences", found.length]], warning: boundary }; }
   if (slug === "url-yol-segmenti-analizoru") { const url = new URL(input); const segments = url.pathname.split("/").map((raw, i) => { let decoded = ""; try { decoded = decodeURIComponent(raw); } catch { decoded = "INVALID ENCODING"; } const flags = [raw === "" ? "empty" : "", decoded === "." || decoded === ".." ? "dot segment" : "", /%25[0-9a-f]{2}/i.test(raw) ? "possible double encoding" : ""].filter(Boolean).join(", "); return [i, raw, decoded, flags || "—"]; }); return { output: table([["#", "raw", "decoded", "review"], ...segments]), metrics: [["segments", segments.length], ["flagged", segments.filter((r) => r[3] !== "—").length]], warning: boundary }; }
@@ -351,7 +447,20 @@ async function runFrontierToolCore(slug: string, input: string, secondary = "", 
   if (slug === "base32-kodlayici") { const output = mode === "decode" ? new TextDecoder("utf-8", { fatal: true }).decode(base32Bytes(input)) : byteBase32(new TextEncoder().encode(input)); return { output, metrics: [["input characters", input.length], ["output characters", output.length]], warning: boundary }; }
   if (slug === "hex-metin-donusturucu") { let output: string; if (mode === "decode") { const clean = input.replace(/\s+/g, ""); if (!/^[0-9a-f]*$/i.test(clean) || clean.length % 2) throw new Error("HEX must contain complete byte pairs."); output = new TextDecoder("utf-8", { fatal: true }).decode(Uint8Array.from(clean.match(/.{2}/g)?.map((v) => Number.parseInt(v, 16)) ?? [])); } else output = [...new TextEncoder().encode(input)].map((b) => b.toString(16).padStart(2, "0")).join(" "); return { output, metrics: [["input characters", input.length], ["output characters", output.length]], warning: boundary }; }
   if (slug === "roma-rakami-donusturucu") { const map: Array<[number, string]> = [[1000,"M"],[900,"CM"],[500,"D"],[400,"CD"],[100,"C"],[90,"XC"],[50,"L"],[40,"XL"],[10,"X"],[9,"IX"],[5,"V"],[4,"IV"],[1,"I"]]; const toRoman = (n: number) => { let out = ""; map.forEach(([v, r]) => { while (n >= v) { out += r; n -= v; } }); return out; }; let output = ""; if (/^\d+$/.test(input.trim())) { const n = Number(input.trim()); if (n < 1 || n > 3999) throw new Error("Use an integer from 1 to 3999."); output = toRoman(n); } else { const roman = input.trim().toUpperCase(); if (roman.length>15) throw new Error("invalid-roman"); let total = 0, i = 0; while (i < roman.length) { const pair = map.find(([, r]) => roman.startsWith(r, i)); if (!pair) throw new Error("Invalid Roman numeral."); total += pair[0]; i += pair[1].length; } if (!roman || total>3999) throw new Error("invalid-roman"); if (toRoman(total) !== roman) throw new Error("Roman numeral is not canonical."); output = String(total); } return { output, metrics: [["characters", input.trim().length]], warning: boundary }; }
-  if (slug === "buyuk-tamsayi-taban-donusturucu") { const c = pairs(input), from = Math.floor(num(c.from, "from", 2)), to = Math.floor(num(c.to, "to", 2)); if (from > 36 || to > 36) throw new Error("Bases must be 2–36."); const chars = "0123456789abcdefghijklmnopqrstuvwxyz"; let n = BigInt(0); for (const ch of c.value.toLowerCase()) { const d = chars.indexOf(ch); if (d < 0 || d >= from) throw new Error(`Digit ${ch} is invalid for base ${from}.`); n = n * BigInt(from) + BigInt(d); } return { output: n.toString(to), metrics: [["source base", from], ["target base", to], ["digits", c.value.length]], warning: boundary }; }
+  if (slug === "buyuk-tamsayi-taban-donusturucu") {
+    const c = uniqueValues(input);
+    const from = Number(c.from), to = Number(c.to);
+    if (![from, to].every(base => Number.isInteger(base) && base >= 2 && base <= 36)) throw new Error("invalid-base-number");
+    if (!c.value || !/^[a-z0-9]+$/i.test(c.value)) throw new Error("invalid-digits");
+    const chars = "0123456789abcdefghijklmnopqrstuvwxyz";
+    let n = BigInt(0);
+    for (const ch of c.value.toLowerCase()) {
+      const digit = chars.indexOf(ch);
+      if (digit < 0 || digit >= from) throw new Error("invalid-digits");
+      n = n * BigInt(from) + BigInt(digit);
+    }
+    return { output: n.toString(to), metrics: [["source base", from], ["target base", to], ["digits", c.value.length]], warning: boundary };
+  }
   if (slug === "ical-etkinlik-olusturucu" || slug === "vcard-kisi-karti-olusturucu") { const c = pairs(input), esc = (v = "") => v.replace(/\\/g, "\\\\").replace(/\n/g, "\\n").replace(/,/g, "\\,").replace(/;/g, "\\;"); if (slug.startsWith("ical")) { if (!validUtc(c.start) || !validUtc(c.end) || c.end<=c.start) throw new Error("invalid-calendar: YYYYMMDDTHHMMSSZ"); const uid = `${crypto.randomUUID()}@bytequant.local`; return { output: `BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//ByteQuant//Local Event//EN\r\nBEGIN:VEVENT\r\nUID:${uid}\r\nDTSTAMP:${new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "")}\r\nDTSTART:${c.start}\r\nDTEND:${c.end}\r\nSUMMARY:${esc(c.title)}\r\nLOCATION:${esc(c.location)}\r\nDESCRIPTION:${esc(c.description)}\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n`, metrics: [["fields", Object.keys(c).length]], warning: boundary }; } if (!c.name) throw new Error("name is required."); return { output: `BEGIN:VCARD\r\nVERSION:4.0\r\nFN:${esc(c.name)}\r\n${c.email ? `EMAIL:${esc(c.email)}\r\n` : ""}${c.phone ? `TEL;VALUE=text:${esc(c.phone)}\r\n` : ""}${c.organisation ? `ORG:${esc(c.organisation)}\r\n` : ""}END:VCARD\r\n`, metrics: [["fields", Object.keys(c).length]], warning: boundary }; }
   if (slug === "cok-degerli-sorgu-json-donusturucu") { if (mode === "json-query") { const v = safeJson(input) as Record<string, unknown>; const p = new URLSearchParams(); Object.entries(v).forEach(([k, val]) => (Array.isArray(val) ? val : [val]).forEach((item) => p.append(k, String(item)))); return { output: p.toString(), metrics: [["parameters", [...p.keys()].length]], warning: boundary }; } const p = new URLSearchParams(input.replace(/^\?/, "")); const out: Record<string, string | string[]> = {}; p.forEach((v, k) => { const old = out[k]; out[k] = old === undefined ? v : Array.isArray(old) ? [...old, v] : [old, v]; }); return { output: JSON.stringify(out, null, 2), metrics: [["keys", Object.keys(out).length], ["values", [...p].length]], warning: boundary }; }
   if (slug === "csv-html-tablo-donusturucu") { const { rows } = parseCsv(input); if (!rows.length) throw new Error("CSV is empty."); const [head, ...body] = rows; const output = `<table>\n  <thead>\n    <tr>${head.map((c) => `<th scope="col">${escapeHtml(c)}</th>`).join("")}</tr>\n  </thead>\n  <tbody>\n${body.map((r) => `    <tr>${head.map((_, i) => `<td>${escapeHtml(r[i] ?? "")}</td>`).join("")}</tr>`).join("\n")}\n  </tbody>\n</table>`; return { output, metrics: [["rows", body.length], ["columns", head.length]], warning: boundary }; }
@@ -373,7 +482,18 @@ async function runFrontierToolCore(slug: string, input: string, secondary = "", 
   if (slug === "pem-blok-inceleyici") { const blocks = [...input.matchAll(/-----BEGIN ([A-Z0-9 ]+)-----\s*([A-Za-z0-9+/=\s]+?)\s*-----END \1-----/g)].map((m) => { const compact = m[2].replace(/\s+/g, ""); let bytes = 0, status = "valid Base64 body"; try { bytes = atob(compact).length; } catch { status = "invalid Base64 body"; } return [m[1], bytes, status]; }); if (!blocks.length) throw new Error("No matching PEM BEGIN/END block found."); return { output: table([["label", "decoded bytes", "body"], ...blocks]), metrics: [["blocks", blocks.length], ["invalid", blocks.filter((r) => r[2] !== "valid Base64 body").length]], warning: boundary }; }
   if (slug === "git-diff-sir-tarayicisi" || slug === "api-anahtari-format-on-kontrolu") { const candidates = slug.startsWith("git") ? lines(input).filter((r) => r.startsWith("+") && !r.startsWith("+++")) : [input]; const patterns = [/\bgh[pousr]_[A-Za-z0-9]{20,}\b/g, /\bAKIA[A-Z0-9]{16}\b/g, /\bsk_(?:live|test)_[A-Za-z0-9_-]{16,}\b/g, /(?:api[_-]?key|token|secret)\s*[:=]\s*['"][^'"]{12,}/gi]; const findings = candidates.flatMap((line, i) => patterns.flatMap((p) => [...line.matchAll(p)].map((m) => [i + 1, m[0].slice(0, 8) + "…", m[0].length]))); const unique = new Set(input).size, entropy = input.length ? Math.log2(Math.max(unique, 1)) * input.length : 0; return { output: `${findings.length ? table([["line", "redacted match", "length"], ...findings]) : "✓ No high-signal built-in pattern found."}\n\nLength: ${input.length}; character classes: ${unique}; upper-bound entropy signal: ${format(entropy, 1)} bits.\nRotate a real exposed secret; removing it from a later commit is insufficient.`, metrics: [["findings", findings.length], ["length", input.length]], warning: boundary }; }
   if (slug === "html-guvenli-atribut-denetleyici") { const findings = [...input.matchAll(/\son[a-z]+\s*=|(?:href|src)\s*=\s*["']\s*javascript:|target\s*=\s*["']_blank["'](?![^>]*rel\s*=\s*["'][^"']*noopener)/gi)].map((m) => [m.index ?? 0, m[0].trim()]); return { output: findings.length ? table([["character", "finding"], ...findings]) : "✓ No listed high-risk attribute pattern found.", metrics: [["findings", findings.length], ["characters", input.length]], warning: boundary }; }
-  if (slug === "yuzde-dagilim-dengeleyici") { const c = pairs(input), total = Object.values(c).reduce((s, v) => s + num(v, "allocation", 0), 0); if (!total) throw new Error("Total allocation must be above zero."); const rows = Object.entries(c).map(([k, v]) => [k, num(v, k), num(v, k) / total * 100]); const rounded = rows.map((r) => [r[0], format(Number(r[2]), 4)]); return { output: `${table([["item", "original", "normalised %"], ...rows.map((r, i) => [r[0], r[1], rounded[i][1]])])}\n\nOriginal total: ${format(total, 4)}; normalized total before display rounding: 100%.`, metrics: [["items", rows.length], ["original total", format(total)]], warning: boundary }; }
+  if (slug === "yuzde-dagilim-dengeleyici") {
+    const entries = Object.entries(uniqueValues(input));
+    const total = entries.reduce((sum, [, value]) => sum + Number(value), 0);
+    if (entries.some(([, value]) => !value || Number(value) < 0) || !Number.isFinite(total) || total <= 0) {
+      throw new Error("invalid-allocation");
+    }
+    const rows = entries.map(([name, value]) => [name, Number(value), format(Number(value) / total * 100, 4)]);
+    const labels = [localized("Kalem", "Item", "Posten", "项目")[locale],
+      translateGeneratedToken("original", locale), translateGeneratedToken("normalised %", locale)];
+    const summary = localizeGeneratedOutput('Original total: ' + format(total, 4) + '; normalized total before display rounding: 100%.', locale);
+    return { output: table([labels, ...rows]) + "\n\n" + summary, metrics: [["items", rows.length], ["original total", format(total)]], warning: boundary };
+  }
   if (slug === "paket-birim-maliyet-karsilastirici") {
     const factors: Record<string, number> = { g: 1, kg: 1000, ml: 1, l: 1000, piece: 1 };
     const rows = lines(input).map((row) => {
@@ -440,7 +560,9 @@ function foldContentLines(text:string) {
 export async function runFrontierTool(slug: string, input: string, secondary = "", mode = "default", locale: Locale = "en"): Promise<Result> {
   if (slug === "prompt-negatif-kisit-denetleyici" || slug === "prompt-tutarlilik-senaryo-testi") return checkRequirements(input,locale);
   const result=await runFrontierToolCore(slug, input, secondary, mode, locale);
-  const translated=localizeFrontierResult(result,locale,slug === "csv-sutun-yeniden-adlandirici");
+  // Translate headings in the tool, never the user’s column, allocation or step names.
+  const preserveOutput = ["kisaltma-sozluk-cikarici", "csv-sutun-yeniden-adlandirici", "yuzde-dagilim-dengeleyici", "prompt-bagimlilik-grafi-cikarici"].includes(slug);
+  const translated=localizeFrontierResult(result,locale,preserveOutput);
   if(slug==="ical-etkinlik-olusturucu" || slug==="vcard-kisi-karti-olusturucu") translated.output=foldContentLines(result.output);
   return translated;
 }

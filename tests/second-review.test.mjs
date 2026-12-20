@@ -11,7 +11,7 @@ const read=path=>readFileSync("out/"+path.split('/').filter(Boolean).join('/')+"
 const escape=value=>value.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#x27;");
 for(const locale of ["tr","en","de","zh"]){
   test("Applied tool steps and independent guide checks · "+locale,()=>{
-    assert.equal(Object.keys(guideResults).length,60);
+    assert.equal(Object.keys(guideResults).length,63);
     const seen=new Set();
     for(const [slug,row] of Object.entries(guideResults)){
       const tool=publicTools.find(t=>t.slug===slug);

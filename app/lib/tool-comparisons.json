@@ -3505,14 +3505,14 @@
   },
   "yuzde-dagilim-dengeleyici": {
     "pair": [
-      "33 + 33 + 33 = 99",
-      "34 + 33 + 33 = 100"
+      "100 ÷ 3 = 33.333…",
+      "3 × 33.3333 = 99.9999"
     ],
     "note": {
-      "tr": "Eksik puanın hangi gruba eklendiğini kaydedin.",
-      "en": "Record which group gets the rounding remainder.",
-      "de": "Dokumentiere die Zuordnung des Rundungsrests.",
-      "zh": "记录舍入余量分配给了哪一组。"
+      "tr": "Hesapta üçte biri koruyun. Yalnızca gösterdiğiniz yüzdeleri yuvarlayın.",
+      "en": "Keep the exact fraction in the calculation. Round only the displayed percentages.",
+      "de": "Rechnen Sie mit dem genauen Bruch weiter. Runden Sie erst für die Anzeige.",
+      "zh": "计算时保留精确分数，仅在显示百分比时舍入。"
     }
   },
   "paket-birim-maliyet-karsilastirici": {

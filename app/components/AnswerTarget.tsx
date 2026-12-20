@@ -14,9 +14,21 @@ export function AnswerTarget() {
         target.scrollIntoView({ block: "start" });
       }
     }
+    // A second click on the same fragment does not trigger hashchange.
+    function revisit(event: MouseEvent) {
+      if (!location.hash || event.defaultPrevented || event.button !== 0 ||
+          event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      const link = event.target instanceof Element ? event.target.closest("a") : null;
+      if (link?.getAttribute("href") === location.hash && !link.target) reveal();
+    }
+
     reveal();
     window.addEventListener("hashchange", reveal);
-    return () => window.removeEventListener("hashchange", reveal);
+    document.addEventListener("click", revisit);
+    return () => {
+      window.removeEventListener("hashchange", reveal);
+      document.removeEventListener("click", revisit);
+    };
   }, []);
   return null;
 }

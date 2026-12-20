@@ -47,7 +47,7 @@ export function KnowledgeStart({ locale, tools, guides }: { locale: Locale; tool
             ["pdf-birlestirme", l("PDF birleştir","Merge PDFs","PDFs verbinden","合并 PDF")],
             ["gorsel-sikistirici", l("Fotoğraf sıkıştır","Compress a photo","Foto verkleinern","压缩照片")],
             ["csv-inceleyici", l("CSV aç","Open CSV","CSV öffnen","打开 CSV")],
-          ].map(([slug,label]) => <a key={slug} href={toolPath(locale,slug)+"#tool-workbench"}>{label}<Arrow /></a>)}</div>
+          ].map(([slug,label]) => <a key={slug} href={toolPath(locale,slug) + "/#tool-workbench"}>{label}<Arrow /></a>)}</div>
         </div>
       </section>
       <nav className="desk-start-routes" aria-labelledby="desk-start-title">

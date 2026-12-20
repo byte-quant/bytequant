@@ -49,8 +49,8 @@ export function OrderExample({ locale }: { locale: Locale }) {
       </div>
     </div>
     <div className="order-links">
-      <a href={toolPath(locale, "csv-tekil-satir-ayiklayici") + "#tool-workbench"}>{l("Kendi CSV dosyanı kontrol et", "Check your CSV", "Eigene CSV prüfen", "检查自己的 CSV")} →</a>
-      <a href={postPath(locale, "liste-csv-json-cihazda-temizleme")}>{l("Veri temizleme rehberi", "Data cleanup guide", "Daten bereinigen", "数据清理指南")}</a>
+      <a href={toolPath(locale, "csv-tekil-satir-ayiklayici") + "/#tool-workbench"}>{l("Kendi CSV dosyanı kontrol et", "Check your CSV", "Eigene CSV prüfen", "检查自己的 CSV")} →</a>
+      <a href={postPath(locale, "liste-csv-json-cihazda-temizleme") + "/"}>{l("Veri temizleme rehberi", "Data cleanup guide", "Daten bereinigen", "数据清理指南")}</a>
     </div>
   </section>;
 }
