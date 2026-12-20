@@ -28,6 +28,9 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
+  // Never substitute the offline HTML shell for a publisher or crawler file.
+  if (["/ads.txt", "/robots.txt", "/sitemap.xml"].includes(url.pathname)) return;
+
   if (request.mode === "navigate") {
     const pageKey = url.pathname;
     event.respondWith(

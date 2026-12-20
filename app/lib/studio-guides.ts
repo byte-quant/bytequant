@@ -74,6 +74,63 @@ const headings = {
   zh: ["定义结果与责任人", "准备输入契约", "用小步骤构建正常路径", "主动测试失败路径", "验证用户与系统影响", "记录发布证据", "说明边界与下次复核"],
 } satisfies Record<Locale, string[]>;
 
+// Keep the on-call decisions in the article itself, next to the step they change.
+type Decision = { heading: L; detail: L };
+const decisions: Record<string, Partial<Record<number, Decision>>> = {
+  "performans-yedekleme-surum-operasyon-rehberi": {
+    1: {
+      heading: l("Aynı ekranı iki sürümde ölçün", "Measure the same screen on both builds", "Dieselbe Ansicht in beiden Versionen messen", "在两个版本中测量同一个页面"),
+      detail: l(
+        "Sürüm etiketini ve tarayıcıdaki ağ kaydını birlikte saklayın. Bir telefonda ürün sayfasını üç kez boş önbellekle açın. Örneğin 2,1, 4,8 ve 2,3 saniyelik denemelerin ortancası 2,3 saniyedir. En hızlı açılışı seçerseniz yeni sürümün kazancını abartabilirsiniz. İkinci ziyaretleri ayrı ölçün.",
+        "Keep a network trace with each build label. Load the product page three times on the same handset, starting with an empty cache each time. For 2.1, 4.8 and 2.3 seconds, the median is 2.3 seconds. Picking the fastest run can overstate an improvement. Record repeat visits separately.",
+        "Speichern Sie die Netzwerkmessung mit der Versionskennung. Laden Sie die Produktseite dreimal auf demselben Telefon mit leerem Cache. Bei 2,1, 4,8 und 2,3 Sekunden liegt der Median bei 2,3 Sekunden. Der schnellste Lauf kann eine Verbesserung überzeichnen. Erfassen Sie Wiederholungsbesuche getrennt.",
+        "每份网络记录都标上构建版本。在同一部手机上连续三次打开商品页，每次都先清空缓存。如果测得 2.1 秒、4.8 秒和 2.3 秒，排序后的中位数为 2.3 秒。只挑最快的一次可能会夸大改进幅度。再次访问时缓存已经生效，请另列一组数据。"),
+    },
+    3: {
+      heading: l("Yedek hangi siparişleri kapsıyor?", "Which orders does the backup cover?", "Welche Bestellungen enthält die Sicherung?", "备份里包含哪些订单？"),
+      detail: l(
+        "14.00 yedeğini 14.20’de canlı verinin üzerine yazarsanız aradaki yirmi dakikada alınan siparişleri kaybedebilirsiniz. Önce yalıtılmış bir kopyada son sipariş kimliğini karşılaştırın. Şema uygunsa yalnız uygulama sürümünü geri alın. Veri de geri dönecekse aradaki işlemleri nasıl uzlaştıracağınızı belirleyene kadar geçişi durdurun.",
+        "Restoring a 14:00 snapshot over live data at 14:20 risks losing twenty minutes of orders. Compare the last order ID on an isolated copy first. If the schema permits, roll back the application alone. If data must also be restored, pause the switch until you can reconcile intervening transactions.",
+        "Wer um 14:20 Uhr eine Sicherung von 14:00 Uhr über aktuelle Daten spielt, riskiert zwanzig Minuten Bestelleingänge. Vergleichen Sie die letzte Bestellnummer zuerst in einer isolierten Kopie. Falls das Schema es zulässt, setzen Sie nur die Anwendung zurück. Klären Sie vor jeder Datenrücksicherung den Abgleich der neueren Aufträge.",
+        "如果在 14:20 用 14:00 的快照覆盖线上数据，就可能丢失二十分钟内收到的订单。先在隔离副本中核对最后一个订单编号。如果表结构兼容，可以只回退应用版本。若数据也必须回退，先确认这段时间内的交易如何补齐，再决定是否切换。"),
+    },
+    5: {
+      heading: l("Geri dönüş kaydını bir sonraki ekibe bırakın", "Leave a rollback record for the next shift", "Die Rückkehr für die nächste Schicht dokumentieren", "为接班人员留下回退记录"),
+      detail: l(
+        "Örnek kayıtta v18’den v17’ye geçildiğini, veri sürümünün aynı kaldığını ve son deneme siparişinin iki sürümde de açıldığını yazın. Ölçümün saatini ve önbellek durumunu ekleyin. Eski betiği açık tutan sekmede formu bir kez daha gönderip işlem sayısının bir arttığını doğrulayın.",
+        "A useful entry states that v18 reverted to v17, the data version stayed unchanged and both builds could display the latest test order. Include the measurement time and cache state. In a test tab still running the old script, submit the form once and verify that the transaction count rises by one.",
+        "Ein guter Protokolleintrag nennt den Wechsel von v18 auf v17, den unveränderten Datenstand und die in beiden Versionen lesbare Testbestellung. Ergänzen Sie Messzeit und Cachezustand. Senden Sie im Testsystem das Formular aus einem noch offenen Tab mit altem Skript ab. Der Zähler muss um genau eins steigen.",
+        "示例记录应写明应用从 v18 回到 v17，数据版本未变，两个版本都能打开最后一笔测试订单。补上测量时间和缓存状态。别忘了仍然加载旧脚本的标签页，在测试环境里从该页提交一次表单，确认交易计数只增加一次。"),
+    },
+  },
+  "dayanikli-api-retry-webhook-teslim-rehberi": {
+    0: {
+      heading: l("İstekleri ve tamamlanan işleri ayrı sayın", "Count requests and completed jobs separately", "Anfragen und erledigte Aufträge getrennt zählen", "分别统计请求数与完成的业务数"),
+      detail: l(
+        "Bir sipariş için hem teslim günlüğüne hem sipariş tablosuna bakın. Ağ kesilirse istemci zaman aşımı görse bile kayıt oluşmuş olabilir. Yanıtı gelmeyen her isteği başarısız sayarak tekrarlamak ikinci bir sipariş yaratabilir. Önce aynı işlem anahtarıyla bir sonuç kaydedilip kaydedilmediğini araştırın.",
+        "For one order, inspect both the delivery log and the order ledger. The client may time out after the write has committed. Replaying every request without a response can create a second purchase. First look for a recorded result under the same operation key.",
+        "Prüfen Sie Zustellprotokoll und Bestellbuch für denselben Auftrag. Eine Zeitüberschreitung kann erst nach dem Speichern auftreten. Die blinde Wiederholung einer unbeantworteten Anfrage kann einen zweiten Kauf auslösen. Suchen Sie zuerst nach einem Ergebnis unter demselben Vorgangsschlüssel.",
+        "对同一笔订单，分别查看投递日志和订单流水。写入可能已经完成，客户端却因为网络中断而超时。若把所有没有收到响应的请求都视为失败并直接重发，可能产生第二笔订单。先用同一个业务键查找已有的处理结果。"),
+    },
+    2: {
+      heading: l("Yeniden denemeyi ne zaman bırakmalı?", "When should retries stop?", "Wann enden die Versuche?", "何时应该停止重试？"),
+      detail: l(
+        "İşin kalan süresi 45 saniye, sunucunun istediği bekleme 60 saniye olsun. Hemen tekrar denemek sınırı ihlal eder. İşi ertelemek mümkünse sıraya dönüş zamanını kaydedin. Değilse son yanıt koduyla birlikte süre aşımını bildirip denemeleri sonlandırın. Her katmanda bağımsız tekrar açılırsa toplam istek sayısını da ölçün.",
+        "Suppose a job has 45 seconds left and the server requests a 60-second wait. An immediate retry would violate the limit. If the job can be deferred, record its next eligible time. Otherwise stop and report the deadline together with the last status. Count total attempts if multiple layers can retry independently.",
+        "Der Auftrag hat noch 45 Sekunden, der Server verlangt 60 Sekunden Pause. Eine sofortige Wiederholung würde die Grenze verletzen. Ist Aufschub möglich, vermerken Sie den frühesten neuen Start. Andernfalls beenden Sie den Vorgang mit Frist und letztem Status. Zählen Sie die Gesamtversuche auch über mehrere Schichten hinweg.",
+        "假设任务只剩 45 秒，而服务器要求等待 60 秒。马上重试会违反限制。若任务可以延期，就记录下一次允许执行的时间。否则应停止重试，报告截止时间和最后的响应码。如果多个层级都能自行重试，还要核对实际发出的请求总数。"),
+    },
+    6: {
+      heading: l("Geç gelen bildirimi eski kayda göre değerlendirin", "Check a late delivery against saved state", "Verspätete Meldungen mit dem gespeicherten Stand abgleichen", "用已保存的状态核对迟到的通知"),
+      detail: l(
+        "Kargoya verildi bildirimi geldikten sonra ödeme alındı bildirimi ulaşabilir. Olay kimlikleri farklı olduğu için yinelenen kayıt denetimi bu sırayı düzeltmez. Varsa kaynağın sürüm numarasını karşılaştırın. Sıra belirsizse durumu kaynaktan tekrar okuyun ve kullanıcıya daha eski bir durum göstermeyin.",
+        "A payment event can arrive after a dispatch event. Their different event IDs mean deduplication alone will not fix the order. Compare source revisions if available. When ordering is uncertain, fetch the current state from the source before showing an older status to the customer.",
+        "Eine Zahlungsbestätigung kann nach dem Versand eintreffen. Wegen unterschiedlicher Ereigniskennungen hilft eine Dublettenprüfung hier nicht. Vergleichen Sie verfügbare Versionsnummern der Quelle. Bleibt die Reihenfolge unklar, lesen Sie den aktuellen Zustand erneut aus, bevor Sie eine ältere Meldung anzeigen.",
+        "付款通知可能晚于发货通知到达。两者的事件编号不同，单靠去重无法纠正顺序。优先比较来源提供的版本号。如果无法确定先后关系，应重新读取源系统的当前状态，避免向用户显示已经过期的进度。"),
+    },
+  },
+};
+
 function sections(locale: Locale, guide: Guide): ArticleSection[] {
   const paragraphs: Record<Locale, string[][]> = {
     tr: [
@@ -113,7 +170,13 @@ function sections(locale: Locale, guide: Guide): ArticleSection[] {
       [guide.boundary.zh, `让边界与结果同样醒目，并设定下次复核日期。涉及法律、安全、健康或财务影响时，应把合格专家依据最新一手来源的复核设为强制发布门槛。`],
     ],
   };
-  return headings[locale].map((heading, index) => ({ heading, paragraphs: paragraphs[locale][index] }));
+  return headings[locale].map((heading, index) => {
+    const decision = decisions[guide.slug]?.[index];
+    const pair = paragraphs[locale][index];
+    return decision
+      ? { heading: decision.heading[locale], paragraphs: [pair[0], decision.detail[locale]] }
+      : { heading, paragraphs: pair };
+  });
 }
 
 export const studioPosts: Post[] = guides.map((guide) => ({

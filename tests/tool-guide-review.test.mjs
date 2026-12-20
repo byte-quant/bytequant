@@ -54,7 +54,8 @@ for (const locale of ["tr","en","de","zh"]) {
     const paragraphs=new Set();
     for (const [slug,items] of Object.entries(chapters)) {
       const page=readFileSync("out"+postPath(locale,slug).replace(/\/$/,"")+"/index.html","utf8").split("</main>")[0];
-      assert.equal(guideModified(slug,locale,"2026-12-18"),"2026-12-18");
+      const revised = slug === "liste-csv-json-cihazda-temizleme";
+      assert.equal(guideModified(slug,locale,"2026-12-18"),revised ? "2026-12-20" : "2026-12-18");
       assert.match(page,/id="guide-index"/);
       assert.match(page,/href="#guide-practice"/);
       assert.match(page,/id="guide-practice"/);

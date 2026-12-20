@@ -1,5 +1,6 @@
 "use client";
 
+import { documentAnswer, documentPrompts } from "../lib/agent-document";
 import { sampleEvent } from "./ExamplePrompt";
 import { contextSuggestions, resolveFastAnswer } from "../lib/agent-direct";
 import { names } from "../lib/quick-work";
@@ -118,6 +119,7 @@ export function AgentConversation({ locale }: { locale: Locale }) {
   const [streamingResponse, setStreamingResponse] = useState("");
   const [streamingGoal, setStreamingGoal] = useState("");
   const [attachment, setAttachment] = useState<LocalAIAttachment | null>(null);
+  const [previousFile, setPreviousFile] = useState<LocalAIAttachment | null>(null);
   const [visualFile, setVisualFile] = useState<File | null>(null);
   const [visualRequest, setVisualRequest] = useState<{ id: number; command: string; file: File | null } | null>(null);
   const [attachmentError, setAttachmentError] = useState("");
@@ -337,10 +339,14 @@ export function AgentConversation({ locale }: { locale: Locale }) {
     setAttachmentError("");
     if (aiStatus === "ready") setAIError("");
     try { sessionStorage.removeItem(AGENT_AUTO_PREPARE_KEY); } catch { /* optional */ }
-    const resolved = !providedLease && !attachment && !visualFile ? resolveFastAnswer(text, locale, turns) : undefined;
+    const file = attachment ?? (!providedLease && !visualFile ? previousFile : null);
+    const fileResult = file ? documentAnswer(text, locale, file) : undefined;
+    const resolved = fileResult ? { ...fileResult, usedContext: !attachment, siteDestination: undefined } :
+      !providedLease && !attachment && !visualFile ? resolveFastAnswer(text, locale, turns) : undefined;
+    setPreviousFile(fileResult ? file : null);
     const direct = resolved?.answer;
     const visualIntent = detectVisualIntent(text, Boolean(visualFile));
-    if (!direct && visualIntent.kind !== "none") {
+    if (!attachment && !direct && visualIntent.kind !== "none") {
       const answer = visualIntent.kind === "create" ? visualCopy[locale].readyCreate : visualCopy[locale].readyEdit;
       const displayGoal = visualFile ? `${text}\n🖼 ${visualFile.name}` : text;
       const nextTurns = compactLocalAIConversationHistory([...turns, { locale, goal: displayGoal, answer, tools: ["visual-studio"], time: Date.now(), mode: "fast", intent: "workflow", usedContext: false }]);
@@ -348,15 +354,15 @@ export function AgentConversation({ locale }: { locale: Locale }) {
       try { sessionStorage.setItem(historyKey(locale), JSON.stringify(nextTurns)); sessionStorage.removeItem(AGENT_SESSION_KEY); } catch { /* continue without optional memory */ }
       return;
     }
-    const submittedAttachment = attachment;
+    const submittedAttachment = fileResult ? file : attachment;
     const displayGoal = submittedAttachment ? `${text}\n📎 ${submittedAttachment.name}` : text;
     if (direct && resolved) {
       revealReplyRef.current = true;
       const nextTurns = compactLocalAIConversationHistory([...turns, {
-        locale, goal: text, answer: direct, tools: resolved.tool ? [resolved.tool] : [],
+        locale, goal: displayGoal, answer: direct, tools: resolved.tool ? [resolved.tool] : [],
         time: Date.now(), mode: "fast", intent: "conversation", usedContext: !!resolved.usedContext, siteDestination: resolved.siteDestination,
       }]);
-      setTurns(nextTurns); setGoal(""); setPlan(null); setPreparedInput(""); setData("");
+      setTurns(nextTurns); setGoal(""); setAttachment(null); setPlan(null); setPreparedInput(""); setData("");
       setInputInherited(false); setShowWorkflowPlan(false); setAutomation(null); setAutomationError("");
       try {
         sessionStorage.removeItem(AGENT_SESSION_KEY);
@@ -377,7 +383,7 @@ export function AgentConversation({ locale }: { locale: Locale }) {
       const extractedInput = request.payload;
       const completedOutput = automation?.steps.every((step) => step.status === "completed") ? automation.output : "";
       const inheritedInput = request.inheritInput && !extractedInput && !submittedAttachment?.text ? completedOutput || preparedInput : "";
-      const sourceInput = extractedInput || submittedAttachment?.text || inheritedInput;
+      const sourceInput = submittedAttachment?.text || extractedInput || inheritedInput;
       const detectedInput = workflow ? prepareAgentInput(text, next, sourceInput) : "";
       let answer = workflow ? next.response : createFastConversationResponse(locale, text, turns);
       let mode: Turn["mode"] = "fast";
@@ -505,6 +511,7 @@ export function AgentConversation({ locale }: { locale: Locale }) {
     if (aiStatus === "loading") disableLocalAI();
     if (aiLeaseRef.current) scheduleLeaseIdleRelease();
     clearLocalAIResponseCache();
+    setPreviousFile(null);
     setAIError("");
     if (aiStatus === "error") setAIStatus("idle");
     if (recognitionRef.current) {
@@ -526,6 +533,7 @@ export function AgentConversation({ locale }: { locale: Locale }) {
     setAttachment(null);
     setVisualFile(null);
     setReadingFile(true);
+    setPreviousFile(null);
     try {
       if (["image/png","image/jpeg","image/webp"].includes(file.type)) {
         if (!file.size) throw new Error("empty-file");
@@ -563,10 +571,11 @@ export function AgentConversation({ locale }: { locale: Locale }) {
         const related = turn.intent === "conversation" && turn.mode === "fast" ? tools.find(tool => tool.slug === turn.tools[0]) : undefined;
         const siteDestination = locale === "tr" && turn.mode === "fast" && turn.intent === "conversation" ? turn.siteDestination : undefined;
         const suggestions = latest && turn.intent === "conversation" && !siteDestination && !attachment && !visualFile && !busy
-          ? prompts.length ? prompts : !related ? createFastFollowUpSuggestions(locale, turn.goal, turn.answer) : []
+          ? previousFile ? documentPrompts[locale].filter(item=>!turn.goal.startsWith(item+"\n")) :
+            prompts.length ? prompts : !related ? createFastFollowUpSuggestions(locale, turn.goal, turn.answer) : []
           : [];
         return <div className="agent-turn" key={`${turn.time}-${index}`}><article className="agent-message user"><div><p>{turn.goal}</p></div></article><article className="agent-message assistant"><span className="agent-avatar">BQ</span><div><small className={`agent-response-mode ${turn.mode === "ai" ? "local" : "instant"}`}><i />{turn.mode === "ai" ? modeText.local : modeText.instant}</small><p>{turn.answer}</p>{related && <Link className="text-link" href={toolPath(locale, related.slug)}>{related.title[locale]} →</Link>}{siteDestination && <Link className="text-link" href={pathFor(locale, siteDestination)}>{siteDestination === "community" ? "Topluluk sayfasını aç" : "Gündem sayfasını aç"} →</Link>}{turn.usedContext && <small className="agent-memory-note">{t.previous}</small>}{latest && turn.mode !== "ai" && turn.intent === "conversation" && <small className="agent-fast-disclosure">ⓘ {message.fastNotice}</small>}{suggestions.length > 0 && <div className="agent-context-actions" aria-label={assist.reply}>{suggestions.map((suggestion) => <button type="button" key={suggestion} disabled={!!goal.trim()} onClick={() => { revisionRef.current++; setGoal(suggestion); inputRef.current?.focus(); }}>{suggestion}</button>)}</div>}<nav className="agent-message-actions" aria-label={assist.next}>
-          {!goal && !busy && !turn.goal.includes("📎") && !turn.goal.includes("🖼") && !turn.goal.endsWith("…") && <button type="button" onClick={() => { revisionRef.current++; setGoal(turn.goal); inputRef.current?.focus(); }}>{({tr:"Soruyu düzenle",en:"Edit request",de:"Frage bearbeiten",zh:"修改问题"})[locale]}</button>}<button type="button" onClick={async (event) => { try { const button = event.currentTarget; await navigator.clipboard.writeText(turn.answer); button.textContent = `✓ ${message.copied}`; window.setTimeout(() => { button.textContent = message.copy; }, 1_600); } catch { /* clipboard permission is optional */ } }}>{message.copy}</button><button type="button" onClick={() => { if (!("speechSynthesis" in window)) return; window.speechSynthesis.cancel(); const utterance = new SpeechSynthesisUtterance(turn.answer); utterance.lang = tags[locale]; window.speechSynthesis.speak(utterance); }}>{message.speak}</button>{latest && turn.intent === "conversation" && <button type="button" className="agent-upgrade-answer" disabled={busy || readingFile || !!goal.trim() || !!attachment || !!visualFile || aiStatus === "loading" || aiStatus === "unsupported"} onClick={() => void answerAgainWithLocalAI(turn)}>{turn.mode === "ai" ? message.retry : message.upgrade}{aiStatus === "idle" && !selectedIsCached ? " · "+selectedModel.downloadLabel : ""}</button>}</nav></div></article></div>;
+          {!goal && !busy && !turn.goal.includes("📎") && !turn.goal.includes("🖼") && !turn.goal.endsWith("…") && <button type="button" onClick={() => { revisionRef.current++; setGoal(turn.goal); inputRef.current?.focus(); }}>{({tr:"Soruyu düzenle",en:"Edit request",de:"Frage bearbeiten",zh:"修改问题"})[locale]}</button>}<button type="button" onClick={async (event) => { try { const button = event.currentTarget; await navigator.clipboard.writeText(turn.answer); button.textContent = `✓ ${message.copied}`; window.setTimeout(() => { button.textContent = message.copy; }, 1_600); } catch { /* clipboard permission is optional */ } }}>{message.copy}</button><button type="button" onClick={() => { if (!("speechSynthesis" in window)) return; window.speechSynthesis.cancel(); const utterance = new SpeechSynthesisUtterance(turn.answer); utterance.lang = tags[locale]; window.speechSynthesis.speak(utterance); }}>{message.speak}</button>{latest && turn.intent === "conversation" && !turn.goal.includes("📎") && <button type="button" className="agent-upgrade-answer" disabled={busy || readingFile || !!goal.trim() || !!attachment || !!visualFile || aiStatus === "loading" || aiStatus === "unsupported"} onClick={() => void answerAgainWithLocalAI(turn)}>{turn.mode === "ai" ? message.retry : message.upgrade}{aiStatus === "idle" && !selectedIsCached ? " · "+selectedModel.downloadLabel : ""}</button>}</nav></div></article></div>;
       })}
       {busy && <div className="agent-turn current"><article className="agent-message user"><div><p>{streamingGoal}</p></div></article><article className="agent-message assistant thinking"><span className="agent-avatar">BQ</span><div><p>{streamingResponse || (aiStatus === "ready" ? ai.generating : t.thinking)}</p>{!streamingResponse && <i />}</div></article></div>}
 
@@ -603,7 +612,14 @@ export function AgentConversation({ locale }: { locale: Locale }) {
             if (drawer) { drawer.open = true; drawer.scrollIntoView({block:"center"}); drawer.querySelector("summary")?.focus({preventScroll:true}); }
           }}>{ai.settings}</button></>}
     </div>}
-    {!turns.length && <section className="agent-conversation-welcome"><strong>{locale === "tr" ? "Dosya, görsel ve 342 araç" : locale === "de" ? "Dateien, Bilder und 342 Werkzeuge" : locale === "zh" ? "文件、图片与 342 个工具" : "Files, images, and 342 tools"}</strong>
+    {attachment && !busy && <div className="agent-context-actions" aria-label={assist.reply}>
+      {documentPrompts[locale].map(item => <button key={item} type="button" disabled={!!goal.trim()} onClick={() => {
+        revisionRef.current++;
+        setGoal(item);
+        inputRef.current?.focus();
+      }}>{item}</button>)}
+    </div>}
+    {!turns.length && !attachment && !visualFile && <section className="agent-conversation-welcome"><strong>{locale === "tr" ? "Dosya, görsel ve 342 araç" : locale === "de" ? "Dateien, Bilder und 342 Werkzeuge" : locale === "zh" ? "文件、图片与 342 个工具" : "Files, images, and 342 tools"}</strong>
       <p>{{tr:"Bir örnek seç, kendi bilgilerinle düzenle ve gönder.",en:"Pick an example, edit it and send it.",de:"Beispiel wählen, anpassen und senden.",zh:"选择示例，修改后再发送。"}[locale]}</p>
       {!attachment && !visualFile && !busy && <div className="desk-links" aria-label={({tr:"Örnek istekler",en:"Try a prompt",de:"Beispiele",zh:"示例"})[locale]}>
         {[

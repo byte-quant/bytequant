@@ -126,3 +126,82 @@ export const exampleGuideTools: Record<string, string[]> = {
   "liste-csv-json-cihazda-temizleme": ["json-csv-donusturucu", "url-kodlayici"],
 };
 export const getEditorialExample = (slug: string) => editorialExamples.find((example) => example.tool === slug);
+
+// A guide tests a second case, so the reader can check what transfers from the tool.
+type Exercise = Omit<EditorialExample, "source">;
+const transfer = "browser-tool-handoff-json-csv-base64";
+const cleanup = "liste-csv-json-cihazda-temizleme";
+const exercises: Record<string, Exercise[]> = {
+  [transfer]: [
+    {
+      tool: "json-csv-donusturucu",
+      title: l("Ürün adında tırnak işareti", "Quotes in a product name", "Anführungszeichen im Artikelnamen", "商品名中的引号"),
+      input: 'sku,title\n0007,"A ""B"""',
+      output: '[\n  {\n    "sku": "0007",\n    "title": "A \\"B\\""\n  }\n]',
+      counterexample: "sku,sku\n0007,0008",
+      explanation: l(
+        "Aynı ürünün adını A “B” olarak düşünün. CSV hücresinde düz tırnakları ikişer kez yazın. JSON’da her iç tırnağın önünde bir ters eğik çizgi görünür. Değeri okuduğunuzda B’nin iki yanında birer tırnak kalır.",
+        "Put straight quotes around B in a product name. Write each quote twice inside the quoted CSV field. JSON prefixes each inner quote with a backslash. Reading the value leaves just one quote on either side of B.",
+        "Setzen Sie das B im Produktnamen in gerade Anführungszeichen. Im umschlossenen CSV-Feld steht jedes davon doppelt, im JSON steht davor ein Rückstrich. Beim Auslesen bleibt auf jeder Seite des B ein Zeichen.",
+        "在商品名的 B 两侧加上英文双引号。CSV 字段外层已有引号，因此内部的每个引号都要写两次。JSON 中每个内部引号前会出现一个反斜杠。读取字段后，B 的左右应各剩一个引号。"),
+      caution: l(
+        "İki sütuna da sku adı verirseniz tek bir anahtar iki değeri temsil edemez. İkinci başlığı old_sku olarak değiştirip iki kodun da döndüğünü kontrol edin.",
+        "Two columns named sku cannot share one key without ambiguity. Rename the second header to old_sku and check that both codes survive.",
+        "Zwei Spalten namens sku wären unter einem Schlüssel mehrdeutig. Nennen Sie die zweite old_sku und prüfen Sie, ob beide Codes ankommen.",
+        "如果两列都叫 sku，一个键就无法区分两个货号。把第二个表头改成 old_sku，重新转换后检查两个编码是否分别保留。"),
+    },
+    {
+      tool: "base64-kodlayici",
+      title: l("Satır sonu da veridir", "A line break changes the bytes", "Der Umbruch zählt mit", "换行符也会参与编码"),
+      input: "München\n茶", output: "TcO8bmNoZW4K6Iy2", counterexample: "ww==",
+      explanation: l(
+        "İki satırı aralarında tek bir LF olacak şekilde kodlayın. İkinci denemede çay karakterini ilk satıra taşıyın. Harfler aynı kalsa da LF baytı kaybolur. İki sonucu çözerek satır sayısını karşılaştırın.",
+        "Encode the two lines separated by one LF. Move the tea character to the end of the first line and repeat. The letters stay the same but the LF byte disappears. Decode both results and count the lines.",
+        "Codieren Sie die beiden Zeilen mit genau einem LF dazwischen. Verschieben Sie das Teezeichen ans Ende der ersten Zeile. Bei gleicher Schrift entfällt ein LF-Byte. Decodieren Sie beide Ausgaben und zählen Sie die Zeilen.",
+        "先用一个 LF 分隔两行进行编码。再把“茶”移到第一行的末尾重新编码。文字虽然相同，第二次却少了一个换行字节。将两次结果分别解码并比较行数，就能判断换行在哪一步消失了。"),
+      caution: l(
+        "ww== tek bir C3 baytına çözülür. UTF-8 karakterinin devamı eksik olduğu için metin çözme başarısız olur. Kodlama ayarını ve kaynağın tam kopyalandığını kontrol edin.",
+        "ww== decodes to the lone byte C3. A UTF-8 continuation byte is missing, so text decoding fails. Check the character encoding and whether the source was copied in full.",
+        "ww== ergibt nur das Byte C3. Ohne Folgebyte scheitert das Lesen als UTF-8. Prüfen Sie Zeichensatz und Vollständigkeit der Kopie.",
+        "ww== 还原后只有一个 C3 字节。缺少后续字节时，UTF-8 文本解码会失败。请检查源文本的字符编码以及复制时是否发生了截断。"),
+    },
+  ],
+  [cleanup]: [
+    {
+      tool: "json-csv-donusturucu",
+      title: l("Boş şehir hücresi", "An empty city cell", "Ein leeres Ortsfeld", "城市为空时保留该列"),
+      input: "id,city\n031,", output: '[\n  {\n    "id": "031",\n    "city": ""\n  }\n]', counterexample: "id,city\n031",
+      explanation: l(
+        "031 kodundan sonraki virgülü koruyun. İkinci sütun mevcut ama değeri boş. JSON çıktısında city alanını boş bir metin olarak bulabilmelisiniz.",
+        "Keep the comma following 031. It marks a second column with an empty value. Find city in the JSON and check that it contains an empty string.",
+        "Lassen Sie das Komma nach 031 stehen. Es markiert eine vorhandene zweite Spalte mit leerem Wert. Im JSON enthält city eine leere Zeichenfolge.",
+        "保留 031 后面的逗号，它表示第二列存在但没有填写内容。在 JSON 结果中应该还能找到 city 字段，值是空字符串。"),
+      caution: l(
+        "Son virgülü silince satır tek alana düşer. Kaynaktan şehrin gerçekten boş olduğunu doğrulamadan eksik alanı doldurmayın.",
+        "Removing the comma leaves a single field. Confirm that the city is actually blank at the source before repairing the row.",
+        "Ohne Schlusskomma bleibt nur ein Feld. Prüfen Sie vor einer Reparatur in der Quelle, ob die Ortsangabe wirklich leer war.",
+        "删掉末尾逗号后，该行只剩一个字段。修复记录前先回到原始表格确认，避免把导出时丢失的城市误记成空值。"),
+    },
+    {
+      tool: "url-kodlayici",
+      title: l("Filtredeki bölü işareti", "A slash inside a filter", "Ein Schrägstrich im Filter", "筛选值中的斜杠"),
+      input: "A/B #7", output: "A%2FB%20%237", counterexample: "%2G",
+      explanation: l(
+        "Ürün tablosunda A/B #7 kodunu aramak için yalnızca hücreyi kodlayın. Çıktıyı ?sku= sonuna ekleyin. Böylece #7 tarayıcıda sayfa içi hedefe dönüşmeden sorgunun parçası olarak kalır.",
+        "Encode just the cell containing A/B #7, then append the result to ?sku=. The encoded hash keeps the 7 inside the filter instead of starting a page fragment.",
+        "Codieren Sie nur die Zelle A/B #7 und hängen Sie das Ergebnis an ?sku= an. Das codierte Rautezeichen hält die 7 im Filter und verhindert den Beginn eines Seitenfragments.",
+        "在商品表里搜索 A/B #7 时，只编码单元格的值，再把结果接到 ?sku= 后面。这样井号和数字 7 都留在查询参数里，浏览器不会把它们当成页内定位标记。"),
+      caution: l(
+        "Çözme modunda %2G geçersizdir. G onaltılık bir rakam değildir. Eksik veya bozuk kodu tahmin etmek yerine hücrenin özgün değerini alın.",
+        "In decode mode, %2G fails because G is outside the hexadecimal alphabet. Recover the original cell before trying to repair a malformed escape.",
+        "Beim Decodieren ist %2G ungültig, weil G keine Hexadezimalziffer ist. Holen Sie den ursprünglichen Zellwert, bevor Sie eine fehlerhafte Sequenz korrigieren.",
+        "在解码模式下，%2G 会报错，因为 G 不是十六进制数字。请重新获取原始单元格的内容，避免猜测转义序列导致商品编码被改写。"),
+    },
+  ],
+};
+
+export function getGuideExample(guide: string, tool: string) {
+  const original = getEditorialExample(tool);
+  const exercise = exercises[guide]?.find(item => item.tool === tool);
+  return original && exercise ? { ...exercise, source: original.source } : original;
+}

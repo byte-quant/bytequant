@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFile } from "node:fs/promises";
-import { editorialExamples, exampleGuideTools } from "../app/lib/editorial-examples.ts";
+import { editorialExamples, exampleGuideTools, getGuideExample } from "../app/lib/editorial-examples.ts";
 import { csvToJson, jsonToCsv } from "../app/lib/csv-conversion.ts";
 import { getTool } from "../app/lib/tools.ts";
 import { getPost } from "../app/lib/posts.ts";
@@ -83,6 +83,29 @@ test("exported example pages expose the actual fixtures and sources in every lan
       const html = decode(await readFile(new URL(`../out/${prefix}/${example.tool}/index.html`, import.meta.url), "utf8"));
       for (const value of [example.input, example.output, example.counterexample, example.explanation[locale], example.caution[locale], example.source.url]) {
         assert.ok(html.includes(value), `${locale}/${example.tool}: missing visible example content`);
+      }
+    }
+  }
+});
+
+test("the guide fixtures run independently of the tool examples", () => {
+  for (const [slug, tools] of Object.entries(exampleGuideTools)) for (const tool of tools) {
+    const fixture = getGuideExample(slug, tool);
+    const { input, output, counterexample } = fixture;
+    if (tool === "json-bicimlendirici") continue;
+    assert.notEqual(input, bySlug(tool).input);
+    for (const locale of ["tr", "en", "de", "zh"]) {
+      assert.notEqual(fixture.explanation[locale], bySlug(tool).explanation[locale]);
+      if (tool === "json-csv-donusturucu") {
+        assert.equal(csvToJson(input, locale).output, output);
+        assert.equal(jsonToCsv(output, locale).output, input);
+        assert.throws(() => csvToJson(counterexample, locale));
+      } else if (tool === "base64-kodlayici") {
+        assert.equal(Buffer.from(input).toString("base64"), output);
+        assert.throws(() => new TextDecoder("utf-8", {fatal:true}).decode(Buffer.from(counterexample, "base64")));
+      } else if (tool === "url-kodlayici") {
+        assert.equal(encodeURIComponent(input), output);
+        assert.throws(() => decodeURIComponent(counterexample));
       }
     }
   }

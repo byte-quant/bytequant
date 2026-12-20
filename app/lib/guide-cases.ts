@@ -1,3 +1,4 @@
+import { walkthroughs } from "./guide-walkthroughs";
 import type { Locale } from "./site";
 
 export const guideCases: Record<string, Partial<Record<Locale,string>>> = {
@@ -78,5 +79,6 @@ export const guideCases: Record<string, Partial<Record<Locale,string>>> = {
 };
 
 export function guideModified(slug:string,locale:Locale,previous:string) {
+  if ((walkthroughs[slug] || slug === "liste-csv-json-cihazda-temizleme") && previous < "2026-12-20") return "2026-12-20";
   return previous < "2026-12-13" && guideCases[slug]?.[locale] ? "2026-12-13" : previous;
 }

@@ -30,7 +30,7 @@ export const problems: Record<string,Problem> = {
   "cron-ifadesi-aciklayici": ["30 6 * * *","06:30","06:00","mm hh → 30 06"],
   "exif-meta-veri-temizleyici": ["EXIF GPS → ∅ ⇒ pixels → ∅","✗","✓","metadata ≠ pixels"],
   "sifre-gucu-testi": ["\"aa\" × 6 · length","12","6","2 × 6"],
-  "arac-zinciri-pipeline": ["A,a,A → Set → JSON","[\"A\",\"a\"]","[\"A\"]","A ≠ a"],
+  "arac-zinciri-pipeline": ["Ada,ada@example.org → Ada,•••","✗","✓","Ada → Ada"],
   "json-diff-karsilastirma": ["[1,2] ≡ [2,1]","✗","✓","[0] → 1 ≠ 2"],
   "curl-kod-donusturucu": ["-d '{}' · HTTP body","{}","∅","{} ≠ ∅"],
   "meta-etiket-favicon-uretici": ["<title>x &amp; y</title>","x & y","x &amp; y","&amp; → &"],

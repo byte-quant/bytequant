@@ -40,7 +40,7 @@ function isDataReply(text: string, plan: AgentPlan) {
 export function resolveAgentRequest(text: string, catalog: Tool[], locale: Locale, previous: AgentPlan | null, waitingForInput: boolean, hasAttachment = false) {
   const trimmed = text.trim();
   const active = previous?.locale === locale ? previous : null;
-  const dataReply = Boolean(active && waitingForInput && active.matchQuality === "strong" && isDataReply(trimmed, active));
+  const dataReply = Boolean(!hasAttachment && active && waitingForInput && active.matchQuality === "strong" && isDataReply(trimmed, active));
   if (dataReply && active) {
     return {
       workflow: true, inheritInput: false,
@@ -50,12 +50,12 @@ export function resolveAgentRequest(text: string, catalog: Tool[], locale: Local
   }
   // A short operation change refers to the active codec, not a fresh catalog guess.
   const codec = active?.steps.length === 1 && ["base64-kodlayici", "url-kodlayici"].includes(active.steps[0].toolSlug) ? active.steps[0] : null;
-  const codecReply = codec && trimmed.length < 100 && reference.test(trimmed) && (decode.test(trimmed) || encode.test(trimmed))
+  const codecReply = !hasAttachment && codec && trimmed.length < 100 && reference.test(trimmed) && (decode.test(trimmed) || encode.test(trimmed))
     && !/(?:jwt|json|csv|pdf)/iu.test(trimmed);
   const goal = codecReply ? `${codec.toolSlug === "base64-kodlayici" ? "Base64" : "URL"} ${decode.test(trimmed) ? "decode" : "encode"}` : trimmed;
   const workflow = Boolean(dataReply || codecReply || hasAttachment || isLikelyWorkflowRequest(goal)
     || (locale === "tr" && isExplicitTurkishTransformation(goal)));
-  const plan = createAgentPlan(goal, catalog, locale, workflow ? active : null);
+  const plan = createAgentPlan(goal, catalog, locale, workflow && !hasAttachment ? active : null);
   if (codecReply) plan.conversation.isFollowUp = true;
   return { workflow, plan, payload: extractAgentPayload(trimmed), inheritInput: Boolean(active && workflow && (codecReply || (plan.conversation.isFollowUp && reference.test(trimmed)))) };
 }
