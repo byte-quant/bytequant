@@ -9,7 +9,7 @@ import { canAutomatePlan, runAgentAutomation, type AgentAutomationResult } from 
 import { AGENT_SESSION_KEY, AGENT_VERSION, createAgentPlan, prepareAgentInput, readAgentSession, semanticToolSearch, translateAgentError, type AgentPlan } from "../lib/agent-core";
 import { AGENT_AUTO_PREPARE_KEY } from "../lib/agent-session";
 import { resolveAgentRequest } from "../lib/agent-request";
-import { localModelVariant, acquireLocalAIEngine, buildLocalAIMessages, compactLocalAIConversationHistory, createFastConversationResponse, createFastFollowUpSuggestions, didFastConversationUseHistory, disposePooledLocalAIEngine, explainLocalAIError, inspectLocalAIEnvironment, LOCAL_AI_MODEL_ID, LOCAL_AI_PROFILES, readLocalAIAttachmentFile, readLocalAIConversationHistory, referencesLocalAIHistory, selectLocalAIConversationContext, streamLocalAI, supportsLocalAI, type LocalAIAttachment, type LocalAIConversationTurn, type LocalAIEnvironment, type LocalAILease, type LocalAIProfileId } from "../lib/local-ai";
+import { clearLocalAIResponseCache, localModelVariant, acquireLocalAIEngine, buildLocalAIMessages, compactLocalAIConversationHistory, createFastConversationResponse, createFastFollowUpSuggestions, didFastConversationUseHistory, disposePooledLocalAIEngine, explainLocalAIError, inspectLocalAIEnvironment, LOCAL_AI_MODEL_ID, LOCAL_AI_PROFILES, readLocalAIAttachmentFile, readLocalAIConversationHistory, referencesLocalAIHistory, selectLocalAIConversationContext, streamLocalAI, supportsLocalAI, type LocalAIAttachment, type LocalAIConversationTurn, type LocalAIEnvironment, type LocalAILease, type LocalAIProfileId } from "../lib/local-ai";
 import { pathFor, toolPath, type Locale } from "../lib/site";
 import { publicTools as tools } from "../lib/tools";
 import { detectVisualIntent, VISUAL_MAX_FILE_BYTES } from "../lib/visual-studio";
@@ -133,7 +133,11 @@ export function AgentConversation({ locale }: { locale: Locale }) {
   const aiLeaseRef = useRef<LocalAILease | null>(null);
   const aiInitAbortRef = useRef<AbortController | null>(null);
   const aiLeaseIdleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const lastWorkflowPlanRef = useRef<AgentPlan | null>(null);
+  const replyRef = useRef<AbortController | null>(null);
+  const revisionRef = useRef(0);
+  const fileReadRef = useRef(0);
+  const [readingFile,setReadingFile] = useState(false);
+  const modelDrawerRef = useRef<HTMLDetailsElement>(null);
   const generationRef = useRef(0);
   const activePromptRef = useRef("");
   const utilityResults = useMemo(() => semanticToolSearch(utilityQuery, tools, locale, 4), [locale, utilityQuery]);
@@ -167,6 +171,8 @@ export function AgentConversation({ locale }: { locale: Locale }) {
         setAIStatus("error");
       }, 120_000);
     };
+    const stopTimer = () => clearTimeout(timer);
+    controller.signal.addEventListener("abort", stopTimer, { once: true });
     watch();
     setAIStatus("loading"); setAIError(""); setAIProgress({ progress: 0, text: ai.loading });
     try {
@@ -183,6 +189,7 @@ export function AgentConversation({ locale }: { locale: Locale }) {
       setAIStatus("error"); setAIError(error instanceof Error ? error.message : ai.failed);
       return null;
     } finally {
+      controller.signal.removeEventListener("abort", stopTimer);
       clearTimeout(timer);
       if (aiInitAbortRef.current === controller) aiInitAbortRef.current = null;
     }
@@ -192,7 +199,7 @@ export function AgentConversation({ locale }: { locale: Locale }) {
     function prepareExample(event: Event) {
       if (!(event instanceof CustomEvent) || typeof event.detail !== "string") return;
       // The guide can fill an empty draft. Sending always takes a separate action.
-      if (!busy && !attachment && !visualFile && !goal.trim()) setGoal(event.detail);
+      if (!busy && !attachment && !visualFile && !goal.trim()) { revisionRef.current++; setGoal(event.detail); }
       inputRef.current?.focus({ preventScroll: true });
       inputRef.current?.scrollIntoView({ block: "center" });
     }
@@ -202,8 +209,8 @@ export function AgentConversation({ locale }: { locale: Locale }) {
 
   useEffect(() => {
     if (prefillHandledRef.current) return;
-    prefillHandledRef.current = true;
     const frame = requestAnimationFrame(() => {
+      prefillHandledRef.current = true;
       const query = new URLSearchParams(window.location.search).get("q")?.trim();
       if (query) setGoal(query.slice(0, 20_000));
     });
@@ -217,7 +224,6 @@ export function AgentConversation({ locale }: { locale: Locale }) {
         if (session) {
           const restoredPlan = session.plan.locale === locale ? session.plan : createAgentPlan(session.plan.goal, tools, locale);
           setPlan(restoredPlan);
-          lastWorkflowPlanRef.current = restoredPlan;
           setPreparedInput(session.preparedInput ?? "");
           setData(session.preparedInput ?? "");
         }
@@ -229,10 +235,12 @@ export function AgentConversation({ locale }: { locale: Locale }) {
 
   useEffect(() => {
     let disposed = false;
+    const revision = revisionRef.current;
     const frame = requestAnimationFrame(() => {
       void inspectLocalAIEnvironment().then((environment) => {
         if (disposed) return;
         setAIEnvironment(environment);
+        if (revision !== revisionRef.current) return;
         if (!aiInitAbortRef.current && !aiLeaseRef.current) setSelectedProfile(environment.recommendedProfile);
         if (!environment.supported) { setAIStatus("unsupported"); return; }
         let preferred: LocalAIProfileId | null = null;
@@ -252,6 +260,8 @@ export function AgentConversation({ locale }: { locale: Locale }) {
 
   useEffect(() => () => {
     generationRef.current += 1;
+    fileReadRef.current++;
+    replyRef.current?.abort();
     aiInitAbortRef.current?.abort();
     aiInitAbortRef.current = null;
     if (aiLeaseIdleTimerRef.current !== null) clearTimeout(aiLeaseIdleTimerRef.current);
@@ -291,7 +301,14 @@ export function AgentConversation({ locale }: { locale: Locale }) {
   }, [busy, plan]);
 
   function disableLocalAI() {
+    revisionRef.current++;
     generationRef.current += 1;
+    replyRef.current?.abort();
+    if (busy && activePromptRef.current) setGoal(activePromptRef.current);
+    setStreamingGoal("");
+    setAIError("");
+    fileReadRef.current++;
+    replyRef.current?.abort();
     aiInitAbortRef.current?.abort(); aiInitAbortRef.current = null;
     if (aiLeaseIdleTimerRef.current !== null) clearTimeout(aiLeaseIdleTimerRef.current);
     aiLeaseIdleTimerRef.current = null;
@@ -303,14 +320,23 @@ export function AgentConversation({ locale }: { locale: Locale }) {
   }
 
   function stopGeneration() {
-    generationRef.current += 1; aiLeaseRef.current?.engine.interruptGenerate();
+    generationRef.current += 1;
+    replyRef.current?.abort();
+    if (aiStatus === "loading") disableLocalAI();
+    if (aiLeaseRef.current) scheduleLeaseIdleRelease();
     if (activePromptRef.current) setGoal(activePromptRef.current);
     setStreamingGoal(""); setStreamingResponse(""); setBusy(false);
   }
 
   async function submit(forcedGoal?: string, providedLease?: LocalAILease) {
     const text = (forcedGoal ?? goal).trim();
-    if (!text || busy) return;
+    if (!text || busy || readingFile) return;
+    const runId = ++generationRef.current;
+    setAutomationBusy(false);
+    setVisualRequest(null);
+    setAttachmentError("");
+    if (aiStatus === "ready") setAIError("");
+    try { sessionStorage.removeItem(AGENT_AUTO_PREPARE_KEY); } catch { /* optional */ }
     const resolved = !providedLease && !attachment && !visualFile ? resolveFastAnswer(text, locale, turns) : undefined;
     const direct = resolved?.answer;
     const visualIntent = detectVisualIntent(text, Boolean(visualFile));
@@ -331,7 +357,6 @@ export function AgentConversation({ locale }: { locale: Locale }) {
         time: Date.now(), mode: "fast", intent: "conversation", usedContext: !!resolved.usedContext, siteDestination: resolved.siteDestination,
       }]);
       setTurns(nextTurns); setGoal(""); setPlan(null); setPreparedInput(""); setData("");
-      lastWorkflowPlanRef.current = null;
       setInputInherited(false); setShowWorkflowPlan(false); setAutomation(null); setAutomationError("");
       try {
         sessionStorage.removeItem(AGENT_SESSION_KEY);
@@ -341,7 +366,8 @@ export function AgentConversation({ locale }: { locale: Locale }) {
     }
     const request = resolveAgentRequest(text, tools, locale, plan, !preparedInput || Boolean(automationError), Boolean(submittedAttachment));
     const workflow = request.workflow;
-    const runId = ++generationRef.current;
+    const reply = new AbortController();
+    replyRef.current = reply;
     activePromptRef.current = text; setBusy(true); setStreamingGoal(displayGoal); setStreamingResponse(""); setAutomation(null); setAutomationError(""); setGoal("");
     try {
       const next = request.plan;
@@ -359,15 +385,9 @@ export function AgentConversation({ locale }: { locale: Locale }) {
       aiLeaseIdleTimerRef.current = null;
       let lease = providedLease ?? aiLeaseRef.current;
       if (!lease && aiStatus === "ready" && activeProfile) {
-        try {
-          lease = await acquireLocalAIEngine(setAIProgress, undefined, activeProfile);
-          if (runId !== generationRef.current) { lease.release(); return; }
-          aiLeaseRef.current = lease;
-        } catch (error) {
-          try { sessionStorage.removeItem(localAIOptInKey); } catch { /* optional preference */ }
-          setActiveProfile(null); setAIStatus("error"); setAIError(error instanceof Error ? error.message : ai.failed);
-          lease = null;
-        }
+        lease = await enableLocalAI(activeProfile);
+        if (runId !== generationRef.current) return;
+        if (aiLeaseIdleTimerRef.current !== null) clearTimeout(aiLeaseIdleTimerRef.current);
       }
       if (lease && (aiStatus === "ready" || Boolean(providedLease))) {
         try {
@@ -377,6 +397,7 @@ export function AgentConversation({ locale }: { locale: Locale }) {
             setStreamingResponse,
             workflow ? "workflow" : "conversation",
             `${locale}:${lease.profileId}`,
+            reply.signal,
           );
           if (runId !== generationRef.current) return;
           if (generated) { answer = generated; mode = "ai"; }
@@ -387,12 +408,13 @@ export function AgentConversation({ locale }: { locale: Locale }) {
           if (issue.code !== "quality") {
             aiLeaseRef.current = null;
             lease.release();
-            await disposePooledLocalAIEngine();
+            void disposePooledLocalAIEngine();
             try { sessionStorage.removeItem(localAIOptInKey); } catch { /* avoid repeated failing warm-up */ }
             setActiveProfile(null); setAIStatus("error");
           }
         }
       }
+      if (runId !== generationRef.current) return;
       if (aiLeaseRef.current) scheduleLeaseIdleRelease();
       let automaticResult: AgentAutomationResult | null = null;
       if (workflow && detectedInput && canAutomatePlan(next)) {
@@ -410,7 +432,6 @@ export function AgentConversation({ locale }: { locale: Locale }) {
         ? conversationContext.length > 0 && (referencesLocalAIHistory(text) || next.conversation.isFollowUp)
         : (workflow && next.conversation.isFollowUp) || didFastConversationUseHistory(text, turns);
       const nextTurns = compactLocalAIConversationHistory([...turns, { locale, goal: displayGoal, answer, tools: workflow ? finalPlan.steps.map((step) => step.title) : [], time: Date.now(), mode, intent, usedContext }]);
-      if (workflow) lastWorkflowPlanRef.current = finalPlan;
       setPlan(workflow ? finalPlan : null); setTurns(nextTurns); setPreparedInput(detectedInput); setData(detectedInput); setInputInherited(Boolean(inheritedInput)); setStreamingGoal(""); setStreamingResponse(""); setBusy(false); setAttachment(null);
       setAutomation(automaticResult);
       try {
@@ -430,20 +451,24 @@ export function AgentConversation({ locale }: { locale: Locale }) {
   }
 
   async function answerAgainWithLocalAI(turn: Turn) {
-    if (busy || aiStatus === "loading") return;
+    if (busy || aiStatus === "loading" || goal.trim() || attachment || visualFile || readingFile) return;
+    const runId = generationRef.current;
+    const revision = revisionRef.current;
     const lease = await enableLocalAI(selectedProfile);
-    if (!lease) return;
+    if (!lease || runId !== generationRef.current || revision !== revisionRef.current) return;
     const cleanGoal = turn.goal.split("\n📎")[0]?.trim() || turn.goal;
     await submit(cleanGoal, lease);
   }
 
   async function beginVoice() {
+    const runId = generationRef.current;
     const Constructor = (window as typeof window & { SpeechRecognition?: LocalSpeechRecognitionConstructor }).SpeechRecognition;
     if (!Constructor?.available) { setVoice("unavailable"); return; }
     try {
       if (await Constructor.available({ langs: [tags[locale]], processLocally: true }) !== "available") { setVoice("unavailable"); return; }
+      if (runId !== generationRef.current) return;
       const recognition = new Constructor(); recognition.lang = tags[locale]; recognition.processLocally = true; recognition.continuous = false; recognition.interimResults = false;
-      recognition.onresult = (event) => { const transcript = event.results[0]?.[0]?.transcript?.trim(); if (transcript) setGoal((current) => current ? `${current} ${transcript}` : transcript); };
+      recognition.onresult = (event) => { const transcript = event.results[0]?.[0]?.transcript?.trim(); if (transcript && runId === generationRef.current) { revisionRef.current++; setGoal((current) => current ? `${current} ${transcript}` : transcript); } };
       recognition.onerror = () => setVoice("unavailable"); recognition.onend = () => setVoice((current) => current === "listening" ? "idle" : current); recognitionRef.current = recognition; setVoice("listening"); recognition.start();
     } catch { setVoice("unavailable"); }
   }
@@ -459,7 +484,9 @@ export function AgentConversation({ locale }: { locale: Locale }) {
   function runHere() {
     if (!plan) return;
     setAutomationError(""); setAutomation(null); setAutomationBusy(true);
+    const runId = generationRef.current;
     window.setTimeout(() => {
+      if (generationRef.current !== runId) return;
       try { setAutomation(runAgentAutomation(plan, data, locale)); }
       catch (error) {
         const value = error as Error & { steps?: AgentAutomationResult["steps"]; output?: string };
@@ -470,12 +497,55 @@ export function AgentConversation({ locale }: { locale: Locale }) {
   }
 
   function reset() {
-    generationRef.current += 1; aiLeaseRef.current?.engine.interruptGenerate();
+    generationRef.current += 1;
+    revisionRef.current++;
+    fileReadRef.current++;
+    setReadingFile(false);
+    replyRef.current?.abort();
+    if (aiStatus === "loading") disableLocalAI();
+    if (aiLeaseRef.current) scheduleLeaseIdleRelease();
+    clearLocalAIResponseCache();
+    setAIError("");
+    if (aiStatus === "error") setAIStatus("idle");
+    if (recognitionRef.current) {
+      recognitionRef.current.onresult = null;
+      try { recognitionRef.current.stop(); } catch { /* stopped */ }
+    }
+    setVoice("idle");
+    window.speechSynthesis?.cancel();
     revealReplyRef.current = false; activePromptRef.current = ""; setBusy(false); setShowWorkflowPlan(false);
     setGoal(""); setPlan(null); setTurns([]); setVisibleTurnCount(8); setData(""); setPreparedInput(""); setAutomation(null); setAutomationError(""); setAutomationBusy(false); setInputInherited(false); setStreamingGoal(""); setStreamingResponse(""); setAttachment(null); setVisualFile(null); setVisualRequest(null); setAttachmentError("");
-    lastWorkflowPlanRef.current = null;
     try { sessionStorage.removeItem(historyKey(locale)); sessionStorage.removeItem(AGENT_SESSION_KEY); sessionStorage.removeItem(AGENT_AUTO_PREPARE_KEY); } catch { /* optional */ }
     inputRef.current?.focus();
+  }
+
+  async function attachFile(file: File) {
+    const id = ++fileReadRef.current;
+    revisionRef.current++;
+    setAttachmentError("");
+    setAttachment(null);
+    setVisualFile(null);
+    setReadingFile(true);
+    try {
+      if (["image/png","image/jpeg","image/webp"].includes(file.type)) {
+        if (!file.size) throw new Error("empty-file");
+        if (file.size > VISUAL_MAX_FILE_BYTES) { setAttachmentError(visualCopy[locale].imageTooLarge); return; }
+        setVisualFile(file);
+        setGoal(current => current.trim() ? current : visualCopy[locale].defaultEdit);
+      } else {
+        const value = await readLocalAIAttachmentFile(file);
+        if (id === fileReadRef.current) setAttachment(value);
+      }
+    } catch {
+      if (id === fileReadRef.current) setAttachmentError({
+        tr:"Dosya boş veya desteklenmiyor. İçeriği olan bir metin dosyası ya da PNG, JPEG veya WebP seçin.",
+        en:"Empty or unsupported file. Choose a nonempty text file or a PNG, JPEG or WebP image.",
+        de:"Leere oder nicht unterstützte Datei. Wähle eine Textdatei mit Inhalt oder ein PNG-, JPEG- oder WebP-Bild.",
+        zh:"文件为空或格式不受支持。请选择非空文本文件或 PNG、JPEG、WebP 图片。"
+      }[locale]);
+    } finally {
+      if (id === fileReadRef.current) setReadingFile(false);
+    }
   }
 
   const prompts = useMemo(() => contextSuggestions(turns,locale), [turns,locale]);
@@ -495,8 +565,8 @@ export function AgentConversation({ locale }: { locale: Locale }) {
         const suggestions = latest && turn.intent === "conversation" && !siteDestination && !attachment && !visualFile && !busy
           ? prompts.length ? prompts : !related ? createFastFollowUpSuggestions(locale, turn.goal, turn.answer) : []
           : [];
-        return <div className="agent-turn" key={`${turn.time}-${index}`}><article className="agent-message user"><div><p>{turn.goal}</p></div></article><article className="agent-message assistant"><span className="agent-avatar">BQ</span><div><small className={`agent-response-mode ${turn.mode === "ai" ? "local" : "instant"}`}><i />{turn.mode === "ai" ? modeText.local : modeText.instant}</small><p>{turn.answer}</p>{related && <Link className="text-link" href={toolPath(locale, related.slug)}>{related.title[locale]} →</Link>}{siteDestination && <Link className="text-link" href={pathFor(locale, siteDestination)}>{siteDestination === "community" ? "Topluluk sayfasını aç" : "Gündem sayfasını aç"} →</Link>}{turn.usedContext && <small className="agent-memory-note">{t.previous}</small>}{latest && turn.mode !== "ai" && turn.intent === "conversation" && <small className="agent-fast-disclosure">ⓘ {message.fastNotice}</small>}{suggestions.length > 0 && <div className="agent-context-actions" aria-label={assist.reply}>{suggestions.map((suggestion) => <button type="button" key={suggestion} disabled={!!goal.trim()} onClick={() => { setGoal(suggestion); inputRef.current?.focus(); }}>{suggestion}</button>)}</div>}<nav className="agent-message-actions" aria-label={assist.next}>
-          {!goal && !busy && !turn.goal.includes("📎") && !turn.goal.includes("🖼") && !turn.goal.endsWith("…") && <button type="button" onClick={() => { setGoal(turn.goal); inputRef.current?.focus(); }}>{({tr:"Soruyu düzenle",en:"Edit request",de:"Frage bearbeiten",zh:"修改问题"})[locale]}</button>}<button type="button" onClick={async (event) => { try { const button = event.currentTarget; await navigator.clipboard.writeText(turn.answer); button.textContent = `✓ ${message.copied}`; window.setTimeout(() => { button.textContent = message.copy; }, 1_600); } catch { /* clipboard permission is optional */ } }}>{message.copy}</button><button type="button" onClick={() => { if (!("speechSynthesis" in window)) return; window.speechSynthesis.cancel(); const utterance = new SpeechSynthesisUtterance(turn.answer); utterance.lang = tags[locale]; window.speechSynthesis.speak(utterance); }}>{message.speak}</button>{latest && turn.intent === "conversation" && <button type="button" className="agent-upgrade-answer" disabled={busy || aiStatus === "loading" || aiStatus === "unsupported"} onClick={() => void answerAgainWithLocalAI(turn)}>{turn.mode === "ai" ? message.retry : message.upgrade}</button>}</nav></div></article></div>;
+        return <div className="agent-turn" key={`${turn.time}-${index}`}><article className="agent-message user"><div><p>{turn.goal}</p></div></article><article className="agent-message assistant"><span className="agent-avatar">BQ</span><div><small className={`agent-response-mode ${turn.mode === "ai" ? "local" : "instant"}`}><i />{turn.mode === "ai" ? modeText.local : modeText.instant}</small><p>{turn.answer}</p>{related && <Link className="text-link" href={toolPath(locale, related.slug)}>{related.title[locale]} →</Link>}{siteDestination && <Link className="text-link" href={pathFor(locale, siteDestination)}>{siteDestination === "community" ? "Topluluk sayfasını aç" : "Gündem sayfasını aç"} →</Link>}{turn.usedContext && <small className="agent-memory-note">{t.previous}</small>}{latest && turn.mode !== "ai" && turn.intent === "conversation" && <small className="agent-fast-disclosure">ⓘ {message.fastNotice}</small>}{suggestions.length > 0 && <div className="agent-context-actions" aria-label={assist.reply}>{suggestions.map((suggestion) => <button type="button" key={suggestion} disabled={!!goal.trim()} onClick={() => { revisionRef.current++; setGoal(suggestion); inputRef.current?.focus(); }}>{suggestion}</button>)}</div>}<nav className="agent-message-actions" aria-label={assist.next}>
+          {!goal && !busy && !turn.goal.includes("📎") && !turn.goal.includes("🖼") && !turn.goal.endsWith("…") && <button type="button" onClick={() => { revisionRef.current++; setGoal(turn.goal); inputRef.current?.focus(); }}>{({tr:"Soruyu düzenle",en:"Edit request",de:"Frage bearbeiten",zh:"修改问题"})[locale]}</button>}<button type="button" onClick={async (event) => { try { const button = event.currentTarget; await navigator.clipboard.writeText(turn.answer); button.textContent = `✓ ${message.copied}`; window.setTimeout(() => { button.textContent = message.copy; }, 1_600); } catch { /* clipboard permission is optional */ } }}>{message.copy}</button><button type="button" onClick={() => { if (!("speechSynthesis" in window)) return; window.speechSynthesis.cancel(); const utterance = new SpeechSynthesisUtterance(turn.answer); utterance.lang = tags[locale]; window.speechSynthesis.speak(utterance); }}>{message.speak}</button>{latest && turn.intent === "conversation" && <button type="button" className="agent-upgrade-answer" disabled={busy || readingFile || !!goal.trim() || !!attachment || !!visualFile || aiStatus === "loading" || aiStatus === "unsupported"} onClick={() => void answerAgainWithLocalAI(turn)}>{turn.mode === "ai" ? message.retry : message.upgrade}{aiStatus === "idle" && !selectedIsCached ? " · "+selectedModel.downloadLabel : ""}</button>}</nav></div></article></div>;
       })}
       {busy && <div className="agent-turn current"><article className="agent-message user"><div><p>{streamingGoal}</p></div></article><article className="agent-message assistant thinking"><span className="agent-avatar">BQ</span><div><p>{streamingResponse || (aiStatus === "ready" ? ai.generating : t.thinking)}</p>{!streamingResponse && <i />}</div></article></div>}
 
@@ -512,14 +582,27 @@ export function AgentConversation({ locale }: { locale: Locale }) {
           <Link className="secondary-button" href={pathFor(locale, "workstation")} onClick={() => { try { sessionStorage.setItem(WORKSPACE_AGENT_GOAL_KEY, plan.goal); sessionStorage.setItem(WORKSPACE_AGENT_PLAN_KEY, JSON.stringify(plan)); if (preparedInput) sessionStorage.setItem(WORKSPACE_AGENT_INPUT_KEY, preparedInput); else sessionStorage.removeItem(WORKSPACE_AGENT_INPUT_KEY); } catch { /* open without handoff */ } }}>{t.workstation} <span aria-hidden="true" className="link-arrow" /></Link></> : <button type="button" className="primary-button" onClick={() => inputRef.current?.focus()}>{state.provisional} ↓</button>}
           <button type="button" className="agent-speak-button" aria-label={assist.speak} title={assist.speak} onClick={() => { if (!("speechSynthesis" in window)) return; window.speechSynthesis.cancel(); const utterance = new SpeechSynthesisUtterance(plan.response); utterance.lang = tags[locale]; window.speechSynthesis.speak(utterance); }}><span aria-hidden="true">🔊</span></button>
         </div>
-        <div className="agent-followup-strip"><strong>{assist.reply}</strong><div>{plan.conversation.suggestedReplies.slice(0, 3).map((option) => <button type="button" key={option} onClick={() => { setGoal(option); inputRef.current?.focus(); }}>{option}</button>)}</div></div>
+        <div className="agent-followup-strip"><strong>{assist.reply}</strong><div>{plan.conversation.suggestedReplies.slice(0, 3).map((option) => <button type="button" key={option} onClick={() => { revisionRef.current++; setGoal(option); inputRef.current?.focus(); }}>{option}</button>)}</div></div>
         {automatable ? <details className="agent-inline-run" open={Boolean(automation || automationError)}><summary><span>▶</span><strong>{t.dataRun}</strong><b>+</b></summary><div><p>{t.dataIntro}</p><textarea aria-label={t.dataRun} value={data} onChange={(event) => { setData(event.target.value); setPreparedInput(event.target.value); setAutomation(null); setAutomationError(""); setInputInherited(false); }} placeholder={t.dataPlaceholder} rows={7} maxLength={200_000} /><button type="button" className="primary-button" disabled={!data.trim() || automationBusy} onClick={runHere}>{automationBusy ? t.running : t.run}</button>{automationError && <p className="error-block" role="alert">{automationError}</p>}{automation && <section className="agent-automation-result"><header><strong>{t.output}</strong><button type="button" onClick={async () => { try { await navigator.clipboard.writeText(automation.output); setCopied(true); window.setTimeout(() => setCopied(false), 2_000); } catch { setCopied(false); } }}>{copied ? t.copied : t.copy}</button></header><ol>{automation.steps.map((step) => <li className={step.status} key={step.toolSlug}><span>{step.status === "completed" ? "✓" : "!"}</span><div><strong>{step.title}</strong><small>{step.note} · {step.outputLength}</small></div></li>)}</ol><pre>{automation.output}</pre></section>}</div></details> : <small className="agent-automation-boundary">ⓘ {t.unavailable}</small>}
         <details className="agent-answer-details"><summary>{t.details}<span>+</span></summary><div className="agent-detail-grid"><article><strong>{t.confidence}</strong><p>{Math.round(plan.confidence * 100)}% · {plan.matchQuality}</p></article><article><strong>{t.experts}</strong><p>{t.expertText}</p></article><article><strong>{t.why}</strong><p>{plan.signals.slice(0, 3).join(" · ")}</p></article><article><strong>{t.network}</strong><p>{plan.goalFrame.safety}</p></article></div><ul>{plan.limitations.map((item) => <li key={item}>{item}</li>)}</ul></details>
       </article>}
       {visualRequest && <section className="agent-inline-visual" aria-label={visualRequest.command}><AgentVisualStudioLoader key={visualRequest.id} locale={locale} initialCommand={visualRequest.command} initialFile={visualRequest.file} openOnMount embedded onClose={() => setVisualRequest(null)} /></section>}
     </div>
 
-    <div className="agent-composer"><label className="sr-only" htmlFor={`bytequant-ai-prompt-${locale}`}>{t.promptLabel}</label><textarea id={`bytequant-ai-prompt-${locale}`} aria-label={t.promptLabel} ref={inputRef} value={goal} onChange={(event) => setGoal(event.target.value)} onKeyDown={(event) => { if (!event.nativeEvent.isComposing && event.key === "Enter" && !event.shiftKey) { event.preventDefault(); void submit(); } }} placeholder={t.placeholder} rows={3} maxLength={20_000} />{attachment && <div className="agent-attachment"><span>📎 {attachment.name} · {attachment.text.length.toLocaleString(tags[locale])}{attachment.truncated ? ` · ${ai.truncated}` : ""}</span><button type="button" onClick={() => { setAttachment(null); setAttachmentError(""); }} aria-label={ai.remove}>×</button></div>}{visualFile && <div className="agent-attachment visual"><span>🖼 {visualFile.name} · {(visualFile.size / 1024 / 1024).toFixed(2)} MiB</span><button type="button" onClick={() => { setVisualFile(null); setAttachmentError(""); }} aria-label={ai.remove}>×</button></div>}{attachmentError && <small className="agent-voice-boundary" role="alert">ⓘ {attachmentError}</small>}{voice === "unavailable" && <small className="agent-voice-boundary" role="status">ⓘ {t.voiceUnavailable}</small>}<div><span>{({tr:"Yeni satır",en:"New line",de:"Zeilenumbruch",zh:"换行"})[locale]} · Shift + Enter</span><input aria-label={ai.attach} ref={fileRef} type="file" hidden accept=".txt,.md,.csv,.json,.xml,.yaml,.yml,.png,.jpg,.jpeg,.webp,text/plain,text/csv,application/json,image/png,image/jpeg,image/webp" onChange={async (event) => { const file = event.target.files?.[0]; event.target.value = ""; if (!file) return; setAttachmentError(""); if (["image/png", "image/jpeg", "image/webp"].includes(file.type)) { if (file.size > VISUAL_MAX_FILE_BYTES) { setVisualFile(null); setAttachmentError(visualCopy[locale].imageTooLarge); return; } setAttachment(null); setVisualFile(file); setGoal((current) => current.trim() ? current : visualCopy[locale].defaultEdit); return; } setVisualFile(null); try { setAttachment(await readLocalAIAttachmentFile(file)); } catch { setAttachment(null); setAttachmentError(ai.fileReadFailed); } }} /><button type="button" onClick={() => fileRef.current?.click()}>＋ {ai.attach}</button><button type="button" onClick={() => void beginVoice()} disabled={voice === "listening"}>{voice === "listening" ? t.listening : `◌ ${t.voice}`}</button>{busy && aiStatus === "ready" ? <button type="button" className="agent-stop-button" onClick={stopGeneration}>■ {ai.stop}</button> : <button type="button" className="primary-button" onClick={() => void submit()} disabled={!goal.trim() || busy}>{busy ? t.thinking : t.send} ↑</button>}</div></div>
+    <div className="agent-composer"><label className="sr-only" htmlFor={`bytequant-ai-prompt-${locale}`}>{t.promptLabel}</label><textarea id={`bytequant-ai-prompt-${locale}`} aria-label={t.promptLabel} ref={inputRef} value={goal} readOnly={busy} onChange={(event) => { revisionRef.current++; setGoal(event.target.value); }} onKeyDown={(event) => { if (!event.nativeEvent.isComposing && event.key === "Enter" && !event.shiftKey) { event.preventDefault(); void submit(); } }} placeholder={t.placeholder} rows={3} maxLength={20_000} />{attachment && <div className="agent-attachment"><span>📎 {attachment.name} · {attachment.text.length.toLocaleString(tags[locale])}{attachment.truncated ? ` · ${ai.truncated}` : ""}</span><button type="button" onClick={() => { setAttachment(null); setAttachmentError(""); }} aria-label={ai.remove}>×</button></div>}{visualFile && <div className="agent-attachment visual"><span>🖼 {visualFile.name} · {(visualFile.size / 1024 / 1024).toFixed(2)} MiB</span><button type="button" onClick={() => { setVisualFile(null); setAttachmentError(""); }} aria-label={ai.remove}>×</button></div>}{attachmentError && <small className="agent-voice-boundary" role="alert">ⓘ {attachmentError}</small>}{voice === "unavailable" && <small className="agent-voice-boundary" role="status">ⓘ {t.voiceUnavailable}</small>}<div><span>{({tr:"Yeni satır",en:"New line",de:"Zeilenumbruch",zh:"换行"})[locale]} · Shift + Enter</span><input aria-label={ai.attach} ref={fileRef} type="file" hidden accept=".txt,.md,.csv,.json,.xml,.yaml,.yml,.png,.jpg,.jpeg,.webp,text/plain,text/csv,application/json,image/png,image/jpeg,image/webp" disabled={busy} onChange={(event) => {
+        const file = event.target.files?.[0];
+        event.target.value = "";
+        if (file) void attachFile(file);
+      }} /><button type="button" disabled={busy} onClick={() => fileRef.current?.click()}>＋ {ai.attach}</button><button type="button" onClick={() => void beginVoice()} disabled={busy || voice === "listening"}>{voice === "listening" ? t.listening : `◌ ${t.voice}`}</button>{busy && (aiStatus === "ready" || aiStatus === "loading") ? <button type="button" className="agent-stop-button" onClick={stopGeneration}>■ {ai.stop}</button> : <button type="button" className="primary-button" onClick={() => void submit()} disabled={!goal.trim() || busy || readingFile}>{busy ? t.thinking : t.send} ↑</button>}</div></div>
+    {(aiStatus === "loading" || aiIssue) && <div className="agent-live-status" role="status">
+      {aiStatus === "loading" ? <><span>{ai.loading} · {Math.round(aiProgress.progress*100)}%</span>
+        <button type="button" onClick={disableLocalAI}>{ai.cancelLoad}</button></>
+        : aiIssue && <><span>{aiIssue.title} · {aiIssue.action}</span>
+          <button type="button" onClick={() => {
+            const drawer = modelDrawerRef.current;
+            if (drawer) { drawer.open = true; drawer.scrollIntoView({block:"center"}); drawer.querySelector("summary")?.focus({preventScroll:true}); }
+          }}>{ai.settings}</button></>}
+    </div>}
     {!turns.length && <section className="agent-conversation-welcome"><strong>{locale === "tr" ? "Dosya, görsel ve 342 araç" : locale === "de" ? "Dateien, Bilder und 342 Werkzeuge" : locale === "zh" ? "文件、图片与 342 个工具" : "Files, images, and 342 tools"}</strong>
       <p>{{tr:"Bir örnek seç, kendi bilgilerinle düzenle ve gönder.",en:"Pick an example, edit it and send it.",de:"Beispiel wählen, anpassen und senden.",zh:"选择示例，修改后再发送。"}[locale]}</p>
       {!attachment && !visualFile && !busy && <div className="desk-links" aria-label={({tr:"Örnek istekler",en:"Try a prompt",de:"Beispiele",zh:"示例"})[locale]}>
@@ -530,7 +613,7 @@ export function AgentConversation({ locale }: { locale: Locale }) {
           ({tr:"1200 TL'ye %20 indirim yaparsak ne öderim?",en:"20% discount on 1200",de:"20% Rabatt auf 1200",zh:"1200 降价 20%"})[locale],
           ({tr:"Bu JSON neden hatalı?",en:"Is this JSON valid?",de:"Ist dieses JSON gültig?",zh:"检查 JSON"})[locale] + ': {"id":"0012",}',
           ({tr:"22:15 ile 01:45 arası kaç saat?",en:"From 22:15 to 01:45",de:"Von 22:15 bis 01:45",zh:"从22:15到01:45多久？"})[locale],
-        ].map((sample,i) => <button type="button" disabled={!!goal.trim()} key={i} onClick={() => { setGoal(sample); inputRef.current?.focus(); }}><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        ].map((sample,i) => <button type="button" disabled={!!goal.trim()} key={i} onClick={() => { revisionRef.current++; setGoal(sample); inputRef.current?.focus(); }}><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
           <path d={["M4 5h6M4 10h6M4 15h3M14 9h6M14 14h6M14 19h3","M4 8V5h16v3M12 5v14M8 19h8","M3 6l2 2 4-4M12 6h9M3 16l2 2 4-4M12 16h9","M5 19L19 5M9 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M19 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0","M9 3Q6 3 6 6v3q0 3-3 3 3 0 3 3v3q0 3 3 3M15 3q3 0 3 3v3q0 3 3 3-3 0-3 3v3q0 3-3 3","M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7v5l4 2"][i]}/>
         </svg>{names[locale][i] ?? (i === 3 ? ({tr:"İndirim hesapla",en:"Discount",de:"Rabatt",zh:"折扣"})[locale] : i === 4 ? "JSON" : ({tr:"Süre hesapla", en:"Time span", de:"Zeitspanne", zh:"计算时长"})[locale])}</button>)}
       </div>}
@@ -540,9 +623,9 @@ export function AgentConversation({ locale }: { locale: Locale }) {
       { tr: ["Denklem", "2x + 3 = 11"], en: ["Equation", "2x + 3 = 11"], de: ["Gleichung", "2x + 3 = 11"], zh: ["方程", "2x + 3 = 11"] },
       { tr: ["Fizik", "120 km yolu 2 saatte gidersem ortalama hızım kaç?"], en: ["Physics", "Average speed for 120 km in 2 hours?"], de: ["Physik", "Geschwindigkeit bei 120 km in 2 Stunden?"], zh: ["物理", "120千米用2小时，平均速度是多少？"] },
       { tr: ["Kimya", "Ca(OH)2 mol kütlesi"], en: ["Chemistry", "Molar mass of Ca(OH)2"], de: ["Chemie", "Molmasse von Ca(OH)2"], zh: ["化学", "Ca(OH)2 的摩尔质量"] }
-    ] as const).map(sample => sample[locale]), ...t.examples].map(([title, prompt]) => <button type="button" key={title} disabled={!!goal.trim() || busy} onClick={() => { setGoal(prompt); inputRef.current?.focus(); }}><span><i aria-hidden="true" className="link-arrow" /></span><strong>{title}</strong><small>{prompt}</small></button>)}</div></details>}
+    ] as const).map(sample => sample[locale]), ...t.examples].map(([title, prompt]) => <button type="button" key={title} disabled={!!goal.trim() || busy} onClick={() => { revisionRef.current++; setGoal(prompt); inputRef.current?.focus(); }}><span><i aria-hidden="true" className="link-arrow" /></span><strong>{title}</strong><small>{prompt}</small></button>)}</div></details>}
 
-    <details className={`agent-model-drawer ${aiStatus}`}>
+    <details ref={modelDrawerRef} className={`agent-model-drawer ${aiStatus}`}>
       <summary><span aria-hidden="true">✦</span><div><strong>{aiStatus === "ready" ? message.active : ai.automatic}</strong><small>{aiStatus === "ready" ? `${activeModelLabel} · ${ai.enabled}` : ({tr:"İsteğe bağlı Qwen3.5 · İlk indirme yaklaşık 0,45–2,4 GB",en:"Optional Qwen3.5 · First download about 0.45–2.4 GB",de:"Optionales Qwen3.5 · Erster Download ca. 0,45–2,4 GB",zh:"可选 Qwen3.5 · 首次下载约 0.45–2.4 GB"})[locale]}</small></div><b>{aiStatus === "ready" ? "✓" : "+"}</b></summary>
     <section className={`agent-local-ai-panel agent-ai-auto ${aiStatus}`} aria-label={ai.automatic} aria-live="polite">
       <div><span aria-hidden="true">✦</span><div><strong>{aiStatus === "ready" ? message.active : message.inactive}</strong><small>{aiStatus === "unsupported" ? ai.unsupported : aiStatus === "error" ? ai.failed : aiStatus === "ready" ? `${activeModelLabel} · ${ai.intro}` : ai.intro}</small></div></div>
@@ -563,7 +646,7 @@ export function AgentConversation({ locale }: { locale: Locale }) {
             const profileLabel = profileId === "advanced" ? ai.advanced : profileId === "balanced" ? ai.balanced : ai.lite;
             const profileText = profileId === "advanced" ? ai.advancedText : profileId === "balanced" ? ai.balancedText : ai.liteText;
             const advancedWarning = profileId === "advanced" && aiEnvironment && !aiEnvironment.advancedEligible && !aiEnvironment.cachedProfiles.includes("advanced");
-            return <button type="button" key={profileId} className={`${selectedProfile === profileId ? "selected" : ""}${advancedWarning ? " device-warning" : ""}`} aria-pressed={selectedProfile === profileId} disabled={aiStatus === "loading" || aiStatus === "ready"} onClick={() => setSelectedProfile(profileId)}><span><strong>{profileLabel}</strong><small>{profileText} · {aiEnvironment?.fp16 === false ? "FP32" : "FP16"} · ~{Math.ceil(profile.vramRequiredMB)} MB GPU</small></span><b>{profile.downloadLabel}</b>{aiEnvironment?.recommendedProfile === profileId && <em>{ai.recommended}</em>}{aiEnvironment?.cachedProfiles.includes(profileId) && <em>{ai.cached}</em>}{advancedWarning && <em>{ai.unavailableProfile}</em>}</button>;
+            return <button type="button" key={profileId} className={`${selectedProfile === profileId ? "selected" : ""}${advancedWarning ? " device-warning" : ""}`} aria-pressed={selectedProfile === profileId} disabled={aiStatus === "loading" || aiStatus === "ready"} onClick={() => { revisionRef.current++; setSelectedProfile(profileId); }}><span><strong>{profileLabel}</strong><small>{profileText} · {aiEnvironment?.fp16 === false ? "FP32" : "FP16"} · ~{Math.ceil(profile.vramRequiredMB)} MB GPU</small></span><b>{profile.downloadLabel}</b>{aiEnvironment?.recommendedProfile === profileId && <em>{ai.recommended}</em>}{aiEnvironment?.cachedProfiles.includes(profileId) && <em>{ai.cached}</em>}{advancedWarning && <em>{ai.unavailableProfile}</em>}</button>;
           })}
         </div>
         <p>ⓘ {ai.download} {selectedIsCached ? ai.cached : selectedModel.downloadLabel}</p>

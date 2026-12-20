@@ -1,5 +1,5 @@
 import { locales, type Locale } from "./site";
-import { inputSteps } from "./tool-input-steps";
+import { inputSteps, outputSteps } from "./tool-input-steps";
 import { localizeTool, type BaseTool } from "./tool-locales";
 import { productivityTools } from "./productivity-tools";
 import { expansionTools } from "./expansion-tools";
@@ -824,6 +824,12 @@ export const tools: Tool[] = [...baseTools, ...demandTools, ...discoveryTools, .
     for (const locale of locales) {
       const first = inputs[locale];
       if (first) tool.steps[locale] = [first, ...tool.steps[locale].slice(1)];
+    }
+  }
+  const outputs = outputSteps[tool.slug];
+  if (outputs) {
+    for (const locale of ["de","zh"] as const) {
+      tool.steps[locale] = [tool.steps[locale][0], ...outputs[locale]];
     }
   }
   return tool;

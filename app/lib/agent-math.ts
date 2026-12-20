@@ -84,7 +84,7 @@ function linearSide(side: string) {
   if (/^[+-]?\d+(?:\.\d+)?$/.test(side)) return [0, Number(side)];
 }
 
-export function mathAnswer(input: string, locale: Locale): string | undefined {
+function solve(input: string, locale: Locale): string | { expression: string; value: number } | undefined {
   if (!input.trim() || input.length > 160 || /[\n\r]/.test(input)) return;
   const l = (tr:string, en:string, de:string, zh:string) => ({tr,en,de,zh})[locale];
   const fmt = (n: number) => showNumber(locale, n);
@@ -95,6 +95,12 @@ export function mathAnswer(input: string, locale: Locale): string | undefined {
     .replace(/\s*=\s*$/,"").trim()
     .replace(/(?<=\d),(?=\d)/g,".").replace(/[−–]/g,"-").replace(/[×·]/g,"*").replace(/÷/g,"/");
   if (!text || /\d{16}/.test(text) || !/[\dπ]/u.test(text) || /^\d{4}-\d\d?-\d\d?$/.test(text)) return;
+  const percentage = text.match(/^(\d+(?:\.\d+)?)\s*(tl|lira)?['’]?(?:nin|nun|in|un)?\s*(?:yuzde\s*|%\s*)(\d+(?:\.\d+)?)['’]?(?:si|su|i|u)?$/u);
+  if (percentage) {
+    const [, amount, currency, rate] = percentage;
+    const result = Number(amount) * Number(rate) / 100;
+    return fmt(Number(amount)) + " × " + fmt(Number(rate)) + " ÷ 100 = " + fmt(result) + (currency ? " TL" : "");
+  }
   const geometry = text.match(/^(?:(?:bir )?(?:kenari|kenar uzunlugu|yaricapi|capi) )?(\d+(?:\.\d+)?)\s*(cm|m|mm)?(?: olan)? (?:bir )?(kare|daire|cember)(?:nin|in)? (alani|cevresi)$/u);
   if (geometry) {
     const [,raw, unit = "", shape, operation] = geometry;
@@ -102,7 +108,7 @@ export function mathAnswer(input: string, locale: Locale): string | undefined {
     const n = Number(raw), square = shape === "kare", area = operation === "alani";
     if (square && /cap/.test(text)) return;
     if (!square && !/cap/.test(text)) return;
-    const radius = text.startsWith("capi ") ? n/2 : n;
+    const radius = /^(?:bir )?capi /u.test(text) ? n/2 : n;
     const formula = square ? (area ? "a²" : "4 × a") : (area ? "π × r²" : "2 × π × r");
     const answer = square ? (area ? n*n : 4*n) : (area ? Math.PI*radius**2 : 2*Math.PI*radius);
     return formula + (square ? " = " : " ≈ ") + fmt(answer) + (unit ? " "+unit+(area?"²":"") : "");
@@ -130,7 +136,7 @@ export function mathAnswer(input: string, locale: Locale): string | undefined {
       /^[+-]?\s*\d+(?:\.\d+)?%?$/.test(text)) return;
   try {
     const value = evaluate(text);
-    return `${l("Sonuç", "Result", "Ergebnis", "结果")}: ${fmt(value)}\n\n${text} = ${fmt(value)}`;
+    return { expression: text, value };
   } catch (error) {
     switch ((error as Error).message) {
       case "zero": return l("Sıfıra bölme tanımsızdır.", "Division by zero is undefined.", "Division durch null ist nicht definiert.", "除数不能为零。");
@@ -140,4 +146,68 @@ export function mathAnswer(input: string, locale: Locale): string | undefined {
       default: return l("İşlemi ve parantezleri kontrol edin. Örnek: (2 + 3) × 4", "Check the expression and brackets. Example: (2 + 3) × 4", "Ausdruck und Klammern prüfen. Beispiel: (2 + 3) × 4", "请检查算式和括号，例如 (2 + 3) × 4");
     }
   }
+}
+
+function formatCalculation(locale: Locale, result: { expression: string; value: number }) {
+  const value = showNumber(locale, result.value);
+  return { tr:"Sonuç", en:"Result", de:"Ergebnis", zh:"结果" }[locale] + ": " + value + "\n\n" + result.expression + " = " + value;
+}
+
+export function mathAnswer(input: string, locale: Locale) {
+  const result = solve(input, locale);
+  return result && typeof result === "object" ? formatCalculation(locale, result) : result;
+}
+
+const followUps = {
+  tr:["Bunu 2 ile çarp", "Bunu 2'ye böl", "Sonuca 10 ekle"],
+  en:["Multiply it by 2", "Divide it by 2", "Add 10 to the result"],
+  de:["Multipliziere das mit 2", "Teile das durch 2", "Addiere 10 zum Ergebnis"],
+  zh:["结果乘以2", "结果除以2", "结果加10"]
+};
+
+function nextStep(input: string) {
+  const text = fold(input.trim()).replace(/[?？.。]+$/u,"").replace(/(?<=\d),(?=\d)/gu,".");
+  const match = text.match(/^(?:bunu|sonuc[au]|sonuctan)\s+(-?\d+(?:\.\d+)?)['’]?(?:yi|yu|ye|ya|e|a|le|la| ile)?\s*(carp|bol|ekle|cikar)$/u);
+  if (match) return { n:Number(match[1]), op:match[2] };
+  const other = text.match(/^(multiply (?:it|that|the result) by |divide (?:it|that|the result) by |multipliziere das mit |teile das durch |结果乘以|结果除以|结果加|结果减)(-?\d+(?:\.\d+)?)$/u);
+  if (other) return { n:Number(other[2]), op:/^(multi|结果乘以)/u.test(other[1]) ? "carp" : other[1]==="结果加" ? "ekle" : other[1]==="结果减" ? "cikar" : "bol" };
+  const add = text.match(/^(?:add (-?\d+(?:\.\d+)?) to the result|addiere (-?\d+(?:\.\d+)?) zum ergebnis)$/u);
+  if (add) return { n:Number(add[1] ?? add[2]), op:"ekle" };
+}
+
+// Replay only the adjacent arithmetic requests. Never extract numbers from a
+// translated answer, a file name or a different task.
+export function arithmeticChain(turns: { goal: string }[], locale: Locale) {
+  let i = turns.length - 1;
+  while (i >= 0 && nextStep(turns[i].goal)) i--;
+  if (i < 0) return;
+  const initial = solve(turns[i].goal, locale);
+  if (!initial || typeof initial !== "object") return;
+  let value = initial.value;
+  for (const turn of turns.slice(i+1)) {
+    const step = nextStep(turn.goal);
+    if (!step) return;
+    value = apply(value, step.op, step.n);
+    if (!Number.isFinite(value)) return;
+  }
+  return { value, suggestions:followUps[locale] };
+}
+
+function apply(value: number, op: string, n: number) {
+  if (op === "carp") return value*n;
+  if (op === "bol") return value/n;
+  return op === "ekle" ? value+n : value-n;
+}
+
+export function arithmeticReply(input:string, turns:{goal:string}[], locale:Locale) {
+  const step = nextStep(input);
+  if (!step) return;
+  const prior = arithmeticChain(turns,locale);
+  if (!prior) return;
+  const {op,n} = step;
+  if (op==="bol" && !n) return mathAnswer("1/0",locale);
+  const value = apply(prior.value,op,n);
+  if (!Number.isFinite(value)) return;
+  const sign = op==="carp" ? "×" : op==="bol" ? "÷" : op==="ekle" ? "+" : "−";
+  return formatCalculation(locale, {expression: [showNumber(locale,prior.value),sign,showNumber(locale,n)].join(" "), value});
 }

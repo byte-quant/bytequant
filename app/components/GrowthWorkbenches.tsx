@@ -73,7 +73,7 @@ function LocalSummaryWorkbench({ locale }: { locale: Locale }) {
   const [input, setInput] = useState(""); const [count, setCount] = useState(3); const [output, setOutput] = useState(""); const [notice, setNotice] = useState<ToolNoticeData | null>(null);
   function run() {
     if (input.trim().length < 80) { setNotice({ kind: "error", text: t(locale, { tr: "Anlamlı özet için en az 80 karakter girin.", en: "Enter at least 80 characters for a meaningful summary.", de: "Geben Sie mindestens 80 Zeichen ein.", zh: "请输入至少 80 个字符。" }) }); setOutput(""); return; }
-    const sentences = input.trim().split(/(?<=[.!?。！？])\s+|\r?\n+/u).map((item) => item.trim()).filter((item) => item.length > 15).slice(0, 500);
+    const sentences = input.trim().split(/(?<=[.!?])\s+|(?<=[。！？])\s*|\r?\n+/u).map((item) => item.trim()).filter(Boolean).slice(0, 500);
     const words = input.toLocaleLowerCase(localeTag(locale)).match(/[\p{L}\p{N}]{2,}/gu) ?? [];
     const frequency = new Map<string, number>(); words.filter((word) => !stopWords.has(word)).forEach((word) => frequency.set(word, (frequency.get(word) ?? 0) + 1));
     const selected = sentences.map((sentence, index) => { const terms = sentence.toLocaleLowerCase(localeTag(locale)).match(/[\p{L}\p{N}]{2,}/gu) ?? []; const score = terms.reduce((sum, word) => sum + (frequency.get(word) ?? 0), 0) / Math.max(6, terms.length); return { sentence, index, score }; }).sort((a, b) => b.score - a.score).slice(0, Math.min(count, sentences.length)).sort((a, b) => a.index - b.index);
