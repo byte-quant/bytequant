@@ -1,4 +1,4 @@
-import { mathAnswer } from "./agent-math";
+import { arithmeticChain, arithmeticReply, mathAnswer } from "./agent-math";
 import { scienceAnswer } from "./agent-science";
 import { everydayAnswer } from "./agent-everyday";
 import { breakExample, durationAnswer } from "./agent-duration";
@@ -271,6 +271,8 @@ export function resolveFastAnswer(input: string, locale: Locale, history: Contex
   const turns = adjacentTurns(history,locale);
   const previous = turns.at(-1);
   if (text.length <= 180 && previous) {
+    const calculation = arithmeticReply(input, turns, locale);
+    if (calculation) return { answer: calculation, usedContext: true };
     if (continuation.test(text) || amountEdit.test(text) || explainPrice.test(text)) {
       const source = currentPrice(turns,locale);
       if (source) return priceCalculation(text,locale,source);
@@ -289,6 +291,8 @@ export function contextSuggestions(history: ContextTurn[], locale: Locale): stri
   const turns = adjacentTurns(history,locale);
   const last = turns.at(-1);
   if (!last) return [];
+  const chain = arithmeticChain(turns,locale);
+  if (chain) return chain.suggestions;
   const goal = fold(last.goal.trim());
   if (pdfTopic.test(goal)) return pdfChoices[locale];
   if (last.tools[0] === "pdf-birlestirme") return [checkOrder[locale],pdfChoices[locale][1]].filter(item => fold(item) !== goal);

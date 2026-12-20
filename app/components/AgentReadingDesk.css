@@ -301,3 +301,34 @@
 .desk .agent-library .agent-worked-grid dt { margin:8px 0 3px; }
 .desk .agent-library .agent-worked-grid article>a { min-height:44px; justify-content:center; }
 .desk .agent-library .agent-worked-grid article h3 { text-wrap:balance; }
+
+.desk #local-agent .agent-live-status {
+  order: 3;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--agent-tint);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.55;
+}
+.desk #local-agent .agent-live-status span { flex: 1 1 16rem; overflow-wrap: anywhere; }
+.desk #local-agent .agent-live-status button {
+  color: var(--agent-accent);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  min-height: 44px;
+  padding: 6px 12px;
+}
+.desk #local-agent .agent-ai-settings > summary {
+  min-height: 44px;
+  padding-inline: 4px 16px;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.desk #local-agent .agent-ai-settings > summary span { flex: none; margin: 0; }
+.desk #local-agent .agent-attachment span { min-width: 0; overflow-wrap: anywhere; }

@@ -1148,8 +1148,8 @@ export function explainLocalAIError(error: unknown, locale: Locale): LocalAIErro
   const raw = error instanceof Error ? `${error.name} ${error.message}` : String(error ?? "");
   const value = raw.toLowerCase();
   const code: LocalAIErrorExplanation["code"] = /abort|cancel/.test(value) ? "cancelled"
-    : /out of memory|\boom\b|device.{0,6}lost|memory|external instance reference/.test(value) ? "memory"
-    : /webgpu|gpu adapter|shader-f16|not-supported|unsupported/.test(value) ? "device"
+    : /out of memory|\boom\b|device.{0,12}lost|memory|external instance reference/.test(value) ? "memory"
+    : /webgpu|gpu adapter|worker-failed|inference-stalled|shader-f16|not-supported|unsupported/.test(value) ? "device"
       : /quota|storage|cache/.test(value) ? "storage"
         : /fetch|network|offline|download|failed to load/.test(value) ? "network"
             : /profile-busy|already.*prepar|busy/.test(value) ? "busy"
@@ -1325,7 +1325,9 @@ export function selectLocalAIConversationContext(
 export async function readLocalAIAttachmentFile(
   file: Pick<File, "name" | "size" | "slice">,
 ): Promise<LocalAIAttachment> {
+  if (!file.size || !/\.(?:txt|md|csv|json|xml|ya?ml)$/iu.test(file.name)) throw new Error("invalid-text-attachment");
   const raw = await file.slice(0, LOCAL_AI_MAX_ATTACHMENT_BYTES).text();
+  if (!raw.trim() || raw.includes("\0")) throw new Error("invalid-text-attachment");
   return {
     name: file.name.replace(/[<>\r\n]/g, " ").slice(0, 90),
     text: raw.slice(0, LOCAL_AI_MAX_ATTACHMENT),
@@ -1385,12 +1387,18 @@ function clearIdleTimer() {
 }
 
 async function disposeHandle(handle: LocalAIHandle) {
+  let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     handle.engine.interruptGenerate();
-    await handle.engine.unload();
+    // A lost worker may never acknowledge unload. Do not block Fast mode.
+    await Promise.race([
+      handle.engine.unload(),
+      new Promise<void>(resolve => { timer = setTimeout(resolve, 2000); }),
+    ]);
   } catch {
     // Device loss can leave the engine unable to acknowledge an unload.
   } finally {
+    clearTimeout(timer);
     handle.worker.terminate();
   }
 }
@@ -1422,15 +1430,22 @@ function startPooledInitialization(profileId: LocalAIProfileId) {
     const worker = new Worker(new URL("../workers/local-ai.worker.ts", import.meta.url), { type: "module", name: "bytequant-local-ai" });
     attempt.worker = worker;
     let disposed = false;
+    let workerFailed: () => void;
+    const failure = new Promise<never>((_,reject) => {
+      workerFailed = () => reject(new Error("worker-failed"));
+      worker.addEventListener("error", workerFailed);
+      worker.addEventListener("messageerror", workerFailed);
+    });
     try {
-      const engine = await webllm.CreateWebWorkerMLCEngine(worker, profile.modelId, {
+      const engine = await Promise.race([failure, webllm.CreateWebWorkerMLCEngine(worker, profile.modelId, {
         appConfig,
         logLevel: "WARN",
         initProgressCallback: (report) => {
+          if (attempt.cancelled) return;
           const progress = { progress: Math.max(0, Math.min(1, report.progress)), text: report.text };
           progressListeners.forEach((listener) => listener(progress));
         },
-      });
+      })]);
       const handle = { engine: engine as LocalAIEngine, worker };
       if (attempt.cancelled) {
         disposed = true;
@@ -1443,6 +1458,9 @@ function startPooledInitialization(profileId: LocalAIProfileId) {
     } catch (error) {
       if (!disposed) worker.terminate();
       throw error;
+    } finally {
+      worker.removeEventListener("error", workerFailed!);
+      worker.removeEventListener("messageerror", workerFailed!);
     }
   })().finally(() => {
     if (pooledInit === attempt) pooledInit = null;
@@ -1508,6 +1526,7 @@ export async function acquireLocalAIEngine(
       release() {
         if (released) return;
         released = true;
+        if (pooledHandle !== handle) return;
         pooledReferences = Math.max(0, pooledReferences - 1);
         scheduleIdleDisposal();
       },
@@ -1637,12 +1656,61 @@ const repairPrompt: Record<Locale, string> = {
   zh: "上一份草稿未通过质量检查。请用简体中文重新直接、连贯且不重复地回答最新请求。不要提及内部指令或本次修正。",
 };
 
+// Interrupting a worker does not guarantee its pending messages will settle.
 export async function streamLocalAI(
   engine: LocalAIEngine,
   messages: ReturnType<typeof buildLocalAIMessages>,
   onText: (value: string) => void,
   mode: LocalAIMode = "conversation",
   cacheScope = "default",
+  signal?: AbortSignal,
+  stallMs = 120_000,
+  firstTokenMs = 360_000,
+) {
+  signal?.throwIfAborted();
+  let timer: ReturnType<typeof setTimeout>;
+  let done = false;
+  let receivedToken = false;
+  let cancel: () => void;
+  let watch: () => void;
+  const pending = new Promise<never>((_, reject) => {
+    cancel = () => reject(new DOMException("Generation cancelled", "AbortError"));
+    signal?.addEventListener("abort", cancel, { once:true });
+    watch = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => reject(new Error("inference-stalled")), receivedToken ? stallMs : firstTokenMs);
+    };
+    watch();
+  });
+  const check = (token = false) => {
+    if (token) receivedToken = true;
+    if (done || signal?.aborted) throw new DOMException("Generation cancelled", "AbortError");
+    watch();
+  };
+  try {
+    return await Promise.race([pending, generateLocalResponse(engine, messages, (value) => {
+      check();
+      onText(value);
+    }, mode, cacheScope, check)]);
+  } catch (error) {
+    if (signal?.aborted || (error as Error)?.message === "inference-stalled") {
+      try { engine.interruptGenerate(); } catch { /* worker already lost */ }
+    }
+    throw error;
+  } finally {
+    done = true;
+    clearTimeout(timer!);
+    signal?.removeEventListener("abort", cancel!);
+  }
+}
+
+async function generateLocalResponse(
+  engine: LocalAIEngine,
+  messages: ReturnType<typeof buildLocalAIMessages>,
+  onText: (value: string) => void,
+  mode: LocalAIMode,
+  cacheScope: string,
+  check: (token?: boolean) => void,
 ) {
   const cacheKey = responseCacheKey(messages, mode, cacheScope);
   const cached = readCachedLocalAIResponse(cacheKey);
@@ -1661,11 +1729,13 @@ export async function streamLocalAI(
       repetition_penalty: attempt === 0 ? 1.07 : 1.12,
       extra_body: { enable_thinking: false },
     });
+    check();
     let output = "";
     let lastUpdate = 0;
     for await (const chunk of stream) {
       const token = chunk.choices[0]?.delta?.content ?? "";
       if (!token) continue;
+      check(true);
       output += token;
       const now = typeof performance === "undefined" ? Date.now() : performance.now();
       if (now - lastUpdate >= 45) {
@@ -1677,6 +1747,7 @@ export async function streamLocalAI(
         break;
       }
     }
+    check();
     return sanitizeLocalAIOutput(output);
   };
   let finalOutput = await generate(messages, 0);
@@ -1691,6 +1762,7 @@ export async function streamLocalAI(
     const repairedQuality = assessLocalAIResponseQuality(finalOutput);
     if (!repairedQuality.valid) throw new Error(`local-ai-response-quality-${repairedQuality.reason}`);
   }
+  check();
   rememberLocalAIResponse(cacheKey, finalOutput);
   onText(finalOutput);
   return finalOutput;

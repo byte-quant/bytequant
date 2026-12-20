@@ -19,7 +19,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const translated=new Map(localizedGuides.map(guide=>[guide.slug,guide]));
   function hubModified(key: typeof staticKeys[number]) {
     if (key === "home" || key === "news") return new Date(Math.max(hubRelease.getTime(), feedDate.getTime()));
-    if (key === "agent") return new Date("2026-12-19T09:00:00+03:00");
+    if (key === "agent") return new Date("2026-12-20T09:00:00+03:00");
     if (["tools", "blog", "workstation", "community"].includes(key)) return hubRelease;
     if (["privacy", "about", "cookies", "faq"].includes(key)) return release;
     return updated;

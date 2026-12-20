@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { HUB_UPDATED, TOOL_PAGE_UPDATED, toolPageDate } from "../app/lib/editorial-release.ts";
+import { HUB_UPDATED, toolPageDate } from "../app/lib/editorial-release.ts";
 
 const read = (name) => readFile(new URL("../out/" + name, import.meta.url), "utf8");
 const localized = ["", "agent/", "community/", "updates/", "tools/", "blog/", "workstation/"];
@@ -47,5 +47,5 @@ test("sitemap dates follow the tool revision, not the build clock", () => {
   for (const slug of ["is-gunu-hesaplayici", "zaman-bloklama-plani", "zaman-dilimi-toplanti-planlayici", "http-durum-kodu-gezgini"]) {
     assert.equal(toolPageDate(slug), "2026-12-19");
   }
-  assert.equal(toolPageDate("metin-temizleyici"), TOOL_PAGE_UPDATED);
+  assert.equal(toolPageDate("metin-temizleyici"), "2026-12-20");
 });

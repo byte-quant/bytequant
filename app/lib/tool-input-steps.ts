@@ -2,6 +2,7 @@ import type { Locale } from "./site";
 
 // Replace generic category prompts only where a tool needs a more precise input instruction.
 export const inputSteps: Record<string, Partial<Record<Locale, string>>> = {
+  "prompt-sinirlandirici-ayirici": { de: "Füge nur den zu markierenden Quelltext oder das Zitat ein.", zh: "只粘贴需要标记边界的原文或引文。" },
   "prompt-kalite-denetimi": { de: "Füge den Prompt mit allen Ausgabevorgaben ein.", zh: "粘贴完整提示词及输出要求。" },
   "meta-prompt-olusturucu": { de: "Fasse dein Ziel in einem Satz zusammen.", zh: "用一句话写明实际目标。" },
   "token-sayaci": { tr: "Giriş ve talimat metnini birlikte yapıştırın.", en: "Include the instruction and its input in the count.", de: "Füge Anweisung und Eingabetext gemeinsam ein.", zh: "同时粘贴指令和输入文本以估算用量。" },
@@ -200,4 +201,48 @@ export const inputSteps: Record<string, Partial<Record<Locale, string>>> = {
   "dokunma-hedefi-boyut-denetleyici": { tr: "Dokunma hedeflerinin genişliğini, yüksekliğini ve aralığını ölçün.", en: "Measure width, height and spacing of touch targets.", de: "Miss Breite, Höhe und Abstand der Touch-Ziele.", zh: "测量触控目标的宽度、高度和间距。" },
   "icerik-guncellik-portfoyu-planlayici": { tr: "İçerikleri son doğrulama tarihleriyle listeleyin.", en: "List content items with their last verification dates.", de: "Nenne je Inhalt das letzte Prüfdatum.", zh: "逐项列出内容及上次核实日期。" },
   "adr-karar-kaydi-olusturucu": { tr: "Her mimari kararı kimliği ve durumuyla kaydedin.", en: "Record each architecture decision with its ID and status.", de: "Erfasse jede Architekturentscheidung mit Kennung und Status.", zh: "输入每项架构决策的编号和状态。" },
+};
+
+// The controls and checks below depend on the tool, not just its category.
+export const outputSteps: Record<string, Record<"de" | "zh", [string,string]>> = {
+  "yaml-json-donusturucu": {
+    de: ["Wähle die Richtung passend zum eingefügten Dokument und starte die Umwandlung.", "Vergleiche bei Kennungen die führenden Nullen und bei Schaltern den Unterschied zwischen false und \"false\"."],
+    zh: ["按原文格式选择转换方向，再运行转换。", "核对编号的前导零，并区分布尔值 false 和字符串 \"false\"。"],
+  },
+  "prompt-sablon-degisken-doldurucu": {
+    de: ["Schreibe pro Zeile ein Paar wie city=Bonn. Der Name muss einschließlich Großschreibung zum Platzhalter passen.", "Suche nach übrig gebliebenen doppelten Klammern. Ergänze die fehlenden Werte und fülle die Vorlage erneut aus."],
+    zh: ["每行填写一个键值对，例如 city=上海。变量名大小写必须与模板一致。", "在结果里查找未替换的双花括号。补齐对应的值，然后重新填充模板。"],
+  },
+  "yerel-metin-ozetleyici": {
+    de: ["Verwende mindestens 80 Zeichen. Wähle eine bis zehn Sätze und starte die Auswahl.", "Vergleiche Fristen und Ausnahmen mit der Quelle. Erhöhe die Satzanzahl, wenn eine Bedingung fehlt."],
+    zh: ["原文至少需要 80 个字符。选择 1 至 10 句，再提取摘要。", "对照原文检查时间限制和例外条款。如果漏掉条件，增加保留的句数再试。"],
+  },
+  "prompt-sinirlandirici-ayirici": {
+    de: ["Erzeuge ein Paar zufälliger Markierungen und suche im Ergebnis den Anfang und das Ende des Zitats.", "Prüfe, ob der Text vollständig zwischen den Markierungen steht. Halte die eigentliche Arbeitsanweisung außerhalb."],
+    zh: ["生成一对随机分隔符，在结果中找到引文的起止位置。", "确认引文完整地位于两条标记之间，把实际操作指令放在标记外。"],
+  },
+  "seo-slug-olusturucu": {
+    de: ["Schreibe jeden Titel in eine eigene Zeile und erzeuge die Pfade gemeinsam.", "Prüfe die Zahl der Kollisionen. Ergänze bei gleichen Pfaden den Zweck jeder Seite im Titel und wiederhole den Vergleich."],
+    zh: ["每行放一个标题，一次生成整批路径片段。", "检查冲突数。若两个标题得到同一路径，在标题中补充页面用途后重新比较。"],
+  },
+  "gorsel-boyutlandirici": {
+    de: ["Gib die maximalen Pixelmaße an und aktiviere die proportionale Skalierung, um Verzerrungen zu vermeiden.", "Wähle das Dateiformat. Kontrolliere nach dem Export Breite und Höhe der Datei, insbesondere bei quadratischen Vorgaben."],
+    zh: ["填写目标像素宽高，勾选保持比例以免图片变形。", "选择导出格式。下载后核对实际宽高，特别要确认正方形要求是否满足。"],
+  },
+  "birim-donusturucu": {
+    de: ["Gib den Messwert ein. Bei Temperatur ist die Richtung wichtig, etwa von °F nach °C.", "Tausche die Einheiten und gib das Ergebnis als Ausgangswert ein. Kleine Abweichungen können durch Rundung entstehen."],
+    zh: ["输入读数并选择目标单位。温度换算时注意方向，例如从 °F 转到 °C。", "交换原单位和目标单位，输入上次的换算结果。比较还原值，留意舍入造成的细微差异。"],
+  },
+  "tarih-farki-hesaplayici": {
+    de: ["Lass die Option für beide Randtage bei Übernachtungen aus. Für einen Zeitraum einschließlich des letzten Tags aktiviere sie.", "Rechne mit beiden Einstellungen. Bei identischer Datumsauswahl werden aus null verstrichenen Tagen ein Kalendertag."],
+    zh: ["算住宿晚数时不要包含首尾两天。若首日和末日都算一天，则勾选该选项。", "可用同一天作为起止日期做对照。间隔是零天，包含首尾时为一个日历日。"],
+  },
+  "json-schema-olusturucu": {
+    de: ["Erzeuge das Schema. Vergleiche die Typen unter properties und bei Listen die Einträge unter items.", "Setze einen seltenen Wert an den Anfang der Liste. Prüfe, ob im neuen Schema ein weiterer Typ unter anyOf erscheint."],
+    zh: ["生成模式后查看 properties 里的字段类型。数组还要检查 items。", "把少见的值移到数组开头再生成一次，检查 anyOf 中是否新增了类型。"],
+  },
+  "metin-temizleyici": {
+    de: ["Starte die Verarbeitung. Mehrere Leerzeichen und Tabulatoren zwischen Wörtern werden zu einem Leerzeichen.", "Vergleiche einen Absatz und eine Zeile mit Spalten vor dem Kopieren. Tabulatoren lassen sich aus dem Ergebnis nicht wiederherstellen."],
+    zh: ["运行清理。词间连续的空格和制表符会合并成一个空格。", "复制前选取普通段落和表格行各一处对比。清理后的文本无法还原原本的制表符。"],
+  },
 };
