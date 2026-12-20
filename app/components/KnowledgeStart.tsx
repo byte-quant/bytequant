@@ -1,3 +1,4 @@
+import { OrderExample } from "./OrderExample";
 import { PageChapters } from "./PageChapters";
 import { LineIcon } from "./LineIcon";
 import "./KnowledgeStart.css";
@@ -94,6 +95,8 @@ export function KnowledgeStart({ locale, tools, guides }: { locale: Locale; tool
         })}</ul>
       </section>
     </section>
+
+    <OrderExample locale={locale} />
 
     <section className="container home-next" aria-labelledby="home-next-title">
       <svg className="next-contours" viewBox="0 0 520 170" fill="none" aria-hidden="true">

@@ -1,5 +1,7 @@
 "use client";
 
+import { words } from "../lib/text-words";
+
 import { useMemo, useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
 import type { Locale } from "../lib/site";
@@ -176,14 +178,7 @@ function friendlyError(slug: string, error: unknown, locale: Locale) {
 const localeTags: Record<Locale, string> = { tr: "tr-TR", en: "en-US", de: "de-DE", zh: "zh-CN" };
 const ui = <T,>(locale: Locale, values: Record<Locale, T>) => values[locale];
 
-function words(text: string, locale: Locale) {
-  const normalized = text.toLocaleLowerCase(localeTags[locale]);
-  if (typeof Intl.Segmenter === "function") {
-    const segments = new Intl.Segmenter(localeTags[locale], { granularity: "word" }).segment(normalized);
-    return [...segments].filter((segment) => segment.isWordLike).map((segment) => segment.segment);
-  }
-  return normalized.match(/[\p{L}\p{N}’'-]+/gu) ?? [];
-}
+
 
 function estimateSyllables(word: string, locale: Locale) {
   if (locale === "tr") return Math.max(1, (word.match(/[aeıioöuü]/gi) ?? []).length);

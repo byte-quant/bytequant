@@ -31,7 +31,7 @@ export const checkpoints: Record<string,string> = {
   "cron-ifadesi-aciklayici": "0 9 * * 1-5 → 09:00 × 5",
   "exif-meta-veri-temizleyici": "GPS 41° N → ∅ · 1200 × 800 → 1200 × 800",
   "sifre-gucu-testi": "abc123abc123 ≠ 12 × 🎲",
-  "arac-zinciri-pipeline": "\"A ↵ B ↵ A\" → A,B → [\"A\",\"B\"]",
+  "arac-zinciri-pipeline": "email × 2 → ••• × 2",
   "json-diff-karsilastirma": "{\"a\":1,\"b\":2} ≡ {\"b\":2,\"a\":1}",
   "curl-kod-donusturucu": "GET https://example.org/?a=1&b=2 → GET · a=1 · b=2",
   "meta-etiket-favicon-uretici": "<title>A &amp; B</title> → A & B",

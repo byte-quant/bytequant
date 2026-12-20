@@ -42,7 +42,7 @@ export function LocalizedGuidePage({ guide, locale }: { guide: LocalizedGuide; l
   const summary = lead === copy.description || copy.sections.some(section => section.paragraphs.includes(copy.description)) ? "" : copy.description;
   const contentsLabel = localized("Inhaltsverzeichnis", "文章目录");
   const practiceLabel = localized("Übung und Kontrolle", "练习与核对");
-  const articleText = [guideExampleText(guide.slug, locale), copy.title, lead, summary, ...copy.sections.flatMap((section) => [section.heading, ...section.paragraphs, ...(section.bullets ?? [])]), guideValidationText(copy.title, copy.description, locale, practiceTools)].join(" ");
+  const articleText = [guideExampleText(guide.slug, locale), copy.title, lead, summary, ...copy.sections.flatMap((section) => [section.heading, ...section.paragraphs, ...(section.bullets ?? [])]), guideValidationText(guide.slug, copy.title, copy.description, locale, practiceTools)].join(" ");
   const wordCount = articleWordCount(articleText, locale);
   const published = new Intl.DateTimeFormat(languageTag(locale), { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${guide.date}T00:00:00Z`));
   const modifiedDate=guideModified(guide.slug,locale,guide.updated ?? guide.date);
@@ -102,7 +102,7 @@ export function LocalizedGuidePage({ guide, locale }: { guide: LocalizedGuide; l
 
             <details className="lab-more" id="guide-practice"><summary>{localized("Übung und Ergebniskontrolle", "练习与结果核对")}</summary>
             <GuideActionPlan guideTitle={copy.title} locale={locale} tools={practiceTools.map((tool) => ({ slug: tool.slug, title: tool.title[locale], href: toolPath(locale, tool.slug), prepare: tool.steps[locale][0], verify: tool.steps[locale][2] }))} />
-            <GuideValidationLab guideTitle={copy.title} guideSummary={copy.description} locale={locale} tools={practiceTools} />
+            <GuideValidationLab slug={guide.slug} guideTitle={copy.title} guideSummary={copy.description} locale={locale} tools={practiceTools} />
             </details>
           </div>
         </div>

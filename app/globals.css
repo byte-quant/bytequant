@@ -2323,7 +2323,7 @@ main{isolation:isolate}
 .publisher-trust-grid article>span{font-size:12px;line-height:1.4}
 .publisher-trust-grid strong{font-size:14px;line-height:1.45}
 .publisher-trust-grid p{font-size:13px;line-height:1.65}
-.site-footer .privacy-pill,.site-footer .footer-bottom span{font-size:12px;line-height:1.5}
+.site-footer .privacy-pill,.site-footer .footer-bottom span{font-size:.85rem;line-height:1.5}
 
 /* Experience 6.0 · Stage 1: calmer hierarchy, readable controls, and a focused library. */
 .experience-v2 main{overflow:clip}
@@ -2658,8 +2658,8 @@ main{isolation:isolate}
 }
 .experience-v3 :is(button,label,legend,time,dt,dd){font-size:13px!important;line-height:1.45}
 .experience-v3 :is(input,textarea,select){font-size:15px!important}
-.experience-v3 .site-footer a,.experience-v3 .site-footer small{font-size:12px!important;line-height:1.55}
-.experience-v3 .site-footer,.experience-v3 .site-footer p,.experience-v3 .mobile-menu-panel strong,.experience-v3 .community-global-post header strong{font-size:12px!important}
+.experience-v3 .site-footer small{font-size:.875rem;line-height:1.55}
+.experience-v3 .community-global-post header strong{font-size:12px!important}
 .experience-v3 .agent-capability-path :is(b,i){font-size:12px!important}
 .experience-v3 .blocked-path,.experience-v3 .blocked-path b{font-size:12px!important}
 .experience-v3 .community-preview-locked,.experience-v3 .community-identity-card :is(p,dt),.experience-v3 .tool-runtime-strip :is(p,strong){font-size:12px!important}
@@ -3062,10 +3062,9 @@ main{isolation:isolate}
 /* Footer and lower-page content remain readable without competing with the task. */
 .experience-v3 .site-footer{border-top:1px solid var(--line-strong);background:color-mix(in srgb,var(--surface-soft) 68%,var(--bg))}
 .experience-v3 .footer-grid{gap:clamp(28px,5vw,64px)}
-.experience-v3 .footer-grid h2{font-size:14px!important;letter-spacing:.02em}
-.experience-v3 .footer-grid :where(a,button){min-height:40px;font-size:14px!important;line-height:1.45}
-.experience-v3 .footer-intro p{max-width:48ch;color:var(--muted);font-size:14px!important;line-height:1.7}
-.experience-v3 .footer-bottom{gap:12px;font-size:12px!important;line-height:1.6}
+.experience-v3 .footer-grid h2{letter-spacing:.01em}
+.experience-v3 .footer-intro p{max-width:48ch;color:var(--muted);font-size:.96rem;line-height:1.65}
+.experience-v3 .footer-bottom{gap:12px;font-size:.875rem;line-height:1.6}
 
 /* Dark mode keeps secondary copy and controls above practical contrast targets. */
 :root[data-theme="dark"] .experience-v3{
@@ -4161,7 +4160,7 @@ main{isolation:isolate}
 
 /* Keep header actions reachable and footer links legible at narrow widths. */
 .desk .site-header .header-actions { flex-shrink:0; }
-.desk .site-header summary:focus-visible,.desk .site-footer :is(a,button):focus-visible {
+.desk .site-header :is(summary,a,button):focus-visible,.desk .site-footer :is(a,button):focus-visible {
   outline:2px solid var(--teal-dark); outline-offset:3px; border-radius:5px;
 }
 .desk .link-arrow {
@@ -4175,15 +4174,21 @@ main{isolation:isolate}
   border-top:0;
 }
 .desk .site-footer .brand strong { color:white; }
-.desk .site-footer .privacy-pill { color:#8af3dc; background:#68efd313; }
+.desk .site-footer .privacy-pill { gap:6px; align-items:center; font-weight:600; color:#8af3dc; background:#68efd313; }
 .desk .site-footer :is(a,button):hover { color:var(--teal-dark); text-decoration:underline; text-underline-offset:4px; }
 .desk .site-footer .footer-bottom { color:#b2c4d6; border-color:var(--line); }
 .desk .site-footer .footer-grid { row-gap:24px; }
+.desk .site-header .mobile-menu-panel strong { font-size:.94rem; line-height:1.35; }
+.desk .site-footer .footer-grid > div { min-width:0; }
+.desk .site-footer .footer-grid a { hyphens:auto; }
+@media(max-width:430px) {
+  .desk .site-footer .footer-grid > div:last-child { grid-template-columns:minmax(0,1fr); }
+}
 @media(min-width:961px) and (pointer:fine) {
   .desk .site-footer .footer-grid :is(a,button) { min-height:34px; }
 }
 .desk .footer-grid>div:not(:first-child) { gap:0; min-width:0; }
-.desk .footer-grid :is(a,button) { font-size:.9rem; line-height:1.5; display:flex; align-items:center; min-height:44px; overflow-wrap:anywhere; }
+.desk .footer-grid :is(a,button) { font-size:.94rem; line-height:1.5; display:flex; align-items:center; min-height:44px; overflow-wrap:anywhere; }
 .desk .footer-grid h2 { font-size:1rem; color:var(--teal-dark); text-transform:none; margin-bottom:4px; }
 .desk .footer-bottom { margin-top:24px; padding-top:18px; }
 @media(max-width:960px) {

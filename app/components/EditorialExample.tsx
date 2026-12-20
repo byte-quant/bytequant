@@ -1,6 +1,6 @@
 import { guideCases } from "../lib/guide-cases";
 import Link from "next/link";
-import { exampleGuideTools, getEditorialExample, type EditorialExample as Example } from "../lib/editorial-examples";
+import { exampleGuideTools, getGuideExample, type EditorialExample as Example } from "../lib/editorial-examples";
 import { toolPath, type Locale } from "../lib/site";
 
 const copy = {
@@ -29,14 +29,14 @@ export function EditorialExample({ example, locale, link = false }: { example: E
 export function GuideExamples({ slug, locale }: { slug: string; locale: Locale }) {
   const note = guideCases[slug]?.[locale];
   return <>{note && <aside className="case-reading"><h2>{{tr:"Kendiniz deneyin",en:"Try it yourself",de:"Selbst ausprobieren",zh:"动手试一试"}[locale]}</h2><p>{note}</p></aside>}{(exampleGuideTools[slug] ?? []).map((tool) => {
-    const example = getEditorialExample(tool);
+    const example = getGuideExample(slug, tool);
     return example ? <EditorialExample key={tool} example={example} locale={locale} link /> : null;
   })}</>;
 }
 
 export function guideExampleText(slug: string, locale: Locale) {
   return [guideCases[slug]?.[locale], ...(exampleGuideTools[slug] ?? []).flatMap((tool) => {
-    const e = getEditorialExample(tool);
+    const e = getGuideExample(slug, tool);
     return e ? [e.title[locale], e.explanation[locale], e.input, e.output, e.counterexample, e.caution[locale]] : [];
   })].filter(Boolean).join(" ");
 }

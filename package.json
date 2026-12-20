@@ -14,6 +14,7 @@
     "test": "node --experimental-strip-types --import ./tests/register-ts-loader.mjs --test tests/*.test.mjs",
     "sync:news": "node scripts/sync-news.mjs",
     "audit:static": "node scripts/audit-static.mjs",
+    "audit:ads-live": "node scripts/audit-ads-live.mjs",
     "audit:adsense": "node scripts/audit-adsense.mjs",
     "audit:content": "node scripts/audit-content-value.mjs",
     "audit:authenticity": "node --experimental-strip-types --import ./tests/register-ts-loader.mjs scripts/audit-content-authenticity.mjs",

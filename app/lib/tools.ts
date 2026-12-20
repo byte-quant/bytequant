@@ -828,8 +828,9 @@ export const tools: Tool[] = [...baseTools, ...demandTools, ...discoveryTools, .
   }
   const outputs = outputSteps[tool.slug];
   if (outputs) {
-    for (const locale of ["de","zh"] as const) {
-      tool.steps[locale] = [tool.steps[locale][0], ...outputs[locale]];
+    for (const locale of locales) {
+      const tail = outputs[locale];
+      if (tail) tool.steps[locale] = [tool.steps[locale][0], ...tail];
     }
   }
   return tool;

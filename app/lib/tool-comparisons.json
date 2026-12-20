@@ -349,14 +349,14 @@
   },
   "arac-zinciri-pipeline": {
     "pair": [
-      "A, A␠ → 2",
-      "trim → A, A → 1"
+      "Ada,ada@example.org",
+      "Ada,•••"
     ],
     "note": {
-      "tr": "Sondaki boşluk önemsizse önce temizleyin, sonra tekilleştirin.",
-      "en": "Trim insignificant spaces before removing duplicates.",
-      "de": "Entferne unwichtige Leerzeichen vor der Dublettensuche.",
-      "zh": "尾部空格无意义时先清理再去重。"
+      "tr": "E-posta gizlense de ad açık kalır. Dışa aktarmadan önce gereksiz sütunları çıkarın.",
+      "en": "The name remains visible after masking the email. Remove unnecessary columns before export.",
+      "de": "Trotz maskierter E-Mail bleibt der Name sichtbar. Entferne überflüssige Spalten vor dem Export.",
+      "zh": "遮盖邮箱后，姓名仍可见。导出前请移除不必要的列。"
     }
   },
   "json-diff-karsilastirma": {

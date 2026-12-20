@@ -1,3 +1,5 @@
+import { walkthroughs } from "../lib/guide-walkthroughs";
+import { guideResults, guideRuns } from "../lib/guide-results";
 import { toolQuestions } from "../lib/tool-questions";
 import { toolPath } from "../lib/site";
 import verified from "../lib/verified-examples.json";
@@ -6,7 +8,13 @@ import type { Locale } from "../lib/site";
 import type { Tool } from "../lib/tools";
 import { checkpoints } from "../lib/task-checks";
 
+function run(tool: Tool, locale: Locale) {
+  return guideRuns[tool.slug]?.[locale][0] ?? tool.steps[locale][1] ?? tool.steps[locale][0];
+}
+
 function expected(tool:Tool,locale:Locale,guideSummary:string) {
+  const outcome = guideRuns[tool.slug]?.[locale][1] ?? guideResults[tool.slug]?.[locale];
+  if (outcome) return outcome;
   const guidance=getToolGuidanceDetails(tool);
   return tool.slug==="yanit-suresi-yuzdelik-hesaplayici" || guideSummary.includes(tool.short[locale]) ? guidance.output[locale] : tool.description[locale];
 }
@@ -69,27 +77,31 @@ function record(guideTitle: string, locale: Locale, tool: Tool) {
   return copy[locale].recordBody(guideTitle,tool.useCases[locale][0]);
 }
 
-export function guideValidationText(guideTitle: string, guideSummary: string, locale: Locale, tools: Tool[]) {
+export function guideValidationText(slug: string, guideTitle: string, guideSummary: string, locale: Locale, tools: Tool[]) {
   if (!tools.length) return "";
-  return [...tools.flatMap((tool) => {
-    return [tool.title[locale], ...tool.steps[locale], expected(tool,locale,guideSummary), checkpoints[tool.slug], ...exercise(tool,locale)];
+  return [...(walkthroughs[slug]?.[locale] ?? []), ...tools.flatMap((tool) => {
+    return [tool.title[locale], run(tool, locale), expected(tool,locale,guideSummary), checkpoints[tool.slug], ...exercise(tool,locale)];
   }), record(guideTitle,locale,tools[0])].join(" ");
 }
 
-export function GuideValidationLab({ guideTitle, guideSummary, locale, tools }: { guideTitle: string; guideSummary: string; locale: Locale; tools: Tool[] }) {
+export function GuideValidationLab({ slug, guideTitle, guideSummary, locale, tools }: { slug: string; guideTitle: string; guideSummary: string; locale: Locale; tools: Tool[] }) {
   if (!tools.length) return null;
   const t = copy[locale];
+  const example = walkthroughs[slug]?.[locale];
   return (
     <section className="guide-validation-lab" data-guide-validation="applied" data-guide-content-depth="tool-specific" aria-labelledby="guide-validation-title">
       <span className="section-index" aria-hidden="true">✓</span>
       <span className="kicker">{t.eyebrow}</span>
       <h2 id="guide-validation-title">{t.title}</h2>
+      {example && <article className="case-reading guide-trial">
+        <h3>{example[0]}</h3><p>{example[1]}</p><p>{example[2]}</p>
+      </article>}
       <div className="guide-validation-tools">
         {tools.map((tool, index) => (
           <article key={tool.slug}>
             <header><span>{String(index + 1).padStart(2, "0")}</span><h3>{tool.title[locale]}</h3></header>
             <dl>
-              <div><dt>{t.run}</dt><dd>{tool.steps[locale][1] ?? tool.steps[locale][0]}</dd></div>
+              <div><dt>{t.run}</dt><dd>{run(tool, locale)}</dd></div>
               <div><dt>{t.expected}</dt><dd>{expected(tool,locale,guideSummary)}</dd></div>
               <div><dt>{t.check}</dt><dd><code dir="auto">{checkpoints[tool.slug]}</code></dd></div>
             </dl>

@@ -16,9 +16,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const hubRelease = new Date(HUB_UPDATED + "T09:00:00+03:00");
   const release=new Date(INFO_PAGE_UPDATED+"T00:00:00+03:00");
   const feedDate=new Date(newsGeneratedAt);
+  const homeRelease = new Date("2026-12-20T09:00:00+03:00");
   const translated=new Map(localizedGuides.map(guide=>[guide.slug,guide]));
   function hubModified(key: typeof staticKeys[number]) {
-    if (key === "home" || key === "news") return new Date(Math.max(hubRelease.getTime(), feedDate.getTime()));
+    if (key === "home") return new Date(Math.max(homeRelease.getTime(), feedDate.getTime()));
+    if (key === "news") return new Date(Math.max(hubRelease.getTime(), feedDate.getTime()));
     if (key === "agent") return new Date("2026-12-20T09:00:00+03:00");
     if (["tools", "blog", "workstation", "community"].includes(key)) return hubRelease;
     if (["privacy", "about", "cookies", "faq"].includes(key)) return release;

@@ -5,6 +5,7 @@ const links = {
   home: [
     ["reading", "Gündem", "News", "Aktuell", "动态"],
     ["knowledge-readings-title", "Rehberler", "Guides", "Ratgeber", "指南"],
+    ["order-example", "Örnek", "Example", "Beispiel", "实例"],
     ["home-library-title", "Atölye", "Workshop", "Werkstatt", "练习"],
     ["faq", "SSS", "FAQ", "FAQ", "常见问题"],
   ],

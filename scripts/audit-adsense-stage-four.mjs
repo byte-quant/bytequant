@@ -161,7 +161,7 @@ for (const [url, alternates] of sitemapEntries) {
         faqItems += 1;
       }
       if (types.includes("HowTo")) for (const step of item.step ?? []) {
-        const candidate = normalize(step.text ?? step.name ?? "");
+        const candidate = (step.text ?? step.name ?? "").replace(/\s+/g, " ").trim();
         assert.ok(candidate && text.includes(candidate), `HowTo schema is not visibly represented: ${url}`);
         howToItems += 1;
       }
