@@ -28,9 +28,15 @@ export function KnowledgeStart({ locale, tools, guides }: { locale: Locale; tool
   const starts = [
     { path: "agent", title: "ByteQuant AI", description: l("Ne yapmak istediğini anlat.", "Describe your task.", "Beschreibe dein Vorhaben.", "描述你想完成的任务。") },
     { path: "tools", title: l("Araçlar", "Tools", "Werkzeuge", "工具"), description: l("Dönüştür, karşılaştır, hesapla.", "Convert, compare, calculate.", "Umwandeln, vergleichen, rechnen.", "转换、比较与计算。") },
-    { path: "news", title: l("Gündem", "Updates", "Aktuell", "动态"), description: l("Gelişmeleri kaynağından oku.", "Read updates at the source.", "Meldungen aus erster Hand.", "从原始来源了解动态。") },
+    { path: "news", title: l("Gündem", "Updates", "Aktuell", "动态"), description: l("Kaynağından oku.", "Read updates at the source.", "Meldungen aus erster Hand.", "从原始来源了解动态。") },
     { path: "community", title: l("Topluluk", "Community", "Community", "社区"), description: l("Sorunu örnekle, tartışmaya aç.", "Frame and discuss a question.", "Eine Frage vorbereiten und diskutieren.", "整理问题，参与讨论。") },
   ] as const;
+  const compactTitles = {
+    agent: l("Ajan", "Agent", "KI-Agent", "智能助手"),
+    tools: l("Araçlar", "Tools", "Tools", "工具"),
+    news: l("Gündem", "News", "Aktuell", "动态"),
+    community: l("Topluluk", "Forum", "Forum", "社区"),
+  };
   return <div className="knowledge-start">
     <div className="container home-intro">
       <section className="knowledge-hero home-hero" aria-labelledby="home-title">
@@ -55,7 +61,7 @@ export function KnowledgeStart({ locale, tools, guides }: { locale: Locale; tool
         <ul>{starts.map(({ path, title, description }) => <li key={path}>
           <Link href={pathFor(locale, path)}>
             <svg className="desk-route-icon" width="22" height="22" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d={routeIcons[path]} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
-            <span className="desk-route-copy"><strong>{title}</strong><small>{description}</small></span><span className="home-route-go" aria-hidden="true"><Arrow /></span>
+            <span className="desk-route-copy"><strong>{title}</strong><strong className="desk-route-short">{compactTitles[path]}</strong><small>{description}</small></span><span className="home-route-go" aria-hidden="true"><Arrow /></span>
           </Link>
         </li>)}</ul>
       </nav>
@@ -102,10 +108,10 @@ export function KnowledgeStart({ locale, tools, guides }: { locale: Locale; tool
       <svg className="next-contours" viewBox="0 0 520 170" fill="none" aria-hidden="true">
         {Array.from({length:14},(_,i) => <path key={i} d={`M-15 ${142+i*5} C160 ${-30+i*12} 274 ${260-i*7} 540 ${12+i*8}`} stroke="currentColor" strokeOpacity={.45-i*.022} />)}
       </svg>
-      <div><p className="home-eyebrow">{l("Bir sonraki adım", "Next step", "Der nächste Schritt", "下一步")}</p><h2 id="home-next-title">{l("Fikrini bir denemeye dönüştür.", "Turn an idea into something you can try.", "Mach aus einer Idee einen Versuch.", "把想法变成可以尝试的步骤。")}</h2></div>
+      <h2 id="home-next-title">{l("Buradan devam et", "Continue exploring", "Weiter entdecken", "继续探索")}</h2>
       <div className="home-next-links">
         <Link href={pathFor(locale,"community")+"#question-draft"}><LineIcon name="chat" /><strong>{l("Toplulukta soru hazırla","Draft a community question","Community-Frage entwerfen","起草社区问题")} <Arrow /></strong><span>{l("Örneğini ekle, paylaşmadan önce gözden geçir.", "Add an example and review it before sharing.", "Beispiel ergänzen und vor dem Teilen prüfen.", "添加示例，分享前先检查。")}</span></Link>
-        <Link href={pathFor(locale,"workstation")}><LineIcon name="flow" /><strong>{l("Bir görsel akış kur","Build a visual flow","Visuellen Ablauf bauen","创建可视化工作流")} <Arrow /></strong><span>{l("Örneğin bir CSV’yi aç, filtrele ve sonucu dışa aktar.", "For example, open a CSV, filter it and export the result.", "Zum Beispiel eine CSV öffnen, filtern und das Ergebnis exportieren.", "例如，打开 CSV、筛选并导出结果。")}</span></Link>
+        <Link href={pathFor(locale,"workstation")}><LineIcon name="flow" /><strong>{l("Görsel akış oluştur","Build a visual flow","Visuellen Ablauf bauen","创建可视化工作流")} <Arrow /></strong><span>{l("Örneğin bir CSV’yi aç, filtrele ve sonucu dışa aktar.", "For example, open a CSV, filter it and export the result.", "Zum Beispiel eine CSV öffnen, filtern und das Ergebnis exportieren.", "例如，打开 CSV、筛选并导出结果。")}</span></Link>
       </div>
     </section>
   </div>;

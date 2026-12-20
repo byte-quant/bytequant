@@ -5,6 +5,7 @@
 .desk .home-redesign .page-chapters { justify-content:center; gap:0 clamp(12px,3vw,36px); padding-block:4px; }
 .desk main :is(#reading,#knowledge-readings-title,#home-library-title,#news-sources,#news-method,#community-sharing-guide,#community-private-tools,#faq) { scroll-margin-top:96px; }
 @media(max-width:480px) {
-  .desk .home-redesign .page-chapters a { font-size:.83rem; gap:2px; }
-  .desk .home-redesign .page-chapters svg { width:11px; }
+  .desk .home-redesign .page-chapters { justify-content:space-evenly; gap:0 4px; padding:0; }
+  .desk .home-redesign .page-chapters a { min-height:44px; padding-inline:2px; font-size:clamp(.78rem,3.45vw,.88rem); }
+  .desk .home-redesign .page-chapters svg { display:none; }
 }

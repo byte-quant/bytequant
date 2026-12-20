@@ -22,14 +22,17 @@
 }
 .desk #local-agent .agent-conversation-welcome>strong { font-weight:670; font-size:1rem; }
 .desk #local-agent .agent-conversation-welcome>p { max-width:65ch; margin:0; color:var(--muted); line-height:1.5; }
-.desk #local-agent .agent-conversation-welcome .desk-links {
-  display:flex; width:auto; gap:6px; margin-top:4px;
+.desk #local-agent .agent-sample-groups {
+  display:flex; margin-top:6px; flex-wrap:wrap; gap:4px; border-radius:15px; padding:3px; background:var(--agent-tint);
 }
-.desk #local-agent .agent-conversation-welcome .desk-links button {
-  min-height:44px; padding:7px 10px; flex:0 1 auto; border-radius:20px;
-  border:1px solid var(--line); background:var(--surface); font-weight:620;
+.desk #local-agent .agent-sample-groups button {
+  flex:auto; min-height:44px; padding:6px clamp(7px,2vw,14px); font-size:.875rem; font-weight:620;
+  color:var(--muted); border:1px solid transparent; border-radius:12px; background:none;
 }
-.desk #local-agent .agent-conversation-welcome .desk-links button:hover { background:var(--agent-tint); }
+.desk #local-agent .agent-sample-groups button[aria-pressed=true] {
+  color:var(--agent-accent); background:var(--surface); border-color:var(--line); box-shadow:0 2px 6px #112f4110;
+}
+.desk #local-agent .agent-sample-groups button:hover { color:var(--agent-accent); }
 .desk #local-agent .agent-chat-v76>.agent-composer {
   margin:8px 0; padding:10px; border:1px solid var(--line-strong); border-radius:19px;
   background:var(--surface); box-shadow:none;
@@ -120,12 +123,13 @@
 .desk #local-agent .agent-context-actions { display:flex; gap:8px; flex-wrap:wrap; margin:10px 0; }
 .desk #local-agent .agent-context-actions button,
 .desk #local-agent .agent-conversation-welcome .desk-links button {
-  display:inline-flex; align-items:center; justify-content:center; gap:7px; padding:8px 10px; min-height:44px;
+  display:inline-flex; align-items:center; justify-content:center; gap:7px; padding:8px 10px; min-height:44px; font-weight:620;
   background:var(--surface); color:var(--text); border-radius:12px; border:1px solid var(--line); font-size:14px;
 }
 .desk #local-agent .agent-conversation-welcome .desk-links {
   width:100%; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:8px;
 }
+.desk #local-agent .agent-conversation-welcome .desk-links:has(>button:last-child:nth-child(4)) { grid-template-columns:repeat(2,minmax(0,1fr)); }
 .desk #local-agent .desk-links button svg { color:var(--agent-accent); flex-shrink:0; }
 .desk #local-agent :is(.desk-links,.agent-chat-bar,.agent-context-actions) button:enabled:hover {
   background:var(--agent-tint); border-color:var(--agent-accent);

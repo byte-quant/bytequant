@@ -96,6 +96,7 @@ export function AgentConversation({ locale }: { locale: Locale }) {
   const ai = aiCopy[locale];
   const modeText = modeCopy[locale];
   const message = messageCopy[locale];
+  const [calculations, setCalculations] = useState(true);
   const [goal, setGoal] = useState("");
   const [plan, setPlan] = useState<AgentPlan | null>(null);
   const [turns, setTurns] = useState<Turn[]>([]);
@@ -619,20 +620,37 @@ export function AgentConversation({ locale }: { locale: Locale }) {
         inputRef.current?.focus();
       }}>{item}</button>)}
     </div>}
-    {!turns.length && !attachment && !visualFile && <section className="agent-conversation-welcome"><strong>{locale === "tr" ? "Dosya, görsel ve 342 araç" : locale === "de" ? "Dateien, Bilder und 342 Werkzeuge" : locale === "zh" ? "文件、图片与 342 个工具" : "Files, images, and 342 tools"}</strong>
-      <p>{{tr:"Bir örnek seç, kendi bilgilerinle düzenle ve gönder.",en:"Pick an example, edit it and send it.",de:"Beispiel wählen, anpassen und senden.",zh:"选择示例，修改后再发送。"}[locale]}</p>
-      {!attachment && !visualFile && !busy && <div className="desk-links" aria-label={({tr:"Örnek istekler",en:"Try a prompt",de:"Beispiele",zh:"示例"})[locale]}>
-        {[
-          ({ tr: "Listeleri karşılaştır", en: "Compare lists", de: "Listen vergleichen", zh: "比较列表" })[locale] + ":\nA12\nA15\n---\nA15\nB18",
-          ({ tr: "Boşlukları temizle: Bu    bir    taslak.", en: "Clean spaces: This    is    a draft.", de: "Leerzeichen bereinigen: Das    ist    ein Entwurf.", zh: "清理空格：这是   草稿。" })[locale],
-          ({ tr: "Görevleri çıkar:\nToplantı bitti.\nAda raporu gönderecek.\n[ ] Cuma günü gözden geçir", en: "Extract tasks:\nMeeting closed.\nAda will send the report.\n[ ] Review Friday", de: "Aufgaben finden:\nSitzung beendet.\nAda soll den Bericht senden.\n[ ] Freitag prüfen", zh: "提取任务：\n会议结束。\n小林负责发报告。\n[ ] 周五复查" })[locale],
-          ({tr:"1200 TL'ye %20 indirim yaparsak ne öderim?",en:"20% discount on 1200",de:"20% Rabatt auf 1200",zh:"1200 降价 20%"})[locale],
-          ({tr:"Bu JSON neden hatalı?",en:"Is this JSON valid?",de:"Ist dieses JSON gültig?",zh:"检查 JSON"})[locale] + ': {"id":"0012",}',
-          ({tr:"22:15 ile 01:45 arası kaç saat?",en:"From 22:15 to 01:45",de:"Von 22:15 bis 01:45",zh:"从22:15到01:45多久？"})[locale],
-        ].map((sample,i) => <button type="button" disabled={!!goal.trim()} key={i} onClick={() => { revisionRef.current++; setGoal(sample); inputRef.current?.focus(); }}><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-          <path d={["M4 5h6M4 10h6M4 15h3M14 9h6M14 14h6M14 19h3","M4 8V5h16v3M12 5v14M8 19h8","M3 6l2 2 4-4M12 6h9M3 16l2 2 4-4M12 16h9","M5 19L19 5M9 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M19 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0","M9 3Q6 3 6 6v3q0 3-3 3 3 0 3 3v3q0 3 3 3M15 3q3 0 3 3v3q0 3 3 3-3 0-3 3v3q0 3-3 3","M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7v5l4 2"][i]}/>
-        </svg>{names[locale][i] ?? (i === 3 ? ({tr:"İndirim hesapla",en:"Discount",de:"Rabatt",zh:"折扣"})[locale] : i === 4 ? "JSON" : ({tr:"Süre hesapla", en:"Time span", de:"Zeitspanne", zh:"计算时长"})[locale])}</button>)}
-      </div>}
+    {!turns.length && !attachment && !visualFile && <section className="agent-conversation-welcome">
+      <strong>{calculations ? {tr:"Hızlı modda hesapla",en:"Calculate in fast mode",de:"Rechnen im Schnellmodus",zh:"快速模式计算"}[locale]
+        : locale === "tr" ? "Dosya, görsel ve 342 araç" : locale === "de" ? "Dateien, Bilder und 342 Werkzeuge" : locale === "zh" ? "文件、图片与 342 个工具" : "Files, images, and 342 tools"}</strong>
+      <p>{{tr:"Model indirmeden dene. Bir örnek seç, düzenle ve gönder.",en:"No model download needed. Pick an example, edit it and send it.",de:"Ohne Modelldownload ausprobieren. Beispiel wählen, anpassen und senden.",zh:"无需下载模型。选择示例，修改后再发送。"}[locale]}</p>
+      {!busy && <>
+        <div className="agent-sample-groups" role="group" aria-label={{tr:"Örnek istekler",en:"Sample prompts",de:"Beispiele",zh:"示例"}[locale]}>
+          <button type="button" aria-pressed={calculations} onClick={() => setCalculations(true)}>{{tr:"Günlük hesaplar",en:"Calculations",de:"Rechnen",zh:"日常计算"}[locale]}</button>
+          <button type="button" aria-pressed={!calculations} onClick={() => setCalculations(false)}>{{tr:"Metin ve veri",en:"Text and data",de:"Text und Daten",zh:"文本与数据"}[locale]}</button>
+        </div>
+        <div className="desk-links">
+          {(calculations ? [
+            { label: {tr:"Birim çevir",en:"Convert units",de:"Umrechnen",zh:"单位换算"}[locale], prompt: {tr:"2,5 km kaç metre?",en:"2.5 km to meters?",de:"Wie viele Meter sind 2,5 km?",zh:"2.5千米是多少米？"}[locale], path:"M3 7h17l-4-4m5 14H4l4 4" },
+            { label: {tr:"Ortalama",en:"Average",de:"Durchschnitt",zh:"平均值"}[locale], prompt: {tr:"10, 20 ve 30’un ortalaması kaç?",en:"Average of 10, 20 and 30",de:"Durchschnitt von 10, 20 und 30",zh:"10、20、30的平均值"}[locale], path:"M4 19V9m8 10V4m8 15v-6M2 11h20" },
+            { label: {tr:"Yüzde değişim",en:"% change",de:"Änderung in %",zh:"百分比变化"}[locale], prompt: {tr:"80 TL 100 TL oldu, yüzde kaç arttı?",en:"Percentage change from 80 to 100",de:"Prozentuale Änderung von 80 auf 100",zh:"从80到100变化百分之几"}[locale], path:"M3 18l7-7 4 4 7-9m-6 0h6v6" },
+            { label: {tr:"İndirim",en:"Discount",de:"Rabatt",zh:"折扣"}[locale], prompt: ({tr:"1200 TL'ye %20 indirim yaparsak ne öderim?",en:"20% discount on 1200",de:"20% Rabatt auf 1200",zh:"1200 降价 20%"})[locale], path: "M5 19L19 5M9 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M19 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0" },
+            { label: {tr:"Süre",en:"Time span",de:"Zeitspanne",zh:"时长"}[locale], prompt: ({tr:"22:15 ile 01:45 arası kaç saat?",en:"From 22:15 to 01:45",de:"Von 22:15 bis 01:45",zh:"从22:15到01:45多久？"})[locale], path: "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7v5l4 2" },
+            { label: {tr:"Medyan",en:"Median",de:"Median",zh:"中位数"}[locale], prompt: {tr:"9, 2, 8 ve 4 medyanı kaç?",en:"Median of 9, 2, 8 and 4",de:"Median von 9, 2, 8 und 4",zh:"9、2、8、4的中位数"}[locale], path:"M3 12h18M12 5v14M4 9v6m16-6v6" },
+          ] : [
+            { label: names[locale][0], prompt: ({ tr: "Listeleri karşılaştır", en: "Compare lists", de: "Listen vergleichen", zh: "比较列表" })[locale] + ":\nA12\nA15\n---\nA15\nB18", path: "M4 5h6M4 10h6M4 15h3M14 9h6M14 14h6M14 19h3" },
+            { label: names[locale][1], prompt: ({ tr: "Boşlukları temizle: Bu    bir    taslak.", en: "Clean spaces: This    is    a draft.", de: "Leerzeichen bereinigen: Das    ist    ein Entwurf.", zh: "清理空格：这是   草稿。" })[locale], path: "M4 8V5h16v3M12 5v14M8 19h8" },
+            { label: names[locale][2], prompt: ({ tr: "Görevleri çıkar:\nToplantı bitti.\nAda raporu gönderecek.\n[ ] Cuma günü gözden geçir", en: "Extract tasks:\nMeeting closed.\nAda will send the report.\n[ ] Review Friday", de: "Aufgaben finden:\nSitzung beendet.\nAda soll den Bericht senden.\n[ ] Freitag prüfen", zh: "提取任务：\n会议结束。\n小林负责发报告。\n[ ] 周五复查" })[locale], path: "M3 6l2 2 4-4M12 6h9M3 16l2 2 4-4M12 16h9" },
+            { label: "JSON", prompt: ({tr:"Bu JSON neden hatalı?",en:"Is this JSON valid?",de:"Ist dieses JSON gültig?",zh:"检查 JSON"})[locale] + ': {"id":"0012",}', path: "M9 3Q6 3 6 6v3q0 3-3 3 3 0 3 3v3q0 3 3 3M15 3q3 0 3 3v3q0 3 3 3-3 0-3 3v3q0 3-3 3" },
+          ]).map(({label,prompt,path}) => <button type="button" disabled={!!goal.trim()} key={label} onClick={() => {
+            revisionRef.current++;
+            setGoal(prompt);
+            inputRef.current?.focus();
+          }}><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <path d={path}/>
+          </svg>{label}</button>)}
+        </div>
+      </>}
     </section>}
 
     {!turns.length && <details className="agent-more-prompts"><summary>{({tr:"Diğer örnek istekler",en:"More sample requests",de:"Weitere Beispiele",zh:"更多示例"})[locale]}</summary><div className="agent-starter-grid">{[...([

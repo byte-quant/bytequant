@@ -312,47 +312,6 @@ function createNaturalPercentageResponse(locale: Locale, goal: string) {
     : `Result: ${formatFastNumber(locale, Math.abs(result))}% ${direction}.\n\nFormula: (${formatFastNumber(locale, to)} − ${formatFastNumber(locale, from)}) ÷ |${formatFastNumber(locale, from)}| × 100.`;
 }
 
-const unitAliases: Record<string, { dimension: "length" | "mass" | "volume" | "time" | "data"; factor: number; label: string }> = {
-  mm: { dimension: "length", factor: .001, label: "mm" }, cm: { dimension: "length", factor: .01, label: "cm" }, m: { dimension: "length", factor: 1, label: "m" }, km: { dimension: "length", factor: 1_000, label: "km" },
-  in: { dimension: "length", factor: .0254, label: "in" }, inch: { dimension: "length", factor: .0254, label: "in" }, inc: { dimension: "length", factor: .0254, label: "in" }, ft: { dimension: "length", factor: .3048, label: "ft" }, feet: { dimension: "length", factor: .3048, label: "ft" },
-  g: { dimension: "mass", factor: .001, label: "g" }, kg: { dimension: "mass", factor: 1, label: "kg" }, lb: { dimension: "mass", factor: .45359237, label: "lb" }, lbs: { dimension: "mass", factor: .45359237, label: "lb" }, pound: { dimension: "mass", factor: .45359237, label: "lb" },
-  ml: { dimension: "volume", factor: .001, label: "ml" }, l: { dimension: "volume", factor: 1, label: "l" }, liter: { dimension: "volume", factor: 1, label: "l" }, litre: { dimension: "volume", factor: 1, label: "l" }, tsp: { dimension: "volume", factor: .00492892159375, label: "tsp" }, tbsp: { dimension: "volume", factor: .01478676478125, label: "tbsp" }, cup: { dimension: "volume", factor: .2365882365, label: "cup" },
-  sec: { dimension: "time", factor: 1, label: "sec" }, second: { dimension: "time", factor: 1, label: "sec" }, min: { dimension: "time", factor: 60, label: "min" }, minute: { dimension: "time", factor: 60, label: "min" }, h: { dimension: "time", factor: 3_600, label: "h" }, hr: { dimension: "time", factor: 3_600, label: "h" }, hour: { dimension: "time", factor: 3_600, label: "h" }, day: { dimension: "time", factor: 86_400, label: "day" },
-  b: { dimension: "data", factor: 1, label: "B" }, kb: { dimension: "data", factor: 1_000, label: "KB" }, mb: { dimension: "data", factor: 1_000_000, label: "MB" }, gb: { dimension: "data", factor: 1_000_000_000, label: "GB" }, tb: { dimension: "data", factor: 1_000_000_000_000, label: "TB" },
-};
-
-function createUnitConversionResponse(locale: Locale, goal: string) {
-  const normalized = goal.toLocaleLowerCase(locale === "zh" ? "zh-CN" : locale).replace(/(\d),(\d)/g, "$1.$2");
-  const temperature = normalized.match(/(-?\d+(?:\.\d+)?)\s*°?\s*(c|f)(?:elsius|ahrenheit)?\s*(?:kaç|to|in|nach|等于|转(?:为|成))?\s*°?\s*(c|f)(?:elsius|ahrenheit)?/iu);
-  if (temperature && temperature[2] !== temperature[3]) {
-    const value = Number(temperature[1]);
-    const result = temperature[2] === "c" ? value * 9 / 5 + 32 : (value - 32) * 5 / 9;
-    return `${({ tr: "Sonuç", en: "Result", de: "Ergebnis", zh: "结果" } as const)[locale]}: ${formatFastNumber(locale, result)} °${temperature[3].toUpperCase()}\n\n${({ tr: "Dönüşüm cihazınızda hesaplandı.", en: "The conversion was calculated on your device.", de: "Die Umrechnung wurde auf Ihrem Gerät berechnet.", zh: "换算在您的设备上完成。" } as const)[locale]}`;
-  }
-  const match = normalized.match(/(-?\d+(?:\.\d+)?)\s*(litres?|liters?|minutes?|seconds?|hours?|pounds?|inches|inch|feet|tbsp|tsp|cups?|mm|cm|km|inc|in|ft|lbs?|kg|ml|sec|min|hr|days?|tb|gb|mb|kb|m|g|l|h|b)\s*(?:kaç|to|in|nach|等于|转(?:为|成))?\s*(litres?|liters?|minutes?|seconds?|hours?|pounds?|inches|inch|feet|tbsp|tsp|cups?|mm|cm|km|inc|in|ft|lbs?|kg|ml|sec|min|hr|days?|tb|gb|mb|kb|m|g|l|h|b)/iu);
-  if (!match) return null;
-  const unitKey = (value: string) => {
-    if (unitAliases[value]) return value;
-    if (value === "inches") return "inch";
-    return value.endsWith("s") && unitAliases[value.slice(0, -1)] ? value.slice(0, -1) : value;
-  };
-  const from = unitAliases[unitKey(match[2])]; const to = unitAliases[unitKey(match[3])]; const value = Number(match[1]);
-  if (!from || !to || from.dimension !== to.dimension || !Number.isFinite(value)) return null;
-  const result = value * from.factor / to.factor;
-  return `${({ tr: "Sonuç", en: "Result", de: "Ergebnis", zh: "结果" } as const)[locale]}: ${formatFastNumber(locale, result)} ${to.label}\n\n${formatFastNumber(locale, value)} ${from.label} × ${from.factor} ÷ ${to.factor}. ${({ tr: "Dönüşüm cihazınızda hesaplandı.", en: "The conversion was calculated on your device.", de: "Die Umrechnung wurde auf Ihrem Gerät berechnet.", zh: "换算在您的设备上完成。" } as const)[locale]}`;
-}
-
-function createFastStatisticsResponse(locale: Locale, goal: string) {
-  if (!/(?:ortalama|aritmetik ortalama|average|mean|durchschnitt|平均值|平均数)/iu.test(goal)) return null;
-  const values = [...goal.replace(/(\d),(\d)/gu, "$1.$2").matchAll(/-?\d+(?:\.\d+)?/gu)].map((match) => Number(match[0])).filter(Number.isFinite);
-  if (values.length < 2 || values.length > 100) return null;
-  const total = values.reduce((sum, value) => sum + value, 0);
-  const result = total / values.length;
-  const label = ({ tr: "Aritmetik ortalama", en: "Arithmetic mean", de: "Arithmetischer Mittelwert", zh: "算术平均值" } as const)[locale];
-  const explanation = ({ tr: `${values.length} değeri topladım (${formatFastNumber(locale, total)}) ve değer sayısına böldüm.`, en: `I added ${values.length} values (${formatFastNumber(locale, total)}) and divided by the number of values.`, de: `Ich habe ${values.length} Werte addiert (${formatFastNumber(locale, total)}) und durch ihre Anzahl geteilt.`, zh: `我将 ${values.length} 个数相加（${formatFastNumber(locale, total)}），再除以数值个数。` } as const)[locale];
-  return `${label}: ${formatFastNumber(locale, result)}\n\n${explanation}`;
-}
-
 function createInlineSummaryResponse(locale: Locale, goal: string) {
   if (!/(?:özetle|kısalt|summari[sz]e|shorten|zusammenfassen|kurzfassen|总结|缩短)/iu.test(goal)) return null;
   const payload = goal.match(/(?:[:：]\s*|\r?\n)([\s\S]{80,})/u)?.[1]?.trim();
@@ -533,6 +492,7 @@ function createFastKnowledgeResponse(locale: Locale, goal: string) {
 }
 
 function createLocalClockResponse(locale: Locale, goal: string) {
+  if (/\d\s*saat kaç/iu.test(goal)) return null;
   if (!/(?:saat kaç|bugün tarih|tarih ne|what time|what(?:'s| is) the date|uhrzeit|welches datum|几点|日期)/iu.test(goal)) return null;
   const now = new Date();
   const tag = locale === "zh" ? "zh-CN" : locale === "tr" ? "tr-TR" : locale === "de" ? "de-DE" : "en-US";
@@ -1004,10 +964,6 @@ export function createFastConversationResponse(locale: Locale, goal: string, his
   if (textInsight) return textInsight;
   const naturalPercentage = createNaturalPercentageResponse(locale, goal);
   if (naturalPercentage) return naturalPercentage;
-  const statistics = createFastStatisticsResponse(locale, goal);
-  if (statistics) return statistics;
-  const unitConversion = createUnitConversionResponse(locale, goal);
-  if (unitConversion) return unitConversion;
   const localClock = createLocalClockResponse(locale, goal);
   if (localClock) return localClock;
   const supportive = createFastSupportiveResponse(locale, goal);

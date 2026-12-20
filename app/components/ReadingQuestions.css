@@ -32,3 +32,16 @@
   .questions-columns>div+div { border:0; }
   .questions-columns summary { min-height:54px; }
 }
+
+.questions-more { margin-top:12px; }
+.reading-questions .questions-more>summary {
+  display:flex; width:fit-content; margin-inline:auto; padding:10px 16px;
+  min-height:46px; border-radius:14px; font-size:.95rem; color:var(--teal-dark);
+}
+.reading-questions .questions-more>summary::after {
+  content:""; width:8px; height:8px; border:solid currentColor; border-width:0 2px 2px 0;
+  transform:translateY(-2px) rotate(45deg);
+}
+.reading-questions .questions-more[open]>summary::after { transform:translateY(2px) rotate(225deg); }
+.reading-questions .questions-more>summary:is(:hover,:focus-visible) { background:var(--surface); }
+.questions-more[open]>.questions-columns { margin-top:12px; }
