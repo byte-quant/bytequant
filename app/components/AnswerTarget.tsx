@@ -10,6 +10,8 @@ export function AnswerTarget() {
       if (id !== "computed-example" && id !== "guide-practice" && !/^(answer|starter)-\d+$/.test(id)) return;
       const target = document.getElementById(id);
       if (target instanceof HTMLDetailsElement) {
+        const group = target.closest<HTMLDetailsElement>("details.questions-more");
+        if (group) group.open = true;
         target.open = true;
         target.scrollIntoView({ block: "start" });
       }

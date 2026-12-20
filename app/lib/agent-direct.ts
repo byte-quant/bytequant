@@ -1,3 +1,4 @@
+import { percentageChange, quantityAnswer, quantitySuggestions } from "./agent-quantities";
 import { arithmeticChain, arithmeticReply, mathAnswer } from "./agent-math";
 import { scienceAnswer } from "./agent-science";
 import { everydayAnswer } from "./agent-everyday";
@@ -44,13 +45,8 @@ function priceCalculation(text: string, locale: Locale, prior: string): Answer |
   const l = words(locale);
   const decimal = (s: string) => Number(s.replace(",", "."));
   const fmt = (n: number) => new Intl.NumberFormat(locale, { maximumFractionDigits: 6 }).format(n);
-  const change = text.match(/^(\d+(?:[.,]\d+)?)\s*(?:tl|lira)?['’]?(?:dan|den|tan|ten)\s+(\d+(?:[.,]\d+)?)\s*(?:tl|lira)?['’]?y?[ae]\b.*(?:yuzde kac|% kac|yuzdesel)/u);
-  if (locale === "tr" && change && text.match(values)?.length === 2) {
-    const a = decimal(change[1]), b = decimal(change[2]);
-    if (/[.,]\d{3}(?:\D|$)/u.test(text)) return { answer: "Binlik ayırıcı olmadan iki tutarı tekrar yazın." };
-    return {answer: a === 0 ? "Başlangıç sıfırken göreli değişim tanımsız. Mutlak fark " + fmt(b) + "." :
-      "%" + fmt(Math.abs((b-a)/a*100)) + (b > a ? " artış" : b < a ? " azalış" : " değişim") + "\n(" + fmt(b) + " − " + fmt(a) + ") ÷ " + fmt(a) + " × 100 = " + fmt((b-a)/a*100), tool:"yuzde-degisim-hesaplayici"};
-  }
+  const change = percentageChange(text,locale);
+  if (change) return change;
   const amended = prior && amendPrice(text, prior);
   const follow = !!amended;
   const source = amended || text;
@@ -280,6 +276,8 @@ export function resolveFastAnswer(input: string, locale: Locale, history: Contex
     const follow = documentFollowUp(text.replace(/^(?:peki |and |und |那)/u,"").replace(/[?!. ]+$/u,""),locale,previous);
     if (follow) return follow;
   }
+  const quantity = quantityAnswer(input,locale,turns);
+  if (quantity) return quantity;
   const duration = durationAnswer(input, locale, turns);
   if (duration) return duration;
   const answer = mathAnswer(input, locale) ?? scienceAnswer(input, locale) ?? everydayAnswer(input, locale);
@@ -291,6 +289,8 @@ export function contextSuggestions(history: ContextTurn[], locale: Locale): stri
   const turns = adjacentTurns(history,locale);
   const last = turns.at(-1);
   if (!last) return [];
+  const quantities = quantitySuggestions(turns,locale);
+  if (quantities.length) return quantities;
   const chain = arithmeticChain(turns,locale);
   if (chain) return chain.suggestions;
   const goal = fold(last.goal.trim());

@@ -101,6 +101,11 @@ test("header menus are exclusive and secondary sections remain reachable in ever
       const section = page.match(new RegExp(`<section id="${id}"[^>]*>(.*?)</section>`, "s"))?.[1] ?? "";
       const questions = [...section.matchAll(/<details id="answer-\d+"><summary>([^<]+)<\/summary><p>(.*?)<\/p><\/details>/gs)];
       assert.ok(questions.length >= minimum, prefix + id);
+      const ids = [...section.matchAll(/<details id="answer-(\d+)"/g)].map(match => Number(match[1]));
+      assert.deepEqual(ids, questions.map((_,i) => i + 1), prefix + id);
+      const groups = section.split('<details class="questions-more">');
+      assert.equal(groups.length, id === "faq" ? 2 : 1);
+      if (id === "faq") assert.equal(groups[0].match(/<details id="answer-/g)?.length, 6);
       assert.equal(new Set(questions.map(([, title]) => title)).size, questions.length);
       assert.ok(questions.every(([, , answer]) => answer.trim().length > 0));
     }
