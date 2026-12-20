@@ -205,6 +205,36 @@ export const inputSteps: Record<string, Partial<Record<Locale, string>>> = {
 
 // The controls and checks below depend on the tool, not just its category.
 export const outputSteps: Record<string, Partial<Record<Locale, [string,string]>>> = {
+  "kisaltma-sozluk-cikarici": {
+    tr: ["İnsan Kaynakları (İK) ifadesinin ardından İK ve IK yazın.", "İK iki kez geçer. IK ayrı satırda kalır. Tanım eksikse kısaltmanın önünde açık adın bulunduğunu kontrol edin."],
+    en: ["Follow İnsan Kaynakları (İK) with İK and IK.", "İK appears twice. IK stays separate. For a missing definition, check that the full name precedes the abbreviation in parentheses."],
+    de: ["Schreiben Sie nach İnsan Kaynakları (İK) einmal İK und einmal IK.", "İK kommt zweimal vor. IK bleibt getrennt. Fehlt die Definition, prüfen Sie, ob der volle Begriff vor dem Kürzel in Klammern steht."],
+    zh: ["在 İnsan Kaynakları (İK) 后面分别写一次 İK 和 IK。", "İK 出现两次，IK 单独列出。如果找不到定义，请核对全称是否紧挨着带括号的缩写。"],
+  },
+  "prompt-bagimlilik-grafi-cikarici": {
+    tr: ["A:B ve B:A satırlarını deneyin. İkinci satırı B:C ile değiştirin.", "İlk denemede döngü, ikincisinde eksik C görünür. C: satırını ekleyince sıra C → B → A olur."],
+    en: ["Try A:B and B:A on two lines. Change the second to B:C.", "The cycle disappears and C is reported missing. Adding the line C: gives C → B → A."],
+    de: ["Testen Sie A:B und B:A auf zwei Zeilen. Ersetzen Sie die zweite durch B:C.", "Anstelle des Kreises erscheint der fehlende Schritt C. Ergänzen Sie C: für die Folge C → B → A."],
+    zh: ["分两行输入 A:B 和 B:A，再把第二行改成 B:C。", "第一次出现循环，第二次提示缺少 C。补上 C: 这一行后，顺序为 C → B → A。"],
+  },
+  "csv-ayirac-tespit-araci": {
+    tr: ["id;not başlığının altına 1;\"A;B\" satırını yazın.", "Noktalı virgül iki sütun vermeli. Tırnak içindeki A;B tek hücredir."],
+    en: ["Place 1;\"A;B\" beneath the header id;note.", "The semicolon gives two columns. The quoted A;B remains a single cell."],
+    de: ["Schreiben Sie unter id;Notiz die Zeile 1;\"A;B\".", "Das Semikolon ergibt zwei Spalten. Der Inhalt A;B in Anführungszeichen bleibt eine Zelle."],
+    zh: ["表头输入 id;note，下一行写入 1;\"A;B\"。", "选择分号应得到两列。引号内的 A;B 仍在同一格中。"],
+  },
+  "buyuk-tamsayi-taban-donusturucu": {
+    tr: ["Üç satırda value=00FF, from=16 ve to=10 girin.", "255’i yeniden 16 tabanına çevirince ff elde edilir. Baştaki sıfırlar geri gelmez."],
+    en: ["Use three lines for value=00FF, from=16 and to=10.", "Converting 255 back to base 16 gives ff. The leading zeros are gone."],
+    de: ["Geben Sie value=00FF, from=16 und to=10 in drei Zeilen ein.", "Die Rückrechnung von 255 zur Basis 16 ergibt ff. Die führenden Nullen fehlen."],
+    zh: ["分三行输入 value=00FF、from=16 和 to=10。", "把 255 转回十六进制后得到 ff，前导零不会自动恢复。"],
+  },
+  "yuzde-dagilim-dengeleyici": {
+    tr: ["A=1, B=1 ve C=1 değerlerini ayrı satırlara girin.", "Üç eşit payın ekrandaki toplamı 99,9999 olabilir. Yuvarlamadan önce toplam %100’dür."],
+    en: ["Enter A=1, B=1 and C=1 on separate lines.", "The displayed shares may total 99.9999. Before rounding, the allocation totals 100%."],
+    de: ["Geben Sie A=1, B=1 und C=1 zeilenweise ein.", "Die angezeigten Anteile können zusammen 99,9999 ergeben. Vor der Rundung beträgt die Summe 100 %."],
+    zh: ["分三行输入 A=1、B=1 和 C=1。", "显示的三个份额合计可能为 99.9999，舍入前的总和为 100%。"],
+  },
   "yaml-json-donusturucu": {
     de: ["Wähle die Richtung passend zum eingefügten Dokument und starte die Umwandlung.", "Vergleiche bei Kennungen die führenden Nullen und bei Schaltern den Unterschied zwischen false und \"false\"."],
     zh: ["按原文格式选择转换方向，再运行转换。", "核对编号的前导零，并区分布尔值 false 和字符串 \"false\"。"],

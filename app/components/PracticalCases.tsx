@@ -59,8 +59,8 @@ export function PracticalCases({ locale }: { locale: Locale }) {
       <h3>{title}</h3>
       <p className="case-answer">{answer}</p>
       <div className="case-options">
-        <a className="desk-case-action" href={toolPath(locale,links[0][0]) + "#tool-workbench"}>{start} →</a>
-        <a className="case-related" href={toolPath(locale,links[1][0]) + "#tool-workbench"}>{links[1][1]}</a>
+        <a className="desk-case-action" href={toolPath(locale,links[0][0]) + "/#tool-workbench"}>{start} →</a>
+        <a className="case-related" href={toolPath(locale,links[1][0]) + "/#tool-workbench"}>{links[1][1]}</a>
       </div>
       <details><summary>{l("Örnek ve kontrol", "Example and check", "Beispiel und Prüfung", "示例与检查")}</summary><p>{story}</p><p><strong>{l("Son kontrol","Final check","Abschlussprüfung","最后检查")}</strong> · {check}</p></details>
     </article>)}</div>

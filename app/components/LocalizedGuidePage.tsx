@@ -12,7 +12,7 @@ import { BrandLogo } from "./BrandLogo";
 import { SchemaScript } from "./SchemaScript";
 import { SiteShell } from "./SiteShell";
 import { ToolCard } from "./ToolCard";
-import { GuideValidationLab, guideValidationText } from "./GuideValidationLab";
+import { GuideValidationLab, guideValidationText, guidePlanStep } from "./GuideValidationLab";
 import { GuideActionPlan } from "./GuideActionPlan";
 
 const germanGuideSourceNotes = new Map<string, string>([
@@ -101,7 +101,7 @@ export function LocalizedGuidePage({ guide, locale }: { guide: LocalizedGuide; l
             {guide.sources?.length ? <section id="sources" className="article-sources"><h2>{localized("Quellen und weiterführende Dokumentation", "来源与延伸文档")}</h2><p>{copy.sourceNote ?? localized(germanGuideSourceNotes.get(guide.slug) ?? "Die Dokumentation erklärt die technischen Grundlagen. Die im Text ausdrücklich als erfunden bezeichneten Beispiele sind keine Produktmessungen.", "以下文档解释技术基础。文中明确标注为虚构的案例不是真实产品测试。")}</p><ol>{guide.sources.map((source) => <li key={source.url}><a href={source.url} rel="noopener noreferrer">{source.title[locale]} <span className="link-arrow" aria-hidden="true" /></a></li>)}</ol></section> : null}
 
             <details className="lab-more" id="guide-practice"><summary>{localized("Übung und Ergebniskontrolle", "练习与结果核对")}</summary>
-            <GuideActionPlan guideTitle={copy.title} locale={locale} tools={practiceTools.map((tool) => ({ slug: tool.slug, title: tool.title[locale], href: toolPath(locale, tool.slug), prepare: tool.steps[locale][0], verify: tool.steps[locale][2] }))} />
+            <GuideActionPlan guideTitle={copy.title} locale={locale} tools={practiceTools.map(tool => guidePlanStep(tool, locale))} />
             <GuideValidationLab slug={guide.slug} guideTitle={copy.title} guideSummary={copy.description} locale={locale} tools={practiceTools} />
             </details>
           </div>

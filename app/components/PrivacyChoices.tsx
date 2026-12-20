@@ -24,7 +24,7 @@ export function PrivacyChoices({page,locale}:{page:string;locale:Locale}) {
   if(page!=="privacy" && page!=="cookies" && page!=="faq") return null;
   const [heading,body]=choices[page][locale];
   return <aside className="container narrow-container task-reading"><h2>{heading}</h2><p>{body}</p>
-    <div className="desk-links"><a href={pathFor(locale,page==="privacy"?"cookies":"privacy")}>{(page==="privacy"?{tr:"Çerezler",en:"Cookies",de:"Cookies",zh:"Cookie"}:{tr:"Gizlilik",en:"Privacy",de:"Datenschutz",zh:"隐私"})[locale]}</a>
+    <div className="desk-links"><a href={pathFor(locale,page==="privacy"?"cookies":"privacy") + "/"}>{(page==="privacy"?{tr:"Çerezler",en:"Cookies",de:"Cookies",zh:"Cookie"}:{tr:"Gizlilik",en:"Privacy",de:"Datenschutz",zh:"隐私"})[locale]}</a>
     <a href="https://myadcenter.google.com/">{{tr:"Google reklam ayarları",en:"Google ad settings",de:"Google-Werbeeinstellungen",zh:"Google 广告设置"}[locale]} ↗</a></div>
   </aside>;
 }

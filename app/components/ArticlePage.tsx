@@ -13,7 +13,7 @@ import { SchemaScript } from "./SchemaScript";
 import { SiteShell } from "./SiteShell";
 import { getLocalizedGuide } from "../lib/localized-guides";
 import { BrandLogo } from "./BrandLogo";
-import { GuideValidationLab, guideValidationText } from "./GuideValidationLab";
+import { GuideValidationLab, guideValidationText, guidePlanStep } from "./GuideValidationLab";
 import { GuideActionPlan } from "./GuideActionPlan";
 
 const articleUi = {
@@ -132,7 +132,7 @@ export function ArticlePage({ post, locale }: { post: Post; locale: EditorialLoc
             {post.sources && <section id="sources" className="article-sources"><span className="section-index"><i aria-hidden="true" className="link-arrow" /></span><h2>{ui.sourcesTitle}</h2><ol>{post.sources.map((source) => <li key={source.url}><a href={source.url} rel="noopener noreferrer">{source.title[locale]} <span className="link-arrow" aria-hidden="true" /></a></li>)}</ol></section>}
 
             <details className="lab-more" id="guide-practice"><summary>{locale === "tr" ? "Uygulama adımları ve sonuç kontrolü" : "Practice steps and result checks"}</summary>
-            <GuideActionPlan guideTitle={post.title[locale]} locale={locale} tools={practiceTools.map((tool) => ({ slug: tool.slug, title: tool.title[locale], href: toolPath(locale, tool.slug), prepare: tool.steps[locale][0], verify: tool.steps[locale][2] }))} />
+            <GuideActionPlan guideTitle={post.title[locale]} locale={locale} tools={practiceTools.map(tool => guidePlanStep(tool, locale))} />
             <GuideValidationLab slug={post.slug} guideTitle={post.title[locale]} guideSummary={post.description[locale]} locale={locale} tools={practiceTools} />
             </details>
 

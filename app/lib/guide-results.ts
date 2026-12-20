@@ -2,6 +2,24 @@ import type { Locale } from "./site";
 
 // Concrete results for the worked actions shown in a guide's validation lab.
 export const guideResults: Record<string, Record<Locale, string>> = {
+  "csv-ayirac-tespit-araci": {
+    tr: "İlk alan 1, ikinci alan A;B olmalı. Üç sütun görüyorsanız içe aktarırken çift tırnağın metin sınırlayıcısı olarak seçildiğini kontrol edin.",
+    en: "Expect 1 in the first cell and A;B in the second. Three columns suggest that the importer is ignoring double quotes around the text.",
+    de: "Erwarten Sie 1 im ersten Feld und A;B im zweiten. Bei drei Spalten prüfen Sie, ob das Importprogramm doppelte Anführungszeichen als Textbegrenzung erkennt.",
+    zh: "第一格应为 1，第二格应为 A;B。如果出现三列，请检查导入程序能否识别双引号包围的文本。",
+  },
+  "buyuk-tamsayi-taban-donusturucu": {
+    tr: "İki F basamağı 15 × 16 + 15 = 255 eder. Dönüşten sonra kodun dört basamaklı olması gerekiyorsa sayıyı ve yazım biçimini ayrı saklayın.",
+    en: "The two F digits give 15 × 16 + 15 = 255. Keep the original spelling separately if the identifier must still occupy four positions.",
+    de: "Die beiden F ergeben 15 × 16 + 15 = 255. Bewahren Sie die Schreibweise getrennt auf, wenn die Kennung vier Stellen behalten muss.",
+    zh: "两个 F 表示 15 × 16 + 15 = 255。若编号必须保留四位，请另外保存原有写法。",
+  },
+  "yuzde-dagilim-dengeleyici": {
+    tr: "Toplam ağırlık 3 olur. Bir payı 2 yaptığınızda o kalem %50, kalan ikisi %25 olmalı. Üçü de aynı kalıyorsa girdi satırlarını kontrol edin.",
+    en: "The initial weights total 3. Doubling one weight should give that item 50% and the other two 25% each. If all three are still equal, check the rows.",
+    de: "Die Gewichte ergeben zunächst 3. Verdoppeln Sie eines davon. Nun muss dieser Posten 50 % und jeder andere 25 % erhalten. Prüfen Sie sonst die Eingabezeilen.",
+    zh: "初始权重之和为 3。把其中一项改成 2 后，该项应占 50%，另外两项各占 25%。如果仍然相等，请检查输入行。",
+  },
   "meta-prompt-olusturucu": {
     tr: "Son talimat, tarih verilen ama saati eksik bir duyuruda yalnız eksik alanı sormalı. Aynı tarihi ikinci kez istememeli.",
     en: "With a date but no time, the final prompt should elicit just the missing time without asking for the date twice.",

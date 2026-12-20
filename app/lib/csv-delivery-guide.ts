@@ -3,7 +3,7 @@ import type { ArticleSection } from "./posts";
 import type { Locale } from "./site";
 
 export const csvDeliverySlug = "csv-ndjson-teslim-kalite-rehberi";
-export const csvDeliveryUpdated = "2026-12-17";
+export const csvDeliveryUpdated = "2026-12-20";
 export const csvDeliveryDescription = {
   "tr": "İki hayalî ürünle CSV aktarımını sınayın: 007 kodu üç haneli kalmalı, A;B tek hücreye sığmalı ve 12 ile 3 adet doğru ürünlerin yanında görünmeli.",
   "en": "Test a CSV delivery with two invented products. Preserve the zeros in 007, keep A;B together and check that the counts of 12 and 3 still belong to the right IDs.",
@@ -34,7 +34,7 @@ export const csvDeliverySections: Record<Locale, ArticleSection[]> = {
       paragraphs: [
         "Bu dosyada ayıraç noktalı virgüldür. İlk üründeki iki tırnak, A;B etiketinin tamamını çevreler. Doğru okunduğunda ilk kayıt üç hücre içerir: 007, A;B ve 12.",
         "Tırnakları silip 007;A;B;12 ile deneyin. Başlık üç alan beklerken bu kayıt dört alan verir. Fazla alanı atmayın; kaynak satırdaki etiketi düzeltmeden aktarıma devam etmeyin.",
-        "Ayıraç tespit aracı tırnak içindeki noktalı virgülü de sayarsa doğru ayıracı tutarsız gösterebilir. Tırnakları değiştirmeden örneği sütun yeniden adlandırıcıda açıp üç sütunu ve iki ürün kaydını doğrulayın.",
+        "Ayırıcı tespitinde noktalı virgül üç sütun vermeli. Başlığı da sayarsanız üç kayıt görürsünüz. Ürün sayısı ise ikidir. A;B etiketini sütun yeniden adlandırıcıda tek hücre olarak doğrulayın.",
       ],
     },
     {
@@ -81,7 +81,7 @@ export const csvDeliverySections: Record<Locale, ArticleSection[]> = {
       paragraphs: [
         "This file uses a semicolon delimiter. The quotes around A;B keep its semicolon inside the label, so the first record has three fields: 007, A;B and 12.",
         "Remove the quotes and try 007;A;B;12. That record now has four fields under a three-field header. Stop and fix the source label rather than silently discarding the extra field.",
-        "If the delimiter detector counts the quoted semicolon too, it can flag the correct delimiter as inconsistent. Leave the quotes alone and use the column renamer to check the three columns and two product records.",
+        "The detector should report three columns for the semicolon. Counting the header gives three records, but only two products. Use the column renamer to confirm that A;B remains a single cell.",
       ],
     },
     {
@@ -128,7 +128,7 @@ export const csvDeliverySections: Record<Locale, ArticleSection[]> = {
       paragraphs: [
         "Das Semikolon trennt hier die Felder. Innerhalb der Anführungszeichen von \"A;B\" gehört es dagegen zum Namen. Die erste Datenzeile hat deshalb drei Werte: 007, A;B und 12.",
         "Entfernen Sie die Anführungszeichen: 007;A;B;12 hat vier Felder, die Kopfzeile aber nur drei. Verwerfen Sie nicht einfach den letzten Wert. Korrigieren Sie die Schreibweise des Namens in der Quelle.",
-        "Zählt die Trennzeichenerkennung auch das Semikolon in Anführungszeichen mit, kann sie das richtige Trennzeichen als uneinheitlich einstufen. Lassen Sie die Anführungszeichen stehen und prüfen Sie die drei Spalten und zwei Datensätze im Spaltenumbenenner.",
+        "Das Semikolon sollte drei Spalten ergeben. Mit Kopfzeile sind es drei Datensätze, aber nur zwei Produkte. Prüfen Sie beim Umbenennen der Spalten, dass A;B in einem Feld bleibt.",
       ],
     },
     {
@@ -175,7 +175,7 @@ export const csvDeliverySections: Record<Locale, ArticleSection[]> = {
       paragraphs: [
         "这份文件用半角分号分隔字段。A;B 两侧的英文双引号表示中间的分号是名称的一部分。因此，第一条记录有三个字段：007、A;B 和 12。",
         "去掉引号再看：007;A;B;12 会得到四个字段，但表头只定义了三个。遇到这种情况，不要直接丢掉多出的一列，应先修正原文件中的名称。",
-        "如果分隔符检测器把引号内的分号也算进去，正确的分隔符就可能被标为不一致。不要删除引号；可以用列重命名器核对是否仍有三列和两条商品记录。",
+        "分号应对应三列。算上表头共有三条记录，但商品只有两件。使用列重命名工具确认 A;B 仍在同一个单元格内。",
       ],
     },
     {
@@ -213,10 +213,10 @@ export const csvDeliverySections: Record<Locale, ArticleSection[]> = {
 // The tools keep their own catalog copy. Only this guide gets fixture-specific checks.
 const practice: Record<string, Record<Locale, [string, string, string, string]>> = {
   "csv-ayirac-tespit-araci": {
-    tr: ["Üç CSV satırını, A;B etiketinin tırnaklarını koruyarak yapıştırın.","Noktalı virgül satırını okuyun; sonucu kesin karar değil ipucu sayın.","Güçlü aday çıkmazsa tırnakları silmeyin. Yeniden adlandırıcıda üç sütun ve iki kayıt arayın.","A;B tek hücredir. Ayıraç puanı bunu tek başına doğrulamaz."],
-    en: ["Paste all three CSV lines, leaving the quotes around A;B in place.","Read the semicolon row as a clue, not a final decision.","If no strong candidate appears, keep the quotes. Use the renamer to check for three columns and two records.","A;B belongs in one cell. A delimiter score alone cannot prove it."],
-    de: ["Fügen Sie alle drei CSV-Zeilen ein. Lassen Sie die Anführungszeichen um A;B stehen.","Lesen Sie die Bewertung des Semikolons als Hinweis, nicht als Nachweis.","Kein starker Kandidat? Behalten Sie die Anführungszeichen. Prüfen Sie mit dem Spaltenumbenenner, ob drei Spalten und zwei Datensätze erhalten bleiben.","A;B gehört in eine Zelle. Die Bewertung des Trennzeichens allein belegt das nicht."],
-    zh: ["粘贴全部三行 CSV，保留 A;B 两侧的英文双引号。","查看分号的检测结果，但不要仅凭评分来选分隔符。","如果没有强候选，不要去掉引号。用列重命名器交叉核对：应有三列、两条数据记录。","A;B 应留在一个单元格。仅凭分隔符评分不能证明这一点。"],
+    tr: ["Üç CSV satırını, A;B etiketinin tırnaklarını koruyarak yapıştırın.", "Noktalı virgülün sütun sayısını okuyun, ardından yalnızca A;B etiketinin tırnaklarını çıkarıp tekrar deneyin.", "Tırnakları geri koyun. Sütun yeniden adlandırıcıda üç sütunu ve iki ürünü doğrulayın.", "Tırnaklar varken üç sütun tutarlıdır. Tırnakları kaldırınca 007 satırı dört alana bölünür."],
+    en: ["Paste all three CSV lines, leaving the quotes around A;B in place.", "Read the semicolon column count. Remove only the quotes around A;B and repeat.", "Put the quotes back. Confirm three columns and two products in the renamer.", "With quotes, all three columns align. Without them, the 007 row splits into four fields."],
+    de: ["Fügen Sie alle drei CSV-Zeilen ein. Lassen Sie die Anführungszeichen um A;B stehen.", "Prüfen Sie die Spaltenzahl beim Semikolon. Entfernen Sie nur die Anführungszeichen um A;B und prüfen Sie erneut.", "Setzen Sie die Zeichen wieder ein. Kontrollieren Sie beim Umbenennen drei Spalten und zwei Produkte.", "Mit Anführungszeichen bleiben drei Spalten erhalten. Ohne sie zerfällt die Zeile 007 in vier Felder."],
+    zh: ["粘贴全部三行 CSV，保留 A;B 两侧的英文双引号。", "查看分号对应的列数。只去掉 A;B 两侧的引号再试一次。", "补回引号，用列重命名工具确认有三列、两件商品。", "有引号时每条记录都是三列。去掉引号后，007 这一行会被分成四个字段。"],
   },
   "csv-sutun-yeniden-adlandirici": {
     tr: ["CSV örneğini birinci, qty=count eşlemesini ikinci alana girin.","Başlığı yeniden adlandırıp çıktıdaki ilk veri satırını inceleyin.","id hâlâ 007, etiket hâlâ A;B, miktar hâlâ 12 olmalı.","İki kayıt, üç sütun; yalnızca qty başlığı count olur."],

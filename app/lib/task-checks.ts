@@ -294,7 +294,7 @@ export const checkpoints: Record<string,string> = {
   "git-diff-sir-tarayicisi": "+ token=demo · − token=demo",
   "api-anahtari-format-on-kontrolu": "DEMO_0001 → ? ≠ ✓",
   "html-guvenli-atribut-denetleyici": "href + title ≠ onclick",
-  "yuzde-dagilim-dengeleyici": "100 ÷ 3 → 33.34 + 33.33 + 33.33",
+  "yuzde-dagilim-dengeleyici": "3 × 33.3333% = 99.9999%",
   "paket-birim-maliyet-karsilastirici": "3 × 250 g / 6 € = 8 €/kg",
   "calisma-ucreti-esdegerlik-hesaplayici": "60 € ÷ 15 €/h = 4 h",
   "nakit-pisti-hesaplayici": "12000 ÷ (5000 − 2000) = 4",

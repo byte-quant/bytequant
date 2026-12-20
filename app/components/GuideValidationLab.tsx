@@ -1,3 +1,4 @@
+import { csvDeliverySlug } from "../lib/csv-delivery-guide";
 import { walkthroughs } from "../lib/guide-walkthroughs";
 import { guideResults, guideRuns } from "../lib/guide-results";
 import { toolQuestions } from "../lib/tool-questions";
@@ -12,7 +13,17 @@ function run(tool: Tool, locale: Locale) {
   return guideRuns[tool.slug]?.[locale][0] ?? tool.steps[locale][1] ?? tool.steps[locale][0];
 }
 
-function expected(tool:Tool,locale:Locale,guideSummary:string) {
+export function guidePlanStep(tool: Tool, locale: Locale) {
+  return {
+    slug: tool.slug, title: tool.title[locale], href: toolPath(locale, tool.slug),
+    prepare: tool.steps[locale][0], action: run(tool, locale),
+    verify: guideRuns[tool.slug]?.[locale][1] ?? tool.steps[locale][2],
+  };
+}
+
+function expected(slug: string, tool: Tool, locale: Locale, guideSummary: string) {
+  // csvDeliveryPractice provides the expected result for its own three-column fixture.
+  if (slug === csvDeliverySlug) return tool.short[locale];
   const outcome = guideRuns[tool.slug]?.[locale][1] ?? guideResults[tool.slug]?.[locale];
   if (outcome) return outcome;
   const guidance=getToolGuidanceDetails(tool);
@@ -80,7 +91,7 @@ function record(guideTitle: string, locale: Locale, tool: Tool) {
 export function guideValidationText(slug: string, guideTitle: string, guideSummary: string, locale: Locale, tools: Tool[]) {
   if (!tools.length) return "";
   return [...(walkthroughs[slug]?.[locale] ?? []), ...tools.flatMap((tool) => {
-    return [tool.title[locale], run(tool, locale), expected(tool,locale,guideSummary), checkpoints[tool.slug], ...exercise(tool,locale)];
+    return [tool.title[locale], run(tool, locale), expected(slug, tool, locale, guideSummary), checkpoints[tool.slug], ...exercise(tool,locale)];
   }), record(guideTitle,locale,tools[0])].join(" ");
 }
 
@@ -102,11 +113,11 @@ export function GuideValidationLab({ slug, guideTitle, guideSummary, locale, too
             <header><span>{String(index + 1).padStart(2, "0")}</span><h3>{tool.title[locale]}</h3></header>
             <dl>
               <div><dt>{t.run}</dt><dd>{run(tool, locale)}</dd></div>
-              <div><dt>{t.expected}</dt><dd>{expected(tool,locale,guideSummary)}</dd></div>
+              <div><dt>{t.expected}</dt><dd>{expected(slug, tool, locale, guideSummary)}</dd></div>
               <div><dt>{t.check}</dt><dd><code dir="auto">{checkpoints[tool.slug]}</code></dd></div>
             </dl>
             <GuideQuiz tool={tool} locale={locale} />
-            {Object.hasOwn(verified,tool.slug) && <a className="guide-demo" href={toolPath(locale,tool.slug)+"#computed-example"}>{t.sample} →</a>}
+            {Object.hasOwn(verified,tool.slug) && <a className="guide-demo" href={toolPath(locale,tool.slug) + "/#computed-example"}>{t.sample} →</a>}
           </article>
         ))}
       </div>
