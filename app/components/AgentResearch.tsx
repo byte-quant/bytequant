@@ -30,10 +30,10 @@ export function AgentResearch({locale,disabled,mode,change}:{
       </header>
       {options.map(([id,label,text])=><button type="button" className="search-choice" key={id} aria-pressed={mode===id} onClick={()=>{change(id);dialog.current?.close();}}>
         <strong>{label} {mode===id?"✓":""}</strong><small>{text}</small></button>)}
-      <p>{l("Arama terimi ve IP adresi Wikipedia, Wikidata, Crossref ve konuya göre Open Library, Europe PMC veya Stack Overflow’a iletilir. Dosya ve sohbet geçmişi eklenmez. Özel bilgi girmeyin.",
-        "Search terms and your IP go to Wikipedia, Wikidata, Crossref and, depending on the topic, Open Library, Europe PMC or Stack Overflow. No files or chat history. Avoid private information.",
-        "Suchbegriff und IP gehen an Wikipedia, Wikidata, Crossref und je nach Thema Open Library, Europe PMC oder Stack Overflow. Ohne Dateien und Chatverlauf. Keine privaten Daten eingeben.",
-        "搜索词和 IP 地址会发送到维基百科、Wikidata、Crossref，以及根据主题选择的 Open Library、Europe PMC 或 Stack Overflow。不附加历史记录或文件。请勿输入隐私信息。")}</p>
+      <p>{l("Arama terimi ve IP adresi Wikipedia, Wikidata, Crossref ve konuya göre Open Library, Europe PMC veya Stack Overflow’a iletilir. Hava için MET Norway şehir merkezinin koordinatlarını, kur için Frankfurter para birimi kodlarını ve tarihi alır. İkisi de IP adresini görür. Dosya ve sohbet geçmişi eklenmez. Özel bilgi girmeyin.",
+        "Search terms and your IP go to Wikipedia, Wikidata, Crossref and, depending on the topic, Open Library, Europe PMC or Stack Overflow. MET Norway gets city centre coordinates for weather. Frankfurter gets currency codes and the date for rates. Both see your IP. No files or chat history. Avoid private information.",
+        "Suchbegriff und IP gehen an Wikipedia, Wikidata, Crossref und je nach Thema Open Library, Europe PMC oder Stack Overflow. MET Norway erhält Stadtkoordinaten, Frankfurter Währungscodes und Datum. Beide sehen die IP-Adresse. Ohne Dateien und Chatverlauf. Keine privaten Daten eingeben.",
+        "搜索词和 IP 地址会发送到维基百科、Wikidata、Crossref，以及根据主题选择的 Open Library、Europe PMC 或 Stack Overflow。MET Norway 接收市中心坐标，Frankfurter 接收货币代码和日期。两者均可见 IP 地址。不附加历史记录或文件。请勿输入隐私信息。")}</p>
     </dialog>
   </>;
 }
@@ -76,6 +76,8 @@ export function ResearchBrief({locale,result,retry,interpret}:Props) {
     </div>
     <h3>{result.topic}</h3>
     {(!cited || result.articles[0]!==cited) && <p>{withLinks(briefSummary(result,locale))}</p>}
+    {result.reading?.kind==="weather" && <small>© MET Norway · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a> · {all[0].provider}</small>}
+    {result.reading?.kind==="rate" && <small><a href="https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html" target="_blank" rel="noopener noreferrer">ECB</a> · Frankfurter</small>}
     {cited && <figure>
       <blockquote>“{cited.excerpt}”</blockquote>
       <figcaption><a href={cited.href} target="_blank" rel="noopener noreferrer">[{all.indexOf(cited)+1}] {cited.title}</a> · <a href={cited.history} target="_blank" rel="noopener noreferrer">{l("Wikipedia yazarları","Wikipedia contributors","Wikipedia-Autoren","维基百科贡献者")}</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></figcaption>

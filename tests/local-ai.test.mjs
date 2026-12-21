@@ -129,7 +129,7 @@ test("workflow detection separates everyday chat from tool work", () => {
 
 test("fast fallback handles common conversation without inventing a tool", () => {
   assert.match(createFastConversationResponse("tr", "Bugün odaklanmak için öneri ver"), /25 dakikalık/);
-  assert.match(createFastConversationResponse("en", "What is the weather today?"), /no live web access/i);
+  assert.match(createFastConversationResponse("en", "What is the weather today?"), /could not verify.*city for weather/i);
   assert.match(createFastConversationResponse("de", "Hallo"), /Hallo/);
   assert.match(createFastConversationResponse("zh", "你能做什么？"), /日常问题|ByteQuant/);
   assert.match(createFastConversationResponse("tr", "JSON nedir ve CSV yerine ne zaman kullanmalıyım?"), /anahtar–değer|CSV/);

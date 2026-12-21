@@ -502,7 +502,7 @@ const quickReplies = {
     noMemory: "Bu sekmede henüz hatırlayabileceğim önceki bir bilgi yok. İsterseniz bir ayrıntıyı yazın; yalnızca bu sohbet oturumunda bağlam olarak kullanayım.",
     focus: "Bugün tek bir somut sonuç seçin, 25 dakikalık bildirim kapalı bir blok ayırın ve başlamadan önce ilk iki dakikalık adımı yazın. Blok bitince yalnızca sonucu ve bir sonraki adımı not edin.",
     thanks: "Rica ederim. İsterseniz kaldığımız yerden devam edebilir veya yeni bir konu açabilirsiniz.",
-    current: "Sohbette anlık hava, haber veya fiyat verisi yok. Bir kavramı araştırmak için Araştır düğmesini kullanın. Güncel bir bülteni buraya yapıştırırsanız metni cihazınızda inceleyebilirim.",
+    current: "Bu istek için güncel veri doğrulayamadım. Web açıkken hava tahmini için şehir, referans kuru için iki para birimi yazın. Örneğin “İzmir hava durumu” veya “100 EUR kaç TL?”.",
     help: "Günlük bir soruyu birlikte düşünebilir veya hedefinizi ByteQuant araçlarıyla uygulanabilir bir sonuca dönüştürebilirim. Ne elde etmek istediğinizi tek cümleyle yazmanız yeterli.",
     write: "Elbette. Önce hedef kitleyi, vermek istediğiniz ana mesajı ve tercih ettiğiniz uzunluğu yazın; ardından taslağı hazırlayıp tonu birlikte iyileştirebiliriz.",
     decide: "Kararı birlikte sadeleştirebiliriz. Seçenekleri, sizin için en önemli iki ölçütü ve vazgeçemeyeceğiniz sınırı yazın; artıları, eksileri ve geri döndürülebilir en güvenli adımı çıkarayım.",
@@ -526,7 +526,7 @@ const quickReplies = {
     noMemory: "There is no earlier detail to recall in this tab yet. Share one if you like, and I will use it only as context for this chat session.",
     focus: "Choose one concrete outcome for today, reserve a 25-minute notification-free block, and write the first two-minute action before you begin. When the block ends, note only the result and the next step.",
     thanks: "You’re welcome. We can continue from here or start a new topic.",
-    current: "This chat has no live web access to weather, news or prices. Use Research for background reading, or paste a current bulletin here to examine it locally.",
+    current: "I could not verify a current value. With Web on, include a city for weather or two currencies for a reference rate. Try “London weather” or “100 EUR to USD”.",
     help: "I can think through an everyday question with you or turn an outcome into a practical ByteQuant workflow. One sentence describing the result you want is enough.",
     write: "Absolutely. Tell me the audience, the main message, and the preferred length; then I can shape a draft and help refine its tone.",
     decide: "We can make the decision clearer. Share the options, your two most important criteria, and one non-negotiable limit; I will organize the trade-offs and the safest reversible next step.",
@@ -550,7 +550,7 @@ const quickReplies = {
     noMemory: "In diesem Tab gibt es noch keine frühere Angabe, an die ich anknüpfen kann. Sie können eine nennen; ich nutze sie nur in dieser Gesprächssitzung.",
     focus: "Wählen Sie heute ein konkretes Ergebnis, reservieren Sie 25 Minuten ohne Benachrichtigungen und notieren Sie vorher den ersten Zwei-Minuten-Schritt. Danach halten Sie nur Ergebnis und nächsten Schritt fest.",
     thanks: "Gern. Wir können hier weitermachen oder ein neues Thema beginnen.",
-    current: "Im Chat gibt es keine Live-Daten zu Wetter, Nachrichten oder Preisen. Für Hintergrundwissen nutze Recherche. Eine aktuelle Meldung kannst du hier lokal auswerten.",
+    current: "Keine aktuellen Daten bestätigt. Bei aktiver Websuche bitte eine Stadt oder zwei Währungen nennen. Zum Beispiel „Wetter in Berlin“ oder „100 EUR in USD“.",
     help: "Ich kann eine Alltagsfrage mit Ihnen durchdenken oder ein Ziel in einen praktischen ByteQuant-Ablauf übersetzen. Ein Satz zum gewünschten Ergebnis genügt.",
     write: "Gern. Nennen Sie Zielgruppe, Kernaussage und gewünschte Länge; anschließend kann ich einen Entwurf strukturieren und den Ton mit Ihnen verbessern.",
     decide: "Wir können die Entscheidung übersichtlich machen. Nennen Sie Optionen, die zwei wichtigsten Kriterien und eine feste Grenze; ich ordne Abwägungen und den sichersten reversiblen nächsten Schritt.",
@@ -574,7 +574,7 @@ const quickReplies = {
     noMemory: "当前标签页还没有可回忆的先前信息。您可以告诉我一个细节，我只会在本次对话中把它作为语境使用。",
     focus: "今天先选一个明确结果，安排 25 分钟并关闭通知，开始前写下两分钟内能完成的第一步。时间结束后，只记录结果和下一步。",
     thanks: "不客气。我们可以继续当前话题，也可以开始新话题。",
-    current: "聊天没有实时天气、新闻或价格数据。可点击“研究”查找背景知识，或粘贴最新公告在本机分析。",
+    current: "未能确认当前数据。开启联网后，查询天气请提供城市，查询参考汇率请提供两种货币。例如“北京天气”或“100 美元兑人民币”。",
     help: "我可以和您一起分析日常问题，也可以把目标转化为可执行的 ByteQuant 流程。只需用一句话说明想要的结果。",
     write: "当然可以。请告诉我读者、核心信息和希望的长度；我可以先整理草稿，再一起调整语气。",
     decide: "我们可以把决定变得更清楚。请提供选项、最重要的两个标准和一个不可妥协的限制；我会整理权衡并给出可撤回的安全下一步。",
@@ -995,7 +995,8 @@ export function createFastConversationResponse(locale: Locale, goal: string, his
   if (/(seo|hreflang|canonical|arama motor|search engine|suchmaschine|搜索引擎|索引|indexing)/i.test(text)) return copy.seo;
   if (/(gizlilik|privacy|datenschutz|隐私|kvkk|gdpr|kişisel veri|personal data)/i.test(text)) return copy.privacy;
   if (/(planla|plan yap|yol haritası|roadmap|make a plan|plane|fahrplan|计划|路线图)/i.test(text)) return copy.plan;
-  if (/(yaz|taslak|metin oluştur|write|draft|compose|schreib|entwurf|撰写|草稿|写一)/i.test(text)) return copy.write;
+  if (/(?:kim yazdı|yazarı kim|who wrote|author of|wer schrieb|autor von|作者是谁|谁写)/iu.test(text)) return copy.explain;
+  if (/(?:\byaz(?:ar mısın|abilir misin|mam|alım)?\b|taslak|metin oluştur|write|draft|compose|schreib|entwurf|撰写|草稿|写一)/i.test(text)) return copy.write;
   if (/(karar|seçenek|hangisini|decid|choose|option|entscheid|wahl|决定|选择)/i.test(text)) return copy.decide;
   if (/(açıkla|anlat|nedir|neden|explain|what is|why|erklär|warum|was ist|解释|为什么|是什么)/i.test(text)) return copy.explain;
   return createFastActionableFallback(locale, goal);

@@ -41,3 +41,8 @@ are distributed locally under the [SIL Open Font License 1.1](public/fonts/Manro
 - [@wllama/wllama 4.1.0](https://github.com/ngxson/wllama) runs the CPU model in a browser worker. The distribution includes its [MIT notice](/qwen-cpu/WLLAMA-LICENSE.txt).
 - [llama.cpp](https://github.com/ggml-org/llama.cpp) is distributed within the WebAssembly runtime under the MIT license. Copyright (c) 2023-2024 The ggml authors.
 - [Qwen2.5-0.5B-Instruct-GGUF](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/tree/9217f5db79a29953eb74d5343926648285ec7e67) is licensed under Apache-2.0. The browser downloads the Q4_K_M file directly from the publisher on user request. The site does not redistribute model weights.
+
+## Public data in ByteQuant AI
+
+- Weather forecasts use [MET Norway Locationforecast](https://api.met.no/weatherapi/locationforecast/2.0/documentation) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). ByteQuant converts wind speeds, aggregates hourly values, and formats local times. The browser sends only fixed city coordinates and uses HTTP caching. The [API terms](https://api.met.no/doc/TermsOfService) permit simple low-volume browser requests. Switch to a caching proxy before scaling up.
+- [European Central Bank](https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html) reference rates are retrieved through [Frankfurter](https://frankfurter.dev/) with the ECB provider selected. ByteQuant calculates conversions and changes between dated rates. The original reference data are [available free from the ECB](https://www.ecb.europa.eu/services/disclaimer/html/index.en.html).

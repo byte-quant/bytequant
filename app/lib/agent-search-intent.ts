@@ -33,12 +33,14 @@ export function searchTopic(text:string) {
     .replace(/(?:^|\s)(?:(?:hakkında|konusunda|ile ilgili|hakkinda)\s+)?(?:(?:[iİ]nternetten|webden|webde|[iİ]nternette)\s+)?(?:ara[şs]t[ıi]r(?:ır mısın|abilir misin)?|araştırma yap|ara|bak|bul|kaynaklarıyla açıkla)$/iu,"")
     .replace(/[\s?!,。！？.]+$/u,"")
     .replace(/^(?:(?:ve )?(?:bana )?özetle|and summari[sz]e|the|about|konu|关于)(?:\s+|$)/iu,"")
-    .replace(/^(?:(?:what (?:is|are|was)|who (?:is|was)|where is|how (?:does|do)|what's|tell me about|explain|was (?:ist|sind)|wer (?:ist|war)|wie funktioniert|wo liegt|erkläre)\s+(?:(?:the|an?|ein|eine|der|die|das)\s+)?)/iu,"")
-    .replace(/\s+(?:nedir|kimdir|kimdi|ne demek|ne zaman doğdu|ne zaman öldü|ne zaman kuruldu|nerede doğdu|nerededir|nasıl çalışır|ne işe yarar|nasıl yapılır|doğum tarihi|ölüm tarihi|hakkında (?:bilgi(?: ver| verir misin)?|ne biliyorsun)|nasıl oluşur|neden oluşur|nerede|anlatır mısın|açıklar mısın|work|born|founded|geboren|located|gestorben|died|gegründet)$/iu,"")
-    .replace(/(?:是什么|是谁|有哪些|如何工作|的资料|有什么作用|是怎么回事)$/u,"")
-    .replace(/^(?:(?:when|where) (?:was|did)|(?:wann|wo) (?:wurde|ist)|population of|capital of|atomic number of|einwohnerzahl von|hauptstadt von|ordnungszahl von)\s+/iu,"")
+    .replace(/^(?:who wrote|wer schrieb|in welchem land liegt|which country is)\s+/iu,"")
+    .replace(/^(?:(?:what (?:is|are|was)|who (?:is|was)|where is|how (?:does|do|is|are)|what's|tell me about|explain|was (?:ist|sind)|wer (?:ist|war)|wie funktioniert|wie entsteht|wo liegt|erkläre)\s+(?:(?:the|an?|ein|eine|der|die|das)\s+)?)/iu,"")
+    .replace(/\s+(?:nedir|kimdir|kimdi|ne demek|ne zaman doğdu|ne zaman öldü|ne zaman kuruldu|nerede doğdu|nerededir|nasıl çalışır|ne işe yarar|nasıl yapılır|doğum tarihi|ölüm tarihi|hakkında (?:bilgi(?: ver| verir misin)?|ne biliyorsun)|nasıl oluşur|neden oluşur|nasıl meydana gelir|nasıl gerçekleşir|nerede|anlatır mısın|açıklar mısın|work|formed|produced|born|founded|geboren|located|gestorben|died|gegründet)$/iu,"")
+    .replace(/\s+(?:(?:(?:romanını|romanının|kitabını|kitabının|eserini|eserinin) )?(?:kim yazdı|yazarı kim(?:dir)?)|hangi ülkede(?:dir)?|located in)$/iu,"")
+    .replace(/(?:是如何形成的|是怎么形成的|怎么形成|是什么|是谁|有哪些|如何工作|的资料|有什么作用|是怎么回事)$/u,"")
+    .replace(/^(?:(?:when|where) (?:was|did)|(?:wann|wo) (?:wurde|ist)|author of|autor von|population of|capital of|atomic number of|einwohnerzahl von|hauptstadt von|ordnungszahl von)\s+/iu,"")
     .replace(/\s+(?:nüfusu|başkenti|atom numarası|kuruluş tarihi)(?: ne kadar| kaç| kaçtır| neresi| neresidir| nedir)?$/iu,"")
-    .replace(/(?:的人口|的首都|人口是多少|在哪里出生|的原子序数|什么时候出生|出生日期)$/u,"")
+    .replace(/(?:的作者|在哪个国家|的人口|的首都|人口是多少|在哪里出生|的原子序数|什么时候出生|出生日期)$/u,"")
     .replace(/(ları|leri)n[ıi]$/iu,"$1")
     .replace(/(jisi|jileri|ması|mesi|sı|si)n[ıi]$/iu,"$1")
     .replace(/['’](?:y?[ıiuü]|n?[ıiuü]n)$/iu,"").trim();
@@ -51,7 +53,7 @@ export function decideSearch(text:string,unanswered:boolean,hasInput=false):Sear
   const explicit=command.test(t) || researchStart.test(t);
   if (!explicit && !unanswered) return;
   const topic=searchTopic(text);
-  if (!explicit && !/[?？]$|^(?:who|what|when|why|where|how|is|does|was|wie|wer|wo|wann|warum|neden|nasil|hangi|ne zaman|kim|anlat|acikla|explain|tell me|erklare)\b|(?:kac|nerede|nelerdir|nedir|kimdir|ne zaman dogdu|nerede dogdu|ne zaman kuruldu|neresi|dogum tarihi|olum tarihi|nufusu|baskenti|kimdi|nasil calisir|ne demek|kac yil|bilgi ver(?:ir misin)?|hakkinda ne biliyorsun|anlatir misin|aciklar misin|nasil olusur|nasil yapilir|ne ise yarar|hakkinda bilgi|cozumu|nasil cozulur)$|为什么|如何|什么|是谁|怎么|多少|哪里/u.test(fold(text.trim()))) return;
+  if (!explicit && !/[?？]$|^(?:who|what|when|why|where|how|is|does|was|in welchem|wie|wer|wo|wann|warum|neden|nasil|hangi|ne zaman|kim|anlat|acikla|explain|tell me|erklare)\b|(?:kac|nerede|nelerdir|nedir|kimdir|kim yazdi|yazari kim|hangi ulkede|ne zaman dogdu|nerede dogdu|ne zaman kuruldu|neresi|dogum tarihi|olum tarihi|nufusu|baskenti|kimdi|nasil calisir|ne demek|kac yil|bilgi ver(?:ir misin)?|hakkinda ne biliyorsun|anlatir misin|aciklar misin|nasil olusur|neden olusur|nasil meydana gelir|nasil yapilir|ne ise yarar|hakkinda bilgi|cozumu|nasil cozulur)$|为什么|如何|什么|是谁|怎么|多少|哪里/u.test(fold(text.trim()))) return;
   if (context.test(fold(topic)) || !/\p{L}/u.test(topic) || topic.length<2 || /^(?:internet uzerinden|internetten|internette|web|online|interneti|bir sey|bir konu|internet|bilgi|arastir|ve bana|ve|ozetle|search|research|recherchiere|搜索)$/u.test(fold(topic))) return explicit?{kind:"clarify",topic:""}:undefined;
   if (!safeKeywords(text.replace(/^(?:请帮我|帮我|请问)/u,"").replace(/^(?:[İi]nternetten )?(?:araştır|research|recherchiere|搜索)[:：]/iu,"")) || !safeKeywords(topic)
       || topic.length>110 || topic.split(/\s+/u).length>12 || (!explicit && ((t.match(/\d/gu)?.length??0)>=5 || /[“”"]|\b(?:yaz|write|edit|rewrite|correct|schreibe|translate|cevir|duzelt|hazirla|kaydet|sil|ekle|gonder|bende|bana ait|calculate|hesapla|could you|can you)\b|写一|翻译/u.test(t)))) return explicit?{kind:"private",topic:""}:undefined;
@@ -67,10 +69,10 @@ export function searchHelp(kind:SearchDecision["kind"],locale:Locale) {
     zh:"内容可能包含隐私信息或长文本。未发送任何内容，请只输入公开主题。"
   }[locale];
   if (kind==="live") return {
-    tr:"Bu kaynaklar anlık veri sağlamıyor. Güncel hava, kur veya skor için ilgili resmî yayına bakın.",
-    en:"These sources have no live feed. Check the relevant official service for weather, rates or scores.",
-    de:"Diese Quellen liefern keine Live-Daten. Für Wetter, Kurse oder Ergebnisse bitte den offiziellen Dienst prüfen.",
-    zh:"这些来源没有实时数据。天气、汇率或比分请以官方发布为准。"
+    tr:"Hava için şehir, kur için iki para birimi belirtin. Örneğin “Ankara hava durumu” veya “USD/TRY”. Canlı skor ve borsa verisi sunamıyorum.",
+    en:"Try “London weather” or “USD/EUR”. Live scores and stock quotes are unavailable.",
+    de:"Versuche „Wetter in Berlin“ oder „USD/EUR“. Keine Live-Spielstände oder Aktienkurse.",
+    zh:"请尝试“北京天气”或“USD/CNY”。不提供实时比分和股票报价。"
   }[locale];
   return {tr:"Hangi konuyu araştırayım? Örneğin “Kutup ışıklarını internetten araştır”.",en:"What should I look up? Try “Research the aurora borealis”.",de:"Was soll ich recherchieren? Zum Beispiel „Recherchiere Polarlichter“.",zh:"想了解什么？例如“联网搜索极光”。"}[locale];
 }

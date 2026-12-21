@@ -1,7 +1,8 @@
 "use client";
 
 import { acquireCpuEngine, supportsCpu } from "../lib/agent-cpu";
-import { decideSearch, searchHelp } from "../lib/agent-search-intent";
+import { currentAnswer, currentQuery, followUpTopic } from "../lib/agent-current";
+import { decideSearch, searchHelp, searchTopic, safeKeywords } from "../lib/agent-search-intent";
 import { needsLookup } from "../lib/local-ai";
 import { AgentResearch, ResearchBrief, searchPreference, type SearchMode } from "./AgentResearch";
 import { research, briefSummary, copyBrief, researchPrompt, type Findings } from "../lib/agent-research";
@@ -384,7 +385,9 @@ export function AgentConversation({ locale }: { locale: Locale }) {
       let answer=l("Hızlı Mod’da güvenilir bir yanıt bulamadım. Şu konuyu kaynaklardan araştırabilirim",
         "I couldn’t verify this locally. I can look up this topic", "Ich konnte das lokal nicht bestätigen. Ich kann nach diesem Thema suchen","快速模式无法可靠回答。可检索此主题")+" · "+topic;
       if (!offer) {
-        web=await research(topic,locale,controller.signal,{question:text,onProgress:progress});
+        const query=currentQuery(topic,locale);
+        web=query?await currentAnswer(query,topic,locale,controller.signal):
+          await research(topic,locale,controller.signal,{question:text,onProgress:progress});
         if (runId!==generationRef.current) return;
         answer=briefSummary(web,locale);
       }
@@ -421,6 +424,12 @@ export function AgentConversation({ locale }: { locale: Locale }) {
     const fileResult = file ? documentAnswer(text, locale, file) : undefined;
     const locked=!!(file || attachment || visualFile || providedLease);
     const explicit=decideSearch(text,false,locked);
+    if (!locked && searchMode!=="off" && (searchMode==="auto" || explicit?.kind==="live") && safeKeywords(text.replace(/([A-Za-z]{3})\/(?=[A-Za-z]{3}\b)/gu,"$1 "))) {
+      const continued=followUpTopic(text,turns.at(-1)?.web,locale);
+      if (continued) return submitLookup(text,continued,stamp);
+      const topic=searchTopic(text);
+      if (currentQuery(topic,locale)) return submitLookup(text,topic,stamp);
+    }
     if (explicit?.kind==="explicit" && searchMode!=="off") return submitLookup(text,explicit.topic,stamp);
     const warning=explicit ? (explicit.kind==="explicit" ?
       l("Web kapalı. Web menüsünden aramayı açabilirsiniz.","Web is off. Turn it on in the Web menu.","Web ist aus. Im Webmenü aktivieren.","联网已关闭，可通过网络菜单启用。") :
@@ -667,7 +676,7 @@ export function AgentConversation({ locale }: { locale: Locale }) {
     const lease=cpu ?? await acquireLocalAIEngine(()=>{},signal,activeProfile);
     try {
       return await streamLocalAI(
-        lease.engine, researchPrompt(results, locale), () => {}, "conversation",
+        lease.engine, researchPrompt(results, locale, turns.at(-1)?.goal), () => {}, "conversation",
         locale + (cpu?":cpu:research:":":research:") + lease.profileId, signal,
       );
     } finally {
@@ -771,7 +780,7 @@ export function AgentConversation({ locale }: { locale: Locale }) {
           {(sampleTab==="search"?[
             {label:l("Kutup ışıkları","Northern lights","Polarlichter","极光"),prompt:l("Kutup ışıkları nedir?","What are the northern lights?","Was ist ein Polarlicht?","极光是什么？"),path:"M2 17C7 17 4 4 9 4S9 20 14 20s3-13 8-13"},
             {label:l("Marie Curie","Marie Curie","Marie Curie","居里夫人"),prompt:l("Marie Curie ne zaman doğdu?","When was Marie Curie born?","Wann wurde Marie Curie geboren?","玛丽·居里什么时候出生？"),path:"M6 4h12v16H6zM9 9h6M9 13h6"},
-            {label:l("Fotosentez","Photosynthesis","Fotosynthese","光合作用"),prompt:l("Fotosentez hakkında araştırma yap","Research photosynthesis","Recherchiere Photosynthese","联网搜索光合作用"),path:"M4 18C1 9 11 6 20 4C20 15 15 22 4 18ZM3 21L15 10"},
+            {label:l("Hava durumu","Weather","Wetter","天气"),prompt:l("Yarın Ankara’da hava nasıl?","London weather tomorrow","Wetter in Berlin morgen","北京明天天气"),path:"M4 18C1 9 11 6 20 4C20 15 15 22 4 18ZM3 21L15 10"},
           ]:calculations ? [
             { label: {tr:"Birim çevir",en:"Convert units",de:"Umrechnen",zh:"单位换算"}[locale], prompt: {tr:"2,5 km kaç metre?",en:"2.5 km to meters?",de:"Wie viele Meter sind 2,5 km?",zh:"2.5千米是多少米？"}[locale], path:"M3 7h17l-4-4m5 14H4l4 4" },
             { label: {tr:"Ortalama",en:"Average",de:"Durchschnitt",zh:"平均值"}[locale], prompt: {tr:"10, 20 ve 30’un ortalaması kaç?",en:"Average of 10, 20 and 30",de:"Durchschnitt von 10, 20 und 30",zh:"10、20、30的平均值"}[locale], path:"M4 19V9m8 10V4m8 15v-6M2 11h20" },
