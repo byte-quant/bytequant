@@ -30,7 +30,7 @@ for(const locale of ["tr","en","de","zh"]) {
       assert.equal(steps.length,3);
       assert.doesNotMatch(steps.join(" "),/Lokale Verarbeitung starten|Prüfen Sie danach Folgendes|运行设备端处理|验收检查：/u);
       if(key==="prompt-sinirlandirici-ayirici") assert.doesNotMatch(steps.join(" "),/INI-/u);
-      assert.equal(toolPageDate(key),"2026-12-20");
+      assert.equal(toolPageDate(key),"2026-12-21");
       assert.equal(Object.values(practiceQuestions).filter(q=>q[locale]===practiceQuestions[key][locale]).length,1);
       assert.notEqual(problems[key][1],problems[key][2]);
       for (const text of [title,example,check]) {

@@ -1,3 +1,4 @@
+import guideExercises from "./guide-exercises.json" with {type:"json"};
 import { walkthroughs } from "./guide-walkthroughs";
 import type { Locale } from "./site";
 
@@ -78,7 +79,18 @@ export const guideCases: Record<string, Partial<Record<Locale,string>>> = {
   }
 };
 
+type Section = { heading: string; paragraphs: readonly string[]; bullets?: readonly string[] };
+const exercises: Record<string, Record<Locale, string[]>> = guideExercises;
+
+export function guideSections(slug: string, locale: Locale, sections: readonly Section[]): readonly Section[] {
+  const chapter = exercises[slug]?.[locale];
+  if (!chapter) return sections;
+  const [heading, ...paragraphs] = chapter;
+  return [...sections, { heading, paragraphs }];
+}
+
 export function guideModified(slug:string,locale:Locale,previous:string) {
+  if (exercises[slug]?.[locale] && previous < "2026-12-21") return "2026-12-21";
   if ((walkthroughs[slug] || slug === "liste-csv-json-cihazda-temizleme") && previous < "2026-12-20") return "2026-12-20";
   return previous < "2026-12-13" && guideCases[slug]?.[locale] ? "2026-12-13" : previous;
 }

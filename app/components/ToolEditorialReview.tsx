@@ -1,3 +1,4 @@
+import toolExercises from "../lib/tool-exercises.json";
 import { DecisionCase } from "./DecisionCase";
 import { practiceQuestions } from "../lib/practice-questions";
 import { ToolComparison } from "./ToolComparison";
@@ -33,6 +34,8 @@ const copy = {
     method: "工具实际如何工作？", input: "开始前的输入检查", output: "如何解读输出？", scenarios: "三个实际使用场景", action: "执行", check: "验收信号", boundary: "使用结果前的停止条件", next: "安全的下一步", worked: "可复现的决策记录", situation: "实际需求", fixture: "试用示例", evidence: "成功证据", failure: "出现以下情况应停止并修正",
   },
 } as const;
+const exercises: Record<string, Record<Locale, string[]>> = toolExercises;
+
 export function hasVerifiedDemo(slug: string) {
   return Object.hasOwn(results, slug);
 }
@@ -42,6 +45,7 @@ export function ToolEditorialReview({ tool, locale, faq }: { tool: Tool; locale:
   const guidance = getToolGuidanceDetails(tool);
   const deepDive = getToolDeepDive(tool.slug);
   const demo = results[tool.slug]?.[locale];
+  const exercise = exercises[tool.slug]?.[locale];
   const lesson=fieldLessons[tool.slug]?.[locale];
   const notes = practiceNotes(tool.slug,locale);
   const example = getEditorialExample(tool.slug);
@@ -60,6 +64,10 @@ export function ToolEditorialReview({ tool, locale, faq }: { tool: Tool; locale:
       {!tool.steps[locale].some(step=>step.includes(guidance.boundary[locale])) && <aside className="task-limit"><strong>{t.boundary}</strong>{guidance.boundary[locale]}</aside>}
       {exportNotes[tool.slug] && <aside className="case-reading"><p>{exportNotes[tool.slug][locale]}</p></aside>}
       {lesson && <article className="case-reading"><h3>{lesson[0]}</h3>{lesson.slice(1).map(text=><p key={text}>{text}</p>)}</article>}
+      {exercise && <article className="decision-case" id="tool-exercise" aria-labelledby="exercise-title">
+        <h3 id="exercise-title" dir="auto">{exercise[0]}</h3>
+        <p>{exercise[1]}</p>
+      </article>}
       <DecisionCase slug={tool.slug} locale={locale} />
       {demo && <details className="task-demo" id="computed-example">
         <summary>{{tr:"Örnek veriyi ve hesaplanan sonucu incele",en:"Inspect sample data and computed result",de:"Beispieldaten und Ergebnis ansehen",zh:"查看示例输入与实际结果"}[locale]}</summary>

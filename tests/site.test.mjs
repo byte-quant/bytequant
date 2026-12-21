@@ -2,7 +2,7 @@ import { posts } from "../app/lib/posts.ts";
 import assert from "node:assert/strict";
 import { access, readFile, readdir } from "node:fs/promises";
 import test from "node:test";
-import { TOOL_PAGE_UPDATED, toolPageDate } from "../app/lib/editorial-release.ts";
+import { toolPageDate } from "../app/lib/editorial-release.ts";
 
 const root = new URL("../out/", import.meta.url);
 const read = (path) => readFile(new URL(path, root), "utf8");
@@ -262,8 +262,9 @@ test("tool pages explain local processing and expose structured data", async () 
   assert.match(page, /Hangi aracı seçmeliyim/);
   assert.match(page, /id="compare-tasks"[^]*?href="\/araclar\/gizli-deger-redaksiyon-planlayici\//);
   assert.match(page, /Tamamen tarayıcıda çalışır/);
-  const visibleDate = new Intl.DateTimeFormat("tr", { dateStyle: "long", timeZone: "UTC" }).format(new Date(`${TOOL_PAGE_UPDATED}T00:00:00Z`));
-  assert.ok(page.includes(`dateTime="${TOOL_PAGE_UPDATED}"`));
+  const revision = toolPageDate("kvkk-veri-maskeleyici");
+  const visibleDate = new Intl.DateTimeFormat("tr", { dateStyle: "long", timeZone: "UTC" }).format(new Date(`${revision}T00:00:00Z`));
+  assert.ok(page.includes(`dateTime="${revision}"`));
   assert.ok(page.replace(/<!--.*?-->/gu, "").includes(`Sayfa güncellemesi: ${visibleDate}`));
   assert.match(page, /Örnek veri yükle/);
   assert.doesNotMatch(page, /fetch\(|axios/i);

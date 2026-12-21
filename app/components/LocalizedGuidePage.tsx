@@ -1,6 +1,6 @@
 import "./GuideReading.css";
 import { csvDeliveryPractice } from "../lib/csv-delivery-guide";
-import { guideModified } from "../lib/guide-cases";
+import { guideModified, guideSections } from "../lib/guide-cases";
 import { ExperimentLab } from "./ExperimentLab";
 import { experiments } from "../lib/experiments";
 import { GuideExamples, guideExampleText } from "./EditorialExample";
@@ -39,10 +39,11 @@ export function LocalizedGuidePage({ guide, locale }: { guide: LocalizedGuide; l
   const tools = guide.relatedTools.map(getTool).filter((tool): tool is Tool => Boolean(tool));
   const practiceTools = csvDeliveryPractice(guide.slug, locale, tools);
   const lead = copy.description.startsWith(copy.excerpt) ? copy.description : copy.excerpt;
-  const summary = lead === copy.description || copy.sections.some(section => section.paragraphs.includes(copy.description)) ? "" : copy.description;
+  const sections = guideSections(guide.slug, locale, copy.sections);
+  const summary = lead === copy.description || sections.some(section => section.paragraphs.includes(copy.description)) ? "" : copy.description;
   const contentsLabel = localized("Inhaltsverzeichnis", "文章目录");
   const practiceLabel = localized("Übung und Kontrolle", "练习与核对");
-  const articleText = [guideExampleText(guide.slug, locale), copy.title, lead, summary, ...copy.sections.flatMap((section) => [section.heading, ...section.paragraphs, ...(section.bullets ?? [])]), guideValidationText(guide.slug, copy.title, copy.description, locale, practiceTools)].join(" ");
+  const articleText = [guideExampleText(guide.slug, locale), copy.title, lead, summary, ...sections.flatMap((section) => [section.heading, ...section.paragraphs, ...(section.bullets ?? [])]), guideValidationText(guide.slug, copy.title, copy.description, locale, practiceTools)].join(" ");
   const wordCount = articleWordCount(articleText, locale);
   const published = new Intl.DateTimeFormat(languageTag(locale), { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${guide.date}T00:00:00Z`));
   const modifiedDate=guideModified(guide.slug,locale,guide.updated ?? guide.date);
@@ -75,7 +76,7 @@ export function LocalizedGuidePage({ guide, locale }: { guide: LocalizedGuide; l
         <div className="container article-layout localized-guide-layout">
           <aside className="article-toc localized-guide-toc" id="guide-index" aria-label={localized("Inhaltsverzeichnis", "文章目录")}>
             <strong>{localized("In diesem Ratgeber", "本指南内容")}</strong>
-            {copy.sections.map((section, index) => (
+            {sections.map((section, index) => (
               <a href={`#guide-section-${index + 1}`} key={section.heading}>
                 <b aria-hidden="true">{String(index + 1).padStart(2, "0")}</b><span>{section.heading}</span>
               </a>
@@ -87,7 +88,7 @@ export function LocalizedGuidePage({ guide, locale }: { guide: LocalizedGuide; l
 
           <div className="article-body">
             {summary && <div className="article-summary"><strong>{localized("Was Sie mitnehmen", "读完您将掌握")}</strong><p>{summary}</p></div>}
-            {copy.sections.map((section, index) => (
+            {sections.map((section, index) => (
               <section id={`guide-section-${index + 1}`} key={section.heading}>
                 <a className="guide-up" href="#guide-index" aria-label={contentsLabel}>↑</a>
                 <span className="section-index" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>

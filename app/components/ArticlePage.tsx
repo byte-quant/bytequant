@@ -1,6 +1,6 @@
 import "./GuideReading.css";
 import { csvDeliveryPractice } from "../lib/csv-delivery-guide";
-import { guideModified } from "../lib/guide-cases";
+import { guideModified, guideSections } from "../lib/guide-cases";
 import { ExperimentLab } from "./ExperimentLab";
 import { experiments } from "../lib/experiments";
 import { GuideExamples, guideExampleText } from "./EditorialExample";
@@ -51,10 +51,11 @@ export function ArticlePage({ post, locale }: { post: Post; locale: EditorialLoc
   const modifiedDate = guideModified(post.slug,locale,post.updated ?? post.date);
   const formattedModifiedDate = new Intl.DateTimeFormat(currentLanguage, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${modifiedDate}T00:00:00.000Z`));
   const lead = post.description[locale].startsWith(post.excerpt[locale]) ? post.description[locale] : post.excerpt[locale];
-  const summary = lead === post.description[locale] || post.sections[locale].some(section => section.paragraphs.includes(post.description[locale])) ? "" : post.description[locale];
+  const sections = guideSections(post.slug, locale, post.sections[locale]);
+  const summary = lead === post.description[locale] || sections.some(section => section.paragraphs.includes(post.description[locale])) ? "" : post.description[locale];
   const contentsLabel = ui.inGuide;
   const practiceLabel = isTr ? "Uygulama ve kontrol" : "Practice and check";
-  const visibleArticleText = [guideExampleText(post.slug, locale), post.title[locale], lead, summary, ...post.sections[locale].flatMap((section) => [section.heading, ...section.paragraphs, ...(section.bullets ?? [])]), guideValidationText(post.slug, post.title[locale], post.description[locale], locale, practiceTools)].join(" ");
+  const visibleArticleText = [guideExampleText(post.slug, locale), post.title[locale], lead, summary, ...sections.flatMap((section) => [section.heading, ...section.paragraphs, ...(section.bullets ?? [])]), guideValidationText(post.slug, post.title[locale], post.description[locale], locale, practiceTools)].join(" ");
   const wordCount = visibleArticleText.trim().split(/\s+/).length;
   const schema = [
     {
@@ -100,7 +101,7 @@ export function ArticlePage({ post, locale }: { post: Post; locale: EditorialLoc
         <div className="container article-layout">
           <aside className="article-toc" id="guide-index" aria-label={contentsLabel}>
             <strong>{ui.inGuide}</strong>
-            {post.sections[locale].map((section, index) => (
+            {sections.map((section, index) => (
               <a href={`#section-${index + 1}`} key={section.heading}>
                 <span>{String(index + 1).padStart(2, "0")}</span>{section.heading}
               </a>
@@ -116,7 +117,7 @@ export function ArticlePage({ post, locale }: { post: Post; locale: EditorialLoc
 
           <div className="article-body">
             {summary && <div className="article-summary"><strong>{ui.short}</strong><p>{summary}</p></div>}
-            {post.sections[locale].map((section, index) => (
+            {sections.map((section, index) => (
               <section id={`section-${index + 1}`} key={section.heading}>
                 <a className="guide-up" href="#guide-index" aria-label={contentsLabel}>↑</a>
                 <span className="section-index" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
