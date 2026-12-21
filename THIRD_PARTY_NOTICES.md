@@ -35,3 +35,9 @@ GOV.UK information is reused under the Open Government Licence v3.0 with visible
 Copyright 2019 The Manrope Project Authors (https://github.com/googlefonts/manrope).
 The unmodified Latin and Latin Extended variable fonts from @fontsource-variable/manrope 5.3.2
 are distributed locally under the [SIL Open Font License 1.1](public/fonts/Manrope-OFL.txt).
+
+## Optional local CPU inference
+
+- [@wllama/wllama 4.1.0](https://github.com/ngxson/wllama) runs the CPU model in a browser worker. The distribution includes its [MIT notice](/qwen-cpu/WLLAMA-LICENSE.txt).
+- [llama.cpp](https://github.com/ggml-org/llama.cpp) is distributed within the WebAssembly runtime under the MIT license. Copyright (c) 2023-2024 The ggml authors.
+- [Qwen2.5-0.5B-Instruct-GGUF](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/tree/9217f5db79a29953eb74d5343926648285ec7e67) is licensed under Apache-2.0. The browser downloads the Q4_K_M file directly from the publisher on user request. The site does not redistribute model weights.

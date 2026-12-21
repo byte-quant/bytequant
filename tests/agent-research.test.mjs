@@ -34,7 +34,9 @@ test("Research preserves source boundaries, removes duplicates and avoids forwar
   assert.equal(researchPrompt(result,"en").length,2);
   assert.equal(reviewAnalysis("Some claim [5]",result),"");
   assert.equal(reviewAnalysis("No references",result),"");
-  assert.equal(reviewAnalysis("See [1] and [2]",result),"See [1] and [2]");
+  assert.equal(reviewAnalysis("See [1]",result),"See [1]");
+  // Metadata-only records were never supplied to the model.
+  assert.equal(reviewAnalysis("See [1] and [2]",result),"");
   assert.equal(reviewAnalysis("See [1] https://example.org", result),"");
   assert.equal(reviewAnalysis(wiki.query.pages[0].extract+" [1]",{...result,articles:[{excerpt:wiki.query.pages[0].extract}]}),"");
 });
@@ -60,7 +62,8 @@ for (const lang of ["tr","en","de","zh"]) {
     const end=html.indexOf('aria-labelledby="home-next-title"');
     assert.ok(start>0 && end>start);
     const examples=html.slice(start,end);
-    assert.equal((examples.match(/name="home-workshop"/g)??[]).length,4);
+    assert.equal((examples.match(/name="home-workshop"/g)??[]).length,5);
+    assert.match(examples, /class="lab-more order-workshop"><summary>.*?<\/summary><section [^>]*id="order-example"/s);
     for (const selector of ['id="practical-cases-title"','id="order-example"','id="experiments"','id="quick"']) {
       assert.ok(examples.includes(selector));
       assert.equal(html.split(selector).length,2);

@@ -1,3 +1,4 @@
+import { OrderExample } from "./OrderExample";
 import { WorkshopLayers } from "./WorkshopLayers";
 import { ReadingQuestions } from "./ReadingQuestions";
 import { LineIcon } from "./LineIcon";
@@ -144,6 +145,11 @@ export function HomePage({ locale }: { locale: Locale }) {
       </div>
       <div className="workshop-panels">
       <details name="home-workshop" className="lab-more desk-quick-toggle"><summary><span className="workshop-icon"><LineIcon name="text" /></span><strong>{localized("Hızlı metin işlemleri", "Quick text tasks", "Schnelle Textaufgaben", "快速文本处理")}</strong><small>{localized("Listeleri karşılaştır veya boşlukları temizle", "Compare lists or clean up spaces", "Listen vergleichen oder Leerzeichen entfernen", "比较列表或清理空格")}</small></summary><div className="container"><QuickWork locale={locale} /></div></details>
+      <details name="home-workshop" className="lab-more order-workshop"><summary>
+        <span className="workshop-icon"><LineIcon name="flow" /></span>
+        <strong>{localized("Sipariş toplamını kontrol et","Check an order total","Bestellsumme prüfen","核对订单金额")}</strong>
+        <small>{localized("Aynı numaralı iki satırdan birini silersen toplam ne olur?","What changes if two rows share an order number?","Was passiert bei zwei Zeilen mit derselben Nummer?","两行订单号相同，删除一行会怎样？")}</small>
+      </summary><OrderExample locale={locale} /></details>
       <details name="home-workshop" id="experiments" className="lab-more"><summary><span className="workshop-icon"><LineIcon name="lab" /></span><strong>{localized("Hız, oran ve gecikme", "Speed, rates and latency", "Tempo, Anteil und Latenz", "速度、比率与延迟")}</strong><small>{localized("Değerleri değiştirip etkisini gör", "Change a value and see the effect", "Werte ändern und Auswirkungen sehen", "调整数值并查看效果")}</small></summary><ExperimentLab locale={locale} /></details>
       <details name="home-workshop" className="lab-more"><summary><span className="workshop-icon"><LineIcon name="book" /></span><strong>{localized("Dosya okuma atölyesi", "File reading workshop", "Dateien verstehen", "文件解读练习")}</strong><small>{localized("CSV, JSON ve UTF-8 örneklerini incele", "Explore CSV, JSON and UTF-8 examples", "CSV, JSON und UTF-8 an Beispielen erkunden", "查看 CSV、JSON 和 UTF-8 示例")}</small></summary>
       <section className="section editorial-section">

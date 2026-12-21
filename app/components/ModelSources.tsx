@@ -20,6 +20,7 @@ export function ModelSources({locale}:{locale:Locale}){
         <a href={"https://huggingface.co/mlc-ai/"+name+"-q4f32_1-MLC"}>{mlc} · {size} FP32</a>
       </li>;
     })}</ul>
+    <p><a href="https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF">Qwen2.5 · 0.5B · CPU · Apache 2.0</a>{" · "}<a href="/qwen-cpu/WLLAMA-LICENSE.txt">Wllama · MIT</a></p>
     <p>{note}</p>
   </details>;
 }

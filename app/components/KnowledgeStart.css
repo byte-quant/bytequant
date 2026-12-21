@@ -473,3 +473,8 @@
   .home-redesign .order-example { grid-template-columns:minmax(0,1fr); gap:10px; }
   .order-sheet { grid-row:auto; }
 }
+
+.desk .home-redesign .order-workshop .order-example { width:100%; grid-template-columns:minmax(0,1fr); margin:0 0 12px; padding:12px 0; gap:12px; }
+.desk .order-workshop .order-sheet { grid-row:auto; grid-column:auto; }
+.desk .order-workshop .order-example h2 { font-size:1.22rem; }
+.desk .order-workshop .order-example .order-links { grid-column:1; }

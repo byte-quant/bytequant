@@ -36,6 +36,9 @@ importers:
       '@mlc-ai/web-llm':
         specifier: 0.2.89
         version: 0.2.89
+      '@wllama/wllama':
+        specifier: 4.1.0
+        version: 4.1.0
       drizzle-orm:
         specifier: 0.45.2
         version: 0.45.2
@@ -1567,6 +1570,9 @@ packages:
 
   '@webgpu/types@0.1.71':
     resolution: {integrity: sha512-mMy8/ODcKhab808co15eW+yN+HgXoQxRQHTiBV9Mrvl1r0ufnid7YOcI+gi4eUWSWl9ezD6TW2KXccrL8HCh2A==}
+
+  '@wllama/wllama@4.1.0':
+    resolution: {integrity: sha512-xth8DsL5/pxqZXf48TiY7Y+kRz/mmpxe8DMwuxeid8Mbzj5NoymuLVk4NpAlHxg2R8eD3bcFJv/IIVqGlF8HxQ==}
 
   '@xtuc/ieee754@1.2.0':
     resolution: {integrity: sha512-DX8nKgqcGwsc0eJSqYt5lwP4DH5FlHnmuWWBRy7X0NcaGR0ZtuyeESgMwTYVEtxmsNGY+qit4QYT/MIYTOTPeA==}
@@ -4791,6 +4797,8 @@ snapshots:
       '@xtuc/long': 4.2.2
 
   '@webgpu/types@0.1.71': {}
+
+  '@wllama/wllama@4.1.0': {}
 
   '@xtuc/ieee754@1.2.0': {}
 

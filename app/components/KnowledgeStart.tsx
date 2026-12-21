@@ -1,4 +1,3 @@
-import { OrderExample } from "./OrderExample";
 import { PageChapters } from "./PageChapters";
 import { LineIcon } from "./LineIcon";
 import "./KnowledgeStart.css";
@@ -102,7 +101,6 @@ export function KnowledgeStart({ locale, tools, guides, children }: { children: 
 
     <section id="home-examples" aria-labelledby="practical-cases-title">
       <PracticalCases locale={locale} />
-      <OrderExample locale={locale} />
       {children}
     </section>
 
