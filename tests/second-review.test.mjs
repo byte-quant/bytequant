@@ -1,3 +1,4 @@
+import exercises from "../app/lib/tool-exercises.json" with { type: "json" };
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import test from "node:test";
@@ -17,7 +18,7 @@ for(const locale of ["tr","en","de","zh"]){
       const tool=publicTools.find(t=>t.slug===slug);
       const page=read(toolPath(locale,slug));
       assert.ok(page.includes('id="how-to-step-3"'),slug);
-      const revised = ["paket-manifestosu-denetleyici","csv-ayirac-tespit-araci","yuzde-dagilim-dengeleyici"].includes(slug);
+      const revised = Object.hasOwn(exercises,slug) || ["paket-manifestosu-denetleyici","csv-ayirac-tespit-araci","yuzde-dagilim-dengeleyici"].includes(slug);
       assert.equal(toolPageDate(slug), revised ? "2026-12-21" : "2026-12-20");
       const [run,verify]=tool.steps[locale].slice(1);
       for(const item of [run,verify,row[locale]]){

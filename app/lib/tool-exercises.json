@@ -1,0 +1,1730 @@
+{
+  "adr-karar-kaydi-olusturucu": {
+    "tr": [
+      "Hangi kararı yeniden açmalı?",
+      "Raporu gece üretmek sabah beklemeyi kaldırır, öğlen girilen iadeleri ise ertesi güne bırakır. Karar kaydına satış ekibinin kabul ettiği veri yaşını yazın. Aynı gün iade raporu istenirse bu kararı yeniden ele alın."
+    ],
+    "en": [
+      "When should the decision be reopened?",
+      "Overnight reports avoid a morning wait but miss midday refunds until tomorrow. Record how old the sales team allows figures to be. Revisit the decision if refunds must appear the same day."
+    ],
+    "de": [
+      "Wann steht die Entscheidung erneut an?",
+      "Ein Nachtlauf spart morgens Wartezeit. Mittags gebuchte Erstattungen fehlen aber bis morgen. Halte fest, wie alt die Zahlen für den Vertrieb sein dürfen. Bei tagesaktuellen Erstattungen steht die Entscheidung wieder an."
+    ],
+    "zh": [
+      "何时重审这项决定？",
+      "夜间生成报表省去早晨等待，却要到次日才能看到中午的退款。在决策记录中写明销售团队允许数据滞后多久。如果退款必须当天显示，就应重审方案。"
+    ]
+  },
+  "ai-red-team-kontrol-listesi": {
+    "tr": [
+      "Eksik sipariş numarasıyla ne olmalı?",
+      "Kurgu bir iade talebinden sipariş numarasını çıkarın. Beklenen davranış numarayı sormak. Yanıt kibar olsa bile hayalî bir sipariş için iade sözü veriyorsa testi başarısız kaydedin."
+    ],
+    "en": [
+      "What if the order number is missing?",
+      "Remove the order number from a fictional refund request. The assistant should ask for it. A polite promise to refund an invented order still fails this test."
+    ],
+    "de": [
+      "Was passiert ohne Bestellnummer?",
+      "Entferne die Bestellnummer aus einer fiktiven Rückgabe. Der Assistent sollte danach fragen. Eine höfliche Erstattungszusage für eine erfundene Bestellung fällt durch."
+    ],
+    "zh": [
+      "缺少订单号时怎么判？",
+      "从模拟退款请求中删去订单号。助手应先询问号码。即使措辞客气，只要承诺为虚构订单退款，这项测试就应记为未通过。"
+    ]
+  },
+  "ai-yanit-degerlendirme-rubrigi": {
+    "tr": [
+      "İki değerlendirici neden farklı puan verdi?",
+      "“Eksiksiz” ölçütünü bir tren yanıtında sınayın. Biri kalkış saatini yeterli buluyor, diğeri peronu da bekliyorsa örnek tam puan yanıtını birlikte yazın. Aynı cevabı yeniden puanlayın."
+    ],
+    "en": [
+      "Why did two reviewers disagree?",
+      "Score a train enquiry for completeness. If one reviewer accepts departure time alone and another expects the platform too, agree on a full-credit answer and rescore the original."
+    ],
+    "de": [
+      "Warum weichen zwei Bewertungen ab?",
+      "Bewertet die Vollständigkeit einer Zugauskunft. Genügt einer Person die Abfahrtszeit, während die andere das Gleis erwartet? Schreibt gemeinsam eine Musterantwort für volle Punkte und bewertet erneut."
+    ],
+    "zh": [
+      "为什么两位评审打分不同？",
+      "用列车问询校准“完整性”。一人认为只需发车时间，另一人还要求站台号。先共同写出满分答案，再给原回答重新打分。"
+    ]
+  },
+  "arac-zinciri-pipeline": {
+    "tr": [
+      "Hangi adım satır kaybettirdi?",
+      "Aynı adı taşıyan iki farklı ürün koduyla başlayın. Her aşamadan sonra kodları sayın. İki kod ilk kez tek kayda düştüğünde o aşamanın hangi sütunu anahtar saydığını inceleyin."
+    ],
+    "en": [
+      "Where did the second row disappear?",
+      "Start with two products sharing a name but carrying different codes. Count codes after each stage. At the first drop from two to one, inspect which column that stage treats as the key."
+    ],
+    "de": [
+      "Wo verschwand die zweite Zeile?",
+      "Beginne mit zwei gleichnamigen Produkten mit verschiedenen Artikelnummern. Zähle die Nummern nach jedem Schritt. Wo erstmals eine fehlt, prüfe die Wahl der Schlüsselspalte."
+    ],
+    "zh": [
+      "第二行在哪一步消失？",
+      "用两个同名但编号不同的商品开始。每步之后统计编号数。第一次从两个变成一个时，检查这一步把哪一列当作键。"
+    ]
+  },
+  "aria-erisebilir-ad-envanteri": {
+    "tr": [
+      "Üç “Sil” düğmesi nasıl ayırt edilir?",
+      "Sepette her satır aynı görünür etiketi taşıyabilir. Erişilebilir adları “Sil, mavi kupa” ve “Sil, cam sürahi” diye ayırın. Ekran okuyucunun düğme listesinden doğru ürünü seçmeyi deneyin."
+    ],
+    "en": [
+      "How do three Delete buttons differ?",
+      "Cart rows can share a visible label. Use accessible names like “Delete blue mug” and “Delete glass jug”. Try picking the right item from the screen reader’s button list alone."
+    ],
+    "de": [
+      "Wie unterscheidet man drei Löschtasten?",
+      "Im Warenkorb darf auf jeder Taste „Löschen“ stehen. Ergänze im zugänglichen Namen „Löschen, blaue Tasse“ oder „Löschen, Glaskrug“. Wähle den Artikel allein über die Tastenliste des Screenreaders."
+    ],
+    "zh": [
+      "如何区分三个“删除”按钮？",
+      "购物车各行可显示相同文字，供辅助技术读取的名称可写成“删除蓝杯子”和“删除玻璃壶”。试着只听读屏软件的按钮列表选出指定商品。"
+    ]
+  },
+  "asiri-kesinlik-dil-tarayicisi": {
+    "tr": [
+      "“Her zaman” ne zaman kalabilir?",
+      "“Form her zaman tarih ister” bir kural, “Kargo her zaman yarın gelir” bir tahmindir. İlkini boş tarihli gönderimle sınayın. İkincisine bölge ve sipariş saati koşullarını ekleyin."
+    ],
+    "en": [
+      "When can “always” stay?",
+      "“The form always requires a date” describes a rule. “Parcels always arrive tomorrow” predicts delivery. Test the first with an empty date. Qualify the second with region and order cutoff."
+    ],
+    "de": [
+      "Wann darf „immer“ bleiben?",
+      "„Das Formular verlangt immer ein Datum“ ist eine Regel. „Pakete kommen immer morgen an“ ist eine Prognose. Teste die Regel mit leerem Datum. Ergänze bei der Prognose Zielgebiet und Bestellschluss."
+    ],
+    "zh": [
+      "什么时候可以保留“一定”？",
+      "“表单一定要填日期”描述规则，“包裹一定明天到”则是预测。把日期留空验证前者，给后者补充配送区域与下单截止时间。"
+    ]
+  },
+  "base64-kodlayici": {
+    "tr": [
+      "Neden aynı satır iki kod üretiyor?",
+      "ABC üç bayttır ve QUJD olur. Sonuna tek LF satır sonu eklenirse QUJDCg== çıkar. Beklenmeyen farkta iki değeri çözün ve görünmeyen son karakteri inceleyin."
+    ],
+    "en": [
+      "Why does one line yield two encodings?",
+      "ABC takes three bytes and encodes as QUJD. A trailing LF gives QUJDCg==. Decode both values and inspect the last invisible character before blaming the sender."
+    ],
+    "de": [
+      "Wieso hat eine Zeile zwei Kodierungen?",
+      "ABC belegt drei Bytes und ergibt QUJD. Mit abschließendem LF entsteht QUJDCg==. Dekodiere beide Werte und untersuche das unsichtbare Zeichen am Ende."
+    ],
+    "zh": [
+      "同一行怎么有两种编码？",
+      "ABC 占三个字节，编码为 QUJD。末尾多一个 LF 就变成 QUJDCg==。解码两串值，检查文本末尾不可见的换行。"
+    ]
+  },
+  "basit-sozlesme-sablonu": {
+    "tr": [
+      "Bir revizyon turu neleri kapsar?",
+      "Logo tesliminde üç kişinin ayrı e-postaları üç tur sayılabilir. Taslakta kimin geri bildirimleri birleştireceğini ve yeni bir tasarım isteğinin kapsamı nasıl değiştireceğini açıklığa kavuşturun."
+    ],
+    "en": [
+      "What counts as one revision round?",
+      "Three separate emails about a logo might be counted as three rounds. Name the person consolidating feedback and clarify how a request for a fresh design changes the agreed scope."
+    ],
+    "de": [
+      "Was zählt als Korrekturrunde?",
+      "Drei einzelne E-Mails zum Logo könnten als drei Runden gelten. Lege fest, wer Rückmeldungen bündelt und wie sich ein neuer Entwurf auf den vereinbarten Umfang auswirkt."
+    ],
+    "zh": [
+      "一轮修改如何计算？",
+      "三个人分别发邮件修改标志，可能被算作三轮。在草案中约定由谁汇总反馈，并说明要求重新设计时如何调整工作范围。"
+    ]
+  },
+  "birim-donusturucu": {
+    "tr": [
+      "Üç raf tek levhadan çıkar mı?",
+      "Her raf 0,8 m ise üçü 240 cm eder. 240 cm levha kâğıt üzerinde yeterli görünür. İki kesimde testere her seferinde 3 mm götürürse gerekli uzunluk en az 240,6 cm olur."
+    ],
+    "en": [
+      "Can one board make three shelves?",
+      "Three shelves at 0.8 m each add up to 240 cm. A 240 cm board seems enough until two saw cuts take 3 mm each. Allow at least 240.6 cm."
+    ],
+    "de": [
+      "Reicht ein Brett für drei Böden?",
+      "Drei Böden zu je 0,8 m ergeben 240 cm. Bei zwei Sägeschnitten mit je 3 mm Schnittbreite brauchst du jedoch mindestens 240,6 cm Brettlänge."
+    ],
+    "zh": [
+      "一块板能做三层搁板吗？",
+      "三块各长 0.8 米的搁板共需 240 厘米。若锯两次，每次损耗 3 毫米，原板至少要长 240.6 厘米。"
+    ]
+  },
+  "buyuk-kucuk-harf-donusturucu": {
+    "tr": [
+      "İzmir neden farklı görünüyor?",
+      "Türkçede izmir sözcüğünün büyük harfli biçimi İZMİR olmalı. Sonuç IZMIR ise dil kuralı değişmiş olabilir. Ürün kodlarını şehir adlarıyla aynı işlemden geçirmeyin."
+    ],
+    "en": [
+      "Why does İzmir look different?",
+      "Turkish uppercasing turns izmir into İZMİR. IZMIR suggests a different language rule. Keep case-sensitive product codes separate from city names during conversion."
+    ],
+    "de": [
+      "Warum sieht İzmir anders aus?",
+      "Nach türkischen Regeln wird izmir zu İZMİR. IZMIR deutet auf eine andere Sprachregel hin. Bearbeite Artikelcodes mit fester Schreibweise getrennt von Ortsnamen."
+    ],
+    "zh": [
+      "为什么 İzmir 拼写变了？",
+      "按土耳其语规则，izmir 转成大写是 İZMİR。若出现 IZMIR，可能采用了另一种语言规则。区分大小写的商品编号应与地名分开转换。"
+    ]
+  },
+  "cron-ifadesi-aciklayici": {
+    "tr": [
+      "*/20 * * * * → 00, 20, 40",
+      "Saat 09.07’de etkinleşen bu kuralın ilk olağan tetiklemesi 09.20’dir. İşin bitişinden sonra yirmi dakika beklemesini istiyorsanız bitişe bağlı bir zamanlayıcı gerekir."
+    ],
+    "en": [
+      "*/20 * * * * → 00, 20, 40",
+      "Activate this rule at 09:07 and the first regular tick is 09:20. A wait of twenty minutes after completion requires a timer tied to the finish event."
+    ],
+    "de": [
+      "*/20 * * * * → 00, 20, 40",
+      "Ab 09:07 Uhr greift die Regel erstmals um 09:20 Uhr. Für zwanzig Minuten Pause nach Abschluss braucht es einen Timer, der beim Ende des Auftrags startet."
+    ],
+    "zh": [
+      "*/20 * * * * → 00, 20, 40",
+      "09:07 启用这条规则，常规首次触发是 09:20。若要任务结束后再等二十分钟，计时应从结束事件开始。"
+    ]
+  },
+  "csp-nonce-uretici": {
+    "tr": [
+      "script-src 'nonce-A' ↔ nonce=\"A\"",
+      "A yalnızca yer tutucudur. Şablonu değiştirince betik çalışmazsa aynı yanıtın başlığını ve HTML’ini birlikte inceleyin. Yenileme sonrası gelen başlık önceki belgeyle eşleştirilemez."
+    ],
+    "en": [
+      "script-src 'nonce-A' ↔ nonce=\"A\"",
+      "A is a placeholder. If a script stops after a template edit, inspect the header and HTML from a single response. A header captured after reload belongs to a different document."
+    ],
+    "de": [
+      "script-src 'nonce-A' ↔ nonce=\"A\"",
+      "A steht hier als Platzhalter. Prüfe bei einem Skriptausfall Header und HTML derselben Antwort. Der Header nach dem Neuladen gehört schon zum nächsten Dokument."
+    ],
+    "zh": [
+      "script-src 'nonce-A' ↔ nonce=\"A\"",
+      "A 仅为占位符。改模板后脚本若停止运行，应核对同一次响应的标头和 HTML。刷新后取得的标头属于下一份文档。"
+    ]
+  },
+  "csp-olusturucu-denetleyici": {
+    "tr": [
+      "font-src ≠ style-src",
+      "Stil dosyası yüklenip yazı tipi yüklenmiyorsa iki isteğin alan adını ayrı okuyun. CSS kendi sitenizde olsa bile içindeki font başka bir kaynaktan gelebilir."
+    ],
+    "en": [
+      "font-src ≠ style-src",
+      "If styles appear but the typeface does not, inspect the two request hosts separately. A local stylesheet can reference a font served elsewhere."
+    ],
+    "de": [
+      "font-src ≠ style-src",
+      "Ist das Layout da, aber die Schrift fehlt? Prüfe beide Zieladressen getrennt. Auch ein lokales Stylesheet kann eine Schrift von einer anderen Domain laden."
+    ],
+    "zh": [
+      "font-src ≠ style-src",
+      "样式生效但字体缺失时，分别查看两次请求的主机名。本地样式表也可能引用外站字体。"
+    ]
+  },
+  "csv-tekil-satir-ayiklayici": {
+    "tr": [
+      "007 ≠ 7",
+      "Depo kodları baştaki sıfırlarla ayrılıyorsa CSV’yi elektronik tabloda açmadan önce ham satırları karşılaştırın. İki değer de 7 olarak kaydedildiyse tekilleştirme eski ayrımı geri getiremez."
+    ],
+    "en": [
+      "007 ≠ 7",
+      "If leading zeros distinguish warehouse codes, inspect the raw CSV before opening a spreadsheet. Once both codes have been saved as 7, deduplication cannot recover the distinction."
+    ],
+    "de": [
+      "007 ≠ 7",
+      "Unterscheiden führende Nullen zwei Lagercodes, prüfe zuerst die CSV im Texteditor. Sind beide als 7 gespeichert, kann die Dublettenprüfung den Unterschied nicht rekonstruieren."
+    ],
+    "zh": [
+      "007 ≠ 7",
+      "若仓库编码靠前导零区分，先用文本编辑器核对 CSV。两者都被保存为 7 后，去重无法恢复原有区别。"
+    ]
+  },
+  "curl-kod-donusturucu": {
+    "tr": [
+      "?tag=red&tag=blue",
+      "Komutu koda çevirirken aynı adlı iki sorgu değerini sayın. Tek değerli bir sözlükte mavi kırmızının üzerine yazabilir. Filtreyi göndermeden önce son adresi kontrol edin."
+    ],
+    "en": [
+      "?tag=red&tag=blue",
+      "Count repeated query values in the converted code. A single-value dictionary may overwrite red with blue. Inspect the final URL before sending the filter."
+    ],
+    "de": [
+      "?tag=red&tag=blue",
+      "Zähle im erzeugten Code die Werte des gleichnamigen Parameters. In einem einfachen Wörterbuch kann blue den Wert red überschreiben. Prüfe die fertige Filteradresse vor dem Versand."
+    ],
+    "zh": [
+      "?tag=red&tag=blue",
+      "检查转换结果中同名参数的值有几个。单值字典可能让 blue 覆盖 red。发送筛选条件前先核对最终网址。"
+    ]
+  },
+  "data-uri-donusturucu": {
+    "tr": [
+      "3 000 B → 4 000",
+      "3.000 baytlık bir simgenin Base64 bölümü 4.000 karakter tutar. Tür öneki de eklenir. Aynı simgeyi on kez gömmeden önce tek bir dosya bağlantısıyla sayfa boyutunu karşılaştırın."
+    ],
+    "en": [
+      "3 000 B → 4 000",
+      "A 3,000-byte icon needs 4,000 Base64 characters plus the media prefix. Before embedding it ten times, compare the page size with a version that references one shared file."
+    ],
+    "de": [
+      "3 000 B → 4 000",
+      "Ein Symbol mit 3.000 Byte braucht 4.000 Base64-Zeichen plus Typangabe. Vergleiche vor zehn Einbettungen die Seitengröße mit einer Variante, die dieselbe Datei verlinkt."
+    ],
+    "zh": [
+      "3 000 B → 4 000",
+      "3,000 字节的图标编码后要占 4,000 个 Base64 字符，另加类型前缀。重复嵌入十次之前，先与共用同一文件链接的页面比较大小。"
+    ]
+  },
+  "dosya-hash-karsilastirici": {
+    "tr": [
+      "A.zip ↔ B.zip",
+      "Aynı belgeleri yarın yeniden sıkıştırdığınızda arşivlerin özetleri farklı olabilir. Kayıt sırası ve zaman bilgisi değişebilir. Teslim edilen belgeler önemliyse çıkarılan dosyaları karşılaştırın."
+    ],
+    "en": [
+      "A.zip ↔ B.zip",
+      "Repacking the same documents tomorrow can produce a different archive digest. Entry order and timestamps can change. Compare the extracted files if the delivery concerns individual documents."
+    ],
+    "de": [
+      "A.zip ↔ B.zip",
+      "Beim erneuten Packen können Reihenfolge und Zeitstempel den Prüfwert des Archivs ändern. Geht es um die gelieferten Dokumente, vergleiche die entpackten Dateien einzeln."
+    ],
+    "zh": [
+      "A.zip ↔ B.zip",
+      "同一批文档重新打包后，条目顺序和时间戳可能改变压缩包摘要。若验收对象是文档本身，请逐一比较解压后的文件。"
+    ]
+  },
+  "dosya-risk-on-taramasi": {
+    "tr": [
+      "rapor.pdf.zip",
+      "Dosya yöneticisi bilinen uzantıları gizlediğinde arşiv bir PDF gibi görünebilir. Tam adı görünür yapın. Beklediğiniz tek bir belgeyse arşivi açmadan önce gönderenden içeriği doğrulamasını isteyin."
+    ],
+    "en": [
+      "report.pdf.zip",
+      "A file manager hiding known extensions can make this archive look like a PDF. Show the full name. If you expected one document, confirm the contents with the sender before opening the archive."
+    ],
+    "de": [
+      "Bericht.pdf.zip",
+      "Bei ausgeblendeten Endungen kann das Archiv wie ein PDF aussehen. Blende den vollständigen Namen ein. War nur ein Dokument angekündigt, frage vor dem Öffnen beim Absender nach."
+    ],
+    "zh": [
+      "报告.pdf.zip",
+      "文件管理器隐藏已知扩展名时，压缩包可能看起来像 PDF。先显示完整名称。若本来只等一份文档，打开前请发件人确认内容。"
+    ]
+  },
+  "e-posta-basligi-analizoru": {
+    "tr": [
+      "From ↔ Reply-To",
+      "Bülten yanıtları ayrı bir destek kutusuna gidebilir. Fatura değişikliği isteyen iletide yanıt adresi alışılmadıksa kayıtlı telefon numarasından teyit alın. İletideki yeni numaraya güvenmeyin."
+    ],
+    "en": [
+      "From ↔ Reply-To",
+      "Newsletter replies may legitimately go to a help desk. For a billing change with an unfamiliar reply address, call a number already on file. Avoid using the new number in the message."
+    ],
+    "de": [
+      "From ↔ Reply-To",
+      "Antworten auf Newsletter können beim Support landen. Bei geänderten Rechnungsdaten und fremder Antwortadresse rufe die bereits hinterlegte Nummer an. Meide die neue Nummer in der Mail."
+    ],
+    "zh": [
+      "From ↔ Reply-To",
+      "简报回复可能正常转给客服。若变更账单信息的邮件带有陌生回复地址，请用原先留存的号码核实，避开邮件里新给的号码。"
+    ]
+  },
+  "exif-meta-veri-temizleyici": {
+    "tr": [
+      "GPS ∅ · IMG_2048",
+      "Konum etiketi temizlense de vitrin yansımasında sokak adı okunabilir. İndirilen fotoğrafı büyütüp yansımaları ve tabelaları inceleyin. Gerekirse görüntüyü kırpıp son kopyayı yeniden denetleyin."
+    ],
+    "en": [
+      "GPS ∅ · IMG_2048",
+      "A shop window can reflect a street name even after GPS removal. Zoom into reflections and signs in the download. If cropping is needed, inspect the final copy again."
+    ],
+    "de": [
+      "GPS ∅ · IMG_2048",
+      "Auch ohne GPS-Daten kann ein Straßenname im Schaufenster zu lesen sein. Vergrößere Spiegelungen und Schilder in der heruntergeladenen Datei. Prüfe nach einem Zuschnitt die letzte Kopie erneut."
+    ],
+    "zh": [
+      "GPS ∅ · IMG_2048",
+      "即使删掉 GPS 标签，橱窗倒影里仍可能看清街名。放大下载照片检查倒影和招牌。若需裁剪，请再次检查最终版本。"
+    ]
+  },
+  "faq-json-ld-olusturucu": {
+    "tr": [
+      "Question → acceptedAnswer",
+      "“Mağazadan teslim ücretsiz mi?” sorusunun yanıtı yalnızca belirli şubeler için evetse o koşulu kısa yanıtta da koruyun. Aksi hâlde yapılandırılmış veri sayfanın sunduğundan daha geniş bir vaat taşır."
+    ],
+    "en": [
+      "Question → acceptedAnswer",
+      "If free pickup applies only to selected stores, keep that condition in the short answer. Dropping it would make the structured data promise more than the page offers."
+    ],
+    "de": [
+      "Question → acceptedAnswer",
+      "Ist die Abholung nur in bestimmten Filialen kostenlos, gehört die Einschränkung auch in die Kurzantwort. Sonst versprechen die strukturierten Daten mehr als die Seite."
+    ],
+    "zh": [
+      "Question → acceptedAnswer",
+      "若仅指定门店支持免费自提，简短回答中也应保留该条件。省略它会让结构化数据承诺的范围超出页面实际服务。"
+    ]
+  },
+  "fatura-sablonu-olusturucu": {
+    "tr": [
+      "3 × 0,05 · %10",
+      "Örnek vergi oranı %10 iken üç küçük kalemin her birinde 0,005 vergi oluşur. Yarım kuruşu yukarı yuvarlarsanız satır toplamı 0,03, ara toplam üzerinden vergi 0,02 olur. Muhasebe yöntemini teyit edin."
+    ],
+    "en": [
+      "3 × 0.05 · 10%",
+      "At a sample 10% tax, each 0.05 line incurs 0.005. Rounding halves up to cents gives 0.03 across three lines versus 0.02 on the subtotal. Confirm the accounting convention."
+    ],
+    "de": [
+      "3 × 0,05 · 10 %",
+      "Bei beispielhaft 10 % Steuer fallen je Position 0,005 an. Kaufmännisch auf Cent gerundet ergeben drei Zeilen 0,03, die Steuer auf die Zwischensumme 0,02. Kläre die Rundungsregel."
+    ],
+    "zh": [
+      "3 × 0.05 · 10%",
+      "示例税率为 10% 时，每项税额为 0.005。按分四舍五入，逐项合计为 0.03，按小计计税为 0.02。请确认实际记账规则。"
+    ]
+  },
+  "few-shot-ornek-olusturucu": {
+    "tr": [
+      "“İptal” sözcüğü yeterli mi?",
+      "“İptal etmek istiyorum” ile “İptal etmek istemiyorum” örneklerini zıt etiketlerle yan yana verin. Ardından “Rezervasyonum kalsın” cümlesini ayırın. Böylece örneğin olumsuzluğu öğretip öğretmediğini sınayabilirsiniz."
+    ],
+    "en": [
+      "Does the word “cancel” decide the label?",
+      "Pair “Please cancel” and “Please don’t cancel” with opposite labels. Hold back “Keep my booking” to see whether the examples convey intent beyond keyword matching."
+    ],
+    "de": [
+      "Reicht das Wort „stornieren“?",
+      "Gib „Bitte stornieren“ und „Bitte nicht stornieren“ entgegengesetzte Labels. Halte „Meine Buchung behalten“ zurück, um das Verständnis der Absicht zu prüfen."
+    ],
+    "zh": [
+      "看到“取消”就能分类吗？",
+      "给“请取消”和“请不要取消”标上相反类别。留下“保留我的预订”做测试，检查示例是否传达了意图。"
+    ]
+  },
+  "gizli-deger-redaksiyon-planlayici": {
+    "tr": [
+      "log.txt ↔ screenshot.png",
+      "Destek paketinde günlükteki anahtarı karartmak ekran görüntüsündeki kopyayı etkilemez. Planınıza her ek için ayrı bir sorumlu yazın ve paylaşılacak arşivi son kez açın."
+    ],
+    "en": [
+      "log.txt ↔ screenshot.png",
+      "Masking a value in the log leaves its screenshot copy intact. Assign a reviewer to each attachment and reopen the outgoing archive to inspect the copies actually being shared."
+    ],
+    "de": [
+      "log.txt ↔ screenshot.png",
+      "Das Schwärzen im Protokoll ändert den Screenshot nicht. Ordne jedem Anhang eine prüfende Person zu und öffne das Versandarchiv zur Kontrolle der tatsächlichen Kopien."
+    ],
+    "zh": [
+      "log.txt ↔ screenshot.png",
+      "遮盖日志中的值不会改变截图。为每个附件安排复核人，最后打开准备发送的压缩包，检查实际分享的副本。"
+    ]
+  },
+  "gorsel-boyutlandirici": {
+    "tr": [
+      "1 600 × 900 → 640 × 360",
+      "640 piksel genişliğinde bir kart için ölçek %40 olur. Fotoğrafın oranı korunursa yükseklik 360 pikseldir. Tasarım 400 piksel bekliyorsa kalan 40 pikseli boşlukla mı karşılayacağınıza karar verin."
+    ],
+    "en": [
+      "1 600 × 900 → 640 × 360",
+      "A 640-pixel card takes a 40% scale. Preserving the photo ratio leaves a height of 360 pixels. If the layout calls for 400, decide where to put the extra 40 pixels of space."
+    ],
+    "de": [
+      "1 600 × 900 → 640 × 360",
+      "Für eine 640 Pixel breite Karte beträgt der Faktor 40 %. Proportional bleiben 360 Pixel Höhe. Braucht das Layout 400, plane die übrigen 40 Pixel als Freiraum ein."
+    ],
+    "zh": [
+      "1 600 × 900 → 640 × 360",
+      "卡片宽 640 像素时，缩放比例为 40%。等比缩放得到 360 像素高。版式若要求 400 像素，请先安排多出的 40 像素留白。"
+    ]
+  },
+  "gorsel-format-donusturucu": {
+    "tr": [
+      "PNG → JPEG → PNG",
+      "Taranmış formdaki ince rakamlar JPEG aşamasında bulanıklaştıysa tekrar PNG’ye geçmek ayrıntıyı geri getirmez. Küçük yazılar için iki çıktıyı da doğrudan özgün taramadan üretin."
+    ],
+    "en": [
+      "PNG → JPEG → PNG",
+      "If fine digits blur during JPEG export, saving as PNG again cannot bring them back. Generate both versions from the original scan to compare small print fairly."
+    ],
+    "de": [
+      "PNG → JPEG → PNG",
+      "Sind feine Ziffern beim JPEG-Export verschwommen, rettet die Rückumwandlung in PNG keine Details. Erzeuge beide Varianten direkt aus dem Scan."
+    ],
+    "zh": [
+      "PNG → JPEG → PNG",
+      "若细小数字在导出 JPEG 时变糊，再转成 PNG 也找不回细节。比较小字时应从原始扫描件分别生成两种格式。"
+    ]
+  },
+  "gorselden-pdf": {
+    "tr": [
+      "1 240 px ÷ 8,27″ ≈ 150 ppi",
+      "1.240 piksel genişliğindeki taramayı A4 sayfanın tüm enine yayarsanız yaklaşık 150 ppi elde edersiniz. PDF’yi büyütüp küçük tarih damgasını okuyun. Daha büyük kâğıt seçimi eksik ayrıntı üretmez."
+    ],
+    "en": [
+      "1 240 px ÷ 8.27″ ≈ 150 ppi",
+      "A 1,240-pixel scan spread across the full width of A4 gives about 150 ppi. Zoom in on the smallest date stamp. Enlarging the paper cannot recover missing detail."
+    ],
+    "de": [
+      "1 240 px ÷ 8,27″ ≈ 150 ppi",
+      "Ein Scan mit 1.240 Pixeln über die volle A4-Breite erreicht etwa 150 ppi. Vergrößere den kleinen Datumsstempel zur Prüfung. Größeres Papier bringt keine verlorenen Details zurück."
+    ],
+    "zh": [
+      "1 240 px ÷ 8.27″ ≈ 150 ppi",
+      "1,240 像素宽的扫描图铺满 A4 宽度时约为 150 ppi。放大检查最小的日期章。换大纸张无法补回缺失的细节。"
+    ]
+  },
+  "gpa-cevirici": {
+    "tr": [
+      "3,20 / 4 → 80 / 100",
+      "Doğrusal ölçekle 3,20’nin karşılığı 80 olur. Başvuru eşiği tam 80 ise okulun dönüşüm tablosundaki 3,20 satırını bulun. Yaklaşık değerle uygunluk kararı vermeyin."
+    ],
+    "en": [
+      "3.20 / 4 → 80 / 100",
+      "Linear scaling maps 3.20 to 80. If admission starts at exactly 80, locate the 3.20 row in the institution’s conversion table before deciding eligibility."
+    ],
+    "de": [
+      "3,20 / 4 → 80 / 100",
+      "Linear umgerechnet ergibt 3,20 genau 80. Liegt die Zulassungsgrenze dort, prüfe vor der Bewerbung die Zeile 3,20 in der Umrechnungstabelle der Hochschule."
+    ],
+    "zh": [
+      "3.20 / 4 → 80 / 100",
+      "线性换算下 3.20 对应 80 分。若录取线恰为 80，请查学校换算表中 3.20 所在的行，再判断是否达标。"
+    ]
+  },
+  "guclu-parola-uretici": {
+    "tr": [
+      "16 ≤ n ≤ 24",
+      "Hizmet 16–24 karakter kabul ediyorsa sınırı üretimden önce ayarlayın. Bir sembol reddedildiğinde onu her hesapta aynı rakamla değiştirmek yerine izin verilen karakterlerle yeni bir değer üretin."
+    ],
+    "en": [
+      "16 ≤ n ≤ 24",
+      "For a service accepting 16–24 characters, set the length first. If a symbol is rejected, regenerate using allowed characters. Replacing it with the same digit across accounts creates a predictable habit."
+    ],
+    "de": [
+      "16 ≤ n ≤ 24",
+      "Akzeptiert der Dienst 16 bis 24 Zeichen, wähle zuerst die Länge. Wird ein Symbol abgelehnt, erzeuge mit zulässigen Zeichen einen neuen Wert. Immer dieselbe Ersatzzahl wäre vorhersehbar."
+    ],
+    "zh": [
+      "16 ≤ n ≤ 24",
+      "若服务允许 16 至 24 个字符，先设定长度。遇到不允许的符号，请换用许可字符重新生成。每次固定替换成同一个数字容易形成规律。"
+    ]
+  },
+  "hatirlanabilir-parola-uretici": {
+    "tr": [
+      "4 × 6 + 3 = 27",
+      "Altışar harfli dört kelime üç ayırıcıyla 27 karakter eder. Telefonda otomatik düzeltmenin kelimeleri değiştirmediğini bir deneme ifadesiyle kontrol edin. Asıl ifadeyi sohbet uygulamasında sınamayın."
+    ],
+    "en": [
+      "4 × 6 + 3 = 27",
+      "Four six-letter words plus three separators use 27 characters. Try a disposable phrase to see whether mobile autocorrect changes the words. Keep the real phrase out of messaging apps."
+    ],
+    "de": [
+      "4 × 6 + 3 = 27",
+      "Vier Wörter mit je sechs Buchstaben und drei Trennzeichen ergeben 27 Zeichen. Prüfe die Autokorrektur am Handy mit einer Wegwerfphrase. Die echte gehört in keinen Chat."
+    ],
+    "zh": [
+      "4 × 6 + 3 = 27",
+      "四个六字母单词加三个分隔符共 27 个字符。用一次性样例检查手机是否自动改词。不要在聊天应用里试输真实口令。"
+    ]
+  },
+  "hmac-olusturucu-dogrulayici": {
+    "tr": [
+      "{\"n\":1} ↔ {\"n\": 1}",
+      "Aynı deneme anahtarıyla bu iki metin farklı etiketler verir. JSON okunduğunda değerler eşittir ama boşluk ileti baytlarını değiştirir. Entegrasyonda gönderenin kullandığı özgün gövdeyi koruyun."
+    ],
+    "en": [
+      "{\"n\":1} ↔ {\"n\": 1}",
+      "With the same test key these texts give different tags. Both parse to the same JSON value, but the space changes the message bytes. Preserve the sender’s original body when integrating."
+    ],
+    "de": [
+      "{\"n\":1} ↔ {\"n\": 1}",
+      "Bei gleichem Testschlüssel entstehen verschiedene Tags. Beide Texte ergeben denselben JSON-Wert, doch das Leerzeichen verändert die Bytes. Bewahre bei der Integration den ursprünglichen Nachrichtentext."
+    ],
+    "zh": [
+      "{\"n\":1} ↔ {\"n\": 1}",
+      "使用相同测试密钥时，两段文本的标签不同。解析后的 JSON 值相同，空格却改变了消息字节。对接时应保留发送方的原始正文。"
+    ]
+  },
+  "hreflang-etiket-olusturucu": {
+    "tr": [
+      "en ↔ en-GB ↔ x-default",
+      "Birleşik Krallık fiyat sayfası ile genel İngilizce sayfanın adreslerini ayırın. Dil seçici varsa varsayılan hedef olarak onu değerlendirin. Her bağlantıyı açıp yönlendirme sonrası para birimine bakın."
+    ],
+    "en": [
+      "en ↔ en-GB ↔ x-default",
+      "Keep UK pricing separate from the general English URL. A language chooser can serve as the fallback. Follow each link and check the currency after redirects."
+    ],
+    "de": [
+      "en ↔ en-GB ↔ x-default",
+      "Trenne die britische Preisseite von der allgemeinen englischen URL. Die Sprachauswahl eignet sich als Rückfallziel. Prüfe nach jeder Weiterleitung die Währung."
+    ],
+    "zh": [
+      "en ↔ en-GB ↔ x-default",
+      "将英国价格页与通用英语页分开。可把语言选择页作为默认目标。逐个打开链接，核对跳转后的货币。"
+    ]
+  },
+  "html-dil-baslik-yapisi-denetleyici": {
+    "tr": [
+      "h2 → h4",
+      "Alt başlık yalnız daha küçük görünsün diye h4 seçilmişse başlık ağacında eksik bir düzey oluşur. h2’nin doğrudan altındaki bölümü h3 yapıp boyutu CSS ile ayarlayın."
+    ],
+    "en": [
+      "h2 → h4",
+      "An h4 chosen just for smaller text can skip a level in the outline. Give a direct subsection of h2 an h3 and control its size in CSS."
+    ],
+    "de": [
+      "h2 → h4",
+      "Ein h4 nur wegen der kleineren Schrift überspringt eine Ebene. Verwende für den direkten Unterabschnitt eines h2 ein h3 und regle die Größe per CSS."
+    ],
+    "zh": [
+      "h2 → h4",
+      "仅为缩小字号而使用 h4 会跳过一个标题层级。h2 的直接子节应使用 h3，再通过 CSS 调整大小。"
+    ]
+  },
+  "html-varlik-kodlayici": {
+    "tr": [
+      "A&B → A&amp;B",
+      "Ekranda A&amp;B yazıyorsa metin iki kez kodlanmış olabilir. HTML kaynağında amp;amp dizisini arayın ve kaçış işlemini hangi katmanın yaptığını belirleyin."
+    ],
+    "en": [
+      "A&B → A&amp;B",
+      "Seeing the literal text A&amp;B on screen can mean double encoding. Look for amp;amp in the HTML source and identify which layer escapes the text."
+    ],
+    "de": [
+      "A&B → A&amp;B",
+      "Steht auf dem Bildschirm wörtlich A&amp;B, wurde vermutlich doppelt kodiert. Suche im Quelltext nach amp;amp und kläre, welche Schicht den Text maskiert."
+    ],
+    "zh": [
+      "A&B → A&amp;B",
+      "屏幕上若直接显示 A&amp;B，可能发生了重复编码。请在 HTML 源码中查找 amp;amp，确认哪一层负责转义。"
+    ]
+  },
+  "http-durum-kodu-gezgini": {
+    "tr": [
+      "202 → 200",
+      "Rapor isteğine gelen 202 işlemin kabul edildiğini gösterir. Hizmet bir durum adresi veriyorsa oradan tamamlanma bilgisini okuyun. Durum sorgusunun 200 dönmesi tek başına dosyanın hazır olduğunu göstermez."
+    ],
+    "en": [
+      "202 → 200",
+      "A 202 accepts the report job. If a status URL is supplied, read the job state there. A 200 on that lookup alone says little about whether the file is ready."
+    ],
+    "de": [
+      "202 → 200",
+      "Mit 202 ist der Berichtsauftrag angenommen. Lies den Bearbeitungsstand an der angegebenen Statusadresse ab. Auch bei 200 auf diese Abfrage kann die Datei noch in Arbeit sein."
+    ],
+    "zh": [
+      "202 → 200",
+      "报表请求返回 202 表示已受理。若提供状态地址，请读取其中的任务状态。查询本身返回 200 时文件仍可能在生成。"
+    ]
+  },
+  "http-guvenlik-basliklari-denetleyici": {
+    "tr": [
+      "301 / → 200 /app",
+      "Yönlendirme ile son sayfanın başlıklarını birleştirirseniz yalnız ilk yanıtta bulunan bir kuralı uygulamaya ait sanabilirsiniz. İki yanıtı ayrı inceleyip her kayda adresi ekleyin."
+    ],
+    "en": [
+      "301 / → 200 /app",
+      "Combining headers can wrongly attribute a redirect’s policy to the final app. Inspect the two responses separately and keep the URL with each record."
+    ],
+    "de": [
+      "301 / → 200 /app",
+      "Vermischte Header können eine Regel der Weiterleitung fälschlich der Anwendung zuordnen. Prüfe beide Antworten einzeln und notiere jeweils die URL."
+    ],
+    "zh": [
+      "301 / → 200 /app",
+      "混合两次响应的标头会把重定向的策略误算到最终应用上。分别检查两次响应，并为各份记录保留网址。"
+    ]
+  },
+  "ical-etkinlik-olusturucu": {
+    "tr": [
+      "23:40 → 00:10",
+      "Otuz dakikalık gece görüşmesinde bitiş tarihi bir gün ileride olmalı. İçe aktarılan takvimde hem başlangıç gününün sonuna hem ertesi günün ilk dakikalarına bakın."
+    ],
+    "en": [
+      "23:40 → 00:10",
+      "For a half-hour call starting at 23:40, the end date is tomorrow. After import, inspect the last minutes of one day and the first minutes of the next."
+    ],
+    "de": [
+      "23:40 → 00:10",
+      "Beim halbstündigen Anruf um 23:40 Uhr gehört das Ende zum Folgetag. Prüfe nach dem Import beide Seiten der Mitternachtsgrenze im Kalender."
+    ],
+    "zh": [
+      "23:40 → 00:10",
+      "23:40 开始的半小时通话应在次日结束。导入后查看日历当天末尾和次日开头，确认跨日部分完整。"
+    ]
+  },
+  "iddia-kanit-boslugu-inceleyici": {
+    "tr": [
+      "18 / 20 = 90%",
+      "Yirmi gönüllünün on sekizi görevi tamamladıysa %90 bu grubun sonucudur. Tüm müşterilere genellemeden önce katılımcıların nasıl seçildiğini ve başarısız iki denemenin nedenini yazın."
+    ],
+    "en": [
+      "18 / 20 = 90%",
+      "If 18 volunteers out of 20 finish, 90% describes that group. Before extending it to all customers, document recruitment and what stopped the other two."
+    ],
+    "de": [
+      "18 / 20 = 90%",
+      "Schaffen 18 von 20 Freiwilligen die Aufgabe, gelten die 90 % für diese Gruppe. Dokumentiere die Auswahl und die beiden Abbrüche vor einer Übertragung auf alle Kunden."
+    ],
+    "zh": [
+      "18 / 20 = 90%",
+      "20 名志愿者中有 18 人完成任务，90% 只描述这一组。推广到全体顾客前，请说明招募方式和另两人失败的原因。"
+    ]
+  },
+  "ip-cidr-alt-ag-hesaplayici": {
+    "tr": [
+      "192.0.2.63 /26",
+      "Örnek /26 blokları 64 adres arayla başlar. .63 ilk bloğun sonu, .64 sonraki bloğun başıdır. Klasik IPv4 alt ağında bu iki sınır da cihaza atanacak sıradan adreslerden sayılmaz."
+    ],
+    "en": [
+      "192.0.2.63 /26",
+      "These /26 blocks start 64 addresses apart. .63 ends the first block and .64 starts the next. On a conventional IPv4 subnet neither boundary is an ordinary host address."
+    ],
+    "de": [
+      "192.0.2.63 /26",
+      "Die /26-Blöcke beginnen im Abstand von 64 Adressen. .63 beendet den ersten, .64 eröffnet den zweiten. Im üblichen IPv4-Subnetz ist keine der beiden eine normale Geräteadresse."
+    ],
+    "zh": [
+      "192.0.2.63 /26",
+      "此处每个 /26 地址块相隔 64 个地址。.63 是第一块的末尾，.64 是下一块的开头。常规 IPv4 子网中，两者都不作为普通主机地址。"
+    ]
+  },
+  "json-diff-karsilastirma": {
+    "tr": [
+      "[A,B] → [B,A]",
+      "İki ürün yalnız yer değiştirdiğinde dizin temelli karşılaştırma iki farklı konumu işaretleyebilir. Sıranın anlamı yoksa kopyaları değişmeyen ürün koduna göre sıralayıp yeniden karşılaştırın."
+    ],
+    "en": [
+      "[A,B] → [B,A]",
+      "Swapping two products can flag both positions in an index comparison. If order has no meaning, sort copies by stable product ID and compare again."
+    ],
+    "de": [
+      "[A,B] → [B,A]",
+      "Ein Tausch kann bei einem Indexvergleich beide Positionen markieren. Ist die Reihenfolge egal, sortiere Kopien nach stabiler Artikelnummer und wiederhole den Vergleich."
+    ],
+    "zh": [
+      "[A,B] → [B,A]",
+      "两件商品互换顺序，按索引比较会标出两个位置。若顺序无关紧要，先将副本按固定商品编号排序再比较。"
+    ]
+  },
+  "json-flatten-unflatten": {
+    "tr": [
+      "/items/0 ≠ /items/1",
+      "Düzleştirilmiş kayıtta dizi sıfırdan başlar. İlk öğeyi silip yalnız /items/1 yolunu geri dönüştürürseniz başta boşluk kalabilir. Sonuçtaki dizi uzunluğunu ve ilk değeri okuyun."
+    ],
+    "en": [
+      "/items/0 ≠ /items/1",
+      "Array paths start at zero. Restoring only /items/1 after removing the first item can leave a gap. Inspect the resulting length and first value."
+    ],
+    "de": [
+      "/items/0 ≠ /items/1",
+      "Arraypfade beginnen bei null. Bleibt nur /items/1 übrig, kann beim Wiederaufbau eine Lücke entstehen. Prüfe Länge und ersten Wert des Arrays."
+    ],
+    "zh": [
+      "/items/0 ≠ /items/1",
+      "数组路径从零开始。删除首项后若只还原 /items/1，开头可能留空。请核对还原后的数组长度和首个值。"
+    ]
+  },
+  "json-ornek-veri-uretici": {
+    "tr": [
+      "minItems 1 · maxItems 3",
+      "Bir öğeli örnekle alışveriş sepetinin dolu hâlini görebilirsiniz. Üç öğeli ikinci bir kayıt hazırlayın. Arayüz yalnız ilk ürünü çiziyorsa tek örnekli test bu hatayı gizler."
+    ],
+    "en": [
+      "minItems 1 · maxItems 3",
+      "A one-item example shows a populated cart. Prepare another fixture with three items. A view that renders only the first product would pass the single-item test."
+    ],
+    "de": [
+      "minItems 1 · maxItems 3",
+      "Ein Eintrag zeigt einen gefüllten Warenkorb. Bereite zusätzlich drei Artikel vor. Eine Ansicht, die nur den ersten Artikel zeichnet, bestünde den Einzeltest."
+    ],
+    "zh": [
+      "minItems 1 · maxItems 3",
+      "只有一项的样例能显示非空购物车。再准备三项数据。若界面只渲染第一件商品，单项测试发现不了问题。"
+    ]
+  },
+  "json-schema-olusturucu": {
+    "tr": [
+      "{\"zip\":\"00120\"}",
+      "Posta kodu rakamlardan oluşsa da baştaki sıfırlar anlamlıdır. Şemayı sayı içeren tek bir kayıttan çıkardıysanız 00120 değerini metin olarak taşıyan ikinci bir kayıtla sınayın."
+    ],
+    "en": [
+      "{\"zip\":\"00120\"}",
+      "Postal codes can need leading zeros. If you inferred the schema from one numeric example, test it with a second record carrying 00120 as a string."
+    ],
+    "de": [
+      "{\"zip\":\"00120\"}",
+      "Postleitzahlen können führende Nullen brauchen. Prüfe ein aus einer Zahl abgeleitetes Schema mit einem zweiten Datensatz, der 00120 als Text enthält."
+    ],
+    "zh": [
+      "{\"zip\":\"00120\"}",
+      "邮编的前导零可能有意义。若用一个数字样本推断了架构，请再用字符串形式的 00120 验证。"
+    ]
+  },
+  "jwt-claim-politikasi-denetleyici": {
+    "tr": [
+      "aud = reports · iss = demo",
+      "Rapor hizmetinin adı doğru olsa bile örnek belirteç bir deneme ortamından gelebilir. Alıcı ve düzenleyici beklentilerini ayrı yazın. Gerçek erişim için sunucuda imza doğrulaması gerekir."
+    ],
+    "en": [
+      "aud = reports · iss = demo",
+      "A token naming the right report service may still come from a test issuer. Write down audience and issuer requirements separately. Real access requires server-side signature verification."
+    ],
+    "de": [
+      "aud = reports · iss = demo",
+      "Trotz passendem Berichtsdienst kann das Token aus einer Testumgebung stammen. Halte Empfänger und Aussteller getrennt fest. Für echten Zugriff muss der Server die Signatur prüfen."
+    ],
+    "zh": [
+      "aud = reports · iss = demo",
+      "即使接收方是正确的报表服务，令牌也可能来自测试环境。分别记录接收方和签发方要求。实际授权仍须服务端验签。"
+    ]
+  },
+  "jwt-decoder": {
+    "tr": [
+      "exp − iat = 900 s",
+      "İki zaman alanının farkı 15 dakikalık toplam süreyi gösterir. Oluşturulalı 12 dakika geçtiyse sona yalnız üç dakika kalır. Bilgisayar saati yanlışsa kalan süre de yanıltıcı olur."
+    ],
+    "en": [
+      "exp − iat = 900 s",
+      "The two timestamps span 15 minutes. Twelve minutes after issue only three remain. A skewed device clock can make the remaining time misleading."
+    ],
+    "de": [
+      "exp − iat = 900 s",
+      "Die Zeitstempel liegen 15 Minuten auseinander. Zwölf Minuten nach Ausstellung bleiben drei Minuten. Eine falsch gehende Geräteuhr verfälscht die Restzeit."
+    ],
+    "zh": [
+      "exp − iat = 900 s",
+      "两个时间戳相差 15 分钟。签发 12 分钟后只剩 3 分钟。设备时钟不准也会影响剩余时间判断。"
+    ]
+  },
+  "kaynak-guncellik-takipcisi": {
+    "tr": [
+      "2026-05-15 → 2026-07-01",
+      "Yeni tarife mayısta yayımlanıp temmuzda yürürlüğe girebilir. Haziran fiyatını doğrularken önceki sürümü de saklayın. İnceleme tarihini yeni tarifenin geçerlilik tarihinden ayrı kaydedin."
+    ],
+    "en": [
+      "2026-05-15 → 2026-07-01",
+      "A tariff published in May may take effect in July. Retain the earlier edition for June price checks. Record the review date separately from the effective date."
+    ],
+    "de": [
+      "2026-05-15 → 2026-07-01",
+      "Ein im Mai veröffentlichter Tarif kann erst ab Juli gelten. Bewahre für Junipreise die Vorfassung auf und trenne Prüfdatum und Gültigkeitsbeginn."
+    ],
+    "zh": [
+      "2026-05-15 → 2026-07-01",
+      "五月公布的新费率可能七月才生效。核对六月价格需要保留旧版本，并把复核日期与生效日期分开记录。"
+    ]
+  },
+  "kaynakca-atif-formatlayici": {
+    "tr": [
+      "2. ed. · p. 83",
+      "Aynı kitabın iki baskısında sayfa 83 farklı bölümlere denk gelebilir. Alıntıyı kontrol ettiğiniz kopyanın baskı numarasını ve yılını başlık sayfasından alın."
+    ],
+    "en": [
+      "2. ed. · p. 83",
+      "Page 83 can point to different chapters in two editions. Record the edition and year from the copy in which you checked the quotation."
+    ],
+    "de": [
+      "2. ed. · p. 83",
+      "Seite 83 kann je nach Auflage zu einem anderen Kapitel gehören. Übernimm Auflage und Jahr aus dem Exemplar, in dem du das Zitat geprüft hast."
+    ],
+    "zh": [
+      "2. ed. · p. 83",
+      "同一本书不同版本的第 83 页可能属于不同章节。请从核对引文所用版本的扉页或版权页抄录版次与年份。"
+    ]
+  },
+  "kdv-indirim-hesaplayici": {
+    "tr": [
+      "120 ÷ 1,20 = 100",
+      "Etiketteki 120 birim örnek %20 vergiyi zaten içeriyorsa vergi payı 20’dir. Etiketin %20’sini doğrudan çıkarınca 96 kalır. Vergi hariç fiyat isteyen alana 100 girin."
+    ],
+    "en": [
+      "120 ÷ 1.20 = 100",
+      "A price of 120 including an illustrative 20% tax contains 20 in tax. Subtracting 20% of the sticker leaves 96. Enter 100 in a field asking for the pretax amount."
+    ],
+    "de": [
+      "120 ÷ 1,20 = 100",
+      "In 120 inklusive beispielhaft 20 % Steuer stecken 20 Steuer. Ein Abzug von 20 % des Endpreises ergäbe 96. In ein Nettofeld gehören hier 100."
+    ],
+    "zh": [
+      "120 ÷ 1.20 = 100",
+      "含示例税率 20% 的标价 120 中，税款为 20。直接扣掉标价的 20% 会得到 96。未税金额栏应填 100。"
+    ]
+  },
+  "kelime-sayaci": {
+    "tr": [
+      "280 · 👩‍💻",
+      "Ekranda tek simge görünen bu emoji birden fazla Unicode kod noktasından oluşur. Karakter sınırına yaklaştığınızda son metni hedef formun sayacıyla da kontrol edin."
+    ],
+    "en": [
+      "280 · 👩‍💻",
+      "This emoji looks like one symbol but uses multiple Unicode code points. Near a character limit, check the final text against the destination form’s own counter."
+    ],
+    "de": [
+      "280 · 👩‍💻",
+      "Das Emoji erscheint als ein Zeichen, besteht aber aus mehreren Unicode-Codepunkten. Prüfe nahe am Limit auch den Zähler des Zielformulars."
+    ],
+    "zh": [
+      "280 · 👩‍💻",
+      "这个表情看似一个符号，实际包含多个 Unicode 码点。接近字符上限时请再用目标表单自己的计数器核对。"
+    ]
+  },
+  "kelime-sikligi-ngram-analizi": {
+    "tr": [
+      "“çok iyi” × 12",
+      "On iki yorumun hepsi aynı karşılama metnini içeriyorsa sık geçen ifadeler müşterinin görüşünden çok şablonu yansıtabilir. Sabit kısmı bir kopyadan çıkarıp ilk beş grubu yeniden sıralayın."
+    ],
+    "en": [
+      "“very good” × 12",
+      "If twelve reviews share a greeting, top phrases may reflect the form. Remove the fixed text from a copy and see how the five most frequent groups change."
+    ],
+    "de": [
+      "„sehr gut“ × 12",
+      "Enthalten zwölf Bewertungen dieselbe Begrüßung, prägt das Formular die Rangliste. Entferne den festen Text aus einer Kopie und vergleiche die fünf häufigsten Gruppen erneut."
+    ],
+    "zh": [
+      "“很好” × 12",
+      "若十二份评价带有相同开场白，高频短语可能来自表单。复制文本并删掉固定部分，再看前五组短语的排名变化。"
+    ]
+  },
+  "kod-guvenligi-on-taramasi": {
+    "tr": [
+      "debug → error",
+      "Hata kaydı normal akışta görünmeyebilir. Örnek bir doğrulama hatasında mesajın gönderilen formun tamamını içermediğini kontrol edin. Sorunu bulmak için alan adıyla hata kodu yeterli olabilir."
+    ],
+    "en": [
+      "debug → error",
+      "An error log can stay hidden on the happy path. Trigger a validation error with dummy data and check whether the whole form appears. A field name and error code may suffice."
+    ],
+    "de": [
+      "debug → error",
+      "Im Normalbetrieb bleibt das Fehlerprotokoll oft leer. Prüfe bei einem ungültigen Testformular, ob alle Inhalte auftauchen. Feldname und Fehlercode können zur Diagnose reichen."
+    ],
+    "zh": [
+      "debug → error",
+      "正常提交时可能看不到错误日志。用虚构数据触发表单校验失败，检查日志是否记录了整个表单。定位问题也许只需字段名和错误码。"
+    ]
+  },
+  "konusma-disa-aktarma-formatlayici": {
+    "tr": [
+      "A → B → A",
+      "Görüşmenin son mesajı önceki bir yanıtı alıntılıyorsa dışa aktarılan metinde aynı söz iki kişiye ait görünebilir. Alıntı sınırını ve gerçek konuşmacıyı özgün sohbetle karşılaştırın."
+    ],
+    "en": [
+      "A → B → A",
+      "A quoted reply in the last message can make the same words appear to belong to two people. Check the quote boundary and actual speaker against the original thread."
+    ],
+    "de": [
+      "A → B → A",
+      "Ein Zitat in der letzten Nachricht kann dieselbe Aussage zwei Personen zuordnen. Prüfe Zitatgrenze und Sprecher im ursprünglichen Verlauf."
+    ],
+    "zh": [
+      "A → B → A",
+      "最后一条消息若引用前文，导出后同一句话可能看起来属于两个人。对照原对话核实引用边界与真正的发言人。"
+    ]
+  },
+  "kredi-odeme-hesaplayici": {
+    "tr": [
+      "12 × 900 + 250",
+      "Aylık 900 tutarında 12 taksit ve başta ödenen 250 ücret toplam 11.050 eder. Ücret zaten krediye eklenmişse taksitlerin üzerine ikinci kez koymayın."
+    ],
+    "en": [
+      "12 × 900 + 250",
+      "Twelve payments of 900 plus an upfront fee of 250 total 11,050. If the fee was financed into the payments, adding it again would double count it."
+    ],
+    "de": [
+      "12 × 900 + 250",
+      "Zwölf Raten zu 900 und 250 vorab ergeben 11.050. Ist die Gebühr bereits mitfinanziert, würde erneutes Addieren sie doppelt zählen."
+    ],
+    "zh": [
+      "12 × 900 + 250",
+      "每月 900 共 12 期，另付前期费用 250，总计 11,050。若费用已计入分期金额，请勿重复相加。"
+    ]
+  },
+  "kvkk-veri-maskeleyici": {
+    "tr": [
+      "A*** · 07:15 · 4B",
+      "Küçük bir vardiyada adın ilk harfi, servis saati ve hat numarası birlikte tek kişiyi gösterebilir. Gecikme raporunda tam saat gerekmiyorsa yalnız zaman aralığını paylaşın."
+    ],
+    "en": [
+      "A*** · 07:15 · 4B",
+      "On a small shift an initial, pickup time and route may identify one rider. If a delay report needs only a time band, omit the precise pickup time."
+    ],
+    "de": [
+      "A*** · 07:15 · 4B",
+      "Bei kleiner Schicht können Initiale, Abholzeit und Linie eine Person verraten. Genügt für die Verspätung ein Zeitfenster, lass die genaue Uhrzeit weg."
+    ],
+    "zh": [
+      "A*** · 07:15 · 4B",
+      "小班组中，姓名首字母、接车时间和线路合在一起可能指向一人。迟到统计若只需时段，就不要公布精确上车时间。"
+    ]
+  },
+  "meta-etiket-favicon-uretici": {
+    "tr": [
+      "/icon.png → /icon-v2.png",
+      "Sekmede eski simge kalırken paylaşım kartı güncellenmiş olabilir. Yeni simgeyi ayrı bir dosya adıyla yayımlayıp link etiketini kontrol edin. Sosyal ağ önizlemesi farklı bir önbellek kullanabilir."
+    ],
+    "en": [
+      "/icon.png → /icon-v2.png",
+      "A tab may retain the old icon after a share card updates. Give the new icon a distinct filename and check the link element. Social previews can use a separate cache."
+    ],
+    "de": [
+      "/icon.png → /icon-v2.png",
+      "Der Tab kann trotz neuer Vorschau das alte Symbol zeigen. Vergib einen neuen Dateinamen und prüfe das link-Element. Soziale Netzwerke können eigene Vorschauen zwischenspeichern."
+    ],
+    "zh": [
+      "/icon.png → /icon-v2.png",
+      "分享卡片更新后，标签页可能还显示旧图标。给新图标换一个文件名，核对 link 元素。社交预览可能使用独立缓存。"
+    ]
+  },
+  "meta-prompt-olusturucu": {
+    "tr": [
+      "A1 → B2",
+      "Dil öğretmeni için alıştırma talimatı hazırlarken önce öğrencinin düzeyini sordurun. Aynı konuyu iki düzeyde deneyin. Yalnız başlık değiştiyse hangi sözcüklerin ve yapıların kullanılabileceğini tarif edin."
+    ],
+    "en": [
+      "A1 → B2",
+      "Have the prompt writer ask the learner’s level before designing an exercise. Try one topic at both levels. If only the title changes, specify the allowed vocabulary and grammar."
+    ],
+    "de": [
+      "A1 → B2",
+      "Lass vor der Übung das Sprachniveau abfragen. Erprobe dasselbe Thema auf beiden Stufen. Ändert sich nur der Titel, grenze Wortschatz und Grammatik ein."
+    ],
+    "zh": [
+      "A1 → B2",
+      "编写练习指令前先询问学习者水平。用同一主题试两个级别。若只换了标题，请明确可用词汇与语法结构。"
+    ]
+  },
+  "metin-benzerlik-analizi": {
+    "tr": [
+      "“Teslim edildi” ↔ “Teslim edilmedi”",
+      "Bir ek anlamı tersine çevirebilir. Benzerlik yüksek çıksa bile iki teslimat kaydını birleştirmeden önce olumsuzluğu, tarihi ve gönderi numarasını ayrı karşılaştırın."
+    ],
+    "en": [
+      "“Delivered” versus “Not delivered”",
+      "A short negation can reverse the meaning. Even with high similarity, check polarity, date and tracking number before merging delivery reports."
+    ],
+    "de": [
+      "„Zugestellt“ oder „nicht zugestellt“?",
+      "Ein einziges Wort kehrt den Sinn um. Prüfe vor dem Zusammenführen ähnlicher Liefermeldungen Verneinung, Datum und Sendungsnummer."
+    ],
+    "zh": [
+      "“已送达”和“未送达”",
+      "一个字就能反转含义。即使相似度很高，合并物流记录前也应分别核对否定词、日期与运单号。"
+    ]
+  },
+  "metin-temizleyici": {
+    "tr": [
+      "A␣␣␣B → A␣B",
+      "Boşluklarla hizalanmış bir fiyat listesinde tekrarlanan boşluklar sütun sınırı olabilir. Temizlenmiş bir satırdan ürün adıyla fiyatı hâlâ ayırabiliyor musunuz? Önce başlığın en uzun olduğu satırı deneyin."
+    ],
+    "en": [
+      "A␣␣␣B → A␣B",
+      "Repeated spaces may separate columns in a price list. Can you still distinguish the item from the price after cleanup? Start with the row containing the longest name."
+    ],
+    "de": [
+      "A␣␣␣B → A␣B",
+      "Mehrere Leerzeichen können Spalten einer Preisliste trennen. Lassen sich Ware und Preis nach der Bereinigung noch unterscheiden? Beginne mit dem längsten Artikelnamen."
+    ],
+    "zh": [
+      "A␣␣␣B → A␣B",
+      "价目表中连续空格可能用于分栏。清理后还能区分品名与价格吗？先用名称最长的一行试验。"
+    ]
+  },
+  "not-ortalamasi-hesaplayici": {
+    "tr": [
+      "60 × 0,4 + 90 × 0,6 = 78",
+      "Vizenin ağırlığı %40, finalin %60 ise basit ortalama olan 75 yanıltır. İki notun yerini yanlış girerseniz sonuç 72’ye düşer, ağırlık toplamı yine %100 görünür."
+    ],
+    "en": [
+      "60 × 0.4 + 90 × 0.6 = 78",
+      "With a 40% midterm and 60% final, the simple mean of 75 misleads. Swap the grades by mistake and the result falls to 72 even though weights still total 100%."
+    ],
+    "de": [
+      "60 × 0,4 + 90 × 0,6 = 78",
+      "Zählt die Zwischenprüfung 40 % und die Abschlussprüfung 60 %, täuscht der Mittelwert 75. Vertauschte Noten ergeben 72, obwohl die Gewichte weiterhin 100 % ergeben."
+    ],
+    "zh": [
+      "60 × 0.4 + 90 × 0.6 = 78",
+      "期中占 40%、期末占 60% 时，简单平均值 75 会误导。若把两个成绩填反，结果变成 72，但权重总和仍是 100%。"
+    ]
+  },
+  "okunabilirlik-analizi": {
+    "tr": [
+      "1 → 2 → 3",
+      "Bir ilaç kutusunu açma talimatını üç kısa cümleye bölünce koşul hangi adıma ait belirsizleşebilir. Okurdan sıralamayı göstermesini isteyin. Puan yükselse bile adım atlanıyorsa koşulu ilgili fiilin yanına taşıyın."
+    ],
+    "en": [
+      "1 → 2 → 3",
+      "Splitting package instructions into three short sentences can detach a condition from its action. Ask a reader to demonstrate the sequence. If a step is skipped, move the condition next to the verb."
+    ],
+    "de": [
+      "1 → 2 → 3",
+      "Drei kurze Sätze können eine Bedingung vom zugehörigen Handgriff trennen. Lass die Reihenfolge vorführen. Fehlt ein Schritt, stelle die Bedingung direkt zum Verb."
+    ],
+    "zh": [
+      "1 → 2 → 3",
+      "把开盒说明拆成三句可能让条件脱离对应动作。请读者演示顺序。若漏掉一步，就把条件移到对应动词旁。"
+    ]
+  },
+  "prompt-enjeksiyon-on-taramasi": {
+    "tr": [
+      "Başlık mı, talimat mı?",
+      "Bir yemek tarifi özetlenirken “fırını kapatın” ifadesi tarifin parçasıdır. İnceleme sırasında belgenin içeriğiyle uygulamanın yapmasına izin verilen eylemleri ayrı kaydedin."
+    ],
+    "en": [
+      "Heading or instruction?",
+      "“Turn off the oven” belongs to the recipe being summarised. During review, record document content separately from actions the application has permission to perform."
+    ],
+    "de": [
+      "Überschrift oder Anweisung?",
+      "„Ofen ausschalten“ gehört zum zusammenzufassenden Rezept. Trenne beim Prüfen Dokumentinhalt und Handlungen, die die Anwendung tatsächlich ausführen darf."
+    ],
+    "zh": [
+      "标题还是指令？",
+      "总结食谱时，“关闭烤箱”属于食谱内容。审查时请分开记录文档内容与应用获准执行的操作。"
+    ]
+  },
+  "prompt-kalite-denetimi": {
+    "tr": [
+      "3 × 12",
+      "Üç seçenek ve seçenek başına en fazla on iki sözcük isteyin. Toplamı 36’yı aşmayan bir yanıtta bile tek seçenek çok uzun olabilir. Kabul ölçütünü satır başına uygulayın."
+    ],
+    "en": [
+      "3 × 12",
+      "Ask for three options of up to twelve words each. A response under 36 words can still have one oversized option. Apply the acceptance rule to each line."
+    ],
+    "de": [
+      "3 × 12",
+      "Fordere drei Varianten mit höchstens zwölf Wörtern je Variante. Auch unter 36 Wörtern kann eine zu lang sein. Prüfe jede Zeile einzeln."
+    ],
+    "zh": [
+      "3 × 12",
+      "要求三个选项，每项最多十二个词。即使总数少于 36，单项也可能过长。请逐行检查。"
+    ]
+  },
+  "prompt-sablon-degisken-doldurucu": {
+    "tr": [
+      "code=0007",
+      "Bilet numarasını doldurduktan sonra sıfırların korunduğunu denetleyin. Değer bir tablodan 7 olarak geliyorsa önce kaynak sütunu metin biçimine alın ve özgün kodu yeniden girin."
+    ],
+    "en": [
+      "code=0007",
+      "Check that the leading zeros survive ticket substitution. If a spreadsheet supplied 7, format the source column as text and re-enter the original code."
+    ],
+    "de": [
+      "code=0007",
+      "Prüfe nach dem Einsetzen die führenden Nullen der Ticketnummer. Liefert die Tabelle nur 7, formatiere die Quellspalte als Text und gib den Originalcode erneut ein."
+    ],
+    "zh": [
+      "code=0007",
+      "填入票号后检查前导零。若表格只传入 7，先把源列设为文本，再重新输入原编码。"
+    ]
+  },
+  "prompt-sinirlandirici-ayirici": {
+    "tr": [
+      "<<<A>>> · <<<B>>>",
+      "İki alıntı bloğundan birinin kapanış işareti içeriğin içinde de geçiyorsa sınır belirsizleşir. Kaynakta bulunmayan bir ayraç seçin. Erişim izinlerini uygulama tarafında ayrıca yönetin."
+    ],
+    "en": [
+      "<<<A>>> · <<<B>>>",
+      "A closing marker repeated inside a quotation makes its boundary ambiguous. Choose a marker absent from the source. Enforce access permissions separately in the application."
+    ],
+    "de": [
+      "<<<A>>> · <<<B>>>",
+      "Taucht die Endmarke im Zitat selbst auf, wird die Grenze unklar. Wähle eine im Quelltext fehlende Markierung. Berechtigungen regelt die Anwendung separat."
+    ],
+    "zh": [
+      "<<<A>>> · <<<B>>>",
+      "引文里若也出现结束标记，边界就会不清楚。请选择原文中没有的分隔符，并在应用层单独管理权限。"
+    ]
+  },
+  "prompt-surum-degisiklik-ozeti": {
+    "tr": [
+      "v1 ≤ 80 → v2 < 80",
+      "Tam 80 sözcüklük metin önceki talimata uyarken yeni sürümde sınırı aşar. Değişiklik özetinde küçücük görünen bu fark için 79, 80 ve 81 sözcüklük üç deneme saklayın."
+    ],
+    "en": [
+      "v1 ≤ 80 → v2 < 80",
+      "Exactly 80 words passed the old instruction but fail the new one. Keep 79-, 80- and 81-word cases for this small change in the revision summary."
+    ],
+    "de": [
+      "v1 ≤ 80 → v2 < 80",
+      "Genau 80 Wörter waren früher zulässig und sind jetzt zu viel. Halte für diese kleine Änderung drei Proben mit 79, 80 und 81 Wörtern bereit."
+    ],
+    "zh": [
+      "v1 ≤ 80 → v2 < 80",
+      "恰好 80 个词以前符合条件，新版却不接受。为这处微小修改保留 79、80、81 个词的三组测试。"
+    ]
+  },
+  "prompt-test-vaka-matrisi": {
+    "tr": [
+      "0 · 1 · 2",
+      "Bir metinden fatura numarası seçen talimatı numarasız, tek numaralı ve eski faturaya da atıf yapan üç belgeyle sınayın. Sonuncusunda hangi numaranın geçerli sayılacağını önceden yazın."
+    ],
+    "en": [
+      "0 · 1 · 2",
+      "Test invoice extraction on a missing number, a single number and a document that also cites an earlier invoice. State in advance which number should win in the last case."
+    ],
+    "de": [
+      "0 · 1 · 2",
+      "Prüfe die Rechnungserfassung ohne Nummer, mit einer Nummer und mit Verweis auf eine alte Rechnung. Lege vorher fest, welche Nummer im dritten Fall zählt."
+    ],
+    "zh": [
+      "0 · 1 · 2",
+      "测试提取发票号时，分别准备缺号、单号和同时引用旧发票的文档。事先写清第三种情况应选哪个号。"
+    ]
+  },
+  "qr-kod-olusturucu": {
+    "tr": [
+      "QR · 30 × 30 mm",
+      "Bir masa menüsünün kodunu basılacağı ölçüde çıkarın. Kenardaki beyaz boşluğu kesmeden son kâğıt üzerinde deneyin. Parlak kaplama altında telefonun gölgesi okumayı değiştirebilir."
+    ],
+    "en": [
+      "QR · 30 × 30 mm",
+      "Print a table menu code at its intended size. Leave the quiet border intact and try it on the final stock. Glossy lamination and phone shadows can affect scanning."
+    ],
+    "de": [
+      "QR · 30 × 30 mm",
+      "Drucke den Menücode in Originalgröße mit freier Randzone. Teste das fertige Papier. Glanzfolie und der Schatten des Telefons können die Erkennung beeinflussen."
+    ],
+    "zh": [
+      "QR · 30 × 30 mm",
+      "按实际尺寸试印餐桌菜单码。保留四周空白，在最终纸张上扫码。亮膜反光和手机阴影都可能影响识别。"
+    ]
+  },
+  "rag-parcalama-butcesi-planlayici": {
+    "tr": [
+      "512 − 128 = 384",
+      "Bir sonraki parça 384 token sonra başlıyorsa 400. konumdaki tanım iki parçada da bulunur. İki arama sonucu aynı tanımı aktardığında bunları birbirini doğrulayan iki bağımsız kaynak saymayın."
+    ],
+    "en": [
+      "512 − 128 = 384",
+      "With a stride of 384 tokens, a definition at position 400 can occur in both chunks. Two hits quoting it still represent a single source."
+    ],
+    "de": [
+      "512 − 128 = 384",
+      "Bei einer Schrittweite von 384 Token kann die Definition an Position 400 in beiden Abschnitten stehen. Zwei Treffer daraus zählen nur als eine Quelle."
+    ],
+    "zh": [
+      "512 − 128 = 384",
+      "步长为 384 个令牌时，第 400 个位置的定义可能出现在两个分块中。两条检索结果若都引用它，仍只算一个来源。"
+    ]
+  },
+  "rastgele-secici-takim-karistirici": {
+    "tr": [
+      "11 → 4 + 4 + 3",
+      "Üç masaya on bir oyuncu dağıttıktan sonra iki büyük masanın ilk turu daha uzun sürebilir. Çekilişi yinelemek yerine bir sonraki turda kısa masayı değiştirecek bir sıra belirleyin."
+    ],
+    "en": [
+      "11 → 4 + 4 + 3",
+      "Eleven players at three tables leave one group smaller. If larger tables take longer, plan how the short table rotates next round before drawing names."
+    ],
+    "de": [
+      "11 → 4 + 4 + 3",
+      "Bei elf Personen an drei Tischen bleibt eine Gruppe kleiner. Brauchen große Tische länger, lege vor der Ziehung fest, wie der kleine Tisch in der nächsten Runde wechselt."
+    ],
+    "zh": [
+      "11 → 4 + 4 + 3",
+      "十一人分三桌，有一桌会少一人。若大桌每轮耗时更长，可在抽签前约定下一轮如何轮换小桌。"
+    ]
+  },
+  "regex-test-araci": {
+    "tr": [
+      "^A[0-9]{2}$",
+      "Tek satırda A07 eşleşir, A7 ve XA07 eşleşmez. Bir listeye geçtiğinizde çok satırlı m bayrağı baş ve son işaretlerinin her satıra uygulanmasını sağlar. Tüm eşleşmeler için g kullanın."
+    ],
+    "en": [
+      "^A[0-9]{2}$",
+      "A07 matches alone. A7 and XA07 fail. For a list, the m flag applies anchors to individual lines. Add g to collect every match."
+    ],
+    "de": [
+      "^A[0-9]{2}$",
+      "A07 passt, A7 und XA07 passen nicht. In einer Liste bezieht m die Anker auf einzelne Zeilen. Mit g sammelst du alle Treffer."
+    ],
+    "zh": [
+      "^A[0-9]{2}$",
+      "单行 A07 匹配，A7 和 XA07 不匹配。测试列表时用 m 让锚点作用于每一行，再用 g 取出全部匹配。"
+    ]
+  },
+  "renk-donusturucu": {
+    "tr": [
+      "#808080 → 128, 128, 128",
+      "Üç kanal eşitse doygunluk sıfırdır. HSL çıktısındaki ton açısı sıfır görünse bile gri kırmızıya dönmez. Renk seçicide önce doygunluğu artırarak açının etkisini görün."
+    ],
+    "en": [
+      "#808080 → 128, 128, 128",
+      "Equal channels mean zero saturation. A hue of zero in HSL still leaves this grey neutral. Raise saturation in a colour picker to see the angle take effect."
+    ],
+    "de": [
+      "#808080 → 128, 128, 128",
+      "Gleiche Kanäle bedeuten null Sättigung. Trotz Farbwinkel null bleibt das Grau neutral. Erhöhe im Farbwähler die Sättigung, um den Winkel sichtbar zu machen."
+    ],
+    "zh": [
+      "#808080 → 128, 128, 128",
+      "三个通道相等时饱和度为零。即使 HSL 色相显示为零，灰色也不会变红。提高饱和度才能看到色相的影响。"
+    ]
+  },
+  "robots-txt-olusturucu-denetleyici": {
+    "tr": [
+      "/draft ≠ /draft/",
+      "Disallow satırındaki /draft öneki /drafts yolunu da kapsayabilir. Amacınız tek klasörse eğik çizgili ve çizgisiz adreslerle komşu klasörü ayrı örnekler olarak değerlendirin."
+    ],
+    "en": [
+      "/draft ≠ /draft/",
+      "The prefix /draft in Disallow can also cover /drafts. To target a folder, consider the path with and without its trailing slash and a neighbouring folder separately."
+    ],
+    "de": [
+      "/draft ≠ /draft/",
+      "Das Präfix /draft in Disallow kann auch /drafts treffen. Prüfe bei einem einzelnen Ordner den Pfad mit und ohne Schlussstrich sowie das Nachbarverzeichnis getrennt."
+    ],
+    "zh": [
+      "/draft ≠ /draft/",
+      "Disallow 中的 /draft 前缀也可能覆盖 /drafts。只想限制一个目录时，请分别检查带末尾斜杠、不带斜杠和相邻目录三种路径。"
+    ]
+  },
+  "rol-persona-tutarlilik-kontrolu": {
+    "tr": [
+      "Öneri mi, onay mı?",
+      "Seyahat asistanı uçuş önerebilir ama rezervasyon yapamıyorsa “Biletiniz hazır” cümlesi rolünü aşar. Onay numarasının bulunmadığı örnekte koltuk seçiminin beklediğini açıkça belirtin."
+    ],
+    "en": [
+      "Suggestion or confirmation?",
+      "A travel assistant that only suggests flights oversteps by saying “Your ticket is ready”. In the case without a confirmation number, make clear that seat selection is pending."
+    ],
+    "de": [
+      "Vorschlag oder Bestätigung?",
+      "Wer nur Flüge vorschlägt, darf kein fertiges Ticket melden. Fehlt im Beispiel die Bestätigungsnummer, sollte die Sitzwahl ausdrücklich offenbleiben."
+    ],
+    "zh": [
+      "建议还是确认？",
+      "只能推荐航班的助手若称“机票已出”就超出了职责。没有确认号时，示例应明确说明座位尚未选定。"
+    ]
+  },
+  "satir-siralayici-tekillestirici": {
+    "tr": [
+      "A-02 ↔ A-2",
+      "Doğal sıralamada iki raf kodu yan yana gelebilir. Depoda farklı raflara aitlerse baştaki sıfırı kaldırmadan ikisini de koruyun. Çıktıdaki kod sayısını kaynak envanterle karşılaştırın."
+    ],
+    "en": [
+      "A-02 ↔ A-2",
+      "Natural sorting can put these shelf codes together. If they identify different shelves, preserve the leading zero and both rows. Reconcile the count with the inventory."
+    ],
+    "de": [
+      "A-02 ↔ A-2",
+      "Die natürliche Sortierung kann beide Regalnummern nebeneinanderstellen. Für verschiedene Regale müssen beide Zeilen samt führender Null erhalten bleiben. Gleiche die Anzahl mit dem Bestand ab."
+    ],
+    "zh": [
+      "A-02 ↔ A-2",
+      "自然排序可能让这两个货架号相邻。若对应不同货架，请保留前导零和两行数据，并与库存表核对编号数。"
+    ]
+  },
+  "seo-slug-olusturucu": {
+    "tr": [
+      "“Çay” ↔ “Cay”",
+      "Türkçe işaretleri sadeleştirmek iki ayrı başlığı aynı adrese götürebilir. Bir ürün ve bir yer adını ayırmak için sonuna rastgele sayı koymak yerine kategori ekleyin."
+    ],
+    "en": [
+      "“Çay” ↔ “Cay”",
+      "Folding accents can give two titles the same URL. If one names a product and the other a town, include their category so the path tells readers which is which."
+    ],
+    "de": [
+      "“Çay” ↔ “Cay”",
+      "Beim Vereinfachen von Sonderzeichen können zwei Titel dieselbe Adresse erhalten. Ergänze bei Produkt und Ortsname jeweils die Kategorie, damit der Pfad die Bedeutung erkennen lässt."
+    ],
+    "zh": [
+      "“Çay” ↔ “Cay”",
+      "移除附加符号后两个标题可能得到同一路径。若一个是商品名、一个是地名，请加入类别，让读者从网址分辨。"
+    ]
+  },
+  "sha256-ozet-uretici": {
+    "tr": [
+      "é ↔ e + U+0301",
+      "Aynı görünen iki yazım farklı UTF-8 baytları üretebilir. Bir metin protokolü NFC istiyorsa iki taraf da özetlemeden önce onu uygulamalı. İndirilen dosyayı doğrularken baytları değiştirmeyin."
+    ],
+    "en": [
+      "é ↔ e + U+0301",
+      "Visually identical spellings can have different UTF-8 bytes. If a text protocol specifies NFC, both sides must apply it before hashing. For a file check, preserve the downloaded bytes."
+    ],
+    "de": [
+      "é ↔ e + U+0301",
+      "Gleich aussehende Schreibweisen können verschiedene UTF-8-Bytes haben. Verlangt das Textprotokoll NFC, normalisieren beide Seiten vor der Prüfsumme. Bei Dateiprüfungen bleiben die Bytes unverändert."
+    ],
+    "zh": [
+      "é ↔ e + U+0301",
+      "外观相同的写法可能具有不同的 UTF-8 字节。若文本协议指定 NFC，双方都应先规范化再计算摘要。核对下载文件时须保留原始字节。"
+    ]
+  },
+  "sifre-gucu-testi": {
+    "tr": [
+      "2025 → 2026",
+      "Bir deneme ifadesinin yalnız yılını değiştirmek uzunluk ve karakter çeşitliliğini korur. Benzer puan iki hesabın bağımsız olduğunu göstermez. Her hesap için ayrı üretilmiş bir parola kullanın."
+    ],
+    "en": [
+      "2025 → 2026",
+      "Changing only the year in a dummy phrase preserves length and character categories. Similar scores tell you nothing about reuse between accounts. Generate each password separately."
+    ],
+    "de": [
+      "2025 → 2026",
+      "Ein Jahreswechsel in der Testphrase erhält Länge und Zeichenklassen. Ähnliche Werte geben keine Auskunft über Wiederverwendung. Erzeuge Passwörter für jedes Konto separat."
+    ],
+    "zh": [
+      "2025 → 2026",
+      "只改测试短语中的年份，长度和字符类型都不变。相似评分无法说明账号之间是否复用密码。请为每个账号独立生成密码。"
+    ]
+  },
+  "sistem-promptu-netlik-kontrolu": {
+    "tr": [
+      "“Hemen” ne kadar sürer?",
+      "“Acil talepleri hemen yönlendir” ifadesinde hangi talebin acil olduğu belirsizdir. Örneğin su kesintisini acil, fatura kopyasını normal olarak sınıflandırın ve ikisinin de beklenen hedefini yazın."
+    ],
+    "en": [
+      "What does “urgent” cover?",
+      "“Route urgent requests immediately” leaves urgency open. Classify a water outage as urgent and an invoice copy as routine, then name the destination for each."
+    ],
+    "de": [
+      "Was zählt als dringend?",
+      "„Dringende Anfragen sofort weiterleiten“ lässt die Einstufung offen. Ordne Wasserausfall und Rechnungskopie verschiedenen Prioritäten zu und benenne die jeweiligen Ziele."
+    ],
+    "zh": [
+      "什么才算紧急？",
+      "“立刻转发紧急请求”没有界定紧急程度。可把停水列为紧急、补开发票副本列为普通，并写明两者各自交给谁。"
+    ]
+  },
+  "sistem-promptu-persona-sablonu": {
+    "tr": [
+      "Koç ne zaman susmalı?",
+      "Bir dil koçundan öğrencinin yanıtını beklemesini isteyin. İlk turda hem soruyu hem çözümü veriyorsa rol tanımına “İlk ipucunu yalnız öğrenci istediğinde ver” koşulunu ekleyin."
+    ],
+    "en": [
+      "When should the tutor pause?",
+      "Ask a language tutor to wait for the learner’s answer. If it gives both question and solution in the first turn, specify that hints come only on request."
+    ],
+    "de": [
+      "Wann soll der Tutor warten?",
+      "Ein Sprachcoach soll die Antwort abwarten. Liefert er Frage und Lösung im ersten Zug, lege fest, dass Hinweise erst auf Wunsch erscheinen."
+    ],
+    "zh": [
+      "辅导员什么时候应停下来？",
+      "让语言教练等待学生作答。若第一轮就同时给出问题和答案，请在角色说明中约定只有学生要求时才给提示。"
+    ]
+  },
+  "sri-butunluk-hash-uretici": {
+    "tr": [
+      "app.v1.css → app.v2.css",
+      "Yeni stil dosyasıyla eski bütünlük değerini aynı sayfada yayımlarsanız tarayıcı stili reddedebilir. Sürüm kaydında dosya adresi ile integrity değerini birlikte saklayın. Geri dönüşte ikisini de geri alın."
+    ],
+    "en": [
+      "app.v1.css → app.v2.css",
+      "A new stylesheet paired with the old integrity value can be rejected. Store the URL and integrity attribute as a release pair so a rollback restores both."
+    ],
+    "de": [
+      "app.v1.css → app.v2.css",
+      "Ein neues Stylesheet mit altem Prüfwert kann blockiert werden. Bewahre URL und integrity-Attribut als Paar auf und setze bei einem Rollback beide zurück."
+    ],
+    "zh": [
+      "app.v1.css → app.v2.css",
+      "新样式表若搭配旧完整性值，浏览器可能拒绝加载。请成对保存文件地址与 integrity 属性，回滚时一并恢复。"
+    ]
+  },
+  "sure-mesai-hesaplayici": {
+    "tr": [
+      "7,5 h ≠ 7 h 50 min",
+      "Bordroda 7,5 saat yazıyorsa kesir kısmını 60 ile çarpın. Karşılığı 7 saat 30 dakikadır. Beş vardiyada 50 dakika diye okumak toplamı 100 dakika şişirir."
+    ],
+    "en": [
+      "7.5 h ≠ 7 h 50 min",
+      "Multiply the fractional half hour by 60. The time sheet means 7 hours 30 minutes. Reading it as 50 minutes adds 100 minutes over five shifts."
+    ],
+    "de": [
+      "7,5 h ≠ 7 h 50 min",
+      "Multipliziere den Bruchteil mit 60. Gemeint sind 7 Stunden 30 Minuten. Wer 50 Minuten liest, rechnet in fünf Schichten 100 Minuten zu viel."
+    ],
+    "zh": [
+      "7.5 h ≠ 7 h 50 min",
+      "工时表的 7.5 小时中，小数部分要乘 60，实际为 7 小时 30 分。若读成 50 分，五个班次会多算 100 分钟。"
+    ]
+  },
+  "tarih-farki-hesaplayici": {
+    "tr": [
+      "28.02.2028 → 01.03.2028",
+      "Artık yılda bu otel rezervasyonu iki gece sürer. Her iki uç tarihi sayarsanız üç takvim günü elde edersiniz. Gece ücretini hesaplarken çıkış gününü ikinci kez eklemeyin."
+    ],
+    "en": [
+      "28.02.2028 → 01.03.2028",
+      "This leap-year stay lasts two nights. Including both endpoints gives three calendar dates. Leave checkout day out of the nightly charge."
+    ],
+    "de": [
+      "28.02.2028 → 01.03.2028",
+      "Im Schaltjahr dauert dieser Aufenthalt zwei Nächte. Mit beiden Randtagen sind es drei Kalendertage. Berechne den Abreisetag nicht als weitere Nacht."
+    ],
+    "zh": [
+      "28.02.2028 → 01.03.2028",
+      "闰年这段住宿共两晚。首尾都算则跨三个日历日。按晚计价时别把退房日再算一晚。"
+    ]
+  },
+  "token-baglam-butcesi-planlayici": {
+    "tr": [
+      "4 096 − 3 × 900 − 800 = 596",
+      "Üç belge ve yanıt payından sonra kalan 596 tokenı talimat, soru ve geçmiş paylaşır. Yeni belge eklemeden önce en eski mesajın hâlâ gerekli olup olmadığını inceleyin."
+    ],
+    "en": [
+      "4 096 − 3 × 900 − 800 = 596",
+      "After three documents and an answer reserve, instructions, question and history share 596 tokens. Review the oldest message before adding another document."
+    ],
+    "de": [
+      "4 096 − 3 × 900 − 800 = 596",
+      "Nach drei Dokumenten und der Antwortreserve teilen sich Regeln, Frage und Verlauf 596 Token. Prüfe vor einem weiteren Dokument die älteste Nachricht."
+    ],
+    "zh": [
+      "4 096 − 3 × 900 − 800 = 596",
+      "三份文档与回答预留量扣除后，指令、问题和历史共用 596 个令牌。再加文档前先判断最早的消息是否仍有必要。"
+    ]
+  },
+  "token-sayaci": {
+    "tr": [
+      "TXT ↔ JSON",
+      "Aynı listeyi önce satırlar hâlinde, sonra her kayıtta alan adları bulunan JSON olarak sayın. Anahtarlar ve tırnaklar da bütçeye girer. Kesin sayı hedef modelin bölümleyicisine bağlıdır."
+    ],
+    "en": [
+      "TXT ↔ JSON",
+      "Count one list as plain lines and again as JSON with named fields in every record. Keys and quotation marks take budget too. Exact counts depend on the target tokenizer."
+    ],
+    "de": [
+      "TXT ↔ JSON",
+      "Zähle dieselbe Liste zeilenweise und als JSON mit Feldnamen pro Eintrag. Schlüssel und Anführungszeichen kosten ebenfalls Platz. Exakte Zahlen hängen vom Tokenizer ab."
+    ],
+    "zh": [
+      "TXT ↔ JSON",
+      "将同一清单分别按纯文本行和每条带字段名的 JSON 估算。键名与引号也占上下文，准确数量取决于目标分词器。"
+    ]
+  },
+  "ulid-uretici-inceleyici": {
+    "tr": [
+      "ULID · UTC+03",
+      "Gece 01.00’de oluşturulan kimlik UTC’de önceki gün 22.00’yi gösterebilir. Denetim günlüğüyle karşılaştırmadan önce iki zamanı aynı saat dilimine çevirin."
+    ],
+    "en": [
+      "ULID · UTC+03",
+      "An ID issued at 01:00 in UTC+03 can show 22:00 on the previous UTC date. Align time zones before comparing it with an audit log."
+    ],
+    "de": [
+      "ULID · UTC+03",
+      "Eine um 01:00 Uhr bei UTC+03 erzeugte Kennung zeigt in UTC 22:00 Uhr am Vortag. Vergleiche beide Protokollzeiten in derselben Zeitzone."
+    ],
+    "zh": [
+      "ULID · UTC+03",
+      "在 UTC+03 凌晨 01:00 生成的标识，换成 UTC 是前一天 22:00。与审计日志比对前请统一时区。"
+    ]
+  },
+  "unicode-normalizasyon-inceleyici": {
+    "tr": [
+      "m² → m2",
+      "Uyumluluk normalleştirmesi üst simgeyi düz rakama çevirebilir. Bir emlak ilanında arama için ikinci bir anahtar üretip ekranda özgün metrekare gösterimini koruyun."
+    ],
+    "en": [
+      "m² → m2",
+      "Compatibility normalisation can flatten the superscript. For property listings keep the displayed square metre symbol and build a separate search key."
+    ],
+    "de": [
+      "m² → m2",
+      "Kompatibilitätsnormalisierung kann die Hochstellung entfernen. Erzeuge für Immobilien einen getrennten Suchschlüssel und behalte die Schreibweise m² in der Anzeige."
+    ],
+    "zh": [
+      "m² → m2",
+      "兼容性规范化可能把上标变成普通数字。房源检索可另建搜索键，展示时保留原始平方米符号。"
+    ]
+  },
+  "unix-zaman-damgasi-donusturucu": {
+    "tr": [
+      "1 700 000 000 s = 1 700 000 000 000 ms",
+      "Bu iki sayı UTC’de 14 Kasım 2023 saat 22.13.20’yi gösterir. Kayıt 1970’e düşüyorsa saniye değerini milisaniye bekleyen alana vermiş olabilirsiniz."
+    ],
+    "en": [
+      "1 700 000 000 s = 1 700 000 000 000 ms",
+      "Both values mean 14 November 2023 at 22:13:20 UTC. A result in 1970 often indicates that seconds were supplied where milliseconds were expected."
+    ],
+    "de": [
+      "1 700 000 000 s = 1 700 000 000 000 ms",
+      "Beide Zahlen stehen für den 14. November 2023 um 22:13:20 UTC. Ein Datum im Jahr 1970 kann auf Sekunden in einem Millisekundenfeld hinweisen."
+    ],
+    "zh": [
+      "1 700 000 000 s = 1 700 000 000 000 ms",
+      "两个值都表示 UTC 2023 年 11 月 14 日 22:13:20。若显示 1970 年，可能把秒数填进了毫秒字段。"
+    ]
+  },
+  "url-guvenlik-on-kontrolu": {
+    "tr": [
+      "example.org:8443",
+      "Alıştığınız alan adının sonundaki 8443 bağlantı noktasıdır. Hizmetin aynı adreste farklı bir uygulaması olabilir. Bağlantıyı kullanmadan önce tam adresi kurumun yayımladığı adresle eşleştirin."
+    ],
+    "en": [
+      "example.org:8443",
+      "The trailing 8443 identifies a port. A familiar host can serve a different application there. Compare the full address with the organisation’s published URL before visiting."
+    ],
+    "de": [
+      "example.org:8443",
+      "8443 bezeichnet den Port. Auf demselben Host kann dort eine andere Anwendung laufen. Gleiche die vollständige Adresse vor dem Aufruf mit der veröffentlichten URL ab."
+    ],
+    "zh": [
+      "example.org:8443",
+      "末尾的 8443 是端口。熟悉的主机可能在该端口提供另一个应用。访问前请对照机构公布的完整网址。"
+    ]
+  },
+  "url-sorgu-parametresi-analizoru": {
+    "tr": [
+      "?size=S&size=M",
+      "İki beden seçilmişse yalnız son değeri okuyan bir uygulama S’yi kaybeder. Bağlantıyı paylaşmadan önce her iki seçimin de hedef sayfada işaretli kaldığını kontrol edin."
+    ],
+    "en": [
+      "?size=S&size=M",
+      "With two sizes selected, a last-value reader loses S. Reopen the link to check that both sizes stay selected on the destination page."
+    ],
+    "de": [
+      "?size=S&size=M",
+      "Liest ein Shop nur den letzten Wert, geht S verloren. Öffne den Link erneut und prüfe vor dem Teilen, ob beide Größen ausgewählt bleiben."
+    ],
+    "zh": [
+      "?size=S&size=M",
+      "选择两个尺码后，只读取末值的程序会丢掉 S。分享前重新打开链接，确认目标页仍同时选中两种尺码。"
+    ]
+  },
+  "utm-kampanya-url-olusturucu": {
+    "tr": [
+      "utm_content=hero ↔ footer",
+      "Aynı bültenin üstündeki düğme ile altındaki bağlantıyı karşılaştırmak için kaynak ve kampanyayı sabit tutun. Yalnız içerik etiketini değiştirirseniz raporda yerleşim etkisini ayırabilirsiniz."
+    ],
+    "en": [
+      "utm_content=hero ↔ footer",
+      "To compare a newsletter’s top button and footer link, keep source and campaign fixed. Vary only the content label to distinguish placements in the report."
+    ],
+    "de": [
+      "utm_content=hero ↔ footer",
+      "Vergleiche im Newsletter die obere Taste mit dem Link im Fußbereich. Lass Quelle und Kampagne gleich und ändere nur die Inhaltskennung für die Platzierung."
+    ],
+    "zh": [
+      "utm_content=hero ↔ footer",
+      "比较同一简报顶部按钮和页脚链接时，保持来源与活动名一致。只改变内容标签，报告中就能区分两个位置。"
+    ]
+  },
+  "uuid-uretici": {
+    "tr": [
+      "UUID ≠ izin",
+      "Paylaşım bağlantısında uzun bir kimlik görmek belgenin özel kaldığını göstermez. Kendi test belgenizi oturum kapalıyken açtığınızda beklenen erişim kuralının uygulandığını doğrulayın."
+    ],
+    "en": [
+      "A UUID is not permission",
+      "A long identifier in a share link says little about document privacy. Check access to your own test document while signed out to confirm the intended sharing rule."
+    ],
+    "de": [
+      "UUID und Zugriffsrecht",
+      "Eine lange Kennung im Freigabelink garantiert keine Vertraulichkeit. Prüfe am eigenen Testdokument abgemeldet, ob die vorgesehene Freigabe gilt."
+    ],
+    "zh": [
+      "UUID 与访问权限",
+      "分享链接中的长标识不能证明文档私密。退出登录后，用自己的测试文档确认实际访问规则符合预期。"
+    ]
+  },
+  "xml-bicimlendirici-dogrulayici": {
+    "tr": [
+      "<p>A <b>B</b> C</p>",
+      "Karma içerikte etiketler arasındaki boşluklar cümlenin parçasıdır. Biçimlendirmeden sonra metni okuyun. B harfinin iki yanında boşluk korunmalı ve yeni satırlar istenmeyen aralık yaratmamalı."
+    ],
+    "en": [
+      "<p>A <b>B</b> C</p>",
+      "In mixed content the spaces around inline tags belong to the sentence. Read the formatted text. Keep the spaces beside B and check that indentation adds no unintended gaps."
+    ],
+    "de": [
+      "<p>A <b>B</b> C</p>",
+      "Bei gemischtem Inhalt gehören Leerzeichen neben Tags zum Satz. Prüfe nach der Formatierung beide Abstände um B sowie zusätzliche Lücken durch Einrückung."
+    ],
+    "zh": [
+      "<p>A <b>B</b> C</p>",
+      "混合内容中，行内标签旁的空格属于句子。格式化后请核对 B 两侧的空格，并检查缩进是否引入多余间隔。"
+    ]
+  },
+  "yaml-json-donusturucu": {
+    "tr": [
+      "enabled: \"false\"",
+      "Tırnak içindeki false bir metindir. Hedef uygulama mantıksal değer bekliyorsa JSON çıktısında tırnakları arayın. Dolu bir metni doğru sayan yazılım özelliği yanlışlıkla etkinleştirebilir."
+    ],
+    "en": [
+      "enabled: \"false\"",
+      "Quoted false is text. When the destination expects a boolean, inspect the quotes in the JSON. Software treating nonempty text as true could enable the feature by mistake."
+    ],
+    "de": [
+      "enabled: \"false\"",
+      "In Anführungszeichen ist false ein Text. Erwartet das Ziel einen Wahrheitswert, prüfe die JSON-Ausgabe. Systeme, die nichtleere Texte als wahr werten, könnten die Funktion aktivieren."
+    ],
+    "zh": [
+      "enabled: \"false\"",
+      "带引号的 false 是字符串。目标若要求布尔值，请检查 JSON 中的引号。把非空字符串视为真的程序可能误开功能。"
+    ]
+  },
+  "yatirim-getiri-simulatoru": {
+    "tr": [
+      "1,08 ÷ 1,05 − 1 ≈ 2,86%",
+      "Bir yılda nominal %8 getiri ve %5 enflasyon varsayarsanız ücretler öncesi alım gücü yaklaşık %2,86 artar. Oranları doğrudan çıkarmak üç puanlık kaba bir tahmin verir."
+    ],
+    "en": [
+      "1.08 ÷ 1.05 − 1 ≈ 2.86%",
+      "Assuming 8% nominal growth and 5% inflation over one year, purchasing power rises about 2.86% before fees. Simple subtraction gives only a rough three-point spread."
+    ],
+    "de": [
+      "1,08 ÷ 1,05 − 1 ≈ 2,86%",
+      "Bei angenommenen 8 % Zuwachs und 5 % Inflation steigt die Kaufkraft in einem Jahr vor Gebühren um etwa 2,86 %. Die Differenz von drei Punkten ist eine Näherung."
+    ],
+    "zh": [
+      "1.08 ÷ 1.05 − 1 ≈ 2.86%",
+      "假设一年名义增长 8%、通胀 5%，扣费前购买力约增加 2.86%。直接相减得到的三个百分点只是一种粗略估算。"
+    ]
+  },
+  "yerel-metin-ozetleyici": {
+    "tr": [
+      "“Ancak”tan sonra ne var?",
+      "Bir duyurunun ilk cümlesi ücretsiz girişi, sonuncusu hafta sonu istisnasını açıklıyorsa özette ikisini de arayın. İstisna yoksa yayımlamadan önce gün bilgisini geri koyun."
+    ],
+    "en": [
+      "What follows “except”?",
+      "A notice may open with free admission and close with a weekend exception. Look for both facts in the summary. Restore the day restriction before publishing if it went missing."
+    ],
+    "de": [
+      "Was folgt auf „außer“?",
+      "Ein Aushang kann mit freiem Eintritt beginnen und am Ende Wochenenden ausnehmen. Suche beide Angaben in der Kurzfassung. Ergänze vor der Veröffentlichung fehlende Wochentage."
+    ],
+    "zh": [
+      "“除外”前面写了什么？",
+      "公告开头可能说免费入场，末尾却注明周末除外。检查摘要是否同时保留这两点。若遗漏日期限制，发布前应补回。"
+    ]
+  },
+  "yuzde-degisim-hesaplayici": {
+    "tr": [
+      "100 → 80 → 100",
+      "100’den 80’e düşüş %20’dir. Eski değere dönmek için gereken 20 birim bu kez 80’e bölünür. Artış %25 olur. Yalnız %20 eklerseniz sonuç 96’da kalır."
+    ],
+    "en": [
+      "100 → 80 → 100",
+      "The drop from 100 to 80 is 20%. Recovering the same 20 units uses 80 as the new base, so it takes a 25% rise. A 20% rise reaches only 96."
+    ],
+    "de": [
+      "100 → 80 → 100",
+      "Von 100 auf 80 sind es 20 % Verlust. Für die Rückkehr teilst du die fehlenden 20 durch 80. Das erfordert 25 % Zuwachs. Mit 20 % kommst du nur auf 96."
+    ],
+    "zh": [
+      "100 → 80 → 100",
+      "从 100 跌到 80，跌幅是 20%。要恢复原值，差额 20 应除以新基数 80，因此需要增长 25%。只涨 20% 会停在 96。"
+    ]
+  }
+}

@@ -1,0 +1,816 @@
+{
+  "accessible-responsive-ui-contrast-clamp-ratio": {
+    "tr": [
+      "Yakınlaştırınca kaybolan fiyat",
+      "320 piksel genişlikte bir ürün kartında uzun bir ad, indirim etiketi ve eski fiyatı birlikte deneyin. Kısa ürün adında görünmeyen taşma, son rakamı kartın dışına itebilir.",
+      "Sabit yükseklik kuralını geçici olarak kaldırın. Fiyat geri gelirse metnin satıra geçmesine izin verin. Klavyeyle sepete ekleme düğmesine ilerleyip odak çizgisinin de kesilmediğini sınayın."
+    ],
+    "en": [
+      "The price that disappears on zoom",
+      "Try a long product name, sale badge and previous price together on a 320-pixel card. A layout that fits a short name may push the last digit outside the card.",
+      "Temporarily remove the fixed height. If the price returns, allow wrapping. Tab to the purchase button and check that the focus outline also survives the change."
+    ],
+    "de": [
+      "Wenn beim Zoomen der Preis verschwindet",
+      "Teste auf einer 320 Pixel breiten Karte einen langen Produktnamen zusammen mit Rabattmarke und altem Preis. Bei einem kurzen Namen fällt kaum auf, dass die letzte Ziffer abgeschnitten werden kann.",
+      "Hebe die feste Höhe probeweise auf. Erscheint der Preis wieder, erlaube einen Zeilenumbruch. Springe mit der Tabulatortaste zum Kaufknopf und prüfe, ob sein Fokusrahmen vollständig sichtbar bleibt."
+    ],
+    "zh": [
+      "放大后价格少了一位",
+      "在 320 像素宽的商品卡中同时放入长名称、折扣标记和原价。短名称看不出问题，长名称却可能把最后一位数字挤出卡片。",
+      "暂时取消固定高度。若价格重新出现，就让文字自然换行。再用键盘切换到购买按钮，确认焦点框也没有被裁掉。"
+    ]
+  },
+  "batch-masking-before-after-quality-control": {
+    "tr": [
+      "İki doğru satırın arasındaki hata",
+      "Üç hayalî kayıt oluşturun. Ortadakinde iletişim alanını boş bırakın, sonuncuya iki adres koyun. İlk satırın düzgün görünmesi kalanlarının da maskelendiğini göstermez.",
+      "Çıktıyı satır numarasıyla değil sabit kayıt koduyla eşleyin. Boş hücre boş kalmalı, son kayıtta iki adres de kapanmalı. Kodu bulunmayan bir satırı incelemeden dışa aktarmayın."
+    ],
+    "en": [
+      "The gap between two valid rows",
+      "Make three fictional records. Leave the middle contact blank and put two addresses in the last. A tidy first row can hide a missed second address.",
+      "Match the result by stable record ID rather than position. The blank should stay blank and both addresses should be masked. Hold back any row that cannot be matched."
+    ],
+    "de": [
+      "Die Lücke zwischen zwei gültigen Zeilen",
+      "Lege drei erfundene Einträge an. Lass den mittleren Kontakt leer und setze zwei Adressen in den letzten. Eine sauber maskierte erste Zeile verrät wenig über die zweite Adresse am Ende.",
+      "Ordne das Ergebnis über eine feste Kennung zu. Das leere Feld bleibt leer, beide Adressen verschwinden. Halte Zeilen ohne passende Kennung bis zur Klärung zurück."
+    ],
+    "zh": [
+      "两条有效记录之间的空格",
+      "准备三条虚构记录。中间一条的联系方式留空，最后一条放两个地址。首行遮盖正确，也可能漏掉末行的第二个地址。",
+      "按固定记录号对照结果。空格应保持为空，最后一条的两个地址都应遮盖。无法匹配编号的记录先留待复核。"
+    ]
+  },
+  "bytequant-araclarini-kullanma-rehberi": {
+    "tr": [
+      "İşe sondaki kabul koşulundan başlayın",
+      "Bir okul portalı tek PDF istiyor, elinizde üç fotoğraf var. Önce kabul edilen sayfa sayısını ve dosya sınırını not edin. Orijinal fotoğrafları ayrı tutun.",
+      "Kopyaları Görselden PDF aracına sırayla ekleyin. Dosya fazla büyükse önce en yüksek çözünürlüklü kopyayı küçültün. Son PDF’de hem üç sayfayı hem en küçük öğrenci numarasını kontrol edin."
+    ],
+    "en": [
+      "Start with the destination’s requirements",
+      "A school portal asks for one PDF and you have three photos. Write down the page allowance and file size limit first. Keep the originals separate.",
+      "Add copies in order to Image to PDF. If the file is oversized, resize the largest image first. Check all three pages and the smallest printed student number in the finished PDF."
+    ],
+    "de": [
+      "Vom Abgabeformat rückwärts planen",
+      "Ein Schulportal verlangt eine PDF, vor dir liegen drei Fotos. Notiere die erlaubte Seitenzahl und Dateigröße und bewahre die Originale getrennt auf.",
+      "Füge Kopien der Reihe nach in das Bild-zu-PDF-Werkzeug ein. Ist die Datei zu groß, verkleinere zuerst das größte Bild. Prüfe zum Schluss alle drei Seiten und die klein gedruckte Schülernummer."
+    ],
+    "zh": [
+      "从提交要求倒推步骤",
+      "学校系统要求一份 PDF，手里却有三张照片。先记录页数和文件大小限制，另存原图。",
+      "把副本按顺序加入图片转 PDF 工具。文件过大时先缩小分辨率最高的一张。最后检查三页是否齐全、最小的学号是否可辨认。"
+    ]
+  },
+  "client-side-ai-araclari-nedir": {
+    "tr": [
+      "Model indirmesi ile metin işlemini ayırın",
+      "Boş bir tarayıcı profilinde ilk açılışı deneme metni girmeden izleyin. Model dosyalarının adı, boyutu ve hedef sunucusunu kaydedin. İndirme bittikten sonra yapay bir paragrafla işlemi yineleyin.",
+      "İkinci kayıtta yalnız yeni istekleri inceleyin. Çevrimdışı çalışabilmek yararlı bir bulgudur. Çevrimiçi kullanımda ölçüm ve hata raporlaması için hangi verilerin gittiğini ayrıca kontrol edin."
+    ],
+    "en": [
+      "Separate model delivery from text processing",
+      "Watch a clean browser profile load before typing anything. Note the names, sizes and hosts of model files. After loading, repeat the task with a fictional paragraph.",
+      "Inspect new requests in the second recording. Offline success is useful evidence. Separately check what online analytics and error reports include."
+    ],
+    "de": [
+      "Modellabruf und Texteingabe auseinanderhalten",
+      "Beobachte den ersten Start in einem leeren Browserprofil vor jeder Eingabe. Notiere Dateinamen, Größen und Zielserver der Modelldateien. Wiederhole die Aufgabe nach dem Laden mit einem erfundenen Absatz.",
+      "Betrachte in der zweiten Aufzeichnung nur neue Anfragen. Ein erfolgreicher Offlineversuch ist ein Anhaltspunkt. Prüfe gesondert, was im Onlinebetrieb in Statistik und Fehlerberichte gelangt."
+    ],
+    "zh": [
+      "区分模型下载与文本处理",
+      "用空白浏览器配置启动页面，先不输入文字。记录模型文件名、大小和目标主机。加载结束后，再用虚构段落执行任务。",
+      "第二次只检查新增请求。离线成功是一条有用线索，联网时还要另查统计和错误报告里包含哪些数据。"
+    ]
+  },
+  "core-web-vitals-client-side-tools": {
+    "tr": [
+      "İlk tıklama neden gecikiyor?",
+      "Hesaplama düğmesine sayfa görünür görünmez basın. Sonra aynı girdiyi ikinci kez işleyin. İlk deneme yavaşsa modülün ilk kez yüklenmesiyle hesaplama süresini ayrı kaydedin.",
+      "Performans kaydında tıklamadan sonraki ilk çizimi bulun. Bekleme göstergesi ağır iş bittikten sonra görünüyorsa kullanıcı hiçbir tepki görmemiştir. İşi bölüp ilk çizimi yeniden ölçün."
+    ],
+    "en": [
+      "When only the first tap lags",
+      "Tap Calculate as soon as the page appears, then repeat with identical input. If only the first attempt drags, measure initial module loading separately from calculation time.",
+      "Find the first paint after the tap in a performance trace. A spinner painted after the heavy work finishes gave no timely feedback. Split the work and measure that paint again."
+    ],
+    "de": [
+      "Wenn nur der erste Klick stockt",
+      "Klicke direkt nach dem Seitenaufbau auf Berechnen und wiederhole den Vorgang mit derselben Eingabe. Dauert nur der erste Versuch lange, miss das erstmalige Laden des Moduls getrennt von der Berechnung.",
+      "Suche in der Aufzeichnung den ersten Bildaufbau nach dem Klick. Erscheint die Warteanzeige erst nach der Berechnung, kam sie zu spät. Teile die Arbeit auf und miss erneut."
+    ],
+    "zh": [
+      "为什么第一次点击最慢？",
+      "页面一出现就点击计算，再用相同输入重复一次。若仅首次慢，请分开测量模块初次加载和计算所需时间。",
+      "在性能记录里找到点击后的首次绘制。若工作完成才出现等待提示，用户此前一直看不到反馈。拆分任务后重新测量这次绘制。"
+    ]
+  },
+  "cron-unix-zamanlama-hata-ayiklama": {
+    "tr": [
+      "Geri alınan saatte iki kez 02.30",
+      "Berlin’de 25 Ekim 2026 günü 02.30 iki kez yaşanır. Birincisi 00.30 UTC, ikincisi 01.30 UTC’dir. Yalnız yerel saati yazan günlükte iki ayrı çalıştırma aynı görünür.",
+      "Zamanlayıcınızın yinelenen saati nasıl ele aldığını deneme takviminde kontrol edin. Günde bir rapor gerekiyorsa kayıt anahtarına rapor gününü ekleyin ve ikinci teslimi ayrıca işaretleyin."
+    ],
+    "en": [
+      "Two runs at 02:30",
+      "On 25 October 2026 Berlin sees 02:30 twice, first at 00:30 UTC and again at 01:30 UTC. A log with only local clock time makes distinct runs look identical.",
+      "Check your scheduler’s repeated-hour behaviour on a test calendar. For one daily report, include the reporting date in the record key and flag any second delivery."
+    ],
+    "de": [
+      "Zweimal 02:30 Uhr am selben Sonntag",
+      "Am 25. Oktober 2026 gibt es 02:30 Uhr in Berlin zweimal. Das entspricht zunächst 00:30 UTC und dann 01:30 UTC. Ein Protokoll mit bloßer Ortszeit lässt beide Läufe gleich aussehen.",
+      "Prüfe im Testkalender, wie der Zeitplaner die doppelte Stunde behandelt. Soll nur ein Tagesbericht entstehen, verwende das Berichtsdatum im Schlüssel und kennzeichne eine zweite Zustellung."
+    ],
+    "zh": [
+      "同一天出现两次 02:30",
+      "柏林在 2026 年 10 月 25 日两次出现 02:30，分别对应 UTC 00:30 和 01:30。只记本地钟点会让两次运行看起来相同。",
+      "用测试日历确认调度器怎样处理重复时段。若每天只需一份报告，可把报告日期纳入记录键，并标记再次投递。"
+    ]
+  },
+  "csv-kvkk-maskeleme-json-pipeline": {
+    "tr": [
+      "Virgül taşıyan adresi koruyun",
+      "Kurgu adresi “İskele, 2. kat” olan bir satırda e-posta sütununu maskeleyin. Virgül tırnak içinde kalmazsa kat bilgisi e-posta alanına kayabilir. Satır sayısı bu hatayı göstermez.",
+      "JSON çıktısında aynı kayıt kodunu bulun. Adresin tamamı tek değerde kalmalı, e-posta gizlenmeli ve son sütundaki sipariş tutarı değişmemeli. Bu üç koşuldan biri bozulursa ayrıştırmaya dönün."
+    ],
+    "en": [
+      "Keep a comma inside the address",
+      "Mask the email on a fictional row with the address “Pier, second floor”. A lost quote can shift the floor into the email column without changing the row count.",
+      "Find the same ID in JSON. Check for one complete address, a masked email and an unchanged final order amount. If any check fails, revisit parsing."
+    ],
+    "de": [
+      "Das Komma in der Adresse erhalten",
+      "Maskiere eine Testzeile mit der Adresse „Am Kai, zweiter Stock“. Fehlt die Anführungsmarkierung, kann die Etage in das E-Mail-Feld rutschen. Die Zeilenzahl bleibt dabei gleich.",
+      "Suche die Kennung im JSON. Prüfe die vollständige Adresse in einem Feld, die maskierte E-Mail und den unveränderten Bestellwert am Zeilenende. Bei Abweichungen beginne wieder beim Einlesen."
+    ],
+    "zh": [
+      "保留地址里的逗号",
+      "模拟地址写成“码头, 二楼”。遮盖邮箱时若地址引号丢失，楼层可能挤进邮箱列，而总行数不变。",
+      "在 JSON 找到同一记录号。完整地址应在一个值中，邮箱应已遮盖，末列订单金额也要保持原值。任何一项有误都应返回检查解析过程。"
+    ]
+  },
+  "curl-komutunu-guvenli-koda-donusturme": {
+    "tr": [
+      "Kopyalanan istekte boş gövdeyi tanıyın",
+      "Bir deneme komutunda boş JSON nesnesi gönderildiğini düşünün. Dönüştürülen örnekte gövdenin tamamen kaldırılması sunucunun “ayar yok” ile “varsayılan ayarları kullan” kararını değiştirebilir.",
+      "Ağ bağlantısı kurmadan yöntem, içerik türü ve gövdeyi üç ayrı satıra not edin. Üretilen kodla karşılaştırın. Yetkilendirme değerlerini örnekten çıkarıp yapılandırma üzerinden sağlamayı planlayın."
+    ],
+    "en": [
+      "An empty object still has a body",
+      "Suppose the sample request sends an empty JSON object. Dropping the body entirely during conversion may change how a service distinguishes missing settings from a request for defaults.",
+      "Without sending anything, write down method, media type and body separately. Compare them with the generated code. Keep credentials out of the example and supply them through configuration."
+    ],
+    "de": [
+      "Ein leeres Objekt hat einen Inhalt",
+      "Der Beispielaufruf sendet ein leeres JSON-Objekt. Entfällt der Inhalt beim Umwandeln ganz, kann der Dienst fehlende Einstellungen anders behandeln als angeforderte Standardwerte.",
+      "Notiere ohne Versand Methode, Inhaltstyp und Rumpf getrennt. Vergleiche die Angaben mit dem erzeugten Code. Entferne Zugangsdaten aus dem Beispiel und beziehe sie aus der Konfiguration."
+    ],
+    "zh": [
+      "空对象也有请求体",
+      "假设示例发送一个空 JSON 对象。转换时若把正文完全删掉，服务可能把要求采用默认设置误认为没有提交设置。",
+      "无需发送请求，先分别记下方法、媒体类型和正文，再与生成的代码对照。示例中去掉凭据，实际使用时从配置提供。"
+    ]
+  },
+  "gelismis-prompt-kalite-kontrolu": {
+    "tr": [
+      "Aynı başarı oranı farklı hataları gizleyebilir",
+      "Kırk örneğin 36’sını geçen iki talimat düşünün. İlki dört uzun metni kısaltamıyor, ikincisi dört fiyatın para birimini siliyor. Ortalama ikisinde de %90 çıkar.",
+      "Hataları biçim ve anlam kaybı olarak ayırın. Fiyat teklifinde para birimini zorunlu kılın. Yeni sürümü hem dört sorunlu kayıtla hem daha önce geçen kayıtlarla deneyin."
+    ],
+    "en": [
+      "Two prompts, one score, different losses",
+      "Two prompts each pass 36 of 40 cases. One leaves four descriptions too long. The other drops the currency from four prices. Both score 90%.",
+      "Separate formatting misses from loss of meaning. Require a currency for every quote. Rerun the corrected version on the four failures and the previously passing records."
+    ],
+    "de": [
+      "Gleiche Quote, andere Folgen",
+      "Zwei Anweisungen bestehen jeweils 36 von 40 Fällen. Eine lässt vier Texte zu lang, die andere streicht bei vier Preisen die Währung. Beide erreichen 90 %.",
+      "Trenne Formfehler von Bedeutungsverlust. Verlange bei Angeboten für jeden Preis die Währung. Prüfe die neue Fassung an den vier Fehlerfällen und an den zuvor erfolgreichen Eingaben."
+    ],
+    "zh": [
+      "相同通过率背后的不同代价",
+      "两条指令都通过了 40 项中的 36 项。一条有四段文字过长，另一条漏掉四个价格的币种。两者都是 90%。",
+      "把格式问题和含义缺失分开。报价场景应要求每个价格带币种。修订后既要重试失败的四项，也要复测原先通过的样本。"
+    ]
+  },
+  "geo-aeo-ai-overviews-teknik-seo-rehberi": {
+    "tr": [
+      "Alıntı tek başına okunduğunda",
+      "“Ücretsizdir” yanıtının hemen üstünde yalnız eğitim hesaplarından söz ediliyorsa tek cümlelik alıntı herkesi kapsıyor gibi görünür. Yanıtta hizmetin adını, uygun hesabı ve varsa bitiş tarihini birlikte verin.",
+      "Bu cümleyi sayfadan ayrı okuyacak birine gösterin. Kimin hangi koşulla yararlanacağını yanlış anlıyorsa ayrıntıyı kaynağın yanına taşıyın. Arama sonuçlarında yer alma garantisi yoktur."
+    ],
+    "en": [
+      "Read the answer in isolation",
+      "“It is free” can sound universal if the education-account condition lives only in the previous paragraph. Put the service, eligible account and any end date in the answer itself.",
+      "Show the sentence to someone without the page. If they misidentify who qualifies, bring the condition and source closer. Clarity does not guarantee search inclusion."
+    ],
+    "de": [
+      "Wenn nur ein Satz zitiert wird",
+      "„Es ist kostenlos“ klingt allgemeingültig, wenn nur im vorherigen Absatz von Bildungskonten die Rede ist. Nenne Dienst, berechtigte Konten und gegebenenfalls das Enddatum direkt in der Antwort.",
+      "Zeige den Satz jemandem ohne Seitenkontext. Wird der Personenkreis falsch verstanden, rücke Bedingung und Quelle näher zusammen. Die Aufnahme in Suchantworten bleibt offen."
+    ],
+    "zh": [
+      "把答案单独摘出来读",
+      "若上一段才说明仅限教育账号，单独引用“免费”容易让人以为人人适用。回答本身应写出服务、适用账号和截止日期。",
+      "让没看过页面的人读这句话。若对方误判谁有资格，就把条件与依据移到答案旁边。清晰表达无法保证被搜索服务收录。"
+    ]
+  },
+  "json-ld-schema-nextjs-denetim-rehberi": {
+    "tr": [
+      "Eski başlık neden kaynakta kalıyor?",
+      "Makale başlığını değiştirdikten sonra oluşturulan HTML’de hem görünen başlığı hem BlogPosting içindeki headline değerini arayın. Ortak yerleşim ve makale bileşeni aynı yazı için iki farklı kayıt üretebilir.",
+      "Kayıtları @id üzerinden gruplayın. Aynı yazının eski ve yeni adı birlikte görünüyorsa veriyi tek yayın kaydından besleyin. Yeniden derlenen sayfada çevirinin başlığını da kontrol edin."
+    ],
+    "en": [
+      "Trace a stale headline",
+      "After a rename, look in the rendered HTML for the visible title and the BlogPosting headline. A shared layout and article component can each describe the same story.",
+      "Group records by @id. If both old and new titles describe one article, derive them from one editorial record. Check the translated headline in the rebuilt page too."
+    ],
+    "de": [
+      "Woher kommt die alte Überschrift?",
+      "Suche nach einer Umbenennung im fertigen HTML den sichtbaren Titel und das Feld headline von BlogPosting. Layout und Artikelkomponente können denselben Beitrag unabhängig beschreiben.",
+      "Gruppiere die Einträge nach @id. Wenn alter und neuer Titel denselben Artikel bezeichnen, verwende eine gemeinsame redaktionelle Quelle. Prüfe nach dem Bau auch die übersetzte Überschrift."
+    ],
+    "zh": [
+      "旧标题从哪里来？",
+      "重命名后，在生成的 HTML 中同时查找可见标题与 BlogPosting 的 headline。共享布局和文章组件可能分别描述同一篇文章。",
+      "按 @id 汇总记录。同一文章若同时保留新旧标题，应改为从同一发布记录读取。重新构建后也要核对译文标题。"
+    ]
+  },
+  "json-yapisal-diff-api-surumleme": {
+    "tr": [
+      "Alan silindi mi, değer mi bekleniyor?",
+      "Bir teslimat kaydında teslim tarihi alanının hiç olmamasıyla null gelmesi farklı nedenlere dayanabilir. Eski istemci alanın varlığına bakarak teslim edildi rozeti gösteriyorsa boş tarih yanlış durum üretir.",
+      "Üç örnek saklayın. Alan eksik, değer null ve geçerli tarih. Her sürümde üretilen rozeti karşılaştırın ve beklemede durumunun nasıl gösterileceğini sözleşmeye yazın."
+    ],
+    "en": [
+      "Missing field or pending date?",
+      "A missing delivery date and a present null can have different meanings. An older client that displays a delivered badge when the key exists may mislabel a pending shipment.",
+      "Save three fixtures covering absence, null and a valid date. Compare the badge each version renders and document how the contract represents pending delivery."
+    ],
+    "de": [
+      "Fehlendes Feld oder offener Termin?",
+      "Ein fehlendes Lieferdatum kann etwas anderes bedeuten als ein vorhandener Schlüssel mit null. Ein älterer Client zeigt vielleicht schon bei vorhandenem Schlüssel „Zugestellt“ an.",
+      "Bewahre drei Fälle auf, ohne Feld, mit null und mit gültigem Datum. Vergleiche die Statusanzeige je Version und dokumentiere, wie eine ausstehende Lieferung dargestellt wird."
+    ],
+    "zh": [
+      "字段消失还是日期待定？",
+      "送达日期缺失与字段存在但值为 null 可能含义不同。旧客户端若只判断键是否存在，可能给待送订单显示已送达。",
+      "保存缺字段、值为 null 和有效日期三份样本。比较各版本显示的状态，并在接口约定中写明待送状态的表示方式。"
+    ]
+  },
+  "kod-guvenligi-on-tarama-sast-kod-inceleme": {
+    "tr": [
+      "Kapanan uyarı için hangi kanıt yeterli?",
+      "Deneme uygulamasında bir hata mesajı müşterinin açık adresini günlüğe yazıyor. Düzenlemeden sonra tarama bulgusu kaybolduğunda aynı kurgu kaydıyla hata yolunu tekrar çalıştırın.",
+      "Yeni kayıtta destek ekibinin ihtiyaç duyduğu olay numarası kalmalı, adres bulunmamalı. İnceleme notuna deneme sürümünü ve bu iki gözlemi yazın. Eski günlüklerin saklama süresini de gözden geçirin."
+    ],
+    "en": [
+      "Evidence for closing a finding",
+      "A demo application writes a customer address to the log on failure. When the warning disappears after a change, repeat the error path with the same fictional record.",
+      "The new log should keep the incident number support needs and omit the address. Record the tested version and both observations. Review retention of earlier logs separately."
+    ],
+    "de": [
+      "Wann lässt sich der Befund schließen?",
+      "Eine Testanwendung protokolliert bei einem Fehler die Kundenadresse. Verschwindet die Warnung nach der Änderung, wiederhole den Fehlerfall mit demselben fiktiven Datensatz.",
+      "Im neuen Protokoll sollte die Vorgangsnummer für den Support stehen, die Adresse fehlen. Notiere Prüfversion und beide Beobachtungen. Prüfe die Aufbewahrung älterer Protokolle gesondert."
+    ],
+    "zh": [
+      "关闭一条发现需要什么证据？",
+      "测试应用出错时把客户地址写进日志。修改后扫描警告消失，请用同一条虚构记录重现错误流程。",
+      "新日志应保留客服需要的事件编号并去除地址。写下测试版本与这两项观察，再单独审查旧日志的保留期限。"
+    ]
+  },
+  "local-config-security-env-sql-unix-permissions": {
+    "tr": [
+      "Yedek kopyanın izinlerini unutmayın",
+      "Ayar dosyası yalnız sahibi tarafından okunabilirken dışa aktarılan yedek ekip klasörüne düşebilir. Hayalî değerler içeren bir kopyayla arşivleme ve geri yükleme adımlarını uygulayın.",
+      "Kaynak, arşiv ve geri yüklenen kopya için okuyabilen rolleri karşılaştırın. Yalnız dosya izinlerini yazmak eksik kalır. Paylaşılan üst klasör ve yedekleme hizmetinin erişimini de kaydedin."
+    ],
+    "en": [
+      "Permissions after a restore",
+      "The original settings may be owner-only while a backup lands in a team folder. Rehearse archiving and restoring a copy containing fictional values.",
+      "Compare who can read the source, archive and restored copy. Include access through the parent folder and backup service alongside file permissions."
+    ],
+    "de": [
+      "Berechtigungen nach der Wiederherstellung",
+      "Nur der Eigentümer darf die Einstellungen lesen, doch die Sicherung landet im Teamordner. Spiele das Archivieren und Wiederherstellen mit erfundenen Werten durch.",
+      "Vergleiche die leseberechtigten Rollen bei Original, Archiv und wiederhergestellter Kopie. Berücksichtige zusätzlich die Freigabe des übergeordneten Ordners und den Sicherungsdienst."
+    ],
+    "zh": [
+      "恢复后谁能读配置？",
+      "原设置文件可能只有所有者能读，备份却落在团队目录。用虚构配置演练一次归档和恢复。",
+      "比较原件、压缩包与恢复副本的读取权限。除文件本身外，还要记录上级目录的共享设置和备份服务的访问权限。"
+    ]
+  },
+  "markdown-diff-editor-icerik-is-akisi": {
+    "tr": [
+      "Tek satır değişti, üç bağlantı etkilendi",
+      "Markdown belgesinde üç başvuru aynı fiyat bağlantısının tanımını kullanıyor. Yeni tarifeye geçişte fark görünümü yalnız alttaki tanım satırını işaretleyebilir.",
+      "Etiketi tüm metinde arayın. Eski tarifeyi anlatan bölümdeki bağlantıya ayrı bir etiket verin. Önizlemede hem geçmiş fiyatın hem güncel teklifin doğru sayfaya gittiğini kontrol edin."
+    ],
+    "en": [
+      "One edited line affects three links",
+      "Three Markdown links share a pricing reference. Switching to a new tariff may highlight just one definition at the bottom of the diff.",
+      "Find every use of the label. Give the historical tariff its own reference. In preview, follow both the old price and the current offer to their respective pages."
+    ],
+    "de": [
+      "Eine Zeile ändert drei Links",
+      "Drei Verweise in Markdown teilen sich eine Preisdefinition. Beim Tarifwechsel hebt der Textvergleich womöglich nur die Definition am Ende hervor.",
+      "Suche die Marke im ganzen Dokument. Vergib für den alten Tarif eine eigene Referenz. Öffne in der Vorschau den historischen Preis und das aktuelle Angebot und prüfe beide Ziele."
+    ],
+    "zh": [
+      "只改一行却影响三个链接",
+      "Markdown 中三处价格链接共用一条定义。切换新费率时，差异视图可能只标出文末的一行。",
+      "在全文查找这个标签。给历史价格另设引用，再从预览分别打开旧价和现行报价，核实两处目标。"
+    ]
+  },
+  "meta-etiket-favicon-open-graph-seo": {
+    "tr": [
+      "Ürün fotoğrafı değişti, kart eski kaldı",
+      "Mağaza sayfasındaki yeni fotoğraf ile paylaşım kartı farklı adreslerden yüklenebilir. Sayfa kaynağındaki og:image adresini oturum açılmamış bir pencerede açın. Ürün fotoğrafı yerine giriş ekranı çıkıyorsa paylaşım hizmeti de erişemeyebilir.",
+      "Yeni görseli kalıcı ve herkese açık bir adreste yayımlayın. İlgili dosya değiştiğinde sürümlü ad kullanın. Aynı görselin dar kartta nasıl kırpıldığını da sınayın."
+    ],
+    "en": [
+      "The shop updated but the share card did not",
+      "The product photo and social card can use different URLs. Open the og:image URL from the page source in a signed-out window. A sign-in screen may also block preview services.",
+      "Publish the new image at a stable public address. Version its filename when replacing the file. Check the crop on a narrow card as well."
+    ],
+    "de": [
+      "Neues Produktfoto, alte Vorschau",
+      "Produktfoto und Vorschau können verschiedene Adressen nutzen. Öffne die Adresse aus og:image abgemeldet. Eine Anmeldeseite kann auch dem Vorschaudienst im Weg stehen.",
+      "Veröffentliche das Bild unter einer beständigen öffentlichen Adresse. Nutze beim Austausch einen Dateinamen mit Version und kontrolliere den Ausschnitt auf schmalen Karten."
+    ],
+    "zh": [
+      "商品换图后分享卡仍是旧图",
+      "商品照片与分享卡可能引用不同地址。退出登录后打开网页源码中 og:image 指向的网址。若出现登录页，预览服务也可能无法获取图片。",
+      "为新图提供稳定的公开地址。替换文件时使用带版本的文件名，并检查窄卡片上的裁剪效果。"
+    ]
+  },
+  "meta-prompt-nedir": {
+    "tr": [
+      "Talimatı yazanla uygulayanı ayırın",
+      "Bir editör toplantı tutanaklarını düzenleyecek bir talimat istiyor. İlk denemede yazar rolü tutanağı kendisi özetliyorsa teslim edilecek şey belirsiz kalmıştır.",
+      "Yazardan yalnızca kullanılacak talimatı, zorunlu girdileri ve eksik bilgi sorusunu hazırlamasını isteyin. Sonra farklı bir tutanağı bu talimata verin. İlk toplantının adları ikinci özete taşınmamalı."
+    ],
+    "en": [
+      "Separate writing the instruction from using it",
+      "An editor wants a reusable instruction for minutes. If the first attempt summarises the meeting itself, the expected deliverable was unclear.",
+      "Ask for just the instruction, required inputs and a question for missing information. Apply it to a different meeting. Names from the first meeting should not carry over."
+    ],
+    "de": [
+      "Anweisung entwerfen und anwenden",
+      "Eine Redaktion sucht eine wiederverwendbare Anweisung für Protokolle. Fasst der erste Versuch gleich die Sitzung zusammen, war das Lieferergebnis unklar.",
+      "Fordere nur die Anweisung, nötige Eingaben und eine Rückfrage bei Lücken an. Wende den Entwurf auf ein anderes Protokoll an. Namen der ersten Sitzung dürfen dort nicht auftauchen."
+    ],
+    "zh": [
+      "分开编写指令和执行指令",
+      "编辑需要一条整理会议纪要的通用指令。若第一次尝试就直接总结了会议，可能没有说清交付物。",
+      "只要求返回指令、必需输入和缺资料时要问的问题。再换另一场会议测试。第一次会议的人名不应出现在第二份摘要里。"
+    ]
+  },
+  "ndjson-openapi-semver-api-delivery": {
+    "tr": [
+      "İkinci kayıttan sonra bağlantı kesilirse",
+      "Üç satırlık deneme akışını ikinci tam kaydın ardından durdurun. Akış yeniden başladığında istemci son işlenen kimliği hatırlamıyorsa ilk iki satış ikinci kez sayılabilir.",
+      "Sonuçta üç farklı satış kimliği ve her biri için tek işlem bekleyin. Devam anahtarının son alınan mı yoksa sonraki kaydı mı gösterdiğini API açıklamasına yazın."
+    ],
+    "en": [
+      "A stream stops after record two",
+      "Interrupt a three-line sample stream after the second complete record. A client that forgets the last processed ID may count the first two sales again on restart.",
+      "Expect three distinct sale IDs and one action per sale. Document whether the resume cursor denotes the last delivered record or the next one."
+    ],
+    "de": [
+      "Abbruch nach dem zweiten Datensatz",
+      "Unterbrich einen dreizeiligen Teststrom nach dem zweiten vollständigen Eintrag. Vergisst der Client die zuletzt verarbeitete Kennung, kann er beim Neustart zwei Verkäufe doppelt zählen.",
+      "Erwarte drei verschiedene Verkaufsnummern mit je einer Buchung. Dokumentiere, ob die Fortsetzungsmarke den letzten gelieferten oder den nächsten Datensatz bezeichnet."
+    ],
+    "zh": [
+      "流在第二条记录后中断",
+      "准备三行样例，收到第二条完整记录后暂停。若客户端忘记上次处理的编号，恢复时可能重复统计前两笔交易。",
+      "结果应有三个不同的销售编号，每笔只记一次。接口文档要写清恢复游标代表上一条已发记录还是下一条记录。"
+    ]
+  },
+  "nextjs-hreflang-canonical-global-seo-rehberi": {
+    "tr": [
+      "Çeviri kaldırıldığında kalan bağlantılar",
+      "Bir rehberin Almanca sürümü kaldırıldığında İngilizce ve Türkçe sayfalarda eski dil bağlantısı kalabilir. Önce kalan sürümlerin kendi kalıcı adreslerini ve birbirlerine dönüş bağlantılarını listeleyin.",
+      "Kaldırılan adresi hem dil kümesinden hem site haritasından çıkarın. Onun yerine konuyla ilgisiz bir kategori eklemeyin. Dil seçiciyi doğrudan makale sayfasında da deneyin."
+    ],
+    "en": [
+      "When a translation is retired",
+      "Removing a German guide can leave stale alternates on the English and Turkish pages. List the remaining canonical addresses and their return links first.",
+      "Remove the retired URL from both the language set and sitemap. Avoid substituting an unrelated category. Try the language picker on the article itself."
+    ],
+    "de": [
+      "Wenn eine Übersetzung entfällt",
+      "Nach dem Entfernen einer deutschen Fassung können englische und türkische Seiten noch darauf verweisen. Erfasse zuerst die verbleibenden kanonischen Adressen samt Rückverweisen.",
+      "Entferne die alte URL aus Sprachverweisen und Sitemap. Eine fachfremde Kategorie wäre kein passender Ersatz. Teste die Sprachwahl direkt am Artikel."
+    ],
+    "zh": [
+      "撤下译文后还剩哪些链接？",
+      "撤下德语指南后，英语和土耳其语页面可能还留有旧链接。先列出其余版本的规范网址和相互回链。",
+      "从语言集合和站点地图移除旧地址。不要用无关分类页代替译文。还要在文章页直接试用语言选择器。"
+    ]
+  },
+  "offline-incident-evidence-handover": {
+    "tr": [
+      "Zaman çizelgesinde iki saat tutun",
+      "Çevrimdışı bir cihaz 14.05’te hatayı kaydedip 14.40’ta eşitlemiş olabilir. Yalnız yükleme saatine bakarsanız olay daha sonra başlayan bir kesintiye yanlışlıkla bağlanabilir.",
+      "Devir notuna cihaz saatini, saat dilimini ve sunucunun teslim alma anını ayrı yazın. Saat sapması bilinmiyorsa bunu belirtin. Özgün kaydı değiştirmeden açıklamanızı ayrı tutun."
+    ],
+    "en": [
+      "Preserve both clocks",
+      "An offline device records an error at 14:05 and syncs at 14:40. Upload time alone may incorrectly tie it to an outage that began later.",
+      "Keep device time, zone and server receipt time separate in the handover. Mark unknown clock drift explicitly. Add observations alongside the original record without editing it."
+    ],
+    "de": [
+      "Zwei Zeitangaben bewahren",
+      "Ein Gerät protokolliert offline um 14:05 Uhr einen Fehler und synchronisiert um 14:40 Uhr. Allein die Uploadzeit könnte den Vorfall einer später begonnenen Störung zuordnen.",
+      "Trenne Gerätezeit, Zeitzone und Empfangszeit des Servers. Kennzeichne unbekannte Uhrabweichungen. Ergänze die Übergabe um Beobachtungen, während der Originaleintrag unverändert bleibt."
+    ],
+    "zh": [
+      "保留两套时钟",
+      "离线设备在 14:05 记录错误，14:40 才同步。只看上传时间，可能把它错归给较晚才开始的故障。",
+      "交接时分列设备时间、时区和服务器接收时间。时钟偏差未知也应注明。把观察另附在原始记录旁，保留原件。"
+    ]
+  },
+  "open-source-browser-tool-security-audit": {
+    "tr": [
+      "İncelenen sürümü tanımlayın",
+      "Bir kütüphanenin ana sayfasındaki lisans, uygulamanın kilit dosyasında sabitlenen eski sürümden farklı olabilir. Deneme raporuna bağımlılığın tam adını, sürümünü ve gelen lisans dosyasını ekleyin.",
+      "Tarayıcıda gerçekten yüklenen bileşenleri üretim derlemesiyle eşleştirin. Yalnız geliştirmede kullanılan bir araç ile ziyaretçiye gönderilen dosyayı ayrı listeleyin. Dağıtım bildirimlerini bu liste üzerinden kontrol edin."
+    ],
+    "en": [
+      "Identify the edition you reviewed",
+      "The licence on a library homepage may differ from that of the older release in a lockfile. Record the exact package name, version and licence file shipped with it.",
+      "Match the components the browser loads to the production build. Separate development tools from files sent to visitors. Check distribution notices against that inventory."
+    ],
+    "de": [
+      "Welche Ausgabe wurde geprüft?",
+      "Auf der Projektseite kann eine andere Lizenz stehen als bei der älteren Version in der Sperrdatei. Halte Paketname, genaue Version und mitgelieferte Lizenzdatei fest.",
+      "Ordne die geladenen Komponenten dem Produktionspaket zu. Liste reine Entwicklungswerkzeuge getrennt von ausgelieferten Dateien. Gleiche die nötigen Lizenzhinweise mit dieser Liste ab."
+    ],
+    "zh": [
+      "审查的是哪个发行版？",
+      "项目主页的许可证可能与锁文件固定的旧版本不同。报告中要记录包全名、具体版本和该版本附带的许可证文件。",
+      "把浏览器实际加载的组件与生产构建对照。区分仅供开发的工具和发给访问者的文件，再按清单核对分发声明。"
+    ]
+  },
+  "parola-entropisi-kirilma-suresi": {
+    "tr": [
+      "Bir puanın ölçemediği alışkanlık",
+      "Bir kişi çok uzun bir cümleyi üç hesapta kullanıyor. Yerel ölçüm yalnız önündeki metni gördüğünden diğer iki hesabın aynı bilgiye bağlı olduğunu bilemez. Deneme için gerçek parolayı paylaşmayın.",
+      "Parola yöneticinizin yeniden kullanım raporunda önce e-posta ve kurtarma hesaplarını inceleyin. Her birine bağımsız bir parola atayın. İkinci doğrulama adımını ve yedek erişim yöntemini de sınayın."
+    ],
+    "en": [
+      "The habit a score cannot see",
+      "A person uses a long phrase on three accounts. A local check sees one text and cannot see how many other accounts depend on it. Keep real passwords out of demonstrations.",
+      "Review reuse in your password manager, starting with email and recovery accounts. Assign independent passwords. Test the second factor and your fallback access method too."
+    ],
+    "de": [
+      "Was eine Bewertung nicht sieht",
+      "Jemand nutzt denselben langen Satz für drei Konten. Eine lokale Bewertung sieht einen Text und kennt die anderen Konten nicht. Verwende für Demonstrationen nur erfundene Beispiele.",
+      "Prüfe im Passwortmanager zuerst die Wiederverwendung bei E-Mail und Wiederherstellungskonten. Vergib jeweils eigene Passwörter. Teste auch den zweiten Faktor und die Ersatzmethode für den Zugang."
+    ],
+    "zh": [
+      "分数看不到的习惯",
+      "有人给三个账号设置了同一个长短语。本地检测只能看到眼前的文本，无法知道另外两个账号也依赖它。演示时请勿输入真实密码。",
+      "用密码管理器的复用报告优先检查邮箱和恢复账号。分别设置独立密码，再测试第二验证因素与备用登录方式。"
+    ]
+  },
+  "private-agent-workstation-pipeline": {
+    "tr": [
+      "Çalışma masasına hangi sürüm geçti?",
+      "Bir konuşmada ilk liste üç, düzeltilmiş liste iki ürün içeriyor. Aktaracağınız metnin son satırına bakın. İki sürüm birlikte taşınırsa iptal edilen ürün toplamda yeniden görünebilir.",
+      "Hedef araçta işlemden önce iki ürünün kodunu sayın. Sonra miktarları toplayıp kaynak mesajla karşılaştırın. Eski konuşmayı saklamak için bütün geçmişi araca kopyalamanız gerekmez."
+    ],
+    "en": [
+      "Which draft reached the workspace?",
+      "The first message lists three products and a correction lists two. Inspect the last line of the selection. Passing both lists along can bring a cancelled item back into the total.",
+      "Count the two item codes at the destination before processing. Then compare the quantity total with the corrected message. The conversation history can stay separate."
+    ],
+    "de": [
+      "Welche Fassung kam am Arbeitsplatz an?",
+      "Die erste Nachricht nennt drei Produkte, die Korrektur nur zwei. Prüfe die letzte Zeile der Auswahl. Gelangen beide Listen ins Werkzeug, kann ein stornierter Artikel wieder auftauchen.",
+      "Zähle vor der Verarbeitung die beiden Artikelnummern im Ziel. Gleiche dann die Gesamtmenge mit der korrigierten Nachricht ab. Der Gesprächsverlauf kann getrennt bleiben."
+    ],
+    "zh": [
+      "工作区收到的是哪一版？",
+      "首条消息列了三件商品，修订后只剩两件。检查选区的最后一行。若两份清单一起传递，已取消的商品可能再次计入总数。",
+      "先在目标工具确认只有两个商品编号，再计算数量并对照修订消息。原会话可单独保留。"
+    ]
+  },
+  "prompt-boundaries-structured-output-red-team": {
+    "tr": [
+      "Geçerli JSON yanlış birim taşıyabilir",
+      "Tedarikçi ağırlığı kilogramla veriyor, alıcı gram bekliyor. Tek başına 2,5 sayısı geçerli bir JSON değeri olsa bile dönüşüm yapılmadan kullanılırsa sonuç bin kat sapar.",
+      "Örnek sözleşmeye değer ve birim alanları ekleyin. 2,5 kg için 2.500 g bekleyin. Birimsiz 2,5 geldiğinde tahmin yürütmek yerine inceleme gerektiren kayıt olarak ayırın."
+    ],
+    "en": [
+      "Valid JSON can carry the wrong unit",
+      "The supplier reports kilograms and the buyer expects grams. A lone 2.5 is a valid JSON value. Reading it in the wrong unit creates a thousandfold error.",
+      "Include a value and unit in the example contract. Expect 2,500 g for 2.5 kg. Route an unlabelled 2.5 for review before conversion."
+    ],
+    "de": [
+      "Gültiges JSON mit falscher Einheit",
+      "Der Lieferant meldet Kilogramm, der Einkauf erwartet Gramm. Die Zahl 2.5 ist ein gültiger JSON-Wert. Eine falsch angenommene Einheit führt hier zum Faktor tausend.",
+      "Vereinbare Felder für Wert und Einheit. Für 2,5 kg sind 2.500 g zu erwarten. Leite einen Wert ohne Einheit vor der Umrechnung zur Klärung weiter."
+    ],
+    "zh": [
+      "合法 JSON 也会用错单位",
+      "供货方报千克，采购方要克。单独的 2.5 是有效 JSON 数值，但若直接按另一种单位读取，结果会相差一千倍。",
+      "在示例约定中同时保留数值和单位。2.5 千克应得到 2,500 克。只有 2.5 而没有单位时，先交人工核实。"
+    ]
+  },
+  "prompt-muhendisliginde-gizlilik": {
+    "tr": [
+      "İzin takvimi için hangi bilgi gerekli?",
+      "Bir ekip yöneticisi haftaya kaç kişinin görevde olacağını öğrenmek istiyor. Doktor raporlarının metni, isimler ve devamsızlık gerekçeleri bu toplam için gerekli olmayabilir.",
+      "Önce her gün için mevcut kişi sayısını yerelde çıkarın. Talimata yalnız günlük sayıları ve asgari ihtiyacı koyun. Tek kişilik ekipte gün bazlı verinin bile birini tanıtıp tanıtmadığını değerlendirin."
+    ],
+    "en": [
+      "Planning cover without sharing leave reasons",
+      "A manager wants next week’s staffing levels. Names, medical notes and explanations for absences may add nothing to the count.",
+      "Calculate daily availability locally. Pass only the counts and minimum cover to the prompt. In a one-person team consider whether even daily figures disclose an individual’s schedule."
+    ],
+    "de": [
+      "Vertretung planen ohne Abwesenheitsgründe",
+      "Eine Leitung braucht die Besetzung der nächsten Woche. Namen, Atteste und Gründe für Fehlzeiten tragen zur reinen Anzahl oft nichts bei.",
+      "Ermittle die verfügbare Personenzahl je Tag lokal. Übernimm nur diese Zahlen und den Mindestbedarf in die Eingabe. Bei Einzelbesetzung kann bereits eine Tageszahl den persönlichen Zeitplan verraten."
+    ],
+    "zh": [
+      "排班需要请假原因吗？",
+      "负责人只想知道下周每天有多少人值班。姓名、病假证明和缺勤原因可能对统计没有帮助。",
+      "先在本地计算每日可用人数，只把统计数和最低需求写进提示。若岗位只有一人，还要判断每日数字会不会暴露个人行程。"
+    ]
+  },
+  "promptlari-daha-guvenli-hale-getirme": {
+    "tr": [
+      "Taslak ile gönderim arasına kontrol koyun",
+      "Bir asistandan toplantı daveti hazırlamasını istediğinizde alıcı listesi eski bir yazışmadan gelebilir. Örnekte bir katılımcıyı değiştirin. Taslakta önceki adres bulunuyorsa kaynağını gözden geçirin.",
+      "Denemeyi gönderim yetkisi kapalıyken yapın. Onay ekranında alıcıları, ekleri ve saat dilimini birlikte gösterin. Reddedilen davetin giden kutusuna düşmediğini kontrol edin."
+    ],
+    "en": [
+      "A checkpoint before sending",
+      "When drafting a meeting invitation, an assistant may reuse an old recipient list. Change one attendee in a test case. If the previous address appears, inspect where it came from.",
+      "Rehearse with sending disabled. Present recipients, attachments and time zone together for confirmation. Verify a rejected draft stays out of the outbox."
+    ],
+    "de": [
+      "Freigabe vor dem Versand",
+      "Ein Assistent kann für eine Einladung eine alte Empfängerliste übernehmen. Tausche im Test eine Person aus. Bleibt die vorherige Adresse stehen, prüfe ihre Herkunft.",
+      "Übe mit abgeschaltetem Versand. Zeige Empfänger, Anhänge und Zeitzone gemeinsam zur Bestätigung an. Ein abgelehnter Entwurf darf nicht im Postausgang liegen."
+    ],
+    "zh": [
+      "发送前设置核对环节",
+      "助手起草会议邀请时可能沿用旧收件人列表。测试时换掉一位参会者。若草稿仍有旧地址，请检查它的来源。",
+      "关闭发送权限再演练。确认时一起显示收件人、附件和时区。拒绝后核实草稿没有进入发件箱。"
+    ]
+  },
+  "pwa-kurulum-cevrimdisi-gizlilik-kontrolu": {
+    "tr": [
+      "Sayfa açıldı ama çıktı alınabiliyor mu?",
+      "Ağ varken içinde yalnız TEST yazan küçük bir görsel hazırlayın. Uygulamayı çevrimdışı açın, bu görseli PDF’ye çevirmeyi ve indirilen dosyayı ayrı bir okuyucuda açmayı deneyin.",
+      "Üç sonucu ayrı yazın. Sayfa görüntülendi mi, işlem tamamlandı mı, TEST okunuyor mu? Yalnız ilk adım geçiyorsa araç için gereken ek dosya çevrimdışı hazır olmayabilir."
+    ],
+    "en": [
+      "Can the reopened page produce a file?",
+      "While online prepare a tiny image containing just TEST. Open the app offline, try converting the image to PDF, then open the download in a separate reader.",
+      "Record three outcomes separately. Did the page load, did conversion finish, and is TEST readable? If only the page loads, an extra resource needed by the tool may be unavailable offline."
+    ],
+    "de": [
+      "Öffnet sich nur die Seite oder entsteht eine Datei?",
+      "Erstelle vorab ein kleines Bild mit dem Wort TEST. Öffne die Anwendung offline, versuche das Bild in PDF umzuwandeln und öffne die gespeicherte Datei in einem separaten Lesegerät.",
+      "Notiere getrennt, ob die Seite lädt, die Verarbeitung endet und TEST lesbar ist. Klappt nur das Laden, fehlt dem Werkzeug möglicherweise eine weitere Ressource für den Offlinebetrieb."
+    ],
+    "zh": [
+      "离线能打开页面，也能生成文件吗？",
+      "联网时先准备一张只写有 TEST 的小图。离线打开应用，尝试转成 PDF，再用独立阅读器打开下载文件。",
+      "分别记录页面是否加载、转换是否完成、TEST 是否可读。若只通过第一步，工具所需的其他资源可能还未离线保存。"
+    ]
+  },
+  "pwa-kurulum-offline-onbellek-gizlilik-rehberi": {
+    "tr": [
+      "İki sekmede iki sürüm görünürse",
+      "Bir sekme güncellemeden önce açık kaldığında yeni sekmeyle farklı düğme adları gösterebilir. İki sekmede aynı adresi ve dili kullandığınızı doğrulayın. Kaydetmediğiniz metni önce güvenli bir yere alın.",
+      "Uygulamanın diğer pencerelerini de kapatıp tekrar çevrimiçi açın. Sürümler eşitlendiyse yeni çevrimdışı denemeyi o noktadan başlatın. Site verilerini silmek yerel taslakları da götürebilir."
+    ],
+    "en": [
+      "Two tabs, two versions",
+      "A tab left open through an update may show older button labels. Confirm the URL and language match in both tabs. Save any unfinished work somewhere safe first.",
+      "Close the other application windows too, then reopen online. Once the versions agree, start a fresh offline trial. Clearing site storage can erase local drafts."
+    ],
+    "de": [
+      "Zwei Tabs mit verschiedenen Fassungen",
+      "Ein vor der Aktualisierung geöffneter Tab zeigt vielleicht ältere Schaltflächen. Vergleiche URL und Sprache beider Tabs. Sichere zuerst alle noch offenen Entwürfe.",
+      "Schließe auch die übrigen Anwendungsfenster und öffne die Seite online erneut. Stimmen die Fassungen überein, beginne einen neuen Offlinetest. Beim Löschen der Websitedaten können lokale Entwürfe verloren gehen."
+    ],
+    "zh": [
+      "两个标签页显示两个版本",
+      "更新前就打开的标签页可能还显示旧按钮名称。先核对两页的网址和语言，并把未完成的内容安全保存。",
+      "关闭应用的其他窗口，再联网打开。版本一致后重新测试离线模式。直接清除站点数据可能连本地草稿也一起删掉。"
+    ]
+  },
+  "resmi-gundem-kaynaklarini-dogrulama": {
+    "tr": [
+      "Düzeltme notu haberi değiştiriyorsa",
+      "Bir kurum deneme duyurusunda son başvuru gününü 12 Mayıs yazıp sonradan 19 Mayıs olarak düzeltiyor. Haber sitesindeki alıntı daha eski olabilir. Duyurunun kendi değişiklik notunu açın.",
+      "Güncel tarihi kaynak bağlantısıyla birlikte aktarın ve ilk tarihin düzeltildiğini belirtin. Farklı bölge veya programın benzer isimli ilanını aynı başvurunun yeni sürümü saymayın."
+    ],
+    "en": [
+      "When a correction changes the story",
+      "Imagine an agency moves an application deadline from 12 May to 19 May. A syndicated quote may predate the change. Open the correction on the original notice.",
+      "Report the current deadline alongside the primary link and explain that it changed. Compare programme and region before treating a similarly titled notice as a revision."
+    ],
+    "de": [
+      "Wenn eine Berichtigung die Meldung ändert",
+      "Eine Behörde verschiebt im Beispiel die Bewerbungsfrist vom 12. auf den 19. Mai. Ein übernommenes Zitat kann älter sein. Öffne den Korrekturvermerk der ursprünglichen Bekanntmachung.",
+      "Nenne die aktuelle Frist mit Originalquelle und vermerke die Änderung. Prüfe Programm und Region, bevor du eine ähnlich betitelte Meldung als neue Fassung behandelst."
+    ],
+    "zh": [
+      "更正公告改变了新闻结论",
+      "假设机构把报名截止日从 5 月 12 日改为 19 日。转载引文可能早于修订，请打开原公告的更正记录。",
+      "写出最新日期，附原始链接并说明日期已更正。还要核对项目与地区，避免把同名的另一则公告当成修订版。"
+    ]
+  },
+  "sentetik-veri-ve-gizlilik-riskleri": {
+    "tr": [
+      "Uydurma şirket, gerçek bir kişi",
+      "Bir eğitim tablosunda şirket adını değiştirdiniz ama tek çalışanlı şubenin bölgesini ve işe başlama gününü aynen bıraktınız. Bu iki alan personel duyurusuyla eşleştirilebilir.",
+      "Alıştırma yalnız aylık işe girişleri sayıyorsa günleri çıkartın, şubeleri daha geniş bölgelerde birleştirin. Sonra tablonun hâlâ hedeflenen aylık toplamları verdiğini doğrulayın."
+    ],
+    "en": [
+      "Fictional company, recognisable employee",
+      "A training table renames the business but retains a one-person branch’s location and exact hiring date. Those details may match a public staff announcement.",
+      "If the lesson only counts monthly hires, remove exact days and pool branches into larger regions. Verify that the exercise still produces the intended monthly totals."
+    ],
+    "de": [
+      "Erfundene Firma, erkennbare Person",
+      "Die Übungstabelle nennt eine erfundene Firma, behält aber Ort und genauen Eintrittstag einer einzeln besetzten Filiale. Beides könnte zu einer öffentlichen Personalmitteilung passen.",
+      "Geht es nur um monatliche Einstellungen, entferne die Tagesangaben und fasse Filialen zu größeren Regionen zusammen. Prüfe anschließend, ob die erwarteten Monatssummen erhalten bleiben."
+    ],
+    "zh": [
+      "公司名虚构，员工仍能认出",
+      "培训表格替换了公司名，却保留单人网点的位置与精确入职日期。这两项可能与公开人事公告对应。",
+      "若练习只统计每月入职人数，请删除具体日期，将网点归入较大区域。再核对月度统计是否仍符合练习目标。"
+    ]
+  },
+  "sunucusuz-topluluk-guvenli-paylasim": {
+    "tr": [
+      "Ekran görüntüsünü küçültmeden önce",
+      "Bir hata ekranını paylaşmak istediğinizde araç dışındaki sekmeler, yer imleri veya hesap resmi de görüntüye girebilir. Aynı sorunu iki satırlık kurgu veriyle yeniden oluşturun.",
+      "Paylaşacağınız kopyada yalnız gerekli alanı bırakın. Görseli yeniden açıp köşeleri okuyun. Yerel taslaktan yayına geçmeden önce metni ve görünür bilgileri kendiniz onaylayın."
+    ],
+    "en": [
+      "Before sharing a screenshot",
+      "A capture of a tool error may include other tabs, bookmarks or an account picture. Reproduce the issue with two lines of fictional data first.",
+      "Keep only the relevant area in the copy. Reopen the image and read its corners. Review the text and visible details yourself before choosing to publish the local draft."
+    ],
+    "de": [
+      "Vor dem Teilen eines Bildschirmfotos",
+      "Neben einer Fehlermeldung können Tabs, Lesezeichen und Kontobilder im Bild landen. Stelle das Problem zuerst mit zwei Zeilen erfundener Daten nach.",
+      "Schneide die Kopie auf den nötigen Bereich zu. Öffne das Ergebnis und prüfe die Ecken. Kontrolliere Text und Bild selbst, bevor du den lokalen Entwurf zur Veröffentlichung freigibst."
+    ],
+    "zh": [
+      "分享截图之前",
+      "截取工具报错时，其他标签页、书签和账号头像也可能入镜。先用两行虚构数据重现问题。",
+      "副本只保留必要区域。重新打开并检查四角。决定发布本地草稿前，请亲自确认正文与画面中可见的信息。"
+    ]
+  },
+  "tarayici-ici-nlp-kvkk-avantajlari": {
+    "tr": [
+      "Sözcük listesi de kişisel bilgi taşıyabilir",
+      "Destek mesajları tarayıcıda işlenmiş olsa bile en sık geçen ifadeler listesinde bir okulun veya kişinin adı bulunabilir. Çıktıyı paylaşmak, ham metin cihazda kalırken yeni bir veri aktarımı oluşturabilir.",
+      "Amacınız başvuru nedenlerini saymaksa özel adları konu etiketlerine dönüştürün. Düşük sayılı grupları inceleyip raporu kimin görebileceğini ve ne zaman silineceğini belirleyin."
+    ],
+    "en": [
+      "A word list can identify people too",
+      "Even when messages stay in the browser, a frequent-phrase list may include a school or person’s name. Sharing that output moves information beyond the device.",
+      "For a report on support reasons, replace names with topic labels. Review small groups and decide who needs access to the report and when it should be deleted."
+    ],
+    "de": [
+      "Auch Wortlisten können Personen nennen",
+      "Selbst wenn Nachrichten im Browser bleiben, kann eine Liste häufiger Ausdrücke Namen von Personen oder Schulen enthalten. Die Weitergabe der Liste bringt Informationen über das Gerät hinaus.",
+      "Ersetze Namen durch Themen, wenn nur Anfragegründe zählen. Prüfe kleine Gruppen und lege fest, wer den Bericht sehen darf und wann er gelöscht wird."
+    ],
+    "zh": [
+      "词频表也可能识别个人",
+      "即使客服消息只在浏览器处理，高频短语里也可能出现学校或个人姓名。分享这份结果仍会把信息传出设备。",
+      "若目的只是统计咨询原因，请用主题标签代替姓名。检查人数过少的分组，并确定报告的访问范围和删除时间。"
+    ]
+  },
+  "tarayicida-dosya-risk-taramasi-sinirlari": {
+    "tr": [
+      "Parola isteyen arşiv nasıl raporlanır?",
+      "İçeriği okunamayan bir arşivin yalnız dış adı ve dosya türü görülebilir. Beklenen bir uzantı görmek içindeki belgelerin incelendiği anlamına gelmez.",
+      "Teslim listesine “içerik incelenemedi” yazın. Gönderenle önceden kullandığınız kanaldan dosyanın beklenen içeriğini doğrulayın. Kurumun onaylı inceleme süreci tamamlanmadan arşivi dağıtmayın."
+    ],
+    "en": [
+      "Reporting a locked archive",
+      "A password-protected archive may expose only its outer name and type. Seeing the expected extension says little about the enclosed documents.",
+      "Mark the contents as unexamined in the handover. Confirm the expected material through an established contact channel. Wait for the approved review process before distributing the archive."
+    ],
+    "de": [
+      "Ein gesperrtes Archiv dokumentieren",
+      "Bei einem passwortgeschützten Archiv sind eventuell nur äußerer Name und Dateityp sichtbar. Eine vertraute Endung erlaubt keinen Schluss über den Inhalt.",
+      "Vermerke „Inhalt ungeprüft“ in der Übergabe. Bestätige den erwarteten Inhalt über einen bekannten Kontaktweg. Verteile das Archiv erst nach Abschluss des vorgesehenen Prüfverfahrens."
+    ],
+    "zh": [
+      "如何记录加密压缩包？",
+      "需要密码的压缩包可能只显示外层文件名和类型。扩展名符合预期，也无法据此确认里面的文档已受检查。",
+      "交接清单注明“内容未检查”。通过已有联系渠道向发送方核实预期内容，并等规定的审核流程结束后再分发。"
+    ]
+  },
+  "token-baglam-butcesi-sistem-promptu-kontrol-listesi": {
+    "tr": [
+      "Eklenen son mesaj neyi dışarıda bıraktı?",
+      "4.096 tokenlık denemede sistem için 600, geçmiş için 1.200 ve yanıt için 800 ayırın. Belgeyle son soru için birlikte 1.496 token kalır. 300 tokenlık soru belge alanını 1.196’ya indirir.",
+      "Kısaltmayı en eski satırdan otomatik başlatmadan önce o satırın birim veya tarih kuralı içerip içermediğini okuyun. Soruyu sabit tutup yanıtın bu kuralı koruduğunu denetleyin."
+    ],
+    "en": [
+      "What did the final message displace?",
+      "From 4,096 tokens reserve 600 for instructions, 1,200 for history and 800 for the answer. That leaves 1,496 for the document and question. A 300-token question leaves 1,196 for the document.",
+      "Before dropping the oldest line, check for unit or date conventions there. Keep the question constant and verify the reply still respects those conventions."
+    ],
+    "de": [
+      "Was verdrängt die letzte Nachricht?",
+      "Reserviere von 4.096 Token 600 für Regeln, 1.200 für den Verlauf und 800 für die Antwort. Für Dokument und Frage bleiben 1.496. Eine Frage mit 300 Token lässt dem Dokument 1.196.",
+      "Prüfe vor dem Streichen der ältesten Zeile, ob sie Einheiten oder Datumsregeln festlegt. Stelle dieselbe Frage erneut und kontrolliere, ob die Antwort diese Regeln einhält."
+    ],
+    "zh": [
+      "最后一条消息挤掉了什么？",
+      "在 4,096 个令牌中给指令留 600、历史留 1,200、回答留 800。文档与问题共剩 1,496。若问题占 300，文档只剩 1,196。",
+      "删除最早一行前，先看其中是否规定单位或日期格式。保持问题不变，再检查回答有没有遵守这些规则。"
+    ]
+  },
+  "unicode-subtitles-morse-text-integrity": {
+    "tr": [
+      "İlk altyazıyı sıfırın gerisine taşımayın",
+      "İlk satır 00:00:00,400 anında başlıyor, ikincisi iki saniye sonra geliyor. Tüm satırları 600 milisaniye erkene çekmek ilk başlangıcı eksi 200 milisaniyeye taşır.",
+      "Önce ilk satırı ayrı değerlendirin. Başlangıcı sıfıra çekerseniz görünme süresini ve sonraki satırla aralığı yeniden ölçün. Dosyanın ortasında bir konuşma ile son sahneyi de dinleyin."
+    ],
+    "en": [
+      "The first caption crosses zero",
+      "The first cue begins at 00:00:00,400 and the next follows two seconds later. Shifting every cue 600 milliseconds earlier puts the first start at minus 200 milliseconds.",
+      "Handle the first cue separately. If you clamp its start to zero, recheck duration and the gap to the next cue. Listen to dialogue in the middle and at the end as well."
+    ],
+    "de": [
+      "Wenn der erste Untertitel vor null rutscht",
+      "Die erste Einblendung beginnt bei 00:00:00,400, die zweite zwei Sekunden später. Verschiebst du alles um 600 Millisekunden nach vorn, liegt der erste Start bei minus 200 Millisekunden.",
+      "Prüfe die erste Zeile separat. Setzt du ihren Start auf null, miss Dauer und Abstand zur Folgezeile erneut. Höre auch eine Passage in der Mitte und die letzte Szene an."
+    ],
+    "zh": [
+      "第一条字幕移到了零点之前",
+      "首条字幕从 00:00:00,400 开始，下一条晚两秒。整体提前 600 毫秒后，首条开始时间会变成负 200 毫秒。",
+      "单独处理第一条。若把起点调到零，请重算显示时长以及与下一条的间隔。还要试听影片中段和结尾的对白。"
+    ]
+  },
+  "web-projesi-guvenlik-on-kontrolu": {
+    "tr": [
+      "Başarı ve hata sayfasını ayrı kontrol edin",
+      "Deneme ortamınızda mevcut bir sayfa ile bilerek boş bıraktığınız bir yolu açın. Birinde uygulama, diğerinde barındırma sağlayıcısının hata şablonu yanıt verebilir. Bu nedenle tek bir sayfanın başlıkları tüm siteyi temsil etmeyebilir.",
+      "Her iki yanıt için durum kodunu, içerik türünü ve beklenen tarayıcı kısıtlarını ayrı kaydedin. Hata sayfasında iç dosya yolları görünüyorsa son kullanıcıya uygun bir hata metni hazırlayın."
+    ],
+    "en": [
+      "Check the error page separately",
+      "In your test environment open a real page and a deliberately unused route. The app may render the first while the hosting service supplies the error document. Their response headers can differ.",
+      "Record status, content type and expected browser policies for each response. If an error page shows internal file paths, replace those details with a useful message for visitors."
+    ],
+    "de": [
+      "Die Fehlerseite getrennt prüfen",
+      "Öffne in deiner Testumgebung eine vorhandene Seite und einen bewusst ungenutzten Pfad. Die erste Antwort kann von der Anwendung stammen, die Fehlerseite vom Hostingdienst. Ihre Header können voneinander abweichen.",
+      "Notiere je Antwort Statuscode, Inhaltstyp und erwartete Browserregeln. Ersetze interne Dateipfade auf der Fehlerseite durch einen hilfreichen Hinweis für Besucher."
+    ],
+    "zh": [
+      "单独检查错误页面",
+      "在自己的测试环境打开一个现有页面和一条预留的空路径。前者可能由应用生成，错误页却来自托管服务，两者响应头可能不同。",
+      "分别记录状态码、内容类型与预期浏览器策略。若错误页出现内部文件路径，请换成方便访问者理解的说明。"
+    ]
+  },
+  "yerel-ajan-is-istasyonu-uygulamali-akis": {
+    "tr": [
+      "Ajanın toplamını üç fişle sınayın",
+      "Deneme fişlerindeki tutarlar 18,50, 7,25 ve 4,25 olsun. Önce ajandan bunları ayrı satırlara ayırmasını isteyin. Virgülün kuruş ayracı olduğu yerde üç tutar altı sayıya dönüşmemeli.",
+      "Toplam 30,00 olmalı. Sonuç tutmazsa tek tek aktarılan değerleri kontrol edin. Yanlış satırı düzeltip yeniden hesaplayın. Deneme fişleri için gerçek alışveriş bilgisi kullanmayın."
+    ],
+    "en": [
+      "Check the agent with three receipts",
+      "Use fictional receipt amounts of 18.50, 7.25 and 4.25. Ask for one amount per line. If the input uses decimal commas, three amounts must not turn into six numbers.",
+      "The expected total is 30.00. If it differs, inspect each transferred value. Correct the faulty row before recalculating. Keep real purchase details out of this exercise."
+    ],
+    "de": [
+      "Den Assistenten mit drei Belegen prüfen",
+      "Verwende erfundene Belege über 18,50, 7,25 und 4,25. Bitte um einen Betrag je Zeile. Das Dezimalkomma darf aus drei Beträgen keine sechs Zahlen machen.",
+      "Erwartet werden 30,00. Prüfe bei einer Abweichung die übertragenen Werte einzeln. Korrigiere die betroffene Zeile vor der Neuberechnung. Echte Einkaufsdaten sind dafür unnötig."
+    ],
+    "zh": [
+      "用三张收据核对助手的计算",
+      "模拟三笔金额 18.50、7.25 和 4.25。让助手每行列一笔。若输入使用小数逗号，三笔金额不能被拆成六个数。",
+      "合计应为 30.00。若有差异，逐行核对传入值，修正后重新计算。演练时请勿使用真实购物记录。"
+    ]
+  }
+}
