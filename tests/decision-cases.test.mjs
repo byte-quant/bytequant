@@ -19,12 +19,14 @@ test("a displayed pointer can be reused with literal slash and tilde keys", () =
 });
 
 test("every case pairs two different computed results with its own published interpretation", () => {
-  assert.equal(Object.keys(inputs).length,110);
+  assert.equal(Object.keys(inputs).length,220);
   assert.deepEqual(Object.keys(results).sort(),Object.keys(notes).sort());
   assert.deepEqual(Object.keys(inputs).sort(),Object.keys(notes).sort());
   const signals = new Set(), texts = new Set(), experiments = new Set();
+  const dates = new Map();
   for (const [slug,copy] of Object.entries(notes)) {
-    assert.equal(toolPageDate(slug),"2026-12-20");
+    const date = toolPageDate(slug);
+    dates.set(date, (dates.get(date) ?? 0) + 1);
     assert.ok(!signals.has(copy.signal),slug);
     signals.add(copy.signal);
     const pair = JSON.stringify(inputs[slug]);
@@ -57,10 +59,15 @@ test("every case pairs two different computed results with its own published int
       }
     }
   }
+  assert.deepEqual(Object.fromEntries(dates), {"2026-12-20":110,"2026-12-21":110});
 });
 
 test("decisions agree with boundary values in the workbenches", () => {
   for(const [slug, left, right] of [
+    ["prompt-rubrik-puanlayici","70/100","76.67/100"],
+    ["saklama-suresi-son-tarih-hesaplayici","2024-02-29","2025-03-01"],
+    ["api-hata-zarfi-dogrulayici","! | traceId/requestId","✓ | traceId/requestId"],
+    ["kuyruk-kapasite-planlayici","120.0%","60.0%"],
     ["renk-kontrast-denetleyici","4.48:1","4.54:1"],
     ["nakit-pisti-hesaplayici","6 months","4 months"],
     ["vardiya-kapsama-hesaplayici","Shortage","Covered"],

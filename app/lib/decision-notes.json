@@ -768,5 +768,775 @@
     "en": "Across four loads the reported p50 stays at 2,100 ms while p75 jumps from 2,200 to 4,200 ms. Inspect the slower sessions before drawing conclusions about the whole audience.",
     "de": "Bei vier Aufrufen bleibt der angezeigte p50 bei 2.100 ms, während p75 von 2.200 auf 4.200 ms steigt. Untersuchen Sie die langsamen Sitzungen, bevor Sie verallgemeinern.",
     "zh": "四次加载中，报告的 p50 保持 2100 毫秒，p75 却从 2200 升到 4200 毫秒。应先排查慢会话，不能仅凭四次记录推断全部访客。"
+  },
+  "zaman-dilimi-toplanti-planlayici": {
+    "signal": "Berlin ↔ İstanbul · 12:00 UTC",
+    "tr": "Ocakta Berlin’de 13.00 olan görüşme temmuzda 14.00’e kayar. İstanbul her iki tarihte de 15.00 gösterir. Yinelenen davette saati sabit tutacağınız şehri seçin.",
+    "en": "A call at 13:00 in Berlin in January shifts to 14:00 in July. Istanbul stays at 15:00. Choose which city’s clock should anchor a recurring invite.",
+    "de": "In Berlin rückt der Termin von 13 Uhr im Januar auf 14 Uhr im Juli. In Istanbul bleibt es bei 15 Uhr. Legen Sie für die Serie die maßgebliche Ortszeit fest.",
+    "zh": "同一个 UTC 时刻，柏林一月为 13 点，七月为 14 点，伊斯坦布尔两次都是 15 点。创建周期会议时先决定固定哪座城市的当地时间。"
+  },
+  "yapisal-cikti-semasi-olusturucu": {
+    "signal": "score ∈ required",
+    "tr": "Değerlendirme henüz bitmediyse score alanı eksik olabilir. Alanı zorunlu yapmak puansız kayıtları dışarıda bırakır. Eksik puan yerine sıfır yazmak ortalamayı değiştirir.",
+    "en": "An unfinished assessment may have no score. Requiring the field excludes ungraded entries. Substituting zero for a missing grade would change the average.",
+    "de": "Eine offene Bewertung hat noch keine Punktzahl. Ein Pflichtfeld schließt unbewertete Einträge aus. Eine ersatzweise eingetragene Null verfälscht den Mittelwert.",
+    "zh": "尚未完成的评估可能没有分数。将 score 设为必填会排除未评分记录，若用零补缺又会改变平均值。"
+  },
+  "http-istek-basligi-olusturucu": {
+    "signal": "Accept ≠ Content-Type",
+    "tr": "Görsel üretim isteğinde ayarları JSON olarak gönderebilir ve WebP yanıtı isteyebilirsiniz. Accept beklediğiniz yanıtı, Content-Type ise gönderdiğiniz gövdeyi tarif eder.",
+    "en": "An image service can receive JSON settings and return WebP. Accept names the response you want. Content-Type describes the body you send.",
+    "de": "Ein Bilddienst kann JSON-Einstellungen empfangen und WebP zurückgeben. Accept nennt das gewünschte Antwortformat, Content-Type den gesendeten Inhalt.",
+    "zh": "图片服务可以接收 JSON 参数并返回 WebP。Accept 指定希望收到的响应格式，Content-Type 描述发送的请求体。"
+  },
+  "changelog-bicimlendirici": {
+    "signal": "id → itemId",
+    "tr": "Alan adını değiştiren bir sürüm düzeltme diye listelense bile eski istemci id değerini okuyamaz. Sürüm notuna geçiş örneği ve eski adın son destek tarihini ekleyin.",
+    "en": "Even if the rename appears under fixes, an older client still looks for id. Include a migration example and the last supported date for the old name.",
+    "de": "Auch als Fehlerkorrektur einsortiert lässt die Umbenennung alte Clients nach id suchen. Ergänzen Sie ein Umstellungsbeispiel und das Supportende für den alten Namen.",
+    "zh": "即使改名列在修复项下，旧客户端仍会读取 id。发布说明中应附上迁移示例和旧字段停止支持的日期。"
+  },
+  "parola-politikasi-olusturucu": {
+    "signal": "MFA · 16",
+    "tr": "Uzunluk koşulu iki taslakta da 16 karakter. İkinci taslaktaki MFA seçimi politikaya ek bir koşul yazar. Gerçek girişte ikinci adımın uygulandığını ayrıca doğrulayın.",
+    "en": "Both drafts specify 16 characters. Checking MFA adds a policy requirement. Verify separately that the actual sign-in flow enforces a second factor.",
+    "de": "Beide Entwürfe verlangen 16 Zeichen. Die MFA-Auswahl ergänzt eine Regel. Prüfen Sie im Anmeldeablauf gesondert, ob der zweite Faktor verlangt wird.",
+    "zh": "两份草案都要求 16 个字符。勾选 MFA 会在政策中加入要求，实际登录时是否强制第二因素仍需单独确认。"
+  },
+  "prompt-varsayim-haritasi": {
+    "signal": "Report → CSV",
+    "tr": "Müşteriye CSV göndermek biçimi ve okuru belirler. Hangi ayın satışlarının dahil olacağı hâlâ açık. İki ekip farklı toplamlar çıkarmadan önce tarih aralığını yazın.",
+    "en": "A client CSV specifies audience and format but leaves the reporting month open. Set the date range before two teams produce different sales totals.",
+    "de": "Eine Kunden-CSV klärt Zielgruppe und Format. Der Verkaufsmonat bleibt offen. Grenzen Sie den Zeitraum ein, bevor zwei Teams unterschiedliche Summen liefern.",
+    "zh": "客户用的 CSV 说明了读者和格式，但没有限定销售月份。先写清日期范围，避免两支团队得出不同总额。"
+  },
+  "prompt-risk-kaydi": {
+    "signal": "Draft → Send",
+    "tr": "Bir raporu hazırlamakla müşteriye iletmek farklı izinler gerektirir. Gönderme adımından önce alıcıyı ve paylaşılacak son sürümü onaylatın. Tarama e-posta göndermez.",
+    "en": "Drafting a report and delivering it need different permissions. Confirm the recipient and final version before sending. The scanner sends no email.",
+    "de": "Entwurf und Versand erfordern unterschiedliche Freigaben. Lassen Sie Empfänger und Endfassung vor dem Versand bestätigen. Die Prüfung versendet keine E-Mail.",
+    "zh": "起草报告和发给客户需要不同权限。发送前应确认收件人和最终版本，扫描本身不会发送邮件。"
+  },
+  "prompt-cikti-sozlesmesi-testi": {
+    "signal": "JSON · id · {}",
+    "tr": "Başarılı kayıtta id gerekiyorsa boş hata nesnesi aynı kurala uyamaz. Başarı ve hata biçimlerini ayrı tarif edin. Anahtar sözcüklerin bulunması bu ayrımı çözmez.",
+    "en": "If success requires id, an empty error object cannot meet the same rule. Define separate success and error shapes. A keyword match cannot resolve that conflict.",
+    "de": "Bei einer Pflicht-ID kann ein leeres Fehlerobjekt dieselbe Regel nicht erfüllen. Beschreiben Sie Erfolg und Fehler getrennt. Stichworttreffer lösen den Widerspruch nicht.",
+    "zh": "若成功结果必须含 id，空错误对象便无法满足同一规则。请分别定义成功和失败结构，关键词命中无法消除矛盾。"
+  },
+  "prompt-varyasyon-laboratuvari": {
+    "signal": "5 × 1",
+    "tr": "İki planın fiyatını kıyaslarken beş koltuk ve bir aylık dönem her varyasyonda kalmalı. Bu iki bilgiden biri düşerse yıllık toplamla kişi başı fiyat karışabilir.",
+    "en": "Keep five seats and one month in every pricing variant. Losing either condition can leave an annual total alongside a per-user price.",
+    "de": "Jede Preisvariante braucht fünf Plätze und einen Monat als Zeitraum. Sonst steht womöglich ein Jahresbetrag neben einem Einzelpreis.",
+    "zh": "比较套餐时，各版本都应保留五个席位和一个月这两个条件，否则可能把年度总价与单人价格放在一起。"
+  },
+  "prompt-sikistirma-yardimcisi": {
+    "signal": "3 items",
+    "tr": "Kısaltmada “mümkünse” ifadesi silinince üç maddelik tercih kesin talimata dönüşür. Daha kısa metni seçmeden önce istisnaya izin verilip verilmediğine karar verin.",
+    "en": "Removing “if possible” turns a preference for three items into a hard limit. Decide whether exceptions are allowed before adopting the shorter instruction.",
+    "de": "Ohne „wenn möglich“ wird aus dem Wunsch nach drei Punkten eine feste Vorgabe. Klären Sie vor dem Kürzen, ob Ausnahmen erlaubt sind.",
+    "zh": "删掉“如果可以”，三项就从偏好变成了硬性要求。采用短版本前先确定是否允许例外。"
+  },
+  "cumle-sadelestirici": {
+    "signal": "In order to → To",
+    "tr": "Yazdırma yönergesinde amaç ifadesi kısalabilir ama seçilecek PDF biçimi kaybolmamalı. Kısaltılmış cümleyi ekrandaki seçenek adlarıyla okuyun.",
+    "en": "The purpose phrase can shrink, but the print instruction still needs PDF. Read the shorter version against the actual menu labels.",
+    "de": "Die Zweckangabe darf kürzer werden, die Auswahl PDF muss bleiben. Lesen Sie die gekürzte Anweisung zusammen mit den Menüeinträgen.",
+    "zh": "打印说明可以压缩目的短语，但仍需明确选择 PDF。请对照实际菜单名称阅读简化后的句子。"
+  },
+  "kapsayici-dil-inceleyici": {
+    "signal": "File → Export",
+    "tr": "“Herkes bilir” sözü ilk kez gelen okura yol göstermiyor. Dışa aktarma seçeneğinin bulunduğu menüyü yazmak deneyim düzeyi hakkındaki varsayımı ortadan kaldırır.",
+    "en": "“Everyone knows” leaves a first-time visitor stranded. Naming the File menu gives a usable path without assuming prior experience.",
+    "de": "„Das weiß jeder“ hilft beim ersten Besuch wenig. Der konkrete Menüpfad führt auch ohne Vorkenntnisse zum Export.",
+    "zh": "“大家都知道”无法帮助第一次使用的人。写明从文件菜单进入导出功能，就不必假设读者已有经验。"
+  },
+  "ton-tutarliligi-inceleyici": {
+    "signal": "Save ↔ SAVE!",
+    "tr": "Aynı kaydetme isteği büyük harflerle acil görünebilir. Gerçek bir son tarih varsa ünlem yerine saati yazın. Araç vurguyu işaretler, gönderenin niyetini bilemez.",
+    "en": "Capital letters make the same save request sound urgent. If a deadline exists, state the time instead of relying on emphasis. The flag cannot infer intent.",
+    "de": "Großbuchstaben lassen dieselbe Speicherbitte dringend wirken. Nennen Sie bei einer Frist die Uhrzeit. Die Markierung verrät keine Absicht.",
+    "zh": "同一保存请求全用大写会显得紧急。若有截止时间，请直接写明时刻。标记强调语气并不能判断作者意图。"
+  },
+  "toplanti-notu-yapilandirici": {
+    "signal": "Decision ↔ ?",
+    "tr": "Yayını durdurma önerisi soru olarak kaldıysa karar tutanağına geçmemeli. Kararı kimin onayladığını doğrulamadan soru işaretini kaldırmayın.",
+    "en": "A question about pausing a rollout is still open. Confirm who approved the pause before recording it as a decision.",
+    "de": "Die Frage nach einem Veröffentlichungsstopp ist noch offen. Halten Sie den Stopp erst nach eindeutiger Freigabe als Beschluss fest.",
+    "zh": "“暂停发布吗”仍是待讨论事项。确认谁批准了暂停，再把它写入决议。"
+  },
+  "aksiyon-maddesi-cikarici": {
+    "signal": "Ada · 2027-06-01",
+    "tr": "Taslağın hazır olması bir durum bilgisidir. İkinci satır incelemeyi Ada’ya bağlar ve teslim tarihini verir. Bu tarihi taslağın oluşturulduğu günle karıştırmayın.",
+    "en": "A ready draft is a status update. The second line assigns review to Ada and sets a due date. Keep it separate from the draft creation date.",
+    "de": "Ein fertiger Entwurf ist eine Statusmeldung. Die zweite Zeile weist Ada die Prüfung mit Termin zu. Dieser Termin ist vom Erstellungsdatum zu unterscheiden.",
+    "zh": "草稿就绪是状态说明。第二行把审核交给 Ada 并给出截止日期，别将它误作草稿创建日期。"
+  },
+  "baslik-varyasyon-laboratuvari": {
+    "signal": "800 px",
+    "tr": "Fotoğraf başlığı genişlik mi yükseklik mi değişecek söylemiyor. 800 piksel sınırı genişlik içinse seçtiğiniz başlığa bu bilgiyi ekleyin. Otomatik hız vaatlerini ölçmeden kullanmayın.",
+    "en": "A title mentioning 800 pixels still leaves the dimension unclear. Specify width if that is the constraint. Remove any generated speed claim you have not measured.",
+    "de": "Bei 800 Pixeln bleibt die Achse offen. Ergänzen Sie im Titel die Breite, falls diese begrenzt ist. Streichen Sie unbelegte Geschwindigkeitsversprechen.",
+    "zh": "标题只写 800 像素仍未说明是宽还是高。若限制宽度，请明确写出。未经测量的速度承诺应删去。"
+  },
+  "atif-yer-tutucu-denetleyici": {
+    "signal": "12% · TODO",
+    "tr": "Kaynak notu eklenmiş olsa da gecikmenin %12 azaldığı henüz doğrulanmadı. Test kaydında başlangıç ve son değerle ölçüm koşullarını bulmadan işareti silmeyin.",
+    "en": "A TODO beside the 12% latency claim still leaves it unsupported. Find the baseline, final measurement and test conditions before removing the marker.",
+    "de": "Ein TODO belegt die behaupteten 12 % weniger Verzögerung noch nicht. Suchen Sie Ausgangswert, Endmessung und Testbedingungen, bevor Sie die Markierung löschen.",
+    "zh": "即使写了待办，延迟降低 12% 仍缺少证据。找到基线、最终测量值和测试条件后再移除标记。"
+  },
+  "takma-adlandirma-haritasi": {
+    "signal": "Ada · Oslo ↔ Rome",
+    "tr": "İki şehirdeki Ada aynı takma adı alıyor. Yalnız adla kayıtları bağlamak farklı kişileri birleştirebilir. Eşleştirmede kaynağın tekil müşteri kodunu tercih edin.",
+    "en": "Both cities get the same alias for Ada. Joining on a name alone can merge different people. Prefer a unique customer identifier from the source.",
+    "de": "Ada erhält in beiden Städten dasselbe Pseudonym. Eine Verknüpfung nach Namen kann verschiedene Personen zusammenführen. Verwenden Sie eine eindeutige Kundennummer.",
+    "zh": "两个城市中的 Ada 得到相同代号。仅按姓名关联可能合并不同的人，优先使用来源系统的唯一客户编号。"
+  },
+  "guvenlik-kontrol-listesi-olusturucu": {
+    "signal": "Thumbnail · EXIF",
+    "tr": "Küçük resim üretirken iki ayrı kontrol gerekir. Çıktıda konum bilgisini arayın ve izin verilen en büyük fotoğrafta bellek kullanımını ölçün. Listede işaret olması bu testlerin yapıldığını göstermez.",
+    "en": "A thumbnail export needs two checks. Inspect the output for location metadata and measure memory use with the largest permitted photo. A checklist entry records neither result.",
+    "de": "Prüfen Sie Vorschaubilder auf Standortdaten und messen Sie den Speicherbedarf beim größten erlaubten Foto. Ein Listeneintrag ersetzt beide Messungen nicht.",
+    "zh": "缩略图导出要检查输出中的位置元数据，还要用允许的最大照片测量内存占用。清单里的条目不能证明测试已完成。"
+  },
+  "jwt-sure-zaman-cizelgesi": {
+    "signal": "iat ≤ nbf < exp",
+    "tr": "Belge 08.00 UTC’de oluşturulsa da nbf ikinci örnekte kullanımı 08.15’e erteliyor. Bitiş aynı kaldığı için kullanılabilir süre 45 dakikaya düşüyor.",
+    "en": "The token is issued at 08:00 UTC. Moving nbf to 08:15 leaves just 45 usable minutes before the unchanged expiry.",
+    "de": "Ausgestellt um 08:00 UTC, gilt das zweite Token erst ab 08:15. Bei gleichem Ablauf bleiben 45 Minuten Nutzungszeit.",
+    "zh": "令牌在 UTC 08:00 签发，第二例的 nbf 把生效时间推迟到 08:15。到期时间不变，可用时长只剩 45 分钟。"
+  },
+  "parola-ihlal-hijyeni-kontrolu": {
+    "signal": "sample × 4",
+    "tr": "Aynı sözcüğü dört kez yazmak uzunluk denetimini geçebilir. Tekrar hâlâ tahmin edilebilir. Buraya gerçek parolanızı yazmayın. Araç sızıntı kayıtlarını sorgulamaz.",
+    "en": "Repeating one word four times can clear the length check while remaining predictable. Use invented text here. No breach database is queried.",
+    "de": "Ein viermal wiederholtes Wort erreicht die Mindestlänge und bleibt vorhersehbar. Nutzen Sie erfundene Beispiele. Das Werkzeug fragt keine Leckdatenbank ab.",
+    "zh": "同一个词重复四次也可能通过长度检查，但仍容易猜到。请使用虚构文本，工具不会查询泄露数据库。"
+  },
+  "gizlilik-bildirimi-bosluk-tarayicisi": {
+    "signal": "Retention · 30 days",
+    "tr": "“30 gün” ifadesi saklama başlığını görünür kılar. Sürenin hesabın açılışında mı kapanışında mı başladığı belirsizse okur silme gününü hâlâ hesaplayamaz.",
+    "en": "“30 days” makes retention detectable. Readers still cannot work out a deletion date unless they know whether counting begins at account opening or closure.",
+    "de": "„30 Tage“ macht die Aufbewahrung erkennbar. Ohne Angabe, ob die Frist mit Eröffnung oder Schließung beginnt, bleibt das Löschdatum unklar.",
+    "zh": "“30 天”能触发保留期限提示，但若不说明从开户还是销户算起，读者仍无法推算删除日期。"
+  },
+  "smart-hedef-olusturucu": {
+    "signal": "8 → 10 ↔ 8 → 20",
+    "tr": "Haftada sekiz kayıt kapatan ekip için ilk hedef iki, ikinci hedef on iki ek kayıt gerektirir. Aynı son tarihle ikinci planı seçmeden önce bekleyen iş sayısını kontrol edin.",
+    "en": "From eight closures a week, the first goal needs two more and the second needs twelve more. Check incoming volume before committing to the larger increase by the same date.",
+    "de": "Bei acht Abschlüssen pro Woche fehlen zum ersten Ziel zwei, zum zweiten zwölf. Prüfen Sie das Fallvolumen, bevor Sie den gleichen Termin zusagen.",
+    "zh": "团队每周结案八件，两个目标分别需要多完成两件和十二件。截止日期相同，应先确认待处理量能否支撑更高目标。"
+  },
+  "gundem-olusturucu": {
+    "signal": "30 min → 60 min",
+    "tr": "Toplantı süresi iki katına çıkınca açılış payı üç dakikadan altıya çıkar. Roller önceden dağıtılmışsa bu üç dakikayı oylama öncesi sorulara ayırabilirsiniz.",
+    "en": "Doubling the meeting expands the opening from three to six minutes. If roles are already assigned, give those extra three minutes to questions before the vote.",
+    "de": "Die längere Sitzung erweitert den Einstieg von drei auf sechs Minuten. Stehen die Rollen bereits fest, nutzen Sie die zusätzlichen Minuten für Fragen vor der Abstimmung.",
+    "zh": "会议时间翻倍后，开场从三分钟增至六分钟。如果职责已分配，可把多出的三分钟留给表决前的提问。"
+  },
+  "vardiya-plani-formatlayici": {
+    "signal": "22:00 → 03:30",
+    "tr": "Gece vardiyası 22.00’de başlıyorsa 03.30 çıkışını ertesi günün tarihiyle girin. İki saat gece yarısından önce, üç buçuk saat sonradır. Molalar ayrıca düşülmelidir.",
+    "en": "For a 22:00 start use tomorrow’s date for the 03:30 finish. Two hours before midnight plus three and a half after give 5.5 hours before breaks.",
+    "de": "Bei Beginn um 22 Uhr gehört 03:30 zum Folgetag. Zwei Stunden vor Mitternacht und dreieinhalb danach ergeben 5,5 Stunden vor Pausenabzug.",
+    "zh": "夜班从 22 点开始，03:30 下班应填写次日日期。午夜前两小时加午夜后三个半小时，共 5.5 小时，尚未扣除休息。"
+  },
+  "kontrol-listesi-duzenleyici": {
+    "signal": "Email ↔ Signed PDF",
+    "tr": "Onay isteyen e-posta ile imzalı belge aynı kanıt değildir. Lee’nin görevi metni onaylamaksa kapanış koşuluna imzalanan sürümü kaydetmeyi ekleyin.",
+    "en": "An email requesting approval may precede the decision. If Lee must approve the text, make saving the signed version part of the completion evidence.",
+    "de": "Eine Bitte um Freigabe per Mail kann der Entscheidung vorausgehen. Soll Lee den Text freigeben, gehört die unterzeichnete Fassung zum Abschlussnachweis.",
+    "zh": "请求批准的邮件可能早于决定。若 Lee 的任务是批准文本，应把保存签署版本列入完成凭据。"
+  },
+  "ajan-gorev-ayristirici": {
+    "signal": "Review → Publish",
+    "tr": "Raporun incelenmesi ile yayımlanması ayrı satırlarda kalmalı. İkinci satır onay gerektiren bir eylem olarak ayrılır. Çıktı görev planıdır, yayın işlemi yapılmaz.",
+    "en": "Keep review and publication on separate lines. Publication is flagged for approval. The result is a task plan and does not publish the report.",
+    "de": "Trennen Sie Prüfung und Veröffentlichung in zwei Zeilen. Für die zweite erscheint ein Freigabehinweis. Der Aufgabenplan veröffentlicht den Bericht nicht.",
+    "zh": "审核与发布应分两行。第二行会提示等待批准。输出只是任务计划，报告不会自动发布。"
+  },
+  "baglam-oncelik-planlayici": {
+    "signal": "must · 100 ↔ 500",
+    "tr": "Eski giriş paragrafına must etiketi vermek onu güncel sınırın önüne taşır. Yer daraldığında raporun zorunlu kurallarını korumak için önceliği metnin uzunluğuna göre vermeyin.",
+    "en": "Marking the old introduction as must puts it ahead of the current limit. When space is tight, protect mandatory rules regardless of paragraph length.",
+    "de": "Mit must rückt die alte Einleitung vor die aktuelle Grenze. Bei wenig Platz sollten verbindliche Regeln unabhängig von der Textlänge Vorrang haben.",
+    "zh": "给旧引言标记 must 会把它排到当前限制之前。上下文紧张时应优先保留强制规则，不应按段落长短决定。"
+  },
+  "halusinasyon-risk-kontrol-listesi": {
+    "signal": "Always ↔ 99%",
+    "tr": "“Her zaman erişilebilir” ile %99 çalışma süresi farklı iddialardır. Bir bağlantı eklemek ölçüm dönemini kanıtlamaz. Günlüğün tarih aralığına ve kesintilerin nasıl sayıldığına bakın.",
+    "en": "“Always available” and 99% uptime are different claims. A link alone cannot establish the observation window. Check the log dates and how downtime was counted.",
+    "de": "„Immer erreichbar“ und 99 % Verfügbarkeit sagen Verschiedenes aus. Prüfen Sie im Protokoll den Messzeitraum und die Zählweise der Ausfälle.",
+    "zh": "“始终可用”和 99% 可用率是不同主张。链接本身不能证明测量周期，请核查日志日期和停机统计口径。"
+  },
+  "rag-kaynak-kalite-puanlayici": {
+    "signal": "2026-02-28 ↔ 2026-02-30",
+    "tr": "30 Şubat geçersiz olduğu için kaynak bir puan kaybeder. Doğru günü tahmin ederek puanı yükseltmeyin. Tarihi asıl yayından doğrulayın.",
+    "en": "February 30 costs one point because the date is impossible. Recover the date from the original publication instead of guessing a valid day to improve the score.",
+    "de": "Der 30. Februar kostet einen Punkt. Entnehmen Sie das tatsächliche Datum der Originalpublikation, statt für einen besseren Wert einen gültigen Tag zu erraten.",
+    "zh": "2 月 30 日并不存在，因此扣一分。应从原始出版物核对日期，别为提高分数而猜一个有效日期。"
+  },
+  "model-karsilastirma-rubrigi": {
+    "signal": "3:1 → 3:3",
+    "tr": "Kalite ağırlığını 3’te tutmak payını sabit tutmaz. Maliyeti 1’den 3’e yükseltince kalite payı %75’ten %50’ye iner. Modelleri aynı ağırlıklarla puanlayın.",
+    "en": "Leaving quality at 3 does not fix its share. Raising cost from 1 to 3 lowers quality from 75% to 50%. Score both models under the same weights.",
+    "de": "Qualität bleibt bei 3, ihr Anteil fällt dennoch von 75 % auf 50 %, wenn Kosten von 1 auf 3 steigen. Bewerten Sie beide Modelle mit denselben Gewichten.",
+    "zh": "质量权重维持 3，成本权重从 1 提到 3，质量占比仍会从 75% 降至 50%。两种模型应采用同一套权重。"
+  },
+  "paket-manifestosu-denetleyici": {
+    "signal": "1.0.0 ↔ *",
+    "tr": "Yıldız işareti yeni bir kurulumda farklı sürümlere izin verir. Kurulu sürümü belirlemek için bildirim dosyasındaki aralığı kilit dosyasındaki kesin sürümle karşılaştırın.",
+    "en": "A wildcard allows fresh installs to resolve different releases. Compare the manifest range with the exact version recorded in the lockfile.",
+    "de": "Ein Stern erlaubt bei Neuinstallationen verschiedene Versionen. Vergleichen Sie die Angabe im Manifest mit der tatsächlich im Lockfile fixierten Version.",
+    "zh": "星号允许不同安装解析到不同版本。要了解实际使用的版本，请将清单范围与锁文件中的精确版本对照。"
+  },
+  "npm-script-risk-tarayicisi": {
+    "signal": "test ↔ postinstall",
+    "tr": "Aynı kontrol dosyası postinstall altında kurulum sırasında otomatik çalışabilir. İncelemede komutun içeriği kadar ne zaman çağrıldığını da kaydedin. Bu tarama komutu çalıştırmaz.",
+    "en": "The same check can run automatically during installation under postinstall. Record when it runs as well as what it does. This scan executes no command.",
+    "de": "Unter postinstall kann dieselbe Prüfung beim Installieren automatisch starten. Dokumentieren Sie Auslöser und Zweck. Der Scan führt keinen Befehl aus.",
+    "zh": "同一检查放在 postinstall 下可能随安装自动执行。审查时应记录触发时机与用途。扫描不会执行命令。"
+  },
+  "regex-karmasiklik-on-kontrolu": {
+    "signal": "2…6 ↔ (a+)+",
+    "tr": "İç içe tekrar uyarısı kalıbın yapısından gelir. Çalışma süresi ölçülmedi. Ürün kodu uzunluğu belliyse kabul edilen karakterleri ve alt üst sınırları açıkça belirtin.",
+    "en": "Nested repetition is a structural warning. Runtime was not measured. For bounded product codes, specify the allowed characters and both length limits.",
+    "de": "Die Warnung betrifft verschachtelte Wiederholungen. Eine Laufzeit wurde nicht gemessen. Geben Sie für Produktcodes Zeichensatz und Längengrenzen an.",
+    "zh": "嵌套重复提示来自表达式结构，工具没有测量运行时间。产品编码长度已知时，应明确字符范围和长度上下限。"
+  },
+  "dockerfile-guvenlik-on-kontrolu": {
+    "signal": "node:22.1.0 ↔ node:latest",
+    "tr": "Aynı Dockerfile ileride farklı bir taban imajı indirebilir. Örnekteki sürüm yalnız etiket farkını gösterir. Üretimde güncel destek durumunu ve imaj özetini doğrulayın.",
+    "en": "A later build can pull a different base image. The numbered tag illustrates a syntax difference only. Check current support and the image digest before production use.",
+    "de": "Ein späterer Build kann ein anderes Basisimage laden. Die Versionsnummer illustriert nur den Tag. Prüfen Sie vor dem Einsatz Supportstatus und Image-Digest.",
+    "zh": "相同的 Dockerfile 以后可能拉取不同基础镜像。示例版本仅用于比较标签，生产使用前请核实支持状态和镜像摘要。"
+  },
+  "github-actions-izin-denetleyici": {
+    "signal": "read-all ↔ write-all",
+    "tr": "Yalnız test yapan işin hangi kaynağı değiştirmesi gerektiğini sorun. Yazma ihtiyacı tek işteyse izni o işle sınırlandırın. Genel okuma izni de gereğinden geniş olabilir.",
+    "en": "Which resource must a test job modify? If only one job needs writes, scope the grant there. Even blanket read access may be broader than necessary.",
+    "de": "Welche Ressource muss ein Testjob ändern? Begrenzen Sie Schreibzugriffe auf den betroffenen Job. Auch pauschaler Lesezugriff kann zu weit reichen.",
+    "zh": "测试任务需要修改哪种资源？若只有一个任务需写入，请只授予该任务。全局读取权限也可能过宽。"
+  },
+  "arastirma-sorusu-ayristirici": {
+    "signal": "Email · 30 days",
+    "tr": "Hatırlatmanın işe yarayıp yaramadığını ölçmek için kaçırılan randevuları 30 gün boyunca sayın. E-posta almayan grubun da aynı dönemde kaç randevusu olduğunu kaydedin.",
+    "en": "Count missed appointments over 30 days. Record the number scheduled in the same period for the group without email reminders so you can compare rates.",
+    "de": "Zählen Sie versäumte Termine über 30 Tage. Erfassen Sie für die Gruppe ohne E-Mail auch alle gebuchten Termine im selben Zeitraum, um Quoten zu vergleichen.",
+    "zh": "统计 30 天内的爽约次数，同时记录未收到邮件组在同一时期的预约总量，以便比较爽约率。"
+  },
+  "kanit-sentez-tablosu": {
+    "signal": "Pilot ↔ Survey",
+    "tr": "Sekiz vakalık pilotta bildirilen iki günlük farkı anketteki sıfırla ortalamayın. Biri kayıt süresine, diğeri hatırlanan süreye dayanıyorsa yöntemleri ayrı raporlayın.",
+    "en": "Do not average the two-day pilot result with the survey’s zero. If one measures logs and the other relies on recall, report the methods separately.",
+    "de": "Mitteln Sie die zwei Tage aus acht Pilotfällen nicht mit der Null aus der Umfrage. Trennen Sie protokollierte und erinnerte Zeitangaben.",
+    "zh": "别将八个试点案例的两天差异与问卷中的零直接平均。若一方使用记录而另一方依赖回忆，应分开报告。"
+  },
+  "json-ornek-veri-olusturucu": {
+    "signal": "id × 2",
+    "tr": "İkinci örnek satır tek kayıtla görünmeyen bir soruyu açığa çıkarır. Uygulama birden fazla kimliği ayrı tutuyor mu? Bu deneme kimliklerini üretim kayıtlarına taşımayın.",
+    "en": "A second row reveals what a single fixture cannot test. Does the application keep separate IDs apart? Keep the synthetic IDs out of production records.",
+    "de": "Erst die zweite Zeile zeigt, ob die Anwendung verschiedene IDs auseinanderhält. Übernehmen Sie die Testkennungen nicht in Produktivdaten.",
+    "zh": "加入第二行才能检查应用是否区分多个编号。请勿把测试编号写入生产记录。"
+  },
+  "checksum-karsilastirici": {
+    "signal": "abc ≠ ABC",
+    "tr": "İki metin de üç bayt ama büyük harfler farklı bayt değerleri taşır. Dosya doğrularken metni dönüştürmeden özgün baytları ve yayıncının sağladığı özeti kullanın.",
+    "en": "Both strings occupy three bytes but uppercase letters have different byte values. For file verification compare the original bytes with the publisher’s digest, without normalizing text.",
+    "de": "Beide Texte belegen drei Bytes mit unterschiedlichen Werten. Prüfen Sie die Originaldatei ohne Textumwandlung gegen den vom Herausgeber bereitgestellten Prüfwert.",
+    "zh": "两段文本都占三个字节，但大小写对应不同字节值。校验文件时应使用原始字节与发布者的摘要，避免文本转换。"
+  },
+  "csp-direktif-birlestirici": {
+    "signal": "img-src · CDN",
+    "tr": "İkinci kaynak listesi görsel yüklenebilecek yerlere bir alan ekliyor. Birleşik metni yayımlamadan önce her alanın gerçekten kullanıldığını denetleyin. Ayrı CSP başlıkları birlikte kısıtlayıcı çalışır.",
+    "en": "The second list adds an image host. Check each host before adopting the merged text. Browsers enforce separate CSP headers together, which can be more restrictive.",
+    "de": "Die zweite Liste ergänzt einen Bildhost. Prüfen Sie jeden Host vor der Übernahme. Getrennte CSP-Header gelten gleichzeitig und können stärker einschränken.",
+    "zh": "第二份列表新增了图片主机。使用合并文本前应逐个核对。浏览器会同时执行多条独立 CSP 策略，限制可能更严格。"
+  },
+  "ajan-girdi-cikti-sozlesmesi": {
+    "signal": "count + skipped",
+    "tr": "Yalnız toplam sayı dönen bir işlemde iki satırın neden eksik olduğunu göremezsiniz. Atlanan kayıt sayısını da isteyin ve başlık hariç giriş toplamıyla uzlaştırın.",
+    "en": "A lone count cannot explain why two rows disappeared. Request the skipped count as well, then reconcile both counts to input rows excluding the header.",
+    "de": "Eine einzelne Zahl erklärt zwei fehlende Zeilen nicht. Fordern Sie auch die übersprungenen Zeilen an und gleichen Sie die Summe ohne Kopfzeile ab.",
+    "zh": "单个计数无法解释为何少了两行。还应要求返回跳过的记录数，并将两者之和与去掉表头的输入行数核对。"
+  },
+  "talimat-cakisma-denetleyici": {
+    "signal": "Always ↔ Never",
+    "tr": "Aynı yanıt için XML hem istenip hem yasaklanıyorsa talimat sırasını değiştirmek sorunu çözmez. Gerekli biçimi seçin ve kök eleman gibi ayrıntıları ikinci kurala taşıyın.",
+    "en": "Reordering cannot resolve simultaneous demands to use and avoid XML. Choose the format first and use the second rule for a detail such as the root element.",
+    "de": "Die Reihenfolge löst das gleichzeitige Gebot und Verbot von XML nicht. Legen Sie das Format fest und nutzen Sie die zweite Regel für das Wurzelelement.",
+    "zh": "同时要求使用和禁止 XML 时，调整顺序无法解决矛盾。先确定格式，再用第二条规则限定根元素。"
+  },
+  "few-shot-kapsama-analizoru": {
+    "signal": "yes 2/2 → 2/3",
+    "tr": "İki olumlu örneğe tek bir olumsuz eklemek eksik sınıfı görünür yapar. Üç örneğin dağılımından modelin gerçek kullanıcı isteklerinde ne kadar başarılı olacağını çıkaramazsınız.",
+    "en": "Adding one negative to two positives introduces a missing label. Three examples cannot establish how well the model will handle real requests.",
+    "de": "Ein negatives Beispiel ergänzt die fehlende Klasse. Aus drei Beispielen lässt sich die Leistung bei echten Anfragen nicht ableiten.",
+    "zh": "两个正例中加入一个反例可以补充缺失类别，但这三个示例的分布无法说明模型在真实请求中的表现。"
+  },
+  "degerlendirme-veri-seti-sablonu": {
+    "signal": "normal → boundary",
+    "tr": "İade örneğinin yalnız etiketini değiştirmek yeni bir sınır testi üretmez. Gerçek bir sınır için başvuruyu son kabul gününe taşıyın ve beklenen kararı yazın.",
+    "en": "Relabelling a refund case does not create a boundary test. Put the request on the last eligible date and document the expected decision.",
+    "de": "Ein neues Etikett macht eine Rückgabe noch zum selben Testfall. Für den Grenzfall wählen Sie den letzten zulässigen Tag und halten die erwartete Entscheidung fest.",
+    "zh": "只改退款案例的标签不会产生边界测试。可把申请时间设在允许退款的最后一天，并写明预期决定。"
+  },
+  "ajan-arac-yetki-matrisi": {
+    "signal": "Export · write",
+    "tr": "Tabloda onayı evet yapmak dosyanın dışa aktarılmasını teknik olarak engellemez. Onay reddedildiğinde hiçbir dosya oluşmadığını uygulamada ayrıca sınayın.",
+    "en": "Recording approval as required does not itself block an export. Test the application with approval denied and verify that no file is created.",
+    "de": "Der Genehmigungseintrag blockiert den Export nicht automatisch. Lehnen Sie die Freigabe im Test ab und prüfen Sie, ob dabei eine Datei entsteht.",
+    "zh": "把审批设为必需并不会自动拦截导出。还要在应用中拒绝一次审批，确认没有生成文件。"
+  },
+  "paragraf-ana-hat-cikarici": {
+    "signal": "Sales ↔ Costs",
+    "tr": "Satış artışı ile maliyet artışı aynı paragraftaysa taslak yalnız ilk cümleyi öne çıkarabilir. İki eğilimi de yönetici özetinde istiyorsanız aralarına paragraf sonu koyun.",
+    "en": "When sales and costs share a paragraph, only the sales opening may appear in the outline. Separate the trends if both belong in the executive summary.",
+    "de": "Im selben Absatz erscheint womöglich nur der Umsatz als erster Satz. Trennen Sie die Trends, wenn auch die Kosten in die Übersicht gehören.",
+    "zh": "销量和成本写在一段时，提纲可能只提取开头的销量。若摘要需要呈现两种趋势，请将其分段。"
+  },
+  "http-cache-control-olusturucu": {
+    "signal": "private ↔ no-store",
+    "tr": "İlk yanıtı tarayıcı 120 saniye taze sayabilir. İkinci başlık saklamayı yasaklar. Bu ayar daha önce başka kuralla kaydedilen kopyaları kendiliğinden silmez.",
+    "en": "A private cache can treat the first response as fresh for 120 seconds. The second forbids storage. It does not purge copies already stored under earlier rules.",
+    "de": "Ein privater Cache darf die erste Antwort 120 Sekunden als frisch behandeln. Die zweite verbietet Speicherung, löscht aber frühere Kopien nicht rückwirkend.",
+    "zh": "第一份响应可在私有缓存中保鲜 120 秒。第二份禁止存储，但不会自动清除旧规则下已保存的副本。"
+  },
+  "cookie-ozellik-denetleyici": {
+    "signal": "__Host- · Path=/",
+    "tr": "Sepete özel /cart yolu daha dar görünse de __Host- öneki kök yol ister. Öneki koruyacaksanız Path=/ kullanın, Secure ayarını açık tutun ve Domain eklemeyin.",
+    "en": "A narrower /cart path conflicts with the __Host- prefix. To keep the prefix, use Path=/ with Secure and omit Domain.",
+    "de": "Der engere Pfad /cart widerspricht dem Präfix __Host-. Dafür sind Path=/ und Secure erforderlich, Domain muss entfallen.",
+    "zh": "路径 /cart 看似更窄，却不符合 __Host- 前缀规则。保留前缀需要 Path=/ 和 Secure，且不能设置 Domain。"
+  },
+  "cors-politikasi-denetleyici": {
+    "signal": "Origin · *",
+    "tr": "Kimlik bilgileriyle yapılan istekte yıldız geçerli bir kaynak seçimi değildir. İzin verilen uygulamayı şema ve alan adıyla açıkça belirtin. CORS kullanıcı yetkisini belirlemez.",
+    "en": "Credentialed requests cannot use a wildcard origin. Specify the permitted application origin including the scheme. CORS does not decide user permissions.",
+    "de": "Bei Anfragen mit Anmeldedaten ist der Platzhalter unzulässig. Geben Sie den erlaubten Ursprung inklusive Schema an. CORS regelt keine Benutzerrechte.",
+    "zh": "携带凭据的请求不能使用通配来源。应明确列出获准应用的来源及协议。CORS 不负责判断用户权限。"
+  },
+  "oauth-yonlendirme-uri-denetleyici": {
+    "signal": "/cb · HTTPS",
+    "tr": "Üretim uygulamasının dönüş adresi belirliyse tüm alt alanları kabul eden bir desen kullanmak gereksizdir. Test ve canlı ortam için ayrı tam adresler kaydedin.",
+    "en": "A known production callback does not need a wildcard covering every subdomain. Register separate exact addresses for staging and production.",
+    "de": "Für eine bekannte Rücksprungadresse ist kein Platzhalter für alle Subdomains nötig. Registrieren Sie Test und Produktion mit getrennten vollständigen Adressen.",
+    "zh": "已知正式回调地址时，无需覆盖全部子域的通配符。测试和生产环境应分别登记完整地址。"
+  },
+  "veri-saklama-suresi-planlayici": {
+    "signal": "opened ↔ closed",
+    "tr": "Bir destek kaydı on gün açık kaldıysa kapanıştan başlayan 30 günlük süre açılıştan sayılana göre on gün geç biter. Takvimde süre kadar başlangıç olayını da saklayın.",
+    "en": "If a ticket stays open for ten days, 30 days from closure ends ten days later than 30 days from opening. Store the triggering event alongside the period.",
+    "de": "Bei zehn Tagen Bearbeitung endet eine 30-Tage-Frist ab Abschluss zehn Tage später als ab Eröffnung. Speichern Sie auch das auslösende Ereignis.",
+    "zh": "工单开放十天后关闭，从关闭起算的 30 天比从创建起算晚十天结束。请同时记录起算事件和期限。"
+  },
+  "anonimlestirme-risk-on-kontrolu": {
+    "signal": "age + zip · k=2",
+    "tr": "Aynı bölgede iki kişi de 30 yaşındayken grup iki kişidir. Bir yaş farkıyla iki tekil grup oluşur. Bu küçük test tek başına anonimlik kanıtı sağlamaz.",
+    "en": "Two people aged 30 in the same area form one pair. Changing one age to 31 produces two singletons. Passing this small check cannot establish anonymity.",
+    "de": "Zwei 30-Jährige im selben Gebiet bilden ein Paar. Mit einer Person im Alter von 31 entstehen zwei Einzelgruppen. Der Test belegt keine Anonymität.",
+    "zh": "同区域两人均为 30 岁时形成一组。把一人改为 31 岁就会得到两个单人组。这项检查不足以证明匿名性。"
+  },
+  "pico-arastirma-sorusu-olusturucu": {
+    "signal": "PICO · min/task",
+    "tr": "Toplantı yerine yazılı not kullanmanın etkisini araştırırken “hız” farklı anlamlara gelebilir. Görev başına dakikayı seçiyorsanız bekleme süresinin ölçüme dahil olup olmadığını önceden tanımlayın.",
+    "en": "When comparing notes with calls, speed can mean several things. For minutes per task, define whether waiting time counts before collecting data.",
+    "de": "Beim Vergleich von Notizen und Gesprächen bleibt Tempo mehrdeutig. Klären Sie bei Minuten pro Aufgabe vorab, ob Wartezeit mitzählt.",
+    "zh": "比较书面记录与通话时，“速度”含义模糊。若指标是每项任务的分钟数，请事先定义是否计入等待时间。"
+  },
+  "boolean-arama-stratejisi-olusturucu": {
+    "signal": "(bus OR tram OR metro) AND delay",
+    "tr": "Metro terimini ulaşım grubuna eklemek gecikme koşulunu korur. Sonuna bağımsız bir OR metro eklemek gecikmeden hiç söz etmeyen kayıtları da getirebilir.",
+    "en": "Adding metro inside the transport group preserves the delay condition. A trailing OR metro outside it can admit records that never mention delays.",
+    "de": "Metro in der Verkehrsgruppe erhält die Bedingung delay. Ein separates OR metro am Ende kann Treffer ohne Verspätung liefern.",
+    "zh": "把 metro 放在交通工具组内可保留延误条件。若在组外末尾追加 OR metro，可能会搜到完全未提延误的记录。"
+  },
+  "prompt-negatif-kisit-denetleyici": {
+    "signal": "100 > 80",
+    "tr": "En az 100 ve en çok 80 sözcük aynı anda sağlanamaz. Alt sınırı 60’a indirince 60–80 aralığı açılır. Başlığın sayıma girip girmediğini de belirtin.",
+    "en": "A minimum of 100 cannot fit an 80-word cap. Lowering the minimum to 60 creates a usable range. State whether the title counts.",
+    "de": "Mindestens 100 Wörter passen nicht unter die Grenze 80. Mit 60 als Minimum entsteht Spielraum. Legen Sie fest, ob die Überschrift mitzählt.",
+    "zh": "最少 100 词与最多 80 词无法同时满足。下限改为 60 后才有可行区间，还需说明标题是否计入。"
+  },
+  "prompt-degisken-tip-denetleyici": {
+    "signal": "qty · 0 ≠ \"0\"",
+    "tr": "Stok sıfır olsa da qty sağlanmış bir sayıdır. Tırnak eklediğinizde tür metne döner. Boş alan denetimi yaparken geçerli sıfırları silmeyin.",
+    "en": "Zero stock still supplies a numeric qty. Quoting it changes the type to text. Keep valid zeros when screening for missing fields.",
+    "de": "Auch bei Bestand null ist qty eine vorhandene Zahl. Anführungszeichen machen daraus Text. Entfernen Sie bei der Leerfeldprüfung keine gültigen Nullen.",
+    "zh": "库存为零时 qty 仍是已提供的数字。加引号会变成文本，检查空字段时请保留有效的零。"
+  },
+  "prompt-cikti-belirlilik-denetleyici": {
+    "signal": "JSON × 2",
+    "tr": "“İyi özet” için otomatik kabul koşulu belirsizdir. İki öğeli JSON isteği biçim ve sayıyı denetlenebilir kılar. Özetin doğruluğu için kaynakla karşılaştırma hâlâ gerekir.",
+    "en": "A good summary has no clear automated acceptance rule. Two JSON items make format and count testable. Check factual accuracy against the source separately.",
+    "de": "Eine gute Zusammenfassung ist schwer automatisch prüfbar. Zwei JSON-Einträge machen Format und Anzahl messbar. Prüfen Sie Fakten am Original.",
+    "zh": "“好的摘要”缺少可自动验收的标准。要求两个 JSON 条目后，格式和数量可检查，事实准确性仍需对照原文。"
+  },
+  "prompt-ornek-denge-analizoru": {
+    "signal": "normal + boundary",
+    "tr": "İkinci örnek sınır durumunu kapsasa da iki örneğin etiketi de OK. Reddedilmesi gereken bir girdi eklemeden olumsuz sınıfın davranışını ölçemezsiniz.",
+    "en": "The second case adds boundary coverage but both labels remain OK. Include a request that should be rejected to test negative behaviour.",
+    "de": "Der zweite Fall ergänzt die Grenze, beide tragen aber OK. Für das Ablehnungsverhalten fehlt eine Eingabe, die zurückzuweisen ist.",
+    "zh": "第二例补充了边界情况，但两例标签仍是 OK。还需要一条应被拒绝的输入来检验负例行为。"
+  },
+  "prompt-yerellestirme-kontrol-listesi": {
+    "signal": "{{user}} ≠ {{name}}",
+    "tr": "Almanca selamlama doğru görünse de şablon yalnız user alanını alıyorsa isim boş kalabilir. Çeviride sözcük sırasını değiştirin, değişken adını koruyun.",
+    "en": "The German greeting reads naturally but the name can disappear if the template only receives user. Reorder the words while preserving placeholder names.",
+    "de": "Die Begrüßung klingt richtig, doch bei Übergabe von user bleibt name eventuell leer. Ändern Sie die Wortfolge und behalten Sie die Variablennamen bei.",
+    "zh": "德语问候语读起来自然，但模板只收到 user 时，name 可能为空。可调整语序，请保留变量名称。"
+  },
+  "prompt-bagimlilik-grafi-cikarici": {
+    "signal": "read → check → save → read",
+    "tr": "Okuma kaydetmeye bağlı olursa zincirin başlayacağı bir adım kalmaz. Önceki çalışmanın dosyası gerekiyorsa onu ayrı başlangıç girdisi olarak tanımlayın.",
+    "en": "Making read depend on save removes the starting point. If the file comes from a previous run, model it as a separate initial input.",
+    "de": "Hängt read von save ab, fehlt der Einstieg. Stammt die Datei aus dem vorigen Durchlauf, definieren Sie sie als separate Eingabe.",
+    "zh": "若读取依赖保存，整个流程就没有起点。若需要上次运行的文件，应将它列为独立初始输入。"
+  },
+  "prompt-rubrik-puanlayici": {
+    "signal": "50 + 50 → 100 + 50",
+    "tr": "A ölçütünün payını artırınca sonuç 70’ten yaklaşık 76,67’ye çıkar. Ağırlık toplamı 150 olduğundan bunu yüzde dağılımı diye sunmadan önce 2:1 oranını 100’e ölçekleyin.",
+    "en": "Increasing A raises the score from 70 to about 76.67. The weights total 150. Rescale the 2:1 ratio to 100 before presenting percentage shares.",
+    "de": "Mehr Gewicht für A erhöht den Wert von 70 auf etwa 76,67. Die Gewichte ergeben 150. Normieren Sie das Verhältnis 2:1 für eine Prozentangabe.",
+    "zh": "提高 A 的权重使总分从 70 升至约 76.67。权重合计为 150，作为百分比展示前要把 2:1 的比例换算到总计 100。"
+  },
+  "prompt-tutarlilik-senaryo-testi": {
+    "signal": "2 < 3 ≤ 4",
+    "tr": "Üç sözcüklük bir düğme etiketi ilk kurallarla imkânsızdır. Tavanı dörde çıkarmak sayısal çelişkiyi çözer. Etiketin gerçek düğmeye sığdığını ayrıca sınayın.",
+    "en": "A three-word button label cannot meet the original rules. Raising the cap to four resolves the count conflict. Check the actual button width separately.",
+    "de": "Eine Beschriftung mit drei Wörtern scheitert an den ersten Regeln. Vier als Obergrenze lösen den Widerspruch. Prüfen Sie anschließend die Breite der Schaltfläche.",
+    "zh": "原规则无法容纳三个词的按钮文案。上限改成四个词后数量不再冲突，但仍要检查按钮的实际宽度。"
+  },
+  "kisaltma-sozluk-cikarici": {
+    "signal": "API · v2 ↔ v3",
+    "tr": "API iki sürümde de geçiyor ama sürüm numarası kısaltmanın açılımı değildir. İlk kullanımda tam adı ve ardından parantez içinde API yazın.",
+    "en": "API appears beside two version numbers. Neither explains the acronym. Spell out the term at first use and put API in parentheses.",
+    "de": "API steht neben zwei Versionsnummern. Keine erklärt das Kürzel. Schreiben Sie beim ersten Auftreten den Begriff aus und setzen Sie API in Klammern.",
+    "zh": "API 出现在两个版本号旁，但版本号不能解释缩写。首次使用时请写全称并在括号中标注 API。"
+  },
+  "sade-dil-kontrolu": {
+    "signal": "Utilize → Use",
+    "tr": "Form yönergesinde daha kısa fiil aynı eylemi koruyor. Uyarının kaybolması okurun hangi formu açacağını bildiği anlamına gelmez. Gerekirse formun adını ekleyin.",
+    "en": "The shorter verb preserves the action. A clean scan still leaves readers guessing which form to open. Add its name if there are several.",
+    "de": "Das kürzere Verb erhält die Handlung. Auch ohne Warnung bleibt offen, welches Formular gemeint ist. Ergänzen Sie bei mehreren Formularen den Namen.",
+    "zh": "短动词保留了原操作。即使没有提示，读者也可能不知道打开哪张表单。有多个选项时请补上名称。"
+  },
+  "paragraf-gecis-analizoru": {
+    "signal": "However",
+    "tr": "İkinci paragrafın başına “ancak” eklemek geçişi görünür yapar. Tren kalkışı ile rota değişikliği arasında gerçekten karşıtlık yoksa zaman sırası daha açıklayıcı olabilir.",
+    "en": "Adding however creates a detectable transition. If departure and rerouting simply followed one another, a time cue may express the relationship better.",
+    "de": "However wird als Übergang erkannt. Folgen Abfahrt und Routenänderung nur zeitlich aufeinander, kann eine Zeitangabe passender sein.",
+    "zh": "在第二段开头加入转折词可以被识别。若发车和改道只是先后发生，用时间提示可能更准确。"
+  },
+  "csv-ayirac-tespit-araci": {
+    "signal": "2,50 · CSV",
+    "tr": "Fiyatın içindeki virgül üçüncü sütun açıyorsa dosyayı kaydetmeden önce ayırıcıyı doğrulayın. İlk örnekte noktalı virgül sütunları ayırır, tırnaklar fiyatı bir arada tutar.",
+    "en": "If the decimal comma opens a third column, check the delimiter before saving. In the first sample semicolons separate columns and quotes keep prices intact.",
+    "de": "Erzeugt das Dezimalkomma eine dritte Spalte, prüfen Sie das Trennzeichen. Im ersten Fall trennen Semikolons die Spalten und Anführungszeichen schützen den Preis.",
+    "zh": "若小数逗号拆出了第三列，保存前先检查分隔符。第一例用分号分列，以引号保护完整价格。"
+  },
+  "graphql-islem-envanteri": {
+    "signal": "query View + mutation Save",
+    "tr": "Kitap listesini okuyan View ile kaydı değiştiren Save aynı belgede bulunabilir. Salt okunur istemci için belge adından çok çağrılan işlemin adını denetleyin.",
+    "en": "View reads the book list while Save changes data in the same document. For a read-only client verify the selected operation by name.",
+    "de": "View liest und Save ändert Daten im selben Dokument. Prüfen Sie bei einem Leseclient den Namen der tatsächlich gewählten Operation.",
+    "zh": "同一文档中 View 读取书目，Save 会修改数据。只读客户端应核查实际选择的操作名。"
+  },
+  "vcard-kisi-karti-olusturucu": {
+    "signal": "FN + ORG",
+    "tr": "Studio’yu ORG alanına yazarsanız şirket adı Lee’nin görünen adına karışmaz. Aktarımdan sonra şirketin doğru kutuya geldiğine bakın.",
+    "en": "Keep Studio in ORG so the organisation stays out of Lee’s display name. After importing, check the company field in the address book.",
+    "de": "Mit ORG bleibt Studio aus Lees Anzeigenamen heraus. Kontrollieren Sie nach dem Import das Firmenfeld im Adressbuch.",
+    "zh": "将 Studio 放在 ORG 中，避免公司名混入 Lee 的显示名。导入后请检查通讯录中的公司字段。"
+  },
+  "gizlilik-risk-kaydi-olusturucu": {
+    "signal": "4 × 5 → 2 × 5",
+    "tr": "Yedekleme sonrası kayıp olasılığını 2 kabul ederseniz puan 20’den 10’a düşer. Etki hâlâ 5. Bu varsayımı geri yükleme tatbikatıyla sınayın.",
+    "en": "Rating loss likelihood at 2 after backup cuts the score from 20 to 10. Impact remains 5. Test that assumption with a restore drill.",
+    "de": "Sinkt die angenommene Verlustwahrscheinlichkeit nach der Sicherung auf 2, fällt der Wert von 20 auf 10. Die Auswirkung bleibt bei 5. Eine Wiederherstellungsübung prüft die Annahme.",
+    "zh": "若备份后将丢失概率从 4 调到 2，风险分从 20 降至 10，影响仍为 5。可通过恢复演练检验这一假设。"
+  },
+  "veri-minimizasyonu-karar-matrisi": {
+    "signal": "birth → age band",
+    "tr": "İndirim yalnızca yaş grubuna bağlıysa formdan tam doğum tarihini kaldırmayı değerlendirin. Yedi gün saklamak, gereksiz bir alanı toplama sorununu çözmez.",
+    "en": "If the discount only depends on an age band, consider dropping the full birth date from the form. Even a seven-day limit still collects the extra detail.",
+    "de": "Reicht für den Rabatt eine Altersgruppe, lässt sich das Geburtsdatum im Formular eventuell streichen. Auch bei sieben Tagen Speicherfrist wird es zunächst erhoben.",
+    "zh": "若折扣只看年龄段，可考虑从表单删除完整生日。即使仅保留七天，收集时仍多取了信息。"
+  },
+  "riza-kaydi-sablonu": {
+    "signal": "noticeVersion v1 → v2",
+    "tr": "Aynı anda kaydedilen iki onay farklı metinlere ait olabilir. Kaydı incelerken sürüm kodunu o tarihte gösterilen metnin arşiviyle eşleştirin.",
+    "en": "Two opt-ins with the same timestamp may refer to different notices. Match the recorded version to an archived copy of the wording shown at the time.",
+    "de": "Zwei Einwilligungen zum gleichen Zeitpunkt können sich auf verschiedene Texte beziehen. Gleichen Sie die Version mit dem damals angezeigten Text im Archiv ab.",
+    "zh": "同一时刻的两次同意可能针对不同告知文本。核对版本号时，请调出当时展示的存档原文。"
+  },
+  "dpia-on-eleme-sihirbazi": {
+    "signal": "largeScale + sensitiveData",
+    "tr": "Büyük ölçekli işleme hassas veriler de eklenince etki değerlendirmesi öncelik kazanır. Yasal zorunluluğu belirlemek için işlemin kapsamını ayrıca inceleyin.",
+    "en": "Adding sensitive data to large-scale processing raises the priority of a DPIA review. Legal obligations still depend on the actual processing context.",
+    "de": "Kommen bei umfangreicher Verarbeitung sensible Daten hinzu, erhält die Prüfung einer DSFA Vorrang. Ob sie vorgeschrieben ist, hängt vom konkreten Vorgang ab.",
+    "zh": "大规模处理又涉及敏感数据时，应优先审查是否需要开展影响评估。法律义务仍需结合具体处理活动判断。"
+  },
+  "saklama-suresi-son-tarih-hesaplayici": {
+    "signal": "28.02 + 1",
+    "tr": "28 Şubat’tan bir gün sonrasını hesaplarken 2024’te 29 Şubat’a, 2025’te 1 Mart’a ulaşırsınız. Silme takviminde ay sonunu elle sabitlemeyin.",
+    "en": "One day after 28 February lands on 29 February in 2024 and 1 March in 2025. Avoid hard-coding the month boundary in a deletion schedule.",
+    "de": "Ein Tag nach dem 28. Februar ist 2024 der 29. Februar und 2025 der 1. März. Halten Sie den Monatswechsel im Löschplan flexibel.",
+    "zh": "2 月 28 日加一天，2024 年落在 2 月 29 日，2025 年落在 3 月 1 日。安排删除任务时别把月末写死。"
+  },
+  "redaksiyon-tutarlilik-denetleyici": {
+    "signal": "[NAME] + [EMAIL]",
+    "tr": "Adı kapatsanız bile adresin başındaki ada kişiyi ele verebilir. İkinci geçişte e-postayı da maskeleyin ve kalan metni bağlam açısından okuyun.",
+    "en": "Even after masking the name, the mailbox prefix still says ada. Mask the address too, then read the surrounding text for clues to identity.",
+    "de": "Trotz geschwärzten Namens verrät der erste Teil der Adresse noch ada. Maskieren Sie die Adresse und prüfen Sie auch den Kontext auf Hinweise zur Person.",
+    "zh": "遮住姓名后，邮箱前缀仍写着 ada。请一并遮住邮箱，再通读上下文，检查是否还能认出当事人。"
+  },
+  "veri-siniflandirma-etiketleyici": {
+    "signal": "Team calendar + @",
+    "tr": "Ekip takvimine bir iletişim adresi eklemek öneriyi gizli düzeyine taşır. Dışarıya açmadan önce davet açıklamasındaki adresleri de kontrol edin.",
+    "en": "A contact address moves the team calendar suggestion from internal to confidential. Check addresses in invitation descriptions before sharing outside the team.",
+    "de": "Eine Kontaktadresse verschiebt die Empfehlung für den Teamkalender von intern auf vertraulich. Prüfen Sie vor externer Freigabe auch die Einladungstexte.",
+    "zh": "团队日历添加联系邮箱后，建议标签从内部变为机密。对外共享前也要检查邀请说明中的地址。"
+  },
+  "ihlal-bildirim-zaman-cizelgesi": {
+    "signal": "22:00 UTC → 02:30 UTC",
+    "tr": "Gece yarısı geçildiğinde değerlendirmeyi 01.00’den 02.30’a almak tespitten geçen süreyi 3 saatten 4,5 saate çıkarır. İki kaydın da UTC olduğunu doğrulayın.",
+    "en": "Moving assessment from 01:00 to 02:30 the next day raises elapsed time since detection from 3 to 4.5 hours. Confirm both logs use UTC.",
+    "de": "Verschiebt sich die Bewertung am Folgetag von 01:00 auf 02:30 Uhr, vergehen seit der Erkennung 4,5 statt 3 Stunden. Prüfen Sie beide Zeitstempel auf UTC.",
+    "zh": "次日评估从 01:00 推迟到 02:30，距发现事件的时间从 3 小时增至 4.5 小时。先确认两条记录都用 UTC。"
+  },
+  "cerez-envanteri-risk-siniflandirici": {
+    "signal": "lang · 30 d",
+    "tr": "Adı ve süresi aynı olan dil çerezi vendor.example altında üçüncü taraf olarak işaretlenir. Envantere yazarken tarayıcıda görünen alan adını alın.",
+    "en": "The same 30-day language cookie is flagged as third-party under vendor.example. Copy the observed domain into your inventory even when the name looks familiar.",
+    "de": "Unter vendor.example gilt das gleichnamige Sprachcookie mit 30 Tagen Laufzeit als Drittanbieter-Cookie. Übernehmen Sie die im Browser beobachtete Domain ins Verzeichnis.",
+    "zh": "同名的语言偏好 Cookie 有效期均为 30 天，放在 vendor.example 下却被标为第三方。登记时应抄录浏览器显示的域名。"
+  },
+  "csp-kaynak-ifadesi-tester": {
+    "signal": "img-src · cdn ≠ video",
+    "tr": "b.jpg dosyasının adı değişmese de video alt alanı img-src listesindeki cdn ile eşleşmez. Yaklaşık sonucu tarayıcının ilke raporuyla doğrulayın.",
+    "en": "Moving b.jpg to the video subdomain takes it outside the listed cdn source for images. Confirm the approximate match against the browser’s policy report.",
+    "de": "Wechselt b.jpg zur Subdomain video, passt der Eintrag cdn in img-src nicht mehr. Prüfen Sie die Näherung anhand der CSP-Meldung des Browsers.",
+    "zh": "即便文件仍叫 b.jpg，移到 video 子域后也不再匹配 img-src 中的 cdn。用浏览器的策略报告核实初步结果。"
+  },
+  "sri-degeri-dogrulayici": {
+    "signal": "abc → abc!",
+    "tr": "Tek ünlem eklenince yayımlanan bütünlük değeriyle dosya içeriği artık uyuşmaz. Kontrol için sunulan dosyanın sonundaki satır sonunu da koruyun.",
+    "en": "One exclamation mark is enough to break the match with the published integrity value. Preserve even the trailing newline when checking the served file.",
+    "de": "Schon ein Ausrufezeichen führt zur Abweichung vom veröffentlichten Integritätswert. Behalten Sie beim Prüfen der ausgelieferten Datei auch den letzten Zeilenumbruch bei.",
+    "zh": "多一个感叹号就会与已发布的完整性值不符。检查实际分发的文件时，连末尾换行也要保留。"
+  },
+  "paket-adi-benzerlik-tarayicisi": {
+    "signal": "atlas → atlasx",
+    "tr": "Sondaki x, listedeki atlas ile aradaki farkı tek karaktere çıkarır. Kurulumdan önce paket adını ve yayıncıyı projenin kendi belgeleriyle karşılaştırın.",
+    "en": "The extra x puts atlasx one edit away from the listed atlas. Check the package name and publisher against the project documentation before installing.",
+    "de": "Das zusätzliche x ergibt einen Zeichenabstand von eins zu atlas. Prüfen Sie Paketname und Herausgeber vor der Installation in der Projektdokumentation.",
+    "zh": "末尾多一个 x，atlasx 与清单中的 atlas 仅差一次编辑。安装前请对照项目文档核实包名和发布者。"
+  },
+  "punycode-domain-inceleyici": {
+    "signal": "xn--bcher-kva → bücher",
+    "tr": "Alan adındaki xn-- öneki, bücher gibi harfleri ASCII ile yazmanın bir yoludur. Uyarıyı değerlendirirken görünen adı beklediğiniz tam adresle karşılaştırın.",
+    "en": "The xn-- prefix marks an ASCII spelling of a label such as bücher. When reviewing the flag, compare the full domain with the address you expected.",
+    "de": "Das Präfix xn-- kennzeichnet die ASCII-Darstellung eines Namens wie bücher. Vergleichen Sie bei diesem Hinweis die vollständige Domain mit der erwarteten Adresse.",
+    "zh": "xn-- 前缀表示用 ASCII 编码的标签，如 bücher。看到提示时，请将完整域名与预期地址逐字核对。"
+  },
+  "ssh-yetkili-anahtar-inceleyici": {
+    "signal": "lab-A → lab-B",
+    "tr": "Açık anahtarın sonundaki laboratuvar adı değişiyor, parmak izi aynı kalıyor. Envanterde aynı anahtarın iki takma adla kaydedilip kaydedilmediğini böyle görebilirsiniz.",
+    "en": "Renaming the lab in the public key comment leaves the fingerprint unchanged. Use it to spot a key filed under two aliases in an inventory.",
+    "de": "Ändert sich nur der Laborname im Kommentar des öffentlichen Schlüssels, bleibt der Fingerabdruck gleich. So erkennen Sie doppelte Inventareinträge mit verschiedenen Namen.",
+    "zh": "公钥末尾的实验室备注变了，指纹却相同。清点时可据此发现同一密钥是否登记了两个别名。"
+  },
+  "pem-blok-inceleyici": {
+    "signal": "QUJD → QUJDRA==",
+    "tr": "İki örnekte de CERTIFICATE etiketi ve okunabilir Base64 var. Çözülen 3 ve 4 bayt yalnızca deneme metni. Etiket tek başına sertifikayı doğrulamaz.",
+    "en": "Both blocks carry a CERTIFICATE label and readable Base64. The three and four decoded bytes are just sample text. The label alone cannot authenticate a certificate.",
+    "de": "Beide Blöcke tragen die Bezeichnung CERTIFICATE und enthalten lesbares Base64. Die drei bzw. vier Bytes sind bloßer Testtext. Das Etikett belegt keine Zertifikatsgültigkeit.",
+    "zh": "两段都有 CERTIFICATE 标签且 Base64 可解码，但得到的 3 和 4 字节只是示例文本。标签本身无法证明证书有效。"
+  },
+  "git-diff-sir-tarayicisi": {
+    "signal": "+const test → +const token",
+    "tr": "Deneme yamasında işaretlenen ek satırı numarasından bulun. İnceleme notuna değerin tamamını kopyalamadan maskeli eşleşmeyi kullanabilirsiniz.",
+    "en": "Locate the added line by number in the sample patch. The masked match lets you point reviewers to the finding without copying the whole value into a comment.",
+    "de": "Suchen Sie die neue Zeile im Beispielpatch anhand der Nummer. Mit dem maskierten Treffer können Sie die Fundstelle nennen, ohne den Wert in den Kommentar zu kopieren.",
+    "zh": "按行号找到示例补丁中新增的那行。评审时引用遮盖后的匹配项即可，无需在评论中复制完整值。"
+  },
+  "api-anahtari-format-on-kontrolu": {
+    "signal": "demo → sk_test_…",
+    "tr": "Uydurma test dizisi de anahtar kalıbına uyabiliyor. Bir eşleşme görünce kaynağını inceleyin. Tarayıcı o anahtarın çalışıp çalışmadığını sınamıyor.",
+    "en": "A fabricated test string can match a key pattern. Check where a hit came from. This scan does not try the key against a service.",
+    "de": "Auch ein erfundener Testwert kann einem Schlüsselmuster entsprechen. Prüfen Sie seine Herkunft. Der Scan probiert den Schlüssel bei keinem Dienst aus.",
+    "zh": "虚构的测试串也可能符合密钥格式。发现匹配时请追溯来源，扫描不会向服务提交密钥来验证可用性。"
+  },
+  "html-guvenli-atribut-denetleyici": {
+    "signal": "/info · target=\"_blank\"",
+    "tr": "Bağlantı aynı adrese gitse de yeni sekme isteği işaretleniyor. Karakter konumundan ilgili etiketi bulup yeni sekmenin gerekli olup olmadığını inceleyin.",
+    "en": "The destination stays the same, yet the request for a new tab is flagged. Use the character position to find the link and check whether a separate tab is useful.",
+    "de": "Trotz unverändertem Ziel wird das Öffnen in einem neuen Tab markiert. Prüfen Sie an der Zeichenposition, ob der Link tatsächlich einen eigenen Tab braucht.",
+    "zh": "链接目标没变，但新标签页属性触发了提示。按字符位置找到链接，判断是否确实需要另开标签页。"
+  },
+  "yuzde-dagilim-dengeleyici": {
+    "signal": "2 ∶ 2 ∶ 1 → 2 ∶ 2 ∶ 4",
+    "tr": "C’nin ağırlığı 4 olunca toplam 5’ten 8’e çıkar. A ile B ikişer birimde kalsa bile her birinin payı %40’tan %25’e iner.",
+    "en": "Raising C to 4 brings the total weight from 5 to 8. A and B still have two units each, but their individual shares fall from 40% to 25%.",
+    "de": "Mit dem Gewicht 4 für C steigt die Summe von 5 auf 8. A und B behalten je zwei Einheiten, ihr Anteil sinkt jeweils von 40 auf 25 %.",
+    "zh": "C 的权重改为 4 后，总权重从 5 增至 8。A、B 各自仍占两份，比例却分别从 40% 降至 25%。"
+  },
+  "etkinlik-kontrol-listesi-olusturucu": {
+    "signal": "14 May · 15 → 13",
+    "tr": "İlk listede baskı provadan önce. Provayı 13 Mayıs’a çekince sorumlular aynı kalıyor ve baskı öncesi bir günlük kontrol aralığı açılıyor.",
+    "en": "The first list schedules printing before proofing. Moving the proof to 13 May keeps the owners and leaves a day to check the copy before printing.",
+    "de": "Zunächst steht der Druck vor der Korrektur. Mit der Korrektur am 13. Mai bleibt bei gleicher Zuständigkeit ein Tag zur Prüfung vor dem Druck.",
+    "zh": "第一份清单先印刷后校对。把校对提前到 5 月 13 日，负责人不变，印刷前就留出了一天核对时间。"
+  },
+  "arac-cagrisi-json-dogrulayici": {
+    "signal": "qty = 0 → {}",
+    "tr": "Sıfır stok bildiren çağrıda qty mevcut. Boş nesnede alan eksik. Stok adedinin pozitif olması gerekiyorsa bu kuralı ayrıca sınayın.",
+    "en": "Reporting zero stock supplies qty. An empty object omits it. If your order requires a positive quantity, check that rule separately.",
+    "de": "Auch bei Nullbestand ist qty angegeben. Im leeren Objekt fehlt das Feld. Prüfen Sie eine positive Bestellmenge als eigene Bedingung.",
+    "zh": "零库存仍提供了 qty，而空对象缺少该字段。若订单数量必须为正，还需单独校验取值。"
+  },
+  "doi-toplu-dogrulayici": {
+    "signal": "10.1000/abc × 2",
+    "tr": "Çıplak DOI ile doi.org bağlantısı aynı kayda çıkıyor. Kaynakçaya ikisini birden eklemeden önce yinelenen satırın notlarını ilkine taşıyın.",
+    "en": "A bare DOI and its doi.org link count as one identifier. Move annotations from the duplicate before keeping one bibliography entry.",
+    "de": "Der reine DOI und sein doi.org-Link ergeben dieselbe Kennung. Übernehmen Sie Anmerkungen aus der Dublette, bevor Sie das Literaturverzeichnis bereinigen.",
+    "zh": "裸 DOI 和 doi.org 链接指向同一标识。合并参考文献前，先把重复行中的批注保留下来。"
+  },
+  "literatur-eleme-karar-gunlugu": {
+    "signal": "R1 · exclude",
+    "tr": "R1 için inceleyen kişinin adı dolu olsa da dışlama gerekçesi boş. Yıl aralığını ölçüt olarak kullandıysanız kararı hangi yılın etkilediğini de kayda geçirin.",
+    "en": "R1 has a reviewer but lacks an exclusion reason. If the date window drove the decision, record the actual year alongside the reason.",
+    "de": "Bei R1 ist die prüfende Person angegeben, der Ausschlussgrund fehlt. War der Zeitraum ausschlaggebend, halten Sie auch das konkrete Jahr fest.",
+    "zh": "R1 已填审核人，却没写排除理由。若因超出时间范围而排除，建议把具体年份也记下来。"
+  },
+  "kanit-tablosu-tekillestirici": {
+    "signal": "Trial ≠ Update · DOI",
+    "tr": "Başlık ve yıl değişse de aynı DOI iki satırı gruplar. Güncellemenin ayrı bir yayın olup olmadığını yayıncı kaydından kontrol etmeden birini silmeyin.",
+    "en": "A shared DOI groups both rows despite different titles and years. Check the publisher record for a separate update before dropping either citation.",
+    "de": "Trotz abweichender Titel und Jahre gruppiert der gleiche DOI beide Zeilen. Prüfen Sie beim Verlag, ob das Update separat erschienen ist, bevor Sie einen Eintrag löschen.",
+    "zh": "标题和年份都不同，相同 DOI 仍会让两行归为一组。删除前应向出版方核实更新是否单独发表。"
+  },
+  "json-schema-geriye-uyumluluk-denetleyici": {
+    "signal": "x ∈ required",
+    "tr": "Eski istemcinin gönderdiği boş nesne, x isteğe bağlıysa kabul edilebilir. Zorunlu hâle getirmeden önce alanı göndermeyen sürümleri bulun.",
+    "en": "An older client’s empty object can still pass when x is optional. Identify clients that omit x before making it mandatory.",
+    "de": "Das leere Objekt eines alten Clients bleibt bei optionalem x zulässig. Ermitteln Sie vor Einführung der Pflicht, welche Versionen x weglassen.",
+    "zh": "x 可选时，旧客户端发送的空对象仍可通过。设为必填前，先找出哪些版本没有发送 x。"
+  },
+  "openapi-kirilma-degisikligi-denetleyici": {
+    "signal": "GET /a → POST /a",
+    "tr": "Yol aynı kalsa da yalnızca POST sunan sürüm eski GET çağrısını karşılamaz. Geçiş listesinde yolu yöntemle birlikte arayın.",
+    "en": "The path survives, but a POST-only version leaves the old GET call unsupported. Search your migration inventory by method and path together.",
+    "de": "Der Pfad bleibt, doch eine reine POST-Version unterstützt den bisherigen GET-Aufruf nicht. Suchen Sie im Migrationsplan nach Methode und Pfad zusammen.",
+    "zh": "路径未变，只提供 POST 的版本却无法接收原来的 GET 调用。排查迁移清单时应同时匹配方法和路径。"
+  },
+  "markdown-baglanti-butunluk-denetleyici": {
+    "signal": "[hours][shop] → /hours",
+    "tr": "shop tanımını ekleyince metindeki başvuru çözülür. Yayın öncesinde /hours sayfasını ayrıca açın. Yerel denetim hedefe istek göndermez.",
+    "en": "Defining shop resolves the reference in the text. Open /hours separately before publishing. The local check sends no request to the destination.",
+    "de": "Die Definition von shop löst den Verweis im Text auf. Öffnen Sie /hours vor der Veröffentlichung separat. Die lokale Prüfung ruft das Ziel nicht ab.",
+    "zh": "补上 shop 定义后，文内引用就能解析。发布前请另行打开 /hours，本地检查不会请求目标页面。"
+  },
+  "http-vary-cache-anahtari-denetleyici": {
+    "signal": "Vary · Accept-Language",
+    "tr": "Aynı URL Almanca ve Türkçe yanıt veriyorsa paylaşılan önbelleğin dil tercihini ayırt etmesi gerekir. İkinci yanıtta Vary bu ayrımı belirtir.",
+    "en": "If one URL serves German and Turkish, a shared cache needs to distinguish language preferences. The second response names that selection header in Vary.",
+    "de": "Liefert eine URL Deutsch und Türkisch, muss ein gemeinsamer Cache die Sprachpräferenz unterscheiden. Die zweite Antwort nennt das Auswahlfeld in Vary.",
+    "zh": "同一网址若提供德语和土耳其语，共享缓存需要区分语言偏好。第二份响应通过 Vary 指明了相应请求头。"
+  },
+  "html-tablo-erisilebilirlik-denetleyici": {
+    "signal": "td → th[scope=col]",
+    "tr": "Q hücresini sütun başlığı yapınca altındaki 1 bir başlıkla ilişkilendirilir. Okuyucunun Q’yu anlayabilmesi için başlığı “Çeyrek” diye açmayı da düşünün.",
+    "en": "Turning Q into a column header associates the 1 below with a heading. Spelling out “Quarter” would make that heading clearer when read aloud.",
+    "de": "Als Spaltenkopf wird Q der darunterstehenden 1 zugeordnet. Ausgeschrieben lässt sich „Quartal“ beim Vorlesen leichter verstehen.",
+    "zh": "把 Q 改成列标题后，下方的 1 就有了关联标题。若将 Q 写成“季度”，朗读时也更容易理解。"
+  },
+  "borc-odeme-stratejisi-karsilastirici": {
+    "signal": "100 → 150 · 12",
+    "tr": "Aylık bütçe 150 olduğunda iki plan da 12 ayda bitiyor. Faizi yüksek borcu önce ödeyen planda tahmini faiz 145,03 yerine 118,63 oluyor.",
+    "en": "At 150 per month both plans finish in 12 months. Paying the highest rate first brings estimated interest down from 145.03 to 118.63.",
+    "de": "Bei 150 pro Monat dauern beide Pläne zwölf Monate. Wer den höchsten Zinssatz zuerst bedient, senkt die geschätzten Zinsen von 145,03 auf 118,63.",
+    "zh": "月预算为 150 时，两种方案都在 12 个月内还清。优先偿还高利率债务，预计利息从 145.03 降到 118.63。"
+  },
+  "veri-alani-sozlugu-olusturucu": {
+    "signal": "CRM · 30 d → ∅",
+    "tr": "Fatura e-postasının son hücresini boşaltınca CRM kaydının ne zaman temizleneceği belirsizleşir. Saklama süresini veri sahibinden teyit ederek doldurun.",
+    "en": "Clearing the final cell leaves the invoice email in CRM without a deletion schedule. Confirm the retention period with the team responsible for that field.",
+    "de": "Ohne die letzte Zelle fehlt der Löschzeitpunkt für die Rechnungsadresse im CRM. Klären Sie die Speicherfrist mit dem zuständigen Team.",
+    "zh": "清空末列后，CRM 中的账单邮箱便缺少清理期限。请向负责该字段的团队核实保留时间。"
+  },
+  "css-z-index-katman-haritasi": {
+    "signal": "z-index 12 · 10 → 20",
+    "tr": "Üst sınırı 20’ye çekmek .box uyarısını kaldırır. Sayfadaki katman sırası değişmez. Menü örtülüyorsa iki öğenin yığılma bağlamlarını inceleyin.",
+    "en": "Raising the limit to 20 clears the .box warning without moving any layer. If the menu is covered, inspect the stacking contexts of both elements.",
+    "de": "Ein Grenzwert von 20 beseitigt die Warnung für .box, die Ebenen bleiben gleich. Prüfen Sie bei verdecktem Menü die Stapelkontexte beider Elemente.",
+    "zh": "把上限调到 20 可消除 .box 警告，但图层顺序不变。菜单仍被遮挡时，请检查两个元素的层叠上下文。"
+  },
+  "tarayici-depolama-butce-planlayici": {
+    "signal": "80 MB · 10% → 30%",
+    "tr": "100 MB alanın 30 MB’ını boş tutmak için önbellek en fazla 70 MB olabilir. 80 MB’lık mevcut veriden 10 MB azaltmanız gerekir.",
+    "en": "Reserving 30 MB out of 100 leaves room for 70 MB of cache. The existing 80 MB needs to shrink by 10 MB.",
+    "de": "Bleiben von 100 MB 30 MB frei, darf der Cache 70 MB belegen. Von den bisherigen 80 MB müssen 10 MB wegfallen.",
+    "zh": "100 MB 中预留 30 MB 后，缓存最多可占 70 MB。现有 80 MB 需减少 10 MB。"
+  },
+  "api-oran-siniri-kapasite-planlayici": {
+    "signal": "1 500 / 2 000",
+    "tr": "İstek sayısı sabitken yedek payını %30’a çıkarmak kullanılabilir kotayı 1.400’e indirir. Normal yük bile bu sınırı 100 istek aşar.",
+    "en": "With traffic unchanged, a 30% reserve cuts the usable quota to 1,400. Even normal load exceeds that allowance by 100 requests.",
+    "de": "Bei gleicher Last reduziert eine Reserve von 30 % das nutzbare Kontingent auf 1.400. Schon der Normalbetrieb liegt 100 Anfragen darüber.",
+    "zh": "请求量不变，预留 30% 后可用配额降到 1,400。即使正常流量也会超出 100 次请求。"
+  },
+  "dosya-manifestosu-uzlastirici": {
+    "signal": "a.txt ↔ b.txt · 12",
+    "tr": "Boyutlar eşitken özet farkı içerik değişimine işaret eder. Özet aynı kalıp ad değiştiğinde eksik ve yeni dosya satırlarını birlikte okuyun.",
+    "en": "Equal sizes can hide a digest mismatch. When only the name changes, read the missing and new file rows together to spot a possible rename.",
+    "de": "Trotz gleicher Größe kann der Prüfwert abweichen. Bei gleichem Prüfwert und anderem Namen deuten ein fehlender und ein neuer Eintrag auf eine Umbenennung hin.",
+    "zh": "大小相同也可能摘要不同。若摘要相同而文件名变化，请对照缺失项和新增项，判断是否发生了重命名。"
+  },
+  "url-yonlendirme-zinciri-inceleyici": {
+    "signal": "/a → /b → /a",
+    "tr": "İlk zincir /b üzerinde 200 ile biter. İkincide /b başlangıca döner. Döngüyü incelerken /b yanıtının yönlendirme hedefinden başlayın.",
+    "en": "The first chain ends with 200 at /b. The second returns to the start. Inspect the redirect destination sent by /b to trace the loop.",
+    "de": "Die erste Kette endet bei /b mit 200. Die zweite führt zurück zum Start. Prüfen Sie für die Schleife zuerst das Weiterleitungsziel von /b.",
+    "zh": "第一条链在 /b 返回 200 后结束。第二条从 /b 回到起点，排查循环时应先检查 /b 的重定向目标。"
+  },
+  "api-hata-zarfi-dogrulayici": {
+    "signal": "traceId · true → false",
+    "tr": "İzleme kimliği zorunluluğunu kapatınca aynı hata yanıtı kontrolden geçer. Destek ekibi hâlâ bu yanıtı bir sunucu kaydıyla eşleştirecek kimlikten yoksundur.",
+    "en": "Making the trace ID optional lets the same error pass. Support still lacks an identifier to connect this response to a server log.",
+    "de": "Ist die Vorgangskennung optional, besteht dieselbe Antwort die Prüfung. Dem Support fehlt weiterhin die Kennung für die Zuordnung zum Serverprotokoll.",
+    "zh": "将追踪标识改为可选后，同一错误响应就能通过。但客服仍缺少把这次响应与服务端日志对应起来的标识。"
+  },
+  "ozellik-bayragi-yayin-planlayici": {
+    "signal": "5% → 10% → 50%",
+    "tr": "500 kişilik yayında %10 ara adımı ekleyince ikinci aşamaya 250 yerine 50 kişi dahil olur. Bir sonraki artıştan önce bu gruptaki hataları inceleyin.",
+    "en": "Adding a 10% step to a rollout of 500 puts 50 people in the second stage instead of 250. Review errors in this smaller group before expanding.",
+    "de": "Bei 500 Personen begrenzt ein Zwischenschritt von 10 % die zweite Stufe auf 50 statt 250 Personen. Prüfen Sie vor der Ausweitung die Fehler dieser Gruppe.",
+    "zh": "面向 500 人发布时，增加 10% 的中间阶段，第二阶段就只覆盖 50 人而非 250 人。扩大范围前先查看这组的错误。"
+  },
+  "kuyruk-kapasite-planlayici": {
+    "signal": "120/min · 100 → 200",
+    "tr": "Tek çalışan dakikada 20 iş geride kalır. İki çalışanla başlangıçtaki 40 iş için tahmini boşaltma süresi yarım dakikadır. Yoğunluk sonu satırı yalnızca ek birikimi hesaba katar.",
+    "en": "One worker falls behind by 20 jobs a minute. With two, the starting 40 jobs take an estimated half minute to clear. The burst row only adds new backlog to the initial queue.",
+    "de": "Bei einem Worker kommen pro Minute 20 Aufträge zum Rückstand hinzu. Mit zwei dauert der Abbau der anfänglichen 40 rechnerisch eine halbe Minute. Die Spitzenlastzeile addiert nur neue Rückstände.",
+    "zh": "单个工作进程每分钟积压 20 项。两个进程预计半分钟可清完起初的 40 项。突发结束行只在初始队列上累加新增积压。"
+  },
+  "dokunma-hedefi-boyut-denetleyici": {
+    "signal": "44 × 44 · 4 → 8 px",
+    "tr": "Düğme her iki durumda da 44 piksel kare. Uyarıyı gideren değişiklik komşu hedefle arayı seçilen 8 piksele çıkarmak. Gerçek dokunma alanını cihazda da sınayın.",
+    "en": "The button stays 44 pixels square. Increasing the gap to the selected 8 pixels clears the spacing warning. Try the actual touch area on a device too.",
+    "de": "Die Schaltfläche bleibt 44 Pixel breit und hoch. Erst der gewählte Abstand von 8 Pixeln beseitigt die Warnung. Testen Sie die Berührungsfläche auch am Gerät.",
+    "zh": "按钮始终为 44 像素见方。把相邻目标间距增至设定的 8 像素，间距提示才消失。还应在设备上试点实际触控区域。"
+  },
+  "icerik-guncellik-portfoyu-planlayici": {
+    "signal": "Policy + FAQ · 1 → 2",
+    "tr": "Haftada tek inceleme hakkı varken yüksek etkili politika metni daha eski SSS’nin önüne geçer. İkinci yer açıldığında SSS de haftalık plana girer.",
+    "en": "With one weekly slot, the higher-impact policy outranks the older FAQ. A second slot puts the FAQ on this week’s list too.",
+    "de": "Bei nur einem Termin hat die folgenreichere Richtlinie Vorrang vor den älteren FAQ. Mit einem zweiten Termin kommen auch die FAQ in den Wochenplan.",
+    "zh": "每周只能审查一项时，影响更大的政策页排在较早的常见问题页之前。再增加一个名额，本周就能同时审查两页。"
   }
 }
