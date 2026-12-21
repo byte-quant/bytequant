@@ -1,0 +1,772 @@
+{
+  "json-lines-donusturucu": {
+    "signal": "JSON ⇄ NDJSON",
+    "tr": "Stok aktarımında iki ürün tek satıra sıkışıyorsa alıcı her satırda bir nesne bekliyor olabilir. Dönüşte 007 metin, sıfır stok ise sayı olarak kalmalı.",
+    "en": "If a stock import counts two products as one line, the receiver may expect one object per line. On the return trip, keep 007 as text and zero stock as a number.",
+    "de": "Zählt der Lagerimport zwei Artikel als eine Zeile, erwartet er womöglich ein Objekt je Zeile. Beim Rückweg muss 007 Text bleiben und der Nullbestand eine Zahl.",
+    "zh": "库存导入把两件商品当成一行时，先确认接收方是否要求每行一个对象。转回数组后，货号 007 应保留为文本，零库存仍是数字。"
+  },
+  "json-pointer-gezgini": {
+    "signal": "/a/b ≠ /a~1b",
+    "tr": "Fatura anahtarı a/b tek parçaysa /a/b yanlışlıkla 9 verir. Eğik çizgiyi ~1, ~id başındaki dalgayı ~0 yazarak C7 kaydına ulaşırsınız.",
+    "en": "A bill filed under the single key a/b is easy to miss. /a/b returns 9. Escape the slash as ~1 and the tilde in ~id as ~0 to retrieve C7.",
+    "de": "Der Rechnungsschlüssel a/b besteht aus einem Teil. /a/b liefert fälschlich die 9. Mit ~1 für den Schrägstrich und ~0 für die Tilde in ~id erreichen Sie C7.",
+    "zh": "发票键名 a/b 是一个整体。/a/b 会读到另一处的 9。把斜杠写成 ~1，再把 ~id 的波浪号写成 ~0，才能取到 C7。"
+  },
+  "sql-bicimlendirici-analizoru": {
+    "signal": "WHERE ≠ HAVING",
+    "tr": "Bölge raporunda 100 neyin sınırı? WHERE tek satışın tutarını süzer. Yüzden fazla satışı olan bölgeleri bulmak için sayımı gruplamadan sonra HAVING ile sınayın.",
+    "en": "Does 100 mean order value or order count? WHERE filters individual amounts. To find regions with over a hundred sales, test the count after grouping with HAVING.",
+    "de": "Steht 100 für Umsatz oder Anzahl? WHERE filtert einzelne Beträge. Für Regionen mit über hundert Verkäufen prüfen Sie die Anzahl nach der Gruppierung mit HAVING.",
+    "zh": "报表里的 100 指金额还是笔数？WHERE 筛选单笔金额。要找销售超过一百笔的地区，分组后用 HAVING 判断笔数。"
+  },
+  "openapi-endpoint-envanteri": {
+    "signal": "GET + POST · /books",
+    "tr": "Katalogda /books yalnız bir kez geçse de iki işlem var. Eski GET çağrısını kaldırmadan önce onu kullanan okuma ekranlarını bulun. POST kitap ekleyen ayrı bir işlem.",
+    "en": "A single /books path now carries two operations. Locate the readers of the deprecated GET before retiring it. POST adds books and cannot replace those reads.",
+    "de": "Unter /books liegen nun zwei Operationen. Vor dem Abschalten von GET sollten Sie alle lesenden Clients finden. POST legt Bücher an und ersetzt diese Lesezugriffe nicht.",
+    "zh": "目录中 /books 只出现一次，却有两个操作。停用旧 GET 前要先找到读取书目的客户端。新增图书的 POST 不能替代读取。"
+  },
+  "env-dosyasi-denetleyici": {
+    "signal": "REGION × 2",
+    "tr": "Yedek bölgeyi ikinci bir REGION satırına yazarsanız yükleyicinin hangi değeri seçeceği belirsizleşir. Uygulamanın gerçekten okuduğu ayrı bir yedek anahtarı kullanın.",
+    "en": "Two REGION entries leave the chosen region up to the loader. Give the fallback its own key and confirm that the application actually reads it.",
+    "de": "Zwei REGION-Zeilen überlassen die Auswahl dem jeweiligen Ladeprogramm. Geben Sie der Ersatzregion einen eigenen Schlüssel und prüfen Sie, ob die Anwendung ihn liest.",
+    "zh": "重复的 REGION 会让加载器决定使用哪个地区。为备用地区设置独立的键，并确认应用确实会读取这个键。"
+  },
+  "unix-izin-hesaplayici": {
+    "signal": "0644 → 0600",
+    "tr": "Ortak bir sunucuda 0644 dosyasını grup dışındakiler de okuyabilir. 0600 yalnız sahibine okuma ve yazma bırakır. Servis başka hesapla çalışıyorsa erişimini ayrıca sınayın.",
+    "en": "On a shared host, 0644 lets users outside the group read the file. With 0600 only the owner can read and write. Check which account runs the service.",
+    "de": "Bei 0644 dürfen auch Nutzer außerhalb der Gruppe lesen. Mit 0600 darf nur der Eigentümer lesen und schreiben. Prüfen Sie daher das Dienstkonto.",
+    "zh": "共享主机上的 0644 允许组外用户读取文件。改为 0600 后只有所有者能读写，请核对服务运行账号。"
+  },
+  "renk-kontrast-denetleyici": {
+    "signal": "4.48 < 4.50 < 4.54",
+    "tr": "Beyaz zemindeki fiyat etiketi için 4,48 değerini 4,5’e yuvarlamak AA koşulunu sağlamaz. Her renk kanalını bir kademe koyulaştırınca oran 4,54’e çıkar.",
+    "en": "Rounding 4.48 up to 4.5 cannot make a normal-size price label pass AA. Darkening each channel by one step raises contrast on white to 4.54.",
+    "de": "Auf Weiß reicht es für AA bei normaler Schrift nicht, 4,48 auf 4,5 aufzurunden. Je eine Stufe dunkler pro Kanal ergibt 4,54.",
+    "zh": "普通字号价签的对比度 4.48 不能靠四舍五入达到 AA。白底上将三个通道各调暗一级，比值就升至 4.54。"
+  },
+  "en-boy-orani-hesaplayici": {
+    "signal": "400 × 600 ↔ 400 × 267",
+    "tr": "Ürün kartı 400 piksel genişliğindeyken dikey fotoğraf 600, yatay fotoğraf yaklaşık 267 piksel yer ister. İkisini de 400 × 400’e zorlamak ürünü çarpıtır.",
+    "en": "A 400 px product card needs 600 px of height for the portrait and about 267 for the landscape. Stretching both into a square distorts the product.",
+    "de": "Bei 400 px Kartenbreite benötigt das Hochformat 600 px Höhe, das Querformat rund 267. Beide auf ein Quadrat zu strecken verzerrt das Produkt.",
+    "zh": "商品卡片宽 400 像素时，竖图需要 600 像素高度，横图约需 267。强制拉伸成正方形会让商品变形。"
+  },
+  "css-clamp-olusturucu": {
+    "signal": "1vw → 2vw",
+    "tr": "600 piksel genişlikte ilk başlık 18, ikincisi 20 piksel olur. Büyüme aralığını yarıya indirmek yazıyı iki kat hızlı büyütür ama 24 piksel tavanı değişmez.",
+    "en": "At 600 px the headings measure 18 and 20 px. Halving the viewport range doubles the rate of growth while preserving the 24 px ceiling.",
+    "de": "Bei 600 px sind die Überschriften 18 und 20 px groß. Das halbierte Intervall verdoppelt die Steigung, die Obergrenze bleibt bei 24 px.",
+    "zh": "视口宽 600 像素时，两个标题分别为 18 和 20 像素。缩放区间减半使增长速度翻倍，上限仍为 24 像素。"
+  },
+  "is-gunu-hesaplayici": {
+    "signal": "06.06.2026 → 08.06.2026",
+    "tr": "Cuma ile pazartesi arasındaki teslim süresine iki uç da dahil. Cumartesi tatilini ikinci kez düşmeyin. İzin pazartesiye taşınırsa çalışılabilecek tek gün cuma kalır.",
+    "en": "The delivery window includes Friday and Monday. A Saturday holiday already falls outside working time. Move the holiday to Monday and only Friday remains.",
+    "de": "Die Lieferfrist schließt Freitag und Montag ein. Ein Feiertag am Samstag zählt nicht doppelt. Liegt er am Montag, bleibt nur der Freitag als Arbeitstag.",
+    "zh": "交付期包含周五和周一。周六本来就休息，不能重复扣除。若假期移到周一，就只剩周五能工作。"
+  },
+  "bahsis-hesap-bolusturucu": {
+    "signal": "15% × 80 ↔ 15% × 100",
+    "tr": "İki kişinin ödediği pay neden 1,50 TL arttı? 20 TL vergi de bahşişe katılınca masanın toplamına 3 TL eklenir. Fişte yüzdelik tutarın hangi tabana uygulandığını okuyun.",
+    "en": "Why does each diner owe 1.50 TRY more? Tipping on the 20 TRY tax adds 3 TRY to the bill. Check which subtotal the receipt uses.",
+    "de": "Warum zahlt jeder Gast 1,50 TRY mehr? Auf 20 TRY Steuer entfallen zusätzlich 3 TRY Trinkgeld. Prüfen Sie die Berechnungsgrundlage auf dem Beleg.",
+    "zh": "每位顾客为何多付 1.50 里拉？把 20 里拉税款计入小费基数会使总额增加 3 里拉。核对账单采用的基数。"
+  },
+  "regex-degistirme-laboratuvari": {
+    "signal": "g → gm",
+    "tr": "İki satırlık sipariş listesinin hiç değişmemesi eşleşme sınırlarından kaynaklanıyor. g aramayı sürdürür, m ise ^ ve $ işaretlerinin her satırı ayrı görmesini sağlar.",
+    "en": "An unchanged two-line order list points to the anchors. The g flag continues the search. Adding m lets ^ and $ match each line boundary.",
+    "de": "Bleibt die zweizeilige Bestellliste unverändert, prüfen Sie die Anker. g setzt die Suche fort, m lässt ^ und $ jede Zeile einzeln erfassen.",
+    "zh": "两行订单号都未变化时，请检查锚点。g 让搜索继续，m 则让 ^ 和 $ 识别每行的边界。"
+  },
+  "markdown-tablo-olusturucu": {
+    "signal": "S/M ↔ S\\|M",
+    "tr": "Beden alanındaki dik çizgi tabloya fazladan sütun açabilir. S ve M arasına eklenen ters eğik çizgi Markdown okuyucusuna bu işaretin hücreye ait olduğunu söyler.",
+    "en": "A vertical bar inside a size can create an extra column. The backslash before the bar keeps S and M in the same Markdown cell.",
+    "de": "Der senkrechte Strich in der Größe kann eine Spalte eröffnen. Der vorangestellte Rückstrich hält S und M in derselben Markdown-Zelle.",
+    "zh": "尺码里的竖线可能会多分出一列。在竖线前加反斜杠，Markdown 就会把 S 和 M 保留在同一单元格。"
+  },
+  "semver-karsilastirici": {
+    "signal": "rc.10 ≠ rc10",
+    "tr": "Sürüm adaylarının sırasını nokta değiştiriyor. rc.10 içindeki 10 sayıdır ve 9’dan sonra gelir. rc10 tek metin parçası olduğu için rc9’dan önce sıralanır.",
+    "en": "A dot changes the release queue. In rc.10 the number 10 follows 9. Without the dot, rc10 is a single text identifier and sorts before rc9.",
+    "de": "Ein Punkt ändert die Reihenfolge der Kandidaten. Bei rc.10 folgt die Zahl 10 auf 9. Der Text rc10 steht dagegen vor rc9.",
+    "zh": "一个点会改变候选版本顺序。rc.10 中的 10 按数字排在 9 后面，而整个文本 rc10 按字符排在 rc9 前面。"
+  },
+  "grapheme-guvenli-metin-ters-cevirici": {
+    "signal": "👩‍🔬 ↔ 👩 + 🔬",
+    "tr": "Bilim insanı simgesinde kadın ve mikroskobu görünmeyen bir bağlayıcı birleştirir. Bağlayıcı silindiğinde metin ters çevrilirken mikroskop kadının önüne geçer.",
+    "en": "An invisible joiner binds the scientist’s two symbols. Delete it and the microscope moves ahead of the woman when the string is reversed.",
+    "de": "Ein unsichtbares Verbindungszeichen hält die Forscherin zusammen. Fehlt es, rückt das Mikroskop beim Umkehren vor die Frau.",
+    "zh": "科学家图标里的零宽连接符把人物与显微镜连在一起。删掉它再反转文本，显微镜就会移到人物前面。"
+  },
+  "cumle-paragraf-bolucu": {
+    "signal": "1.3 → 2.1",
+    "tr": "Tutanaktaki C maddesini ikinci paragrafın başına almak için araya boş satır bırakın. Tek satır sonuyla numara 1.3 olarak devam eder.",
+    "en": "Leave a blank line before item C in the minutes to start paragraph two. A single line break keeps its number at 1.3.",
+    "de": "Eine Leerzeile vor Punkt C im Protokoll beginnt den zweiten Absatz. Ein einfacher Umbruch lässt die Zählung bei 1.3 weiterlaufen.",
+    "zh": "要让会议记录的 C 项成为第二段开头，请在前面留一个空行。仅换行时编号仍为 1.3。"
+  },
+  "srt-altyazi-zaman-kaydirici": {
+    "signal": "00:05 − 1s ↔ 00:05 + 1s",
+    "tr": "Ses dördüncü saniyede başlıyor, altyazı beşinci saniyede geliyorsa kaydırma −1 olmalı. Her iki uç birlikte taşındığından okuma süresi iki saniye kalır.",
+    "en": "Speech begins at four seconds but the caption arrives at five. Shift by −1. Moving both endpoints preserves the two-second reading time.",
+    "de": "Beginnt die Stimme bei Sekunde vier und der Untertitel bei fünf, wählen Sie −1. Beide Grenzen verschieben sich und die Lesedauer bleibt bei zwei Sekunden.",
+    "zh": "对白在第 4 秒开始，字幕在第 5 秒出现，应平移 −1 秒。起止点一起移动，阅读时间仍为两秒。"
+  },
+  "unicode-kod-noktasi-inceleyici": {
+    "signal": "U+00E9 ↔ U+0065 U+0301",
+    "tr": "İki etikette de é görünüyor. İkinci etikette aksan ayrı bir U+0301 olduğu için birebir arama kaydı kaçırabilir. Arama kopyalarını NFC ile eşitleyin.",
+    "en": "Both labels show é. The second stores the accent as a separate U+0301, so exact search can miss it. Normalize the search copies to NFC.",
+    "de": "Beide Etiketten zeigen é. Beim zweiten liegt der Akzent als U+0301 vor. Normalisieren Sie die Suchkopien mit NFC, damit die exakte Suche beide findet.",
+    "zh": "两个标签看起来都是 é，但第二个把重音单独存为 U+0301。精确检索可能漏掉它，可先把检索副本统一为 NFC。"
+  },
+  "mors-kodu-donusturucu": {
+    "signal": "SOS ↔ S O S",
+    "tr": "Mors çıktısındaki eğik çizgi sözcük arasıdır. Çağrı işaretini harf harf boşluklarla yazarsanız alıcı üç ayrı sözcük görür.",
+    "en": "A slash in the transcription marks a word break. Adding spaces between the letters of a call sign turns it into three separate words.",
+    "de": "Im Morseprotokoll markiert der Schrägstrich eine Wortpause. Leerzeichen zwischen den Buchstaben des Rufzeichens erzeugen drei Wörter.",
+    "zh": "转写结果里的斜杠表示词间停顿。把呼号各字母用空格隔开，接收方就会看到三个独立的词。"
+  },
+  "json-kanoniklestirici": {
+    "signal": "[1,2] ≠ [2,1]",
+    "tr": "İki oynatma listesinin anahtarları aynı sıraya geldiği hâlde çıktılar farklı. Parçaların çalınma sırasını taşıyan b dizisi sıralanmaz.",
+    "en": "Both playlists now have their keys in the same order. The difference survives because array b still records the playback sequence.",
+    "de": "Die Schlüssel beider Wiedergabelisten stehen nun gleich. Der Unterschied bleibt erhalten, weil das Array b die Abspielreihenfolge bewahrt.",
+    "zh": "两个播放列表的键顺序已一致，结果仍有差异。数组 b 保存播放次序，规范化时不会重排其中的曲目。"
+  },
+  "json-string-kacis-donusturucu": {
+    "signal": "LF ↔ \\n",
+    "tr": "Günlüğü okuyan program A ve B’yi ayrı satırlarda göstermeliyse gerçek satır sonuyla başlayın. Elle yazılan ters eğik çizgi ve n, JSON açıldığında iki karakter kalır.",
+    "en": "For a log viewer to break the line after A, start with a real newline. A typed backslash followed by n survives JSON parsing as two characters.",
+    "de": "Für einen Zeilenumbruch nach A muss der Ausgangstext einen echten Umbruch enthalten. Ein getippter Rückstrich mit n bleibt nach dem Einlesen ein Zeichenpaar.",
+    "zh": "日志需要在 A 后换行时，输入真正的换行符。手敲的反斜杠和字母 n 在 JSON 解析后仍是两个字符。"
+  },
+  "csv-sql-insert-olusturucu": {
+    "signal": "O’Brien · SQL",
+    "tr": "Yazarın soyadındaki kesme işareti SQL metninde iki kez yazılır. Kayda tek işaret geçer. 007 kodunun da sıfırlarını koruması için hedef sütun metin olmalı.",
+    "en": "The apostrophe in the author’s name appears twice in SQL but stores once. Use a text column for 007 if the initial zeros matter.",
+    "de": "Der Apostroph im Autorennamen steht im SQL-Text doppelt, gespeichert wird er einmal. Für 007 braucht die Zielspalte einen Texttyp, damit die Nullen bleiben.",
+    "zh": "作者姓氏中的单引号在 SQL 文本里写两次，存入时只有一个。编号 007 若要保留前导零，目标列应为文本。"
+  },
+  "uuid-inceleyici": {
+    "signal": "UUID v4 ↔ v7",
+    "tr": "Üçüncü grubun ilk rakamı sürüm alanıdır. Buradaki 4’ü 7 yapmak etiketi değiştirir. Bu düzenlenmiş kimlikten gerçek bir kayıt tarihi çıkarmayın.",
+    "en": "The first digit of group three carries the version. Editing 4 to 7 changes the reported label. A date inferred from this fabricated ID is unreliable.",
+    "de": "Die erste Ziffer der dritten Gruppe kennzeichnet die Version. Der Wechsel von 4 auf 7 ändert die Anzeige. Aus dieser bearbeiteten ID lässt sich kein verlässliches Erstellungsdatum ableiten.",
+    "zh": "第三组首位表示版本。把 4 改成 7 会改变显示的版本。请勿用这个人为修改的标识推断真实创建时间。"
+  },
+  "css-gradient-olusturucu": {
+    "signal": "90° → 180°",
+    "tr": "Başlık solda duracaksa 90° koyu rengi sol kenarda tutar. 180° seçildiğinde koyu şerit üste taşınır ve alta kayan ikinci satırın kontrastını yeniden ölçmek gerekir.",
+    "en": "For a left-aligned headline, 90° puts the dark stop on the left. At 180° it moves to the top, so check contrast again where a second line wraps.",
+    "de": "Bei 90° beginnt der dunkle Verlauf links hinter der Überschrift. Bei 180° beginnt er oben. Messen Sie dann auch den Kontrast der umgebrochenen zweiten Zeile.",
+    "zh": "左对齐标题使用 90° 时深色在左边。改成 180° 后深色移到顶部，标题折到第二行的位置需重新测对比度。"
+  },
+  "css-box-shadow-olusturucu": {
+    "signal": "box-shadow · inset",
+    "tr": "Kartın yükselmiş veya içeri basılmış görünmesini inset belirler. İç gölge kenarın içine çizildiğinden dar bir düğmede yazının çevresinde kalan alanı kontrol edin.",
+    "en": "The inset keyword moves the shadow inside the edge, making the card look pressed. Check the space around the label on a narrow button.",
+    "de": "Mit inset wandert der Schatten nach innen und die Karte wirkt eingedrückt. Prüfen Sie bei schmalen Tasten den Freiraum um die Beschriftung.",
+    "zh": "inset 把阴影移到边缘以内，卡片看起来像被按下。窄按钮上要留意阴影是否挤到文字周围。"
+  },
+  "sayi-tabani-donusturucu": {
+    "signal": "1010₂ ≠ 1010₁₆",
+    "tr": "Cihaz günlüğündeki 1010 tek başına belirsiz. İkilik gösterimde 8 + 2, onaltılıkta 4096 + 16 eder. Sayıyı aktarmadan önce günlük biçimini okuyun.",
+    "en": "The device log only says 1010. Binary gives 8 + 2 while hexadecimal gives 4096 + 16. Check the log format before importing the value.",
+    "de": "Im Geräteprotokoll steht nur 1010. Binär ergibt das 8 + 2, hexadezimal 4096 + 16. Klären Sie vor dem Import die Basis.",
+    "zh": "设备日志只写了 1010。二进制对应 8 + 2，十六进制对应 4096 + 16。导入前先查日志使用的进制。"
+  },
+  "byte-hex-inceleyici": {
+    "signal": "20 ↔ C2 A0",
+    "tr": "Sabit uzunluklu kayıtta B neden bir bayt kaydı? Bölünmez boşluğun UTF-8 karşılığı C2 A0, sıradan boşluğunki yalnızca 20’dir.",
+    "en": "Why did B shift by one byte in a fixed-width record? UTF-8 stores a nonbreaking space as C2 A0 and an ordinary space as just 20.",
+    "de": "Warum rückt B im Datensatz um ein Byte weiter? UTF-8 speichert das geschützte Leerzeichen als C2 A0, das normale als 20.",
+    "zh": "定长记录里的 B 为什么后移一个字节？不换行空格在 UTF-8 中占 C2 A0 两个字节，普通空格只占 20 一个字节。"
+  },
+  "bilesik-faiz-hesaplayici": {
+    "signal": "€1200 ↔ 12 × €100",
+    "tr": "Her iki planda da yıl boyunca 1.200 avro yatırılıyor. İlk gün yatırılan tutarın tamamı on iki ay getiri sağlarken son aylık katkının büyüyecek zamanı kalmıyor.",
+    "en": "Both savers contribute €1,200. The lump sum earns for all twelve months. The final monthly deposit arrives too late to earn anything in this projection.",
+    "de": "Beide sparen 1.200 Euro. Die Einmalanlage wird zwölf Monate verzinst. Die letzte Monatsrate erhält in dieser Rechnung noch keine Zinsen.",
+    "zh": "两种计划都投入 1200 欧元。一次存入的款项能计息十二个月，而最后一笔月末存款在本期还没有利息。"
+  },
+  "birikim-hedefi-planlayici": {
+    "signal": "€750 → €749",
+    "tr": "Aylık bir avroluk eksik ödeme on ikinci ayda 12 avro açık bırakır. Hedefi o tarihte tutturmak için son ödemeyi 761 avroya çıkarabilirsiniz.",
+    "en": "Saving one euro less per month leaves a €12 gap after twelve months. A final payment of €761 instead of €749 meets the original date.",
+    "de": "Ein Euro weniger im Monat ergibt nach einem Jahr eine Lücke von 12 Euro. Mit einer letzten Rate von 761 statt 749 Euro halten Sie den Termin.",
+    "zh": "每月少存 1 欧元，十二个月后还差 12 欧元。把最后一笔从 749 欧元补到 761 欧元，就能按期达标。"
+  },
+  "yakit-maliyeti-hesaplayici": {
+    "signal": "6 → 8 L/100 km",
+    "tr": "İki sefer toplam 500 km. Her 100 km’de iki litre ek tüketim, depodan on litre daha kullanır. Litresi iki avroyken yol bütçesine 20 avro ekleyin.",
+    "en": "Two legs cover 500 km. An extra two litres per 100 km adds ten litres across the trip. At €2 per litre, budget €20 more.",
+    "de": "Beide Fahrten ergeben 500 km. Zwei Liter Mehrverbrauch je 100 km summieren sich auf zehn Liter. Bei zwei Euro pro Liter kostet die Reise 20 Euro mehr.",
+    "zh": "两程共 500 公里。每百公里多用 2 升，全程多用 10 升。油价每升 2 欧元时，应多留 20 欧元。"
+  },
+  "tempo-hiz-donusturucu": {
+    "signal": "27:30 ≠ 27:03",
+    "tr": "Kronometrede 27:30, 27,5 dakikadır. 27:03 yazarsanız koşu 27 saniye kısalır ve beş kilometrede tempo yaklaşık beş saniye daha hızlı görünür.",
+    "en": "The stopwatch reading 27:30 is 27.5 minutes. Entering 27:03 cuts 27 seconds and makes the five-kilometre pace look about five seconds faster per kilometre.",
+    "de": "27:30 auf der Stoppuhr entspricht 27,5 Minuten. Mit 27:03 fehlen 27 Sekunden. Auf fünf Kilometer wirkt das Tempo je Kilometer rund fünf Sekunden schneller.",
+    "zh": "秒表的 27:30 等于 27.5 分钟。填成 27:03 会少算 27 秒，五公里跑的每公里配速看起来快了约五秒。"
+  },
+  "json-schema-ornek-uretici": {
+    "signal": "example → const",
+    "tr": "Test siparişinde qty için 7 örneği verilse de const alanı 12’yi zorunlu kılar. Eski örneği de düzeltin ki belgeyi kopyalayan müşteri geçersiz sipariş göndermesin.",
+    "en": "Although qty still shows an example of 7, const requires 12. Update the stale example too, or clients copying the documentation may submit an invalid order.",
+    "de": "Das Beispiel für qty nennt 7, doch const verlangt 12. Aktualisieren Sie den Beispielwert, damit Kunden beim Kopieren der Dokumentation keine ungültige Bestellung senden.",
+    "zh": "qty 的示例仍是 7，但 const 要求值为 12。也应更新文档中的旧示例，避免客户照抄后提交无效订单。"
+  },
+  "csv-sutun-profilleyici": {
+    "signal": "B · ∅ ↔ 0",
+    "tr": "Depo sayımında boş B hücresi henüz sayılmamış olabilir. Sıfırla doldurunca eksik sayısı düşer ama sayım yapılmış izlenimi doğar. Kaynağa bakmadan doldurmayın.",
+    "en": "An empty count for bin B might mean nobody has checked it yet. Filling it with zero clears the missing count while falsely implying a completed inspection.",
+    "de": "Das leere Fach B wurde womöglich noch nicht gezählt. Eine eingetragene Null beseitigt die Lücke im Bericht, täuscht aber eine abgeschlossene Zählung vor.",
+    "zh": "货位 B 没填可能是尚未盘点。补零会让缺失数量下降，却也会让人以为已经确认没有库存。请先核实盘点记录。"
+  },
+  "json-patch-olusturucu": {
+    "signal": "replace ↔ remove",
+    "tr": "Ürün tükendiğinde stock değerini sıfıra indirmek alanı korur. Alanı tümden çıkarırsanız stok bilgisi bekleyen istemciler remove işleminden sonra değeri okuyamaz.",
+    "en": "For a sold-out item, setting stock to zero preserves the field. Dropping it generates remove, leaving clients that depend on the field without a stock reading.",
+    "de": "Bei ausverkaufter Ware erhält der Wert null als Zahl das Feld stock. Fehlt das Feld ganz, entfernt remove die Bestandsangabe für alle abhängigen Clients.",
+    "zh": "商品售罄时把 stock 设为数字 0 可保留字段。完全删除字段会生成 remove，依赖库存字段的客户端将无法取值。"
+  },
+  "json-merge-patch-laboratuvari": {
+    "signal": "{} ↔ {\"email\":null}",
+    "tr": "Bildirim ayarlarında e-posta adresini silmek istiyorsanız boş bir yama hiçbir şeyi değiştirmez. Merge Patch içinde email alanına null verince adres kalkar, SMS seçimi korunur.",
+    "en": "An empty patch leaves the notification address untouched. To clear it while keeping SMS enabled, set email to null in the merge patch.",
+    "de": "Ein leerer Patch lässt die Benachrichtigungsadresse stehen. Mit null für email im Merge Patch verschwindet die Adresse und SMS bleibt aktiviert.",
+    "zh": "空补丁会保留通知邮箱。要清除地址并继续接收短信，请在合并补丁里把 email 设为 null。"
+  },
+  "mime-tipi-inceleyici": {
+    "signal": "image/png · FF D8 FF",
+    "tr": "Yükleme formu PNG bildirirken FF D8 FF başlangıcı JPEG’e işaret ediyor. Uzantıyı değiştirmek dosyayı dönüştürmez. Kaynak uygulamadan doğru biçimde yeniden dışa aktarın.",
+    "en": "The form declares PNG but FF D8 FF suggests JPEG. Renaming the extension leaves the bytes unchanged. Export the image again in the intended format.",
+    "de": "Das Formular meldet PNG, die ersten Bytes FF D8 FF deuten auf JPEG. Eine neue Endung ändert die Bytes nicht. Exportieren Sie das Bild im gewünschten Format neu.",
+    "zh": "上传表单声明 PNG，但开头的 FF D8 FF 指向 JPEG。改扩展名不会改变字节，请从原应用按目标格式重新导出。"
+  },
+  "csv-markdown-donusturucu": {
+    "signal": "4.50 ↔ \"4,50\"",
+    "tr": "Menüde 4,50 tek fiyattır. Virgülle ayrılan kaynakta fiyatı tırnak içine alın. Markdown tablosunda çayın yanında iki ayrı sayı görürseniz bölünme daha CSV okunurken olmuştur.",
+    "en": "The menu lists one price, 4,50. Quote it in comma-separated input. If tea appears beside two numbers, the split happened when reading the CSV.",
+    "de": "Der Preis 4,50 ist ein Feld. Setzen Sie ihn in der kommagetrennten Quelle in Anführungszeichen. Zwei Zahlen neben dem Tee verraten eine Trennung beim CSV-Import.",
+    "zh": "菜单中的 4,50 是一个价格。在逗号分隔的源文件中要给它加引号。若茶旁出现两个数字，问题发生在读取 CSV 时。"
+  },
+  "tsv-csv-donusturucu": {
+    "signal": "TSV → CSV · Paris, TX",
+    "tr": "TSV dosyasında Paris, TX tek şehir alanıdır. CSV’ye geçince eklenen tırnakları silerseniz TX üçüncü sütuna kayar ve adreslerin kalanıyla hizası bozulur.",
+    "en": "Paris, TX occupies one field in the tab-separated address list. Removing the new CSV quotes pushes TX into a third column and misaligns the addresses.",
+    "de": "Paris, TX belegt in der TSV-Adressliste ein Feld. Entfernen Sie die neuen CSV-Anführungszeichen, rutscht TX in eine dritte Spalte.",
+    "zh": "在制表符分隔的地址簿中，Paris, TX 只占一格。删掉转换后添加的引号会让 TX 跑到第三列。"
+  },
+  "sorgu-dizesi-json-donusturucu": {
+    "signal": "C++ ↔ C%2B%2B",
+    "tr": "C++ araması neden yalnız C buluyor? Form sorgusunda çıplak artılar boşluk olarak okunur. İki gerçek artı için bağlantıya C%2B%2B yazın.",
+    "en": "Why does a C++ search return C? Form query parsing reads literal plus signs as spaces. Use C%2B%2B in the link to preserve both signs.",
+    "de": "Warum findet die Suche nach C++ nur C? Im Formular werden Pluszeichen als Leerzeichen gelesen. Mit C%2B%2B bleiben beide Zeichen im Link erhalten.",
+    "zh": "搜索 C++ 为什么只得到 C？表单查询会把加号读作空格。在链接里使用 C%2B%2B 才能保留两个加号。"
+  },
+  "metin-ascii-tablo-donusturucu": {
+    "signal": "Jo → Johanna",
+    "tr": "Jo yerine Johanna gelince başlık çizgisi de uzuyor. Tablonun hizası mesaj uygulamasında kayarsa metni sabit genişlikli yazı tipiyle gösteren bir kod bloğuna alın.",
+    "en": "Changing Jo to Johanna also lengthens the header rule. If the table shifts in chat, paste it into a code block that uses a monospaced font.",
+    "de": "Aus Jo wird Johanna und auch die Kopflinie wächst. Verrutschen die Spalten im Chat, setzen Sie die Tabelle in einen Codeblock mit Festbreitenschrift.",
+    "zh": "把 Jo 改成 Johanna 后，表头横线也随之变长。聊天窗口中若出现错位，请把表格放入使用等宽字体的代码块。"
+  },
+  "renk-paleti-donusturucu": {
+    "signal": "ink = paper",
+    "tr": "Renk adlarının ayrı olması okunabilirliği garanti etmez. İkinci palette ink ve paper aynı değerde. Bu çifti yazı ve zemin için kullanırsanız kontrast 1:1 olur.",
+    "en": "Separate color names can hide identical values. In the second palette ink and paper resolve to the same color. Using them for text and background gives 1:1 contrast.",
+    "de": "Verschiedene Farbnamen können denselben Wert haben. In der zweiten Palette sind ink und paper identisch. Als Schrift und Hintergrund ergeben sie einen Kontrast von 1:1.",
+    "zh": "不同的颜色名称可能指向相同色值。第二组的 ink 和 paper 完全相同，用作文字与背景时对比度只有 1:1。"
+  },
+  "kredi-amortisman-tahminleyici": {
+    "signal": "531.85 + 100",
+    "tr": "12.000 tutarındaki borca her ay fazladan 100 ödemek bu hesapta son taksiti 24. aydan 21. aya çekiyor. Bankanızın ek ödemeyi doğrudan anaparadan düşüp düşmediğini kontrol edin.",
+    "en": "Paying an extra 100 a month on the 12,000 loan moves the final instalment from month 24 to month 21. Check whether your lender applies overpayments directly to principal.",
+    "de": "Bei 12.000 Kredit verschieben 100 extra pro Monat die letzte Rate vom 24. auf den 21. Monat. Klären Sie, ob die Bank Sonderzahlungen direkt auf die Restschuld anrechnet.",
+    "zh": "这笔 12000 的贷款每月多还 100，预计最后一期从第 24 个月提前至第 21 个月。请确认银行是否将额外还款直接抵扣本金。"
+  },
+  "enflasyon-satin-alma-gucu": {
+    "signal": "1.1 × 1.1 = 1.21",
+    "tr": "Fiyatlar iki yıl üst üste %10 artarsa bugün 1.000 tutan sepet 1.210 olur. Kenarda duran 1.000’in bugünkü karşılığı bu yüzden 1.000 ÷ 1,21 ile bulunur.",
+    "en": "After two annual price increases of 10%, a basket costing 1,000 costs 1,210. To value unchanged cash in today’s terms, divide 1,000 by 1.21.",
+    "de": "Nach zwei Preissteigerungen um je 10 % kostet der Warenkorb statt 1.000 nun 1.210. Die heutige Kaufkraft des unveränderten Guthabens ergibt sich aus 1.000 geteilt durch 1,21.",
+    "zh": "连续两年涨价 10% 后，原价 1000 的购物篮变为 1210。手中的 1000 折算成今天的购买力，应除以 1.21。"
+  },
+  "basabas-noktasi-hesaplayici": {
+    "signal": "111 × 9 < 1000",
+    "tr": "Ambalaj bedelinin bir birim artması ürün başına katkıyı 9’a düşürüyor. 111 satış 999 getirir. Sabit gideri karşılayan ilk tam satış sayısı 112’dir.",
+    "en": "A one-unit rise in packaging cost cuts contribution to 9. Selling 111 units covers 999, leaving the last unit of fixed cost for sale 112.",
+    "de": "Steigt die Verpackung um eine Einheit, sinkt der Deckungsbeitrag auf 9. Mit 111 Verkäufen sind erst 999 gedeckt. Erst Verkauf 112 deckt die Fixkosten.",
+    "zh": "包装成本每件增加 1，单位贡献就降到 9。卖 111 件只能覆盖 999，必须卖到第 112 件才能抵完固定成本。"
+  },
+  "marj-kar-orani-hesaplayici": {
+    "signal": "60 × 1.25 ≠ 60 ÷ 0.75",
+    "tr": "60 maliyetli ürüne %25 eklemek fiyatı 75 yapar. Satış gelirinin dörtte birini brüt kâr olarak tutmak için ise 60’ı 0,75’e bölüp 80 istemelisiniz.",
+    "en": "Adding 25% to a cost of 60 yields 75. To keep a quarter of sales revenue as gross profit, divide 60 by 0.75 and charge 80.",
+    "de": "25 % Aufschlag auf 60 ergeben 75. Soll ein Viertel des Verkaufspreises als Rohertrag bleiben, teilen Sie 60 durch 0,75 und verlangen 80.",
+    "zh": "成本 60 加价 25% 得到 75。若要毛利润占售价的四分之一，应将 60 除以 0.75，定价为 80。"
+  },
+  "olasilik-hesaplayici": {
+    "signal": "P(A ∩ B) · 25% ↔ 0%",
+    "tr": "İki kuponun da kullanılma olasılığı ayrı ayrı %50. Bağımsız kullanımda ikisi birden %25 olasıdır. Aynı alışverişte yalnız biri geçerliyse kesişimi sıfır girin.",
+    "en": "Each coupon has a 50% redemption probability. Independent redemptions overlap 25% of the time. If checkout only allows one coupon, set the known overlap to zero.",
+    "de": "Jeder Gutschein wird mit 50 % Wahrscheinlichkeit eingelöst. Bei Unabhängigkeit gelten beide in 25 % der Fälle. Erlaubt die Kasse nur einen, beträgt die Schnittmenge null.",
+    "zh": "两张券各有 50% 的使用概率。独立使用时同时使用的概率为 25%。若结账时只能选一张，请将已知交集设为零。"
+  },
+  "orneklem-buyuklugu-tahminleyici": {
+    "signal": "p = 0.50 ↔ p = 0.10",
+    "tr": "Bin müşterilik ankette %10 varsayımı hedefi 122 yanıta düşürüyor. Bu oranı destekleyen bir pilot çalışma yoksa %50 seçimi daha fazla değişkenliği hesaba katar.",
+    "en": "Assuming a 10% response of interest among 1,000 customers lowers the target to 122 completed surveys. Without pilot evidence, 50% allows for greater variability.",
+    "de": "Bei 1.000 Kunden senkt ein erwarteter Merkmalsanteil von 10 % das Ziel auf 122 Antworten. Ohne Pilotdaten berücksichtigt ein Anteil von 50 % mehr Streuung.",
+    "zh": "在 1000 名客户中，预估目标特征占比为 10% 时需要 122 份有效答卷。缺少试调查依据时，采用 50% 可以覆盖更大的变异。"
+  },
+  "karar-matrisi": {
+    "signal": "X 17–16 Y → X 18–21 Y",
+    "tr": "Tedarikçi X maliyette önde, Y teslim hızında. Sürenin ağırlığını 2’den 3’e çıkarmak kazananı değiştiriyor. Teklifleri açmadan önce ekiple bu önceliği kararlaştırın.",
+    "en": "Supplier X leads on cost, Y on time. Raising the time weight from 2 to 3 flips the winner. Agree on the priority before opening bids.",
+    "de": "Anbieter X führt bei den Kosten, Y bei der Lieferzeit. Steigt das Zeitgewicht von 2 auf 3, wechselt der Sieger. Legen Sie die Priorität vor Angebotsöffnung fest.",
+    "zh": "供应商 X 成本较低，Y 交付较快。时间权重从 2 调到 3 就会改变胜者。开标前应先约定优先级。"
+  },
+  "kira-paylasim-hesaplayici": {
+    "signal": "1:1 → 3:4",
+    "tr": "Odaların büyüklük oranı 3’e 4 ise 1.400 kira yedi paya ayrılır. Her pay 200 eder. Ortak alanlara eşit ödeme istiyorsanız önce o tutarı ayırın.",
+    "en": "Rooms in a 3 to 4 ratio split rent of 1,400 into seven shares of 200. Set aside any equal charge for shared spaces before weighting the balance.",
+    "de": "Bei einem Zimmerverhältnis von 3 zu 4 entstehen sieben Mietanteile zu je 200. Ziehen Sie einen gleichen Beitrag für Gemeinschaftsflächen vorher ab.",
+    "zh": "房间面积比为 3 比 4 时，租金 1400 分成七份，每份 200。公共区域若需均摊，应先单独划出这笔费用。"
+  },
+  "yas-hesaplayici": {
+    "signal": "14.09 → 15.09",
+    "tr": "Kayıt 14 Eylül’de kapanıyorsa ertesi gün 26 yaşına girecek kişi o tarihte hâlâ 25 yaşındadır. Referans gününü etkinliğin koşullarında yazan tarihten alın.",
+    "en": "At a September 14 cutoff, someone turning 26 the following day is still 25. Use the date specified in the eligibility rules.",
+    "de": "Am Stichtag 14. September ist die Person noch 25, obwohl sie am Folgetag 26 wird. Maßgeblich ist das Datum in den Teilnahmebedingungen.",
+    "zh": "若报名截止日为 9 月 14 日，第二天才满 26 岁的人当天仍是 25 岁。请采用资格条款指定的日期。"
+  },
+  "tarif-olceklendirici": {
+    "signal": "3 × ½ = 1½",
+    "tr": "Yarım tarifte 1,5 yumurtayı ikiye yuvarlamak yumurta oranını üçte bir artırır. Üç yumurtayı çırpıp karışımın yarısını tartmak oranı korur.",
+    "en": "Rounding 1.5 eggs up to two adds a third more egg than the half batch needs. Beat three eggs and weigh out half the mixture.",
+    "de": "Wer 1,5 Eier auf zwei aufrundet, gibt ein Drittel mehr Ei als vorgesehen hinzu. Verquirlen Sie drei Eier und wiegen Sie die Hälfte ab.",
+    "zh": "半份配方需要 1.5 个鸡蛋，取整为两个会多出三分之一。可把三个鸡蛋打匀，称取一半蛋液。"
+  },
+  "maas-saatlik-ucret-donusturucu": {
+    "signal": "40 h → 32 h",
+    "tr": "Yıllık 52.000 sabit kalırsa dört günlük 32 saatlik haftada saatlik brüt 31,25 olur. İşveren yıllık ücreti de azaltıyorsa yeni tutarı girmeyi unutmayın.",
+    "en": "A four-day, 32-hour week gives 31.25 gross per hour if annual pay stays at 52,000. Enter the revised salary if the employer also prorates pay.",
+    "de": "Eine 32-Stunden-Woche ergibt 31,25 brutto pro Stunde, solange 52.000 Jahresgehalt bleiben. Bei anteiliger Kürzung tragen Sie das neue Gehalt ein.",
+    "zh": "年薪维持 52000 时，每周四天共 32 小时的税前时薪为 31.25。若单位也按比例调薪，需同时修改年薪。"
+  },
+  "e-posta-listesi-temizleyici": {
+    "signal": "a@example.org · +news",
+    "tr": "Liste temizleyici büyük harf farkını birleştiriyor ama +news ekini koruyor. İki adresin aynı kutuya ulaştığını yalnızca sağlayıcı ayarlarından doğrulayabilirsiniz.",
+    "en": "The cleaner merges case variants but keeps the +news suffix. Check the provider’s alias rules before treating both addresses as one inbox.",
+    "de": "Die Bereinigung fasst Groß- und Kleinschreibung zusammen, behält aber +news. Ob beide Adressen im selben Postfach landen, hängt von den Aliasregeln des Anbieters ab.",
+    "zh": "清理器合并仅大小写不同的地址，却保留 +news 后缀。是否投递到同一邮箱要看服务商的别名规则。"
+  },
+  "dosya-adi-guvenli-donusturucu": {
+    "signal": "Q1/Q2.csv → Q1-Q2.csv",
+    "tr": "İki rapor farklı adlarla başlıyor ama eğik çizgi ve iki nokta aynı tireye dönüşüyor. Kaydetmeden önce raporlardan birine dönem veya sıra numarası ekleyin.",
+    "en": "Two reports start with distinct filenames. Both the slash and colon become a hyphen, so add a period label or sequence number before saving.",
+    "de": "Zwei Berichte haben zunächst verschiedene Namen. Schrägstrich und Doppelpunkt werden beide zum Bindestrich. Ergänzen Sie vor dem Speichern Zeitraum oder laufende Nummer.",
+    "zh": "两份报告原名不同，斜杠和冒号却都会变成连字符。保存前请补上报告期或序号，以免重名。"
+  },
+  "uuid-toplu-dogrulayici": {
+    "signal": "UUID · 0–9, a–f",
+    "tr": "Son karakterdeki g, onaltılık alfabede yoktur. Doğru uzunluktaki bu kaydı tahminle onarmak başka bir müşteriyi işaret edebilir. Kimliği kaynaktan yeniden alın.",
+    "en": "The final g falls outside the hexadecimal alphabet even though the length is right. Guessing a replacement could identify another customer. Retrieve the original ID.",
+    "de": "Das abschließende g gehört trotz korrekter Länge nicht zum Hexadezimalalphabet. Eine geratene Korrektur könnte einen anderen Kunden treffen. Holen Sie die Original-ID erneut.",
+    "zh": "末尾的 g 不属于十六进制字符，即使长度正确也无法通过。猜测替换可能指向另一位客户，应重新获取原始编号。"
+  },
+  "csv-sutun-secici": {
+    "signal": "city ↔ code,city",
+    "tr": "Şehir dağılımı için yalnız city yeterli olabilir. Teslimatı siparişe bağlamak gerekiyorsa code sütununu da tutun. İki çıktıda da e-posta adresi dışarıda kalır.",
+    "en": "A city breakdown may only need city. Keep code as well to reconcile deliveries to orders. Both exports leave the email address behind.",
+    "de": "Für die Stadtstatistik genügt city. Zum Abgleich mit Bestellungen behalten Sie auch code. Beide Exporte lassen die E-Mail-Adresse weg.",
+    "zh": "按城市统计可能只需 city。要将配送记录与订单核对，还应保留 code。两种导出都省去了邮箱地址。"
+  },
+  "json-yol-listeleyici": {
+    "signal": "roles → roles[0]",
+    "tr": "Yetki adı değişmediği hâlde eski eşleme neden bozuldu? Yeni yanıt birden fazla rol taşıyabilen bir dizi döndürüyor. roles[0] yalnız ilkini gösterir.",
+    "en": "The permission name stayed the same, so why did the mapping break? The new response supports several roles. Reading roles[0] retrieves only the first.",
+    "de": "Der Rollenname blieb gleich, doch die neue Antwort erlaubt mehrere Rollen. Wer nur roles[0] ausliest, übersieht weitere Einträge.",
+    "zh": "角色名称没变，旧映射却失效了。新响应的数组允许多个角色，读取 roles[0] 只能得到第一个。"
+  },
+  "beyaz-alan-gorunurlestirici": {
+    "signal": "U+0020 ↔ U+0009",
+    "tr": "Tablodan kopyalanan iki sözcüğün arasında ok görüyorsanız orada sekme vardır. Boşluğa çevirmeden önce bu sekmenin iki sütunu ayırıp ayırmadığını denetleyin.",
+    "en": "An arrow between the copied words reveals a tab. Check whether it separates two columns before replacing it with a space.",
+    "de": "Ein Pfeil zwischen den kopierten Wörtern verrät einen Tabulator. Prüfen Sie vor dem Ersetzen, ob er zwei Spalten trennt.",
+    "zh": "复制的单词间出现箭头，说明中间有制表符。替换为空格前，先确认它是否承担分列作用。"
+  },
+  "unicode-benzer-karakter-tarayicisi": {
+    "signal": "o ≠ о · U+006F ↔ U+043E",
+    "tr": "İkinci info etiketinin sonunda Kiril о harfi var. Görünüşe güvenerek iki kullanıcıyı birleştirmeyin. Kayıt numaralarını kontrol edin.",
+    "en": "The second info label ends with a Cyrillic о. Verify account identifiers before merging users whose names look identical.",
+    "de": "Das zweite info endet mit einem kyrillischen о. Vergleichen Sie die Kontokennungen, bevor Sie optisch gleiche Namen zusammenführen.",
+    "zh": "第二个 info 末尾是西里尔字母 о。合并外观相同的用户名之前应核对账号标识。"
+  },
+  "satir-sonu-donusturucu": {
+    "signal": "CRLF → LF",
+    "tr": "Windows satır sonunu LF’ye çevirmek boş satırı silmez. B ikinci çıktıda üçüncü satırda kalıyorsa dosyada art arda iki satır sonu vardır.",
+    "en": "Converting Windows endings to LF preserves blank lines. B still lands on line three because the source contains two consecutive line breaks.",
+    "de": "Die Umstellung auf LF bewahrt Leerzeilen. B steht weiterhin in Zeile drei, weil die Quelle zwei aufeinanderfolgende Umbrüche enthält.",
+    "zh": "将 Windows 换行转换为 LF 会保留空行。第二份输出的 B 仍在第三行，因为原文连续换了两次行。"
+  },
+  "e-posta-konu-onizleyici": {
+    "signal": "17:00 · Q1",
+    "tr": "İnceleme isteğinde saat, telefondaki kesme noktasının arkasında kalıyor. 17:00’yi başa taşıyın ve tarihi önizleme metnine ayırın. Gerçek kesme noktası posta uygulamasına bağlıdır.",
+    "en": "The mobile preview cuts off the review deadline. Lead with 17:00 and move the date into the preview text. Mail apps truncate at different widths.",
+    "de": "In der mobilen Vorschau fehlt die Frist. Stellen Sie 17:00 voran und verschieben Sie das Datum in die Vorschauzeile. Der genaue Umbruch hängt vom Mailprogramm ab.",
+    "zh": "手机预览截掉了审核时限。把 17:00 移到主题开头，日期放进预览文字。不同邮件应用的截断位置会有差异。"
+  },
+  "json-anahtar-esleme-donusturucu": {
+    "signal": "sku + line.sku",
+    "tr": "Üstteki sku ve satır içindeki sku aynı eşlemeden etkileniyor. Fatura ile kalem farklı kod sistemleri kullanıyorsa tek bir toplu değişiklik yeterli olmayacaktır.",
+    "en": "The mapping renames both the outer sku and the line item’s sku. If invoices and items use different code systems, a single global rename cannot distinguish them.",
+    "de": "Die Zuordnung benennt sowohl das äußere sku als auch das sku der Position um. Bei getrennten Codesystemen für Rechnung und Position reicht eine globale Umbenennung nicht.",
+    "zh": "映射会同时修改外层和明细中的 sku。若发票与明细使用不同的编码体系，一条全局重命名规则无法区分两者。"
+  },
+  "json-dizi-sirala-filtrele": {
+    "signal": "2 < 10",
+    "tr": "En büyük siparişi ilk satırda görmek için azalan sıralamayı seçin. Burada 10 ve 2 sayı olarak saklanıyor. Tırnaklı değerlerde metin sırası devreye girebilir.",
+    "en": "Choose descending order to put the largest order first. Here 10 and 2 are numbers. Quoted values may follow text ordering instead.",
+    "de": "Für die größte Bestellung oben wählen Sie absteigend. Hier sind 10 und 2 Zahlen. Werte in Anführungszeichen können einer Textsortierung folgen.",
+    "zh": "需要最大订单排在首行时选降序。这里的 10 和 2 是数字，带引号的值可能按文本顺序排列。"
+  },
+  "csv-pivot-ozeti": {
+    "signal": "SUM ↔ AVG",
+    "tr": "Toplam saatte X ekibi 8 ile önde. Kayıt başına süreye bakınca X’in iki işi ortalama 4 saat, Y’nin tek işi 7 saat sürmüş. Sıralamayı hangi soruyu sorduğunuz belirler.",
+    "en": "X leads on total hours with 8. Per job, X averaged 4 hours across two entries while Y logged 7 on one. The ranking depends on the question.",
+    "de": "Bei den Gesamtstunden führt X mit 8. Pro Auftrag braucht X im Mittel 4 Stunden, Y bei einem Auftrag 7. Die Rangfolge hängt von der Fragestellung ab.",
+    "zh": "按总工时看，X 以 8 小时领先。按每单平均工时，X 两单平均 4 小时，Y 一单用了 7 小时。统计口径改变了排名。"
+  },
+  "csv-uzun-genis-donusturucu": {
+    "signal": "q1 → q1 + q2",
+    "tr": "Çeyrekleri satırlara açarken yalnız q1’i seçmek ikinci dönemi dışarıda bırakır. İki dönemi seçtiğinizde A için iki satır bekleyin. İlk dönemin sıfırı da bir gözlemdir.",
+    "en": "Selecting only q1 leaves the second quarter out of the long table. With both quarters selected, expect two rows for A. Zero is a recorded observation.",
+    "de": "Wer nur q1 auswählt, verliert das zweite Quartal im Langformat. Mit beiden Quartalen entstehen für A zwei Zeilen. Auch die Null zählt als Messwert.",
+    "zh": "展开季度数据时仅选 q1 会漏掉第二季度。两个季度都选后，A 应有两行，第一季度的零也是有效观测。"
+  },
+  "graphql-degisken-dogrulayici": {
+    "signal": "Int! · 3 ≠ \"3\"",
+    "tr": "GraphQL sorgusu Int! beklerken formun gönderdiği \"3\" metindir. Sayısal dönüşümü form verisini JSON’a yazmadan önce yapın ve boş girişi ayrıca reddedin.",
+    "en": "The GraphQL request requires Int! but the form supplied \"3\" as text. Reject empty fields and convert the value before serializing the request.",
+    "de": "Die Abfrage verlangt Int!, das Formular liefert \"3\" als Text. Leere Felder abweisen und die Zahl vor der JSON-Ausgabe umwandeln.",
+    "zh": "GraphQL 查询要求 Int!，表单传来的 \"3\" 却是文本。生成 JSON 前应先排除空输入，再转换数字。"
+  },
+  "iso-8601-tarih-inceleyici": {
+    "signal": "01.03 00:30 +02:00 → 28.02 22:30 UTC",
+    "tr": "Mart ayının ilk yarım saatindeki sipariş UTC+02:00 bölgesinde verilmişse UTC raporunda 28 Şubat’a düşer. Aylık kapanıştan önce raporun hangi saat dilimini kullandığını belirleyin.",
+    "en": "A March 1 order at 00:30 in UTC+02:00 lands on February 28 in the UTC ledger. Set the reporting zone before closing the month.",
+    "de": "Eine Bestellung vom 1. März um 00:30 in UTC+02:00 fällt im UTC-Bericht auf den 28. Februar. Legen Sie die Berichtszeitzone vor dem Monatsabschluss fest.",
+    "zh": "东二区 3 月 1 日零点半的订单，在 UTC 账簿里属于 2 月 28 日。月结前应确定报表时区。"
+  },
+  "ini-json-donusturucu": {
+    "signal": "[prod] ↔ prod=443",
+    "tr": "Üretim ayarı geliştirme bölümünün altında mı kaldı? prod=443 yeni bölüm açmaz. Ayrı bir prod.port yolu için bölüm adını köşeli ayraçlarla yazın.",
+    "en": "Did production settings end up under development? prod=443 stays inside dev. A separate prod.port path needs a bracketed section header.",
+    "de": "Landet die Produktion unter dev? prod=443 bleibt im aktuellen Abschnitt. Für prod.port braucht es einen Abschnittsnamen in eckigen Klammern.",
+    "zh": "生产配置为什么跑进开发环境？prod=443 仍属于当前的 dev 段。要得到独立的 prod.port 路径，请用方括号声明新段。"
+  },
+  "properties-json-donusturucu": {
+    "signal": "\"007\" ≠ \"7\"",
+    "tr": "Sürüm etiketi olarak 007 kullanıyorsanız baştaki sıfırlar anlamlıdır. İki sonuç da metin olduğundan sayıya dönüştüren sonraki adımı denetleyin.",
+    "en": "Leading zeros matter in a release label such as 007. Both outputs are strings, so check the next import step if the label later becomes 7.",
+    "de": "Bei einer Versionskennung wie 007 zählen die führenden Nullen. Beide Ergebnisse sind Text. Prüfen Sie den nächsten Import, falls später nur 7 steht.",
+    "zh": "版本标签 007 的前导零有意义。两次结果都是字符串，若后续只剩 7，请检查下一步是否将它转为数字。"
+  },
+  "csv-sabit-genislik-donusturucu": {
+    "signal": "Marina → Mari",
+    "tr": "Marina adını dört karakterlik alana yazınca son iki harf kaybolur. Kaydı göndermeden önce en uzun adı ölçün. Sağdan eklenen boşluklar kesilen harfleri geri getirmez.",
+    "en": "A four-character field cuts Marina down to Mari. Measure the longest name before shipping the file. Padding cannot restore the missing letters.",
+    "de": "Vier Zeichen kürzen Marina auf Mari. Messen Sie vor dem Versand den längsten Namen. Nachträgliche Leerzeichen holen die verlorenen Buchstaben nicht zurück.",
+    "zh": "四字符宽的字段会把 Marina 截成 Mari。交付前请测量最长姓名，事后补空格无法恢复丢失的字母。"
+  },
+  "tanimlayici-istatistik-hesaplayici": {
+    "signal": "8 → 98",
+    "tr": "Beş teslimatın en uzunu 8 dakikadan 98’e çıkınca ortalama 6’dan 24’e yükselir. Ortanca hâlâ 6’dır. Gecikmenin etkisini saklamamak için en uzun süreyi de raporlayın.",
+    "en": "Changing the slowest of five deliveries from 8 to 98 minutes lifts the mean from 6 to 24. The median stays at 6. Include the maximum so the delay stays visible.",
+    "de": "Steigt die längste von fünf Lieferzeiten von 8 auf 98 Minuten, wächst der Mittelwert von 6 auf 24. Der Median bleibt 6. Geben Sie auch das Maximum an.",
+    "zh": "五次配送中最慢的一次从 8 分钟变为 98 分钟，平均值从 6 升至 24，中位数仍为 6。报告最大值才能看出这次延误。"
+  },
+  "cagr-hesaplayici": {
+    "signal": "100 → 110 → 121",
+    "tr": "100’den 121’e iki yılda ulaşmak yıllık %10 bileşik büyümeye denk gelir. İlk yılın sonunda 110 olan taban ikinci yıl 11 daha kazanır.",
+    "en": "Reaching 121 from 100 in two years means 10% annual compound growth. The first year lifts the base to 110, so the second adds 11.",
+    "de": "Von 100 auf 121 in zwei Jahren entspricht 10 % jährlichem Wachstum. Nach dem ersten Jahr liegt die Basis bei 110, im zweiten kommen 11 hinzu.",
+    "zh": "两年从 100 增至 121，年复合增长率为 10%。第一年底基数变为 110，所以第二年增长了 11。"
+  },
+  "roas-roi-hesaplayici": {
+    "signal": "ROAS = 4× · +300 ↔ −100",
+    "tr": "Reklam başına gelir iki kampanyada da 4 kat. Toplam maliyet 1.300’e çıkınca 1.200 gelir 100 zarara dönüyor. Reklamı toplam giderlere yalnız bir kez dahil edin.",
+    "en": "Both campaigns return four units of revenue per ad unit. Total costs of 1,300 turn 1,200 revenue into a loss of 100. Count ad spend once in total costs.",
+    "de": "Beide Kampagnen bringen vier Umsatzeinheiten je Werbeeinheit. Bei 1.300 Gesamtkosten führen 1.200 Umsatz zu 100 Verlust. Werbung nur einmal in den Kosten erfassen.",
+    "zh": "两次广告支出回报都是 4 倍。总成本增至 1300 时，1200 的收入会产生 100 的亏损。广告费在总成本中只计一次。"
+  },
+  "abonelik-maliyeti-planlayici": {
+    "signal": "3 × 20 × 0.75 > 2 × 20",
+    "tr": "Kullanılmayan üçüncü lisansla %25 indirimli yıllık paket 540 tutuyor. İki aktif lisansı indirimsiz sürdürmek 480. Yenilemeden önce koltuk sayısını kontrol etmek 60 kazandırır.",
+    "en": "With an unused third licence, the 25% annual discount still costs 540. Two full-price seats cost 480. Reviewing access before renewal saves 60.",
+    "de": "Mit einer ungenutzten dritten Lizenz kostet das Jahrespaket trotz 25 % Rabatt 540. Zwei Plätze zum Vollpreis kosten 480. Die Prüfung vor der Verlängerung spart 60.",
+    "zh": "第三个席位闲置时，打七五折的年费仍是 540。两个席位按原价只需 480。续费前清点使用人数可省 60。"
+  },
+  "cumle-uzunluk-dagilimi": {
+    "signal": "8 → 9",
+    "tr": "Sekizinci sözcükten sonra eklenen tek sözcük cümleyi sonraki aralığa geçiriyor. Bu bir sayım sınırı. Anlamı tamamlayan sözcüğü sırf ilk aralıkta kalmak için atmayın.",
+    "en": "One extra word moves an eight-word sentence into the next bucket. That boundary is a counting convention. Keep the ninth word if it completes the thought.",
+    "de": "Ein weiteres Wort verschiebt den Satz mit acht Wörtern in die nächste Klasse. Die Grenze dient der Zählung. Behalten Sie das neunte Wort, wenn es den Sinn vervollständigt.",
+    "zh": "八词句多加一个词就会进入下一组。区间只是统计约定，别为了留在第一组而删去补全意思的第九个词。"
+  },
+  "tekrar-eden-ifade-bulucu": {
+    "signal": "cold brew · brew cold",
+    "tr": "Menüde cold brew üç ürün adında geçebilir. brew cold gibi beklenmedik dizileri kaynaktan okuyun. Bir ürünün sonuyla diğerinin başı sayımda yan yana gelebilir.",
+    "en": "A menu may legitimately repeat cold brew three times. Inspect odd phrases such as brew cold in context. The count may join one item’s ending to the next item’s start.",
+    "de": "Auf einer Karte darf cold brew dreimal stehen. Prüfen Sie ungewöhnliche Treffer wie brew cold im Original. Hier treffen Ende und Anfang benachbarter Einträge aufeinander.",
+    "zh": "菜单里 cold brew 出现三次可能很合理。遇到 brew cold 这类组合要读原文，统计时可能把相邻条目的首尾连在一起。"
+  },
+  "liste-tutarlilik-denetleyici": {
+    "signal": "PDF × 2",
+    "tr": "Tireleri yıldız yapmak liste görünümünü düzeltir ama ikinci PDF maddesini ortadan kaldırmaz. Silmeden önce iki satırın aynı teslimatı tarif ettiğini doğrulayın.",
+    "en": "Switching dashes to stars aligns the bullets but still leaves two PDF entries. Confirm that both refer to the same deliverable before removing one.",
+    "de": "Einheitliche Sternchen korrigieren das Listenbild, doch PDF steht weiterhin zweimal da. Prüfen Sie vor dem Löschen, ob dieselbe Lieferung gemeint ist.",
+    "zh": "统一项目符号仍会留下两个 PDF 条目。删除前应确认它们指的是同一份交付物。"
+  },
+  "noktalama-tirnak-normalizasyonu": {
+    "signal": "− ≠ —",
+    "tr": "Matematiksel eksi işareti yerinde kalıyor. Çift kısa çizgi ise uzun çizgiye dönüşüyor. Denklem içeren alıntılarda bu iki karakteri aynı kabul etmeyin.",
+    "en": "The mathematical minus survives while two hyphens become an em dash. Keep the distinction when editing a quotation containing a formula.",
+    "de": "Das mathematische Minus bleibt erhalten. Zwei Bindestriche werden zum langen Gedankenstrich. Achten Sie bei Zitaten mit Formeln auf diesen Unterschied.",
+    "zh": "数学减号会保留，两个短横线则变成长破折号。引用带公式的文字时要区分这两种符号。"
+  },
+  "baslik-hiyerarsisi-denetleyici": {
+    "signal": "H1 → H2 → H3",
+    "tr": "B ana konunun doğrudan altındaysa iki kare işareti yeterli. Üçüncü düzeyi yalnız B’nin kendi alt konusu C için kullanın. Böylece içindekiler ağacı gerçek ilişkiyi gösterir.",
+    "en": "B sits directly under the main topic and needs two hash marks. Reserve level three for C, a child of B, so the contents tree reflects the actual relationship.",
+    "de": "B liegt direkt unter dem Hauptthema und braucht zwei Rauten. Ebene drei gehört C als Unterpunkt von B. So bildet das Inhaltsverzeichnis die Beziehung ab.",
+    "zh": "B 直接属于主标题，应使用两个井号。第三级留给 B 的子主题 C，目录树才能反映实际关系。"
+  },
+  "terim-tutarlilik-denetleyici": {
+    "signal": "Plan ↔ Plan B",
+    "tr": "Plan A korunacak bir ürün adıysa Plan sözcüğünü tek başına aramak iki ürünü de işaretler. Sözlükte yalnız değiştirilmesi gereken Plan B ifadesini belirtin.",
+    "en": "If Plan A is a protected product name, searching for Plan flags both products. Narrow the glossary entry to the full phrase Plan B.",
+    "de": "Soll der Produktname Plan A erhalten bleiben, markiert Plan allein zu viel. Begrenzen Sie den Glossareintrag auf die vollständige Bezeichnung Plan B.",
+    "zh": "若要保留产品名 Plan A，单独检索 Plan 会同时标出两个产品。词表中可只填写待改的完整短语 Plan B。"
+  },
+  "json-yol-degeri-cikarici": {
+    "signal": "items[0] ↔ items[1]",
+    "tr": "İkinci ürünün kimliği 9. Dizinin ilk konumu 0 olduğu için ikinci kayda [1] ile ulaşırsınız. Liste yeniden sıralandığında aynı konum başka bir ürünü gösterebilir.",
+    "en": "Item two has ID 9. Its index is 1 because the array starts at zero. A later sort can put a different item at that same index.",
+    "de": "Der zweite Artikel hat die ID 9 und wegen der Zählung ab null den Index 1. Eine neue Sortierung kann dort einen anderen Artikel platzieren.",
+    "zh": "第二件商品编号为 9，数组从零开始，所以要用 [1] 读取。重新排序后同一位置可能对应另一件商品。"
+  },
+  "csv-sutun-yeniden-adlandirici": {
+    "signal": "net → gross?",
+    "tr": "net sütununa gross adını vermek 30 tutarına vergi eklemez. Muhasebeye göndermeden önce yeni başlığın tutarın gerçekten nasıl hesaplandığını anlattığından emin olun.",
+    "en": "Renaming net to gross adds no tax to the value 30. Before handing the file to accounting, make sure the heading reflects how the amount was calculated.",
+    "de": "Ein neuer Spaltenname gross rechnet keine Steuer auf die 30 auf. Prüfen Sie vor der Übergabe an die Buchhaltung, ob die Überschrift zur Berechnung passt.",
+    "zh": "把 net 列改名为 gross 不会给金额 30 加税。交给财务之前，请确认表头与实际计算方式一致。"
+  },
+  "ndjson-toplu-dogrulayici": {
+    "signal": "null ↔ {\"b\":}",
+    "tr": "İkinci satırdaki null geçerli bir JSON değeridir. İki noktadan sonra hiç değer yoksa yalnız o satır bozulur. Düzeltirken ilk kaydı tekrar içe aktarmayın.",
+    "en": "On line two, null is valid JSON. A colon with no following value breaks that line. When retrying the corrected record, avoid importing the first one twice.",
+    "de": "In Zeile zwei ist null gültiges JSON. Ohne Wert nach dem Doppelpunkt scheitert diese Zeile. Lesen Sie beim Nachholen den ersten Datensatz nicht doppelt ein.",
+    "zh": "第二行的 null 是合法 JSON 值，冒号后完全空缺才会报错。修复并重试该行时，避免重复导入第一条记录。"
+  },
+  "sql-parametre-listesi-olusturucu": {
+    "signal": ":id × 2 ↔ :id + :id2",
+    "tr": "Aynı :id iki yerde geçebilir. İkinci kullanımı :id2 yaptığınızda iki ayrı ad bağlamanız gerekir. Sürücünün tekrarlanan adları nasıl işlediğini inceleyin.",
+    "en": "The same :id appears twice. Renaming one occurrence to :id2 creates a second binding name. Check how the driver treats repeated names.",
+    "de": "Derselbe Platzhalter :id kommt zweimal vor. Mit :id2 entsteht ein zweiter Bindungsname. Prüfen Sie, wie der Treiber wiederholte Namen behandelt.",
+    "zh": "同一个 :id 可以出现两次。将其中一个改为 :id2 会引入第二个绑定名称。请核对驱动如何处理重复名称。"
+  },
+  "url-yol-segmenti-analizoru": {
+    "signal": "a%2Fb ↔ a/b",
+    "tr": "Arşiv kodu a/b tek alansa eğik çizgiyi %2F olarak taşıyın. Önce kodu çözüp sonra yolu bölerseniz tek arşiv kodu iki klasör sanılabilir.",
+    "en": "When a/b identifies one archive, keep the slash encoded as %2F. Decoding the whole path before splitting can turn a single identifier into two folders.",
+    "de": "Bezeichnet a/b ein Archiv, bleibt der Schrägstrich als %2F kodiert. Wer vor dem Aufteilen dekodiert, macht aus einer Kennung zwei Ordner.",
+    "zh": "若 a/b 表示一个档案编号，请把斜杠编码为 %2F。先整体解码再分段，会把单个编号误拆成两个目录。"
+  },
+  "accept-language-ayristirici": {
+    "signal": "q=0.3 < q=0.5",
+    "tr": "Dil listesinin başında İngilizce kalsa da ağırlığını 0,3’e indirince 0,5 değerli Fransızca öne geçer. Sunucuda Fransızca sürümün bulunması yine gereklidir.",
+    "en": "English stays first in the header but French outranks it when the English weight drops to 0.3. The server still needs a French version to serve.",
+    "de": "Englisch steht weiter vorn im Header. Mit Gewicht 0,3 liegt es jedoch hinter Französisch mit 0,5. Der Server muss die französische Fassung auch anbieten.",
+    "zh": "英文虽然写在最前面，权重降为 0.3 后就排在权重 0.5 的法文之后。服务器仍须实际提供法文版本。"
+  },
+  "etag-karsilastirici": {
+    "signal": "\"a\" ↔ W/\"a\"",
+    "tr": "Etiket metni aynıyken W/ öneki eşleşmeyi zayıflatır. Belgeyi güncellerken If-Match güçlü karşılaştırma gerektirdiğinden ikinci adayı sürüm kanıtı olarak kullanmayın.",
+    "en": "The W/ prefix changes the match even though the opaque tag is identical. An If-Match update requires strong comparison, so the second candidate cannot establish the required version.",
+    "de": "Trotz identischem Inhalt des Tags bewirkt W/ nur einen schwachen Treffer. Für ein Update mit If-Match ist ein starker Vergleich erforderlich.",
+    "zh": "标签内容相同，加上 W/ 后却只能弱匹配。更新文档时 If-Match 要求强比较，因此不能用第二个候选确认版本。"
+  },
+  "json-nesne-birlestirme-stratejisi": {
+    "signal": "flags · [3] ↔ []",
+    "tr": "Yeni flags dizisi eskisinin tamamının yerini alıyor. Ayar ekranındaki boş seçim önceki bayrakları da siler. Korunacak bayrakları gönderilecek diziye açıkça ekleyin.",
+    "en": "The incoming flags array replaces the entire old list. An empty selection clears prior flags. Include every flag you intend to retain in the submitted array.",
+    "de": "Das neue Array flags ersetzt die bisherige Liste vollständig. Eine leere Auswahl löscht alte Einträge. Senden Sie alle weiterhin benötigten Werte mit.",
+    "zh": "新的 flags 数组会整体替换原列表。提交空选择会清掉已有标记，需要保留的标记应随数组一并提交。"
+  },
+  "json-dizi-sayfalama-planlayici": {
+    "signal": "5 = 2 + 2 + 1",
+    "tr": "Beş kaydı ikişer gösterince son sayfada yalnızca 5 kalır. Tam dolu iki sayfayı işleyip durmak son kaydı dışarıda bırakır.",
+    "en": "Five records at two per page leave record 5 alone on the final page. Processing only the two full pages drops that record.",
+    "de": "Bei fünf Einträgen und zwei je Seite steht Eintrag 5 allein auf der letzten Seite. Wer nur volle Seiten verarbeitet, verliert ihn.",
+    "zh": "五条记录每页两条，最后一页只剩第 5 条。若仅处理两个满页，最后一条就会丢失。"
+  },
+  "http-link-basligi-ayristirici": {
+    "signal": "rel=next · title=\"a,b\"",
+    "tr": "Bağlantı başlığındaki a,b tek bir alıntılı başlıktır. Virgülden bölmek sahte bir hedef üretir. Gerçek ikinci hedefin kendi adresi ve prev ilişkisi vardır.",
+    "en": "The quoted title a,b belongs to one link. Splitting on every comma invents a target. A genuine second link has its own address and prev relation here.",
+    "de": "Der zitierte Titel a,b gehört zu einem Link. Trennung an jedem Komma erfindet ein Ziel. Der echte zweite Link hat hier eine eigene Adresse und die Relation prev.",
+    "zh": "引号中的 a,b 是一个链接的完整标题。遇到逗号就拆分会造出假目标。示例中的第二个真实链接有独立地址及 prev 关系。"
+  },
+  "toml-json-donusturucu": {
+    "signal": "7 ↔ \"007\"",
+    "tr": "Şube 007’nin etiketiyle sayısal sıra numarası 7 farklı alan türleridir. TOML kaynağındaki tırnaklar baştaki sıfırları JSON’a taşır.",
+    "en": "Branch code 007 and sequence number 7 need different types. Quotes in the TOML source carry the leading zeros into the JSON string.",
+    "de": "Die Filialkennung 007 und die laufende Nummer 7 brauchen verschiedene Typen. Anführungszeichen in TOML erhalten die führenden Nullen im JSON-Text.",
+    "zh": "分店代码 007 与序号 7 需要不同类型。TOML 中保留引号才能让 JSON 字符串保留前导零。"
+  },
+  "base32-kodlayici": {
+    "signal": "Base32 · 1 B ↔ 5 B",
+    "tr": "f ve fooba neden aynı uzunlukta çıktı veriyor? Base32 beş baytlık grubu sekiz karaktere yayar. Tek baytlık örneğin son altı konumu dolgu işaretidir.",
+    "en": "Why do f and fooba produce equally long strings? Base32 maps five bytes to eight positions. Six positions in the one-byte example are padding.",
+    "de": "Warum sind f und fooba kodiert gleich lang? Base32 bildet fünf Bytes auf acht Stellen ab. Bei einem Byte sind sechs Stellen Füllzeichen.",
+    "zh": "为什么 f 和 fooba 编码后一样长？Base32 将五个字节映射到八个位置。单字节示例中有六个位置是填充符。"
+  },
+  "hex-metin-donusturucu": {
+    "signal": "€ ↔ EUR · 3 B",
+    "tr": "€ ve EUR kayıtta üçer bayt tutuyor. Simgedeki e2 82 ac tek karakteri, diğer dizideki üç bayt ise ayrı harfleri temsil ediyor. Bayt sayısıyla karakter sayısını karıştırmayın.",
+    "en": "€ and EUR each take three bytes. The sequence e2 82 ac represents one character, while the three ASCII bytes encode separate letters. Byte length alone cannot size a character field.",
+    "de": "€ und EUR benötigen je drei Bytes. e2 82 ac steht für ein Zeichen, die drei ASCII-Bytes für einzelne Buchstaben. Die Bytezahl verrät also nicht die Zeichenanzahl.",
+    "zh": "€ 与 EUR 都占三个字节。e2 82 ac 代表一个字符，另一组三个字节各表示一个字母。不能仅凭字节数推算字符数。"
+  },
+  "roma-rakami-donusturucu": {
+    "signal": "XLIX → LI",
+    "tr": "Kitabın 49. sayfasında XLIX iki çıkarma çiftinden oluşur. XL kırk, IX dokuz eder. 51. sayfadaki LI ise elliye bir ekler.",
+    "en": "On page 49, XLIX combines two subtractive pairs. XL gives forty and IX gives nine. On page 51, LI adds one to fifty.",
+    "de": "Die Seitenzahl XLIX verbindet zwei subtraktive Paare. XL ergibt vierzig, IX neun. Bei LI auf Seite 51 kommt zur Fünfzig eine Eins hinzu.",
+    "zh": "第 49 页的 XLIX 由两组减法记数构成，XL 是四十，IX 是九。第 51 页的 LI 则是五十加一。"
+  },
+  "buyuk-tamsayi-taban-donusturucu": {
+    "signal": "2⁵³ ↔ 2⁵³ + 1",
+    "tr": "Ardışık iki kayıt numarasının onaltılık karşılığı son basamakta ayrılır. 9007199254740993 değerini önce JavaScript Number türüne çevirirseniz bu ayrım kaybolur. Kimliği metin olarak aktarın.",
+    "en": "These consecutive IDs differ in the last hex digit. Passing 9007199254740993 through a JavaScript Number first loses the distinction. Transfer the ID as text.",
+    "de": "Die fortlaufenden IDs unterscheiden sich an der letzten Hexadezimalstelle. Als JavaScript Number verliert 9007199254740993 diese Unterscheidung. Übertragen Sie die Kennung als Text.",
+    "zh": "两个相邻编号的十六进制结果仅末位不同。若先用 JavaScript Number 表示 9007199254740993，差异就会丢失。应按文本传递编号。"
+  },
+  "cok-degerli-sorgu-json-donusturucu": {
+    "signal": "k=red&k=blue ↔ k=red%2Cblue",
+    "tr": "Renk filtresinde iki k anahtarı iki seçim üretir. Kodlanmış virgül taşıyan tek k ise red,blue adında bir değer gönderir. Bağlantıyı paylaşmadan önce filtrelerin ikisini de açtığını sınayın.",
+    "en": "Two k keys carry separate colour choices. One k with an encoded comma sends a single value named red,blue. Reopen the link to verify both selections.",
+    "de": "Zwei k-Schlüssel übertragen zwei Farben. Ein k mit kodiertem Komma liefert einen Wert namens red,blue. Öffnen Sie den Link erneut und prüfen Sie beide Filter.",
+    "zh": "两个 k 键可传递两个颜色选项。一个 k 加编码后的逗号只会得到一个名为 red,blue 的值。分享前请重开链接核对两个筛选项。"
+  },
+  "csv-html-tablo-donusturucu": {
+    "signal": "<b> → &lt;b&gt;",
+    "tr": "CSV hücresindeki b etiketi tabloda düz metin olarak görünmelidir. Kaynakta zaten kaçırılmış metin varsa tablo oluşturucu ve işaretini de kodlar. Aynı katmanda iki kez kaçış uygulamayın.",
+    "en": "The b tag in the CSV cell should appear as literal text. When input is already escaped, the table builder also encodes the ampersand. Avoid escaping twice at the same layer.",
+    "de": "Das b-Tag aus der CSV-Zelle soll als Text erscheinen. Bei bereits maskierter Eingabe kodiert die Tabelle auch das kaufmännische Und. Vermeiden Sie doppelte Maskierung.",
+    "zh": "CSV 单元格中的 b 标签应按原文显示。如果输入已转义，制表时还会编码其中的与号。避免在同一层重复转义。"
+  },
+  "paket-birim-maliyet-karsilastirici": {
+    "signal": "200 g → 250 g",
+    "tr": "Üç liraya satılan küçük paket 200 gramken kilosu 15 liraya gelir. Paket 250 grama çıkarsa kilo maliyeti 12’ye iner ve 13 liralık büyük paketi geçer.",
+    "en": "At 200 g the small pack costing 3 works out to 15 per kilo. At 250 g it costs 12 per kilo and beats the large pack priced at 13.",
+    "de": "Bei 200 g kostet die kleine Packung für 3 umgerechnet 15 je Kilo. Bei 250 g sinkt der Kilopreis auf 12 und unterbietet die große Packung zu 13.",
+    "zh": "售价 3 的小包重 200 克时每公斤要 15。增至 250 克后每公斤只需 12，比售价 13 的一公斤大包更划算。"
+  },
+  "calisma-ucreti-esdegerlik-hesaplayici": {
+    "signal": "1000 ÷ 32 = 31.25",
+    "tr": "Serbest çalışanın yıllık 48.000 hedefi 48 haftada haftalık 1.000 gerektirir. Sekiz saat idari işe gidiyorsa bu tutarı 32 faturalandırılabilir saate bölün.",
+    "en": "A freelancer targeting 48,000 across 48 weeks needs 1,000 a week. If administration consumes eight of forty hours, spread that target over 32 billable hours.",
+    "de": "Für 48.000 Jahresumsatz in 48 Wochen braucht eine freie Fachkraft 1.000 pro Woche. Bei acht Stunden Verwaltung bleiben dafür 32 abrechenbare Stunden.",
+    "zh": "自由职业者若计划在 48 周内取得 48000 收入，每周需赚 1000。若行政事务占去 8 小时，应按剩余 32 个可计费小时分摊。"
+  },
+  "nakit-pisti-hesaplayici": {
+    "signal": "(12000 − 4000) ÷ 2000",
+    "tr": "Aylık net nakit çıkışı 2.000. Kasadaki 12.000’in 4.000’i acil durum için ayrılırsa normal giderlere dört ay kalır. Altı aylık plan rezervi de harcar.",
+    "en": "Net cash burn is 2,000 a month. Ring-fencing 4,000 of the 12,000 leaves four months for operations. A six-month plan would consume the reserve.",
+    "de": "Monatlich fließen netto 2.000 ab. Von 12.000 bleiben nach 4.000 Notreserve vier Betriebsmonate. Ein Sechsmonatsplan verbraucht auch die Reserve.",
+    "zh": "每月净流出 2000。从 12000 现金中预留 4000 应急后，运营资金只够四个月。六个月的计划会动用储备金。"
+  },
+  "oran-arastirmasi-orneklem-planlayici": {
+    "signal": "±4% → ±2%",
+    "tr": "Hata payını dört puandan ikiye indirirken yanıt hedefi 597’den 2.345’e çıkıyor. Formülde hata payının karesi bulunduğu için saha çalışmasını yalnız iki katına çıkarmak yetmez.",
+    "en": "Halving the margin from four points to two raises the response target from 597 to 2,345. The formula squares the margin, so doubling fieldwork falls short.",
+    "de": "Die Halbierung der Fehlerspanne von vier auf zwei Punkte erhöht das Ziel von 597 auf 2.345 Antworten. Wegen des Quadrats in der Formel reicht die doppelte Erhebung nicht.",
+    "zh": "把误差范围从四个百分点缩至两个，目标答卷数从 597 升至 2345。公式中误差项取平方，仅把调查量翻倍并不足够。"
+  },
+  "guven-araligi-hesaplayici": {
+    "signal": "n = 16 → n = 64",
+    "tr": "Ölçümlerin standart sapması 4’te kalırken örnek sayısı 16’dan 64’e çıkıyor. Standart hata yarıya indiği için ortalama çevresindeki yaklaşık %95 aralığın yarı genişliği de 1,96’dan 0,98’e iner.",
+    "en": "With standard deviation fixed at 4, increasing the sample from 16 to 64 halves the standard error. The approximate 95% interval around the mean narrows from ±1.96 to ±0.98.",
+    "de": "Bei gleicher Standardabweichung von 4 halbiert sich der Standardfehler mit 64 statt 16 Messungen. Das angenäherte 95%-Intervall um den Mittelwert schrumpft von ±1,96 auf ±0,98.",
+    "zh": "标准差固定为 4，样本数从 16 增至 64 时，标准误减半。均值的近似 95% 区间也从 ±1.96 缩至 ±0.98。"
+  },
+  "toplanti-maliyeti-hesaplayici": {
+    "signal": "30 + 15 min",
+    "tr": "İki kişinin saatlik maliyetleri toplamı 100. Yarım saatlik görüşme 50 tutuyor. İkisi de 15 dakika hazırlanırsa takvimde görünmeyen 25 daha eklenir.",
+    "en": "The two hourly rates total 100. A half-hour call costs 50. Fifteen minutes of preparation by each person adds 25 that the calendar invitation hides.",
+    "de": "Die Stundensätze summieren sich auf 100. Das halbstündige Gespräch kostet 50. Je 15 Minuten Vorbereitung ergänzen 25, die im Kalendereintrag fehlen.",
+    "zh": "两人的时薪合计 100。半小时会议成本为 50，若两人都准备 15 分钟，日历邀请之外还要加上 25。"
+  },
+  "vardiya-kapsama-hesaplayici": {
+    "signal": "09:00 −1 · 10:00 +1",
+    "tr": "10.00’daki fazla kişi 09.00’daki açığı kendiliğinden kapatmaz. Yetkinlik ve dinlenme koşulları uygunsa o kişinin göreve başlama saatini erkene almak iki dilimi de dengeler.",
+    "en": "A spare person at 10:00 cannot cover a gap at 09:00 retroactively. Moving that assignment earlier balances both slots if skills and rest rules permit.",
+    "de": "Eine freie Kraft um 10 Uhr schließt die Lücke um 9 Uhr nicht rückwirkend. Wenn Qualifikation und Ruhezeit passen, gleicht eine frühere Einteilung beide Zeiten aus.",
+    "zh": "十点多出的人手不能补上九点的缺口。若技能和休息规定允许，可把这次排班提前，使两个时段都满足需求。"
+  },
+  "zaman-bloklama-plani": {
+    "signal": "30 + 30 ≠ 30 + 10 + 30",
+    "tr": "09.00’da başlayan iki yarım saatlik iş arasına on dakika geçiş girince bitiş 10.10 olur. Gerçekten kesintisiz çalışılacak tek iş için bir saatlik blok 10.00’da biter.",
+    "en": "Two half-hour jobs from 09:00 finish at 10:10 after a ten-minute transition. One genuinely uninterrupted hour finishes at 10:00.",
+    "de": "Zwei halbstündige Aufgaben ab 9 Uhr enden mit zehn Minuten Übergang um 10:10 Uhr. Ein durchgehender Stundenblock endet um 10 Uhr.",
+    "zh": "九点起做两项半小时任务，加上十分钟切换时间，结束时为十点十分。连续一小时完成同一项工作则十点结束。"
+  },
+  "embedding-parca-ortusme-planlayici": {
+    "signal": "500 − 100 = 400",
+    "tr": "500 tokenlık parçalar 100 token örtüşünce her adımda 400 yeni token ilerlenir. Beş tam parça için bütçe 2.500’dür. Son parçanın kullanılmayan 100 yerini gerçek tüketimden ayırın.",
+    "en": "With 100 tokens of overlap, each 500-token window advances by 400. Five full slots budget 2,500 tokens. The last slot has 100 unused positions, so actual consumption can be lower.",
+    "de": "Bei 100 Token Überlappung rückt jedes 500er-Fenster um 400 vor. Fünf volle Plätze ergeben ein Budget von 2.500 Token. Im letzten bleiben 100 Stellen ungenutzt.",
+    "zh": "每个 500 词元的窗口重叠 100 时，步长为 400。按五个满窗口预算是 2500，末窗还空着 100 个位置，实际用量可能更低。"
+  },
+  "csv-eksik-veri-deseni-analizoru": {
+    "signal": "0 ↔ NA",
+    "tr": "Telefon alanında 0 yazması doluluk oranını artırıyor ama arayabileceğiniz bir numara sağlamıyor. Eksik değer raporunu telefon biçimi kontrolüyle birlikte okuyun.",
+    "en": "A zero in the phone field improves the completeness score without giving you a callable number. Pair the missing-value report with a phone format check.",
+    "de": "Eine Null im Telefonfeld verbessert die Vollständigkeit, liefert aber keine erreichbare Nummer. Ergänzen Sie die Ausfallstatistik um eine Formatprüfung.",
+    "zh": "电话栏填 0 会提高完整率，却没有提供能拨打的号码。查看缺失值报告时还要检查电话号码格式。"
+  },
+  "csv-satir-fark-uzlastirici": {
+    "signal": "\"01\" ↔ \"1\"",
+    "tr": "01 kodu korununca yalnız v değişmiş görünüyor. Elektronik tablo kodu 1’e çevirirse aynı müşteri silinip yeniden eklenmiş gibi çıkar. İçe aktarırken anahtar sütununu metin seçin.",
+    "en": "Keeping 01 yields one change to v. If a spreadsheet turns the key into 1, the same customer appears removed and added. Import the key column as text.",
+    "de": "Mit 01 ändert sich nur v. Kürzt die Tabelle den Schlüssel auf 1, erscheint derselbe Kunde als gelöscht und neu angelegt. Importieren Sie Schlüssel als Text.",
+    "zh": "保留 01 时只有 v 发生变化。表格若将编号转成 1，同一客户就像先删除又新增。导入时请将键列设为文本。"
+  },
+  "json-alan-tip-profilleyici": {
+    "signal": "{\"a\":null} ↔ {}",
+    "tr": "İkinci nesnede a açıkça null ise alan iki kayıtta da bulunur. Boş nesne geldiğinde alan bir kez eksiktir. Veri sözleşmesinde bu iki durumu ayrı test edin.",
+    "en": "An explicit null keeps a present in both records. An empty object leaves it missing once. Write separate contract tests for absence and explicit null.",
+    "de": "Mit einem ausdrücklichen null ist a in beiden Datensätzen enthalten. Beim leeren Objekt fehlt das Feld einmal. Prüfen Sie beide Fälle im Datenvertrag getrennt.",
+    "zh": "第二个对象明确写出 a 为 null 时，两条记录都含该字段。换成空对象后字段缺失一次。请分别测试缺失和显式空值。"
+  },
+  "web-vitals-ornek-analizoru": {
+    "signal": "LCP p75 · 2200 → 4200 ms",
+    "tr": "Dört sayfa açılışında ortadaki alt ölçüm 2.100 ms’de kalırken p75 2.200’den 4.200 ms’ye çıkıyor. Yavaş oturumları inceleyin. Dört kayıt bütün ziyaretçileri temsil etmeye yetmez.",
+    "en": "Across four loads the reported p50 stays at 2,100 ms while p75 jumps from 2,200 to 4,200 ms. Inspect the slower sessions before drawing conclusions about the whole audience.",
+    "de": "Bei vier Aufrufen bleibt der angezeigte p50 bei 2.100 ms, während p75 von 2.200 auf 4.200 ms steigt. Untersuchen Sie die langsamen Sitzungen, bevor Sie verallgemeinern.",
+    "zh": "四次加载中，报告的 p50 保持 2100 毫秒，p75 却从 2200 升到 4200 毫秒。应先排查慢会话，不能仅凭四次记录推断全部访客。"
+  }
+}

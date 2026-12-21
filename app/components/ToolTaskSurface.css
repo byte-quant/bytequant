@@ -218,3 +218,19 @@
   border-radius: .75rem;
   line-height: 1.55;
 }
+
+.desk #how-to .decision-case {
+  margin: 1.25rem 0; padding: clamp(14px, 3vw, 24px); border-radius: 18px;
+  background: var(--surface-soft); border: 1px solid var(--line); overflow-wrap: anywhere;
+}
+.desk #how-to .decision-case h3 { margin: 0; font-size: 1.12rem; line-height: 1.45; }
+.desk #how-to .decision-case p { max-width: 72ch; margin: .55rem 0; line-height: 1.65; }
+.desk #how-to .decision-case summary { min-height: 44px; padding: 11px 0; color: var(--teal-dark); font-weight: 620; cursor: pointer; }
+.decision-runs { display:grid; gap: 1rem; grid-template-columns: repeat(auto-fit,minmax(min(100%,19rem),1fr)); }
+.decision-runs > div { min-width: 0; padding: 1rem; background: var(--surface); border-radius: 14px; }
+.desk #how-to .decision-runs h4 { margin: 0; font-size: 1rem; }
+.decision-runs h4 span { padding: 3px 8px; background: var(--teal-soft); color: var(--teal-dark); border-radius: 6px; margin-right: 8px; }
+.desk #how-to .decision-runs pre {
+  white-space: pre-wrap; overflow-wrap: anywhere; padding: 0; margin: .75rem 0;
+  font-size: .9rem; line-height: 1.55; color: var(--text); background: transparent;
+}

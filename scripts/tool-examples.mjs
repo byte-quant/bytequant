@@ -1,4 +1,6 @@
 import { sampleInputs, sampleValues } from "../app/lib/localized-samples.ts";
+import notes from "../app/lib/decision-notes.json" with { type: "json" };
+import inputs from "./decision-inputs.json" with { type: "json" };
 import {writeFileSync} from "node:fs";
 import {frontierDemos, runFrontierTool} from "../app/components/FrontierWorkbenches.tsx";
 import {precisionDemos, runPrecisionTool} from "../app/components/PrecisionWorkbenches.tsx";
@@ -17,7 +19,12 @@ import * as productivity from "../app/components/ProductivityWorkbenches.tsx";
 import * as discovery from "../app/components/DiscoveryWorkbenches.tsx";
 
 const values = fields => Object.fromEntries(fields.map(f=>[f.key,f.demo]));
-function scenario(slug,lang) {
+function scenario(slug,lang,custom) {
+  const override = (fields, fallback) => {
+    if (!custom) return fallback;
+    if (custom.length !== fields.length) throw Error("Field mismatch: " + slug);
+    return Object.fromEntries(fields.map((field,i)=>[field.key,String(custom[i])]));
+  };
   const fields = (list, data) => list.map(f=>[f.label[lang], String(data[f.key] ?? "")]).filter(([,v])=>v);
   const review=reviewTasks[slug];
   if (review) {
@@ -25,32 +32,34 @@ function scenario(slug,lang) {
     return [[["",input]],()=>processTool(slug,input,"","default",lang)];
   }
   if(productivityToolSlugs.includes(slug)) {
-    const input=productivity.demoFor(slug);
+    const input=custom ? Array.isArray(custom) ? custom[0] : JSON.stringify(custom) : productivity.demoFor(slug);
     return [sampleFields(slug,input,lang) ?? [[productivity.inputNames[slug][lang],input]],()=>productivity.processTool(slug,input,lang)];
   }
   if(discoveryToolSlugs.has(slug) && !essentialTools.some(tool=>tool.slug===slug)) {
-    const [input,secondary]=discovery.demoFor(slug);
+    const [input,secondary]=custom ?? discovery.demoFor(slug);
     return [[[discovery.inputNames[slug][lang],input],...(secondary?[[discovery.secondNames[slug][lang],secondary]]:[])],
       ()=>discovery.processTool(slug,input,secondary,lang)];
   }
   if (definitions[slug]) {
     const {fields:list} = definitions[slug];
-    const demo = sampleValues(slug, lang, list, definitions[slug].demo);
+    const demo = override(list,sampleValues(slug, lang, list, definitions[slug].demo));
     return [fields(list,demo), () => runStudioTool(slug,demo,lang)];
   }
   if (essentialTools.some(tool=>tool.slug===slug)) {
     const list = fieldsFor(slug, lang);
-    return [fields(list,values(list)), () => runEssentialTool(slug,values(list),lang)];
+    const data = override(list,values(list));
+    return [fields(list,data), () => runEssentialTool(slug,data,lang)];
   }
   const editable = guidedCalculatorFields[slug];
   if (editable) {
-    const data = values(editable);
+    const data = override(editable,values(editable));
     return [fields(editable,data), () => processTool(slug,JSON.stringify(data),"","default",lang)];
   }
   const demo = frontierDemos[slug] ?? precisionDemos[slug] ?? stageTwoDemos[slug]
     ?? (examples[slug] && {input:examples[slug][0],secondary:examples[slug][1]});
   if (!demo) return;
-  const {input,secondary="",mode="default"} = sampleInputs(slug,lang,demo);
+  const {mode="default", ...sample} = sampleInputs(slug,lang,demo);
+  const [input,secondary=""] = custom ?? [sample.input,sample.secondary];
   const fn = frontierDemos[slug] ? runFrontierTool : precisionDemos[slug] ? runPrecisionTool : processTool;
   return [[["",input],["",secondary]].filter(([,v])=>v), () => stageTwoDemos[slug]
     ? runStageTwoTool(slug,input,secondary,lang) : fn(slug,input,secondary,mode,lang)];
@@ -73,3 +82,26 @@ for (const {slug} of publicTools) {
 }
 console.log("Verified workbench examples:",Object.keys(results).length);
 writeFileSync(new URL("../app/lib/verified-examples.json",import.meta.url),JSON.stringify(results)+"\n");
+
+// Compute both sides using the real workbench, including its locale and default mode.
+if (Object.keys(notes).length !== Object.keys(inputs).length) throw Error("Missing editorial cases");
+const decisions = {};
+for (const [slug,pair] of Object.entries(inputs)) {
+  if (!results[slug] || !notes[slug] || pair.length !== 2) throw Error("Incomplete case: " + slug);
+  decisions[slug]={};
+  for (const lang of ["tr","en","de","zh"]) {
+    const runs = [];
+    for (const custom of pair) {
+      try {
+        const [input, run] = scenario(slug,lang,custom);
+        const result = await run();
+        const output = result.text ?? result.output;
+        if (!output?.trim() || /\b(?:NaN|Infinity)\b/.test(output)) throw Error("Invalid output");
+        runs.push({input,output});
+      } catch(cause) { throw Error("Case failed: " + slug + "/" + lang, { cause }); }
+    }
+    if (!notes[slug][lang]?.trim() || runs[0].output === runs[1].output || JSON.stringify(runs[0].input) === JSON.stringify(runs[1].input)) throw Error("Uninformative case: " + slug + "/" + lang);
+    decisions[slug][lang]=runs;
+  }
+}
+writeFileSync(new URL("../app/lib/decision-results.json",import.meta.url),JSON.stringify(decisions)+"\n");
