@@ -2,6 +2,12 @@ import type { Locale } from "./site";
 
 // Replace generic category prompts only where a tool needs a more precise input instruction.
 export const inputSteps: Record<string, Partial<Record<Locale, string>>> = {
+  "pdf-birlestirme": { de: "Wähle mindestens zwei PDFs mit insgesamt höchstens 50 MB.", zh: "选择至少两份 PDF，总大小不超过 50 MB。" },
+  "gorsel-sikistirici": { de: "Wähle ein Foto und notiere die ursprüngliche Dateigröße.", zh: "选择一张照片，记下原文件大小。" },
+  "csv-inceleyici": { tr: "İlk satıra ad,adet yazın. Altına ayrı satırlarda Kalem,2 ve Defter,3,mavi ekleyin.", en: "Start with name,qty and add Pen,2 and Book,3,blue on separate lines.", de: "Füge Artikel,Menge ein. Darunter stehen in getrennten Zeilen Stift,2 und Heft,3,blau.", zh: "首行填入品名,数量，另起两行分别写铅笔,2 和本子,3,蓝色，使用英文逗号。" },
+  "json-bicimlendirici": { tr: "{\"kod\":\"007\",\"adet\":2} örneğini kod bloğu işaretleri olmadan yapıştırın.", en: "Paste {\"code\":\"007\",\"qty\":2} without a Markdown fence.", de: "Füge {\"code\":\"007\",\"anzahl\":2} ohne Markdown-Markierungen ein.", zh: "粘贴 {\"code\":\"007\",\"qty\":2}，不带代码块标记。" },
+  "metin-farki-diff": { de: "Füge die frühere Vertragsfassung links und die neue rechts ein.", zh: "将旧版条款放入原文框，新版放入另一个输入框。" },
+  "pdf-bolme": { de: "Öffne eine PDF mit mindestens fünf Seiten und höchstens 50 MB.", zh: "选择一份至少五页且不超过 50 MB 的 PDF。" },
   "prompt-sinirlandirici-ayirici": { de: "Füge nur den zu markierenden Quelltext oder das Zitat ein.", zh: "只粘贴需要标记边界的原文或引文。" },
   "prompt-kalite-denetimi": { de: "Füge den Prompt mit allen Ausgabevorgaben ein.", zh: "粘贴完整提示词及输出要求。" },
   "meta-prompt-olusturucu": { de: "Fasse dein Ziel in einem Satz zusammen.", zh: "用一句话写明实际目标。" },
@@ -11,16 +17,13 @@ export const inputSteps: Record<string, Partial<Record<Locale, string>>> = {
   "metin-temizleyici": { de: "Füge den Rohtext mit den störenden Abständen ein.", zh: "粘贴带有多余空格的原文。" },
   "buyuk-kucuk-harf-donusturucu": { tr: "Dönüştüreceğiniz sözcükleri özgün harfleriyle girin.", en: "Keep original accents and casing in the source text.", de: "Übernimm Großschreibung und Akzente aus dem Original.", zh: "输入原文并保留大小写及重音符号。" },
   "kelime-sayaci": { tr: "Yalnızca sayılacak bölümü seçip yapıştırın.", en: "Paste only the passage to include in the word count.", de: "Füge nur den Abschnitt ein, dessen Wörter du zählen willst.", zh: "只粘贴需要统计字数的段落。" },
-  "json-bicimlendirici": { tr: "JSON nesnesini veya dizisini kod çiti olmadan yapıştırın.", en: "Paste a JSON object or array without code fences.", de: "Füge ein JSON-Objekt oder Array ohne Markdown-Markierung ein.", zh: "粘贴 JSON 对象或数组，去掉代码围栏。" },
   "regex-test-araci": { de: "Gib den Testtext für den regulären Ausdruck ein.", zh: "输入用于测试正则表达式的文本。" },
-  "csv-inceleyici": { de: "Füge die CSV-Daten inklusive Trennzeichen und Anführungszeichen ein.", zh: "粘贴 CSV 原文，保留分隔符与引号。" },
   "base64-kodlayici": { tr: "Metni veya çözülecek Base64 dizisini girin.", en: "Enter plain text or a Base64 string to decode.", de: "Gib Klartext oder die zu dekodierende Base64-Zeichenfolge ein.", zh: "输入纯文本或待解码的 Base64 字符串。" },
   "kvkk-veri-maskeleyici": { de: "Nutze zunächst fiktive Kontaktdaten für die Maskierung.", zh: "先用虚构的联系方式测试遮盖效果。" },
   "uuid-uretici": { de: "Starte die Erzeugung einer neuen UUID.", zh: "启动生成操作以获取新的 UUID。" },
   "sha256-ozet-uretici": { tr: "Özetini alacağınız metni satır sonlarıyla birlikte girin.", en: "Include the original line breaks in the text to hash.", de: "Übernimm für den Hash auch die ursprünglichen Zeilenumbrüche.", zh: "输入要计算哈希值的文本，保留原始换行符。" },
   "few-shot-ornek-olusturucu": { de: "Beschreibe die Modellaufgabe in einem klaren Satz.", zh: "用一句清晰的话描述模型任务。" },
   "sistem-promptu-persona-sablonu": { de: "Lege Rolle und Hauptverantwortung des Assistenten fest.", zh: "指定助手角色与主要职责。" },
-  "metin-farki-diff": { de: "Füge alte und neue Textfassung in getrennte Felder ein.", zh: "将新旧文本分别粘贴到两个输入框。" },
   "markdown-onizleyici": { de: "Übernimm die Markdown-Syntax einschließlich Einrückungen.", zh: "粘贴 Markdown 源文并保留缩进。" },
   "unix-zaman-damgasi-donusturucu": { de: "Gib einen Unix-Zeitstempel oder ein Kalenderdatum ein.", zh: "输入 Unix 时间戳或日历日期。" },
   "renk-donusturucu": { de: "Wähle eine Farbe oder gib einen unterstützten Farbwert ein.", zh: "选择颜色或输入受支持的颜色值。" },
@@ -33,8 +36,6 @@ export const inputSteps: Record<string, Partial<Record<Locale, string>>> = {
   "curl-kod-donusturucu": { de: "Ersetze im cURL-Befehl vorab Zugangsdaten durch Testwerte.", zh: "粘贴 cURL 命令前先用测试值替换凭据。" },
   "meta-etiket-favicon-uretici": { de: "Trage Seitentitel, Beschreibung und absolute kanonische URL ein.", zh: "填写页面标题、描述和完整规范网址。" },
   "gorsel-format-donusturucu": { de: "Wähle ein unterstütztes Bild bis 25 MB und 40 Megapixel.", zh: "选择支持的图片，文件不超过 25 MB，像素不超过 4000 万。" },
-  "gorsel-sikistirici": { de: "Wähle das Quellbild und prüfe vorab sensible EXIF-Daten.", zh: "选择原图，先检查敏感 EXIF 信息。" },
-  "pdf-bolme": { de: "Öffne ein PDF bis 50 MB und prüfe die erkannte Seitenzahl.", zh: "选择一份不超过 50 MB 的 PDF 并核对总页数。" },
   "yatirim-getiri-simulatoru": { de: "Gib Startkapital, monatliche Einzahlung und Laufzeit an.", zh: "输入初始金额、每月投入和期限。" },
   "birim-donusturucu": { de: "Wähle Messgröße und Ausgangseinheit.", zh: "选择度量类别和原始单位。" },
   "not-ortalamasi-hesaplayici": { de: "Erfasse jede Note mit Prozentgewicht in einer Zeile.", zh: "每行输入一个成绩及其百分比权重。" },
@@ -205,6 +206,12 @@ export const inputSteps: Record<string, Partial<Record<Locale, string>>> = {
 
 // The controls and checks below depend on the tool, not just its category.
 export const outputSteps: Record<string, Partial<Record<Locale, [string,string]>>> = {
+  "pdf-birlestirme": { de: ["Verschiebe den Antrag mit den Pfeilen vor die Belege. Innerhalb jeder Datei bleibt die Reihenfolge erhalten.", "Bei zwei Antragsseiten und drei Belegen mit je einer Seite müssen fünf Seiten entstehen. Auf Seite 3 sollte der erste Beleg stehen."], zh: ["用上下按钮把申请表移到凭证之前。每个文件内部的页序保持不变。", "两页申请表加三份单页凭证应得到五页。打开合并文件，确认第 3 页是第一份凭证。"] },
+  "gorsel-sikistirici": { de: ["Lass die längste Seite gleich und vergleiche JPG und WebP bei gleicher Qualitätseinstellung.", "Öffne die kleinere Kopie. Sind die Konturen am Motiv noch sauber oder entstehen sichtbare Blöcke?"], zh: ["保持长边尺寸和质量设置不变，分别用 JPG 和 WebP 压缩原图。", "打开体积较小的副本，观察物体边缘是否清晰，有没有出现明显的方块。"] },
+  "csv-inceleyici": { tr: ["Tabloyu inceleyin. Başlıkta iki alan varken Defter kaydında üç alan bulunur.", "Üçüncü alan gerçekten renkse kaynak tabloya renk başlığını ve Kalem satırına boş alanı ekleyin. Tekrar inceleyin."], en: ["Inspect the table. The header has two fields but the book record has three.", "If the extra field is a colour, add a colour heading and a trailing empty field to the pen row in the source. Inspect it again."], de: ["Starte die CSV-Prüfung. Der Kopf hat zwei Felder, der Eintrag zum Heft drei.", "Steht blau für eine Farbe, ergänze im Kopf Farbe und in der Stiftzeile ein leeres drittes Feld. Prüfe die Tabelle erneut."], zh: ["检查 CSV。表头只有两列，本子所在行却有三个字段。", "如果蓝色表示颜色，就在表头追加颜色列，并在铅笔一行末尾补上空字段，再次检查。"] },
+  "json-bicimlendirici": { tr: ["Alanları ayrı satırlarda incelemek için biçimlendirin. Aktarım için tek satır gerekiyorsa küçültün.", "Çıktıda 007 hâlâ tırnak içinde mi? Adet ise işlem yapılabilmesi için sayı olarak kalmalı."], en: ["Format to review each field on its own line. Minify for a single-line payload.", "Check that 007 is still quoted and that the quantity is still a number suitable for arithmetic."], de: ["Formatiere das Objekt, um beide Felder einzeln zu lesen. Für eine einzeilige Übertragung wähle die kompakte Ausgabe.", "Bleibt 007 in Anführungszeichen? Die Anzahl sollte für Berechnungen eine Zahl bleiben."], zh: ["先格式化，逐行查看两个字段。若传输时只允许一行，再用压缩功能。", "确认编号 007 仍带引号并保留前导零，数量 2 则应是可计算的数值。"] },
+  "metin-farki-diff": { de: ["Suche erst im Zeilenvergleich den Absatz mit der Kündigungsfrist.", "Vergleiche anschließend die Wörter im Absatz. Wurden nur 30 durch 14 ersetzt oder auch Tage durch Werktage?"], zh: ["按行比较，找到通知期限所在的段落。", "切换到逐词比较。检查除了 30 改为 14 之外，天是否也改成了工作日。"] },
+  "pdf-bolme": { de: ["Gib 1-3,5 ein und erstelle eine neue PDF.", "Die Ausgabe hat vier Seiten. Nach Seite 3 muss direkt Seite 5 der Quelle folgen."], zh: ["输入 1-3,5 并生成新文件。", "结果应有四页。第 3 页之后应直接出现原文件的第 5 页。"] },
   "ai-red-team-kontrol-listesi": {
     tr: ["Ayırdığınız deneme ortamında başarısızlık ölçütünü yazın.", "Gözlenen yanıtı beklenen davranışla eşleştirip sorumluyu kaydedin."],
     en: ["Define failure in the isolated test environment.", "Record the observed reply, expected behaviour and reviewer."],

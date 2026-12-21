@@ -185,6 +185,13 @@ const reviewedInDecember20 = new Set([
   "metin-temizleyici",
 ]);
 const reviewedInDecember21 = new Set([
+  "pdf-birlestirme",
+  "json-bicimlendirici",
+  "gorsel-sikistirici",
+  "csv-inceleyici",
+  "metin-farki-diff",
+  "pdf-bolme",
+  "birim-fiyat-karsilastirici",
   "adr-karar-kaydi-olusturucu",
   "ai-red-team-kontrol-listesi",
   "ai-yanit-degerlendirme-rubrigi",

@@ -42,7 +42,7 @@
   min-height:78px; color:var(--text); background:transparent; border:0;
   border-radius:9px; box-shadow:none;
 }
-.desk #local-agent .agent-composer>div:last-child button { min-height:44px; border-radius:12px; }
+.desk #local-agent .agent-composer>div:last-child>button { min-height:44px; border-radius:12px; }
 .desk #local-agent .agent-composer>div:last-child .primary-button:not(:disabled) {
   color:var(--surface); background:var(--agent-accent); border-color:transparent; box-shadow:none;
 }
@@ -109,9 +109,9 @@
 .desk #local-agent .agent-chat-v76>.agent-composer>textarea { padding:6px; resize:vertical; line-height:1.55; max-height:220px; }
 .desk #local-agent .agent-composer>div:last-child { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
 .desk #local-agent .agent-composer>div:last-child>span { margin-right:auto; font-size:12px; }
-.desk #local-agent .agent-composer>div:last-child button { width:auto; font-size:14px; }
-.desk #local-agent .agent-composer>div:last-child button:last-child { margin-left:auto; background:#08746d; color:white; }
-.desk #local-agent .agent-composer>div:last-child button:disabled { opacity:.64; }
+.desk #local-agent .agent-composer>div:last-child>button { width:auto; font-size:14px; }
+.desk #local-agent .agent-composer>div:last-child>button:last-child { margin-left:auto; background:#08746d; color:white; }
+.desk #local-agent .agent-composer>div:last-child>button:disabled { opacity:.64; }
 .desk #local-agent .agent-chat-v76>.agent-chat-stream { order:1; scroll-margin-top:82px; min-height:0; max-height:min(54dvh,550px); padding:14px 4px; }
 .desk #local-agent .agent-chat-v76>.agent-chat-stream:empty { display:none; }
 .desk #local-agent .agent-message.user>div { background:#113957; border:0; border-radius:17px 17px 4px 17px; }
@@ -154,8 +154,8 @@
   .desk #local-agent .agent-chat-bar button { padding:6px 8px; }
   .desk #local-agent .agent-chat-v76>.agent-composer { padding:8px; margin-top:12px; }
   .desk #local-agent .agent-chat-v76>.agent-composer>div:last-child { gap:5px; }
-  .desk #local-agent .agent-chat-v76>.agent-composer button { padding:6px 7px; font-size:13px; flex:1 1 auto; }
-  .desk #local-agent .agent-chat-v76>.agent-composer button:last-child { min-width:70px; }
+  .desk #local-agent .agent-chat-v76>.agent-composer>div:last-child>button { padding:6px 7px; font-size:13px; flex:1 1 auto; }
+  .desk #local-agent .agent-chat-v76>.agent-composer>div:last-child>button:last-child { min-width:70px; }
   .desk #local-agent .agent-conversation-welcome .desk-links { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .desk #local-agent .agent-conversation-welcome .desk-links button { font-size:13px; padding:7px 4px; gap:5px; }
   .desk #local-agent .agent-message.assistant>div { padding:10px; max-width:100%; }

@@ -135,10 +135,10 @@ export function HomePage({ locale }: { locale: Locale }) {
     <SiteShell locale={locale} alternateHref={alternateHref} languageHrefs={{ tr: "/", en: "/en", de: "/de", zh: "/zh" }} includeGlobalSchema>
       <SchemaScript data={schema} />
       <div className="home-redesign">
-      <KnowledgeStart locale={locale} tools={homeToolIndex} guides={guides} />
-      <section className="home-library" aria-labelledby="home-library-title">
+      <KnowledgeStart locale={locale} tools={homeToolIndex} guides={guides}>
+      <section className="home-library" aria-labelledby="workshop-title">
       <div className="workshop-intro">
-        <h2 id="home-library-title">{localized("Atölye ve kısayollar", "Workshop and shortcuts", "Werkstatt und Shortcuts", "练习与快捷方式")}</h2>
+        <h2 id="workshop-title">{localized("Kendin dene", "Try it yourself", "Selbst ausprobieren", "动手试一试")}</h2>
         <p>{localized("Örnek verilerle dene, sonucu kontrol et ve kendi işine uygula.", "Try sample data, check the result and apply it to your own work.", "Mit Beispieldaten üben, das Ergebnis prüfen und auf eigene Aufgaben übertragen.", "先用示例数据练习，检查结果，再用于自己的任务。")}</p>
         <WorkshopLayers />
       </div>
@@ -150,6 +150,17 @@ export function HomePage({ locale }: { locale: Locale }) {
         <div className="container"><div className="section-heading split-heading"><div><span className="kicker">{localized("REHBERLER", "GUIDES", "RATGEBER", "指南")}</span><h2>{localized("Bir dosyanın içini okuyun", "Read the data inside a file", "Daten in Dateien verstehen", "读懂文件里的数据")}</h2></div><p>{localized("CSV içindeki virgülleri, JSON veri türlerini ve metin kodlamalarını örnek üzerinden inceleyin. Girdi ile beklenen çıktıyı karşılaştırın; hangi durumda işlemi durdurmanız gerektiğini görün.", "Explore quoted CSV fields, JSON data types, and text encodings through examples. Compare the input with the expected output and learn which conditions should stop the operation.", "Untersuchen Sie CSV-Felder, JSON-Datentypen und Textkodierung anhand von Beispielen. Vergleichen Sie Eingabe und erwartete Ausgabe und erkennen Sie, wann der Vorgang stoppen sollte.", "通过示例理解带引号的 CSV 字段、JSON 数据类型与文本编码。对照输入和预期输出，了解什么情况下应停止处理。")}</p></div><div className="post-grid">{guideCards.map((guide, index) => <article className={`post-card post-card-${index + 1}`} key={guide.slug}><span>{guide.category} · {guide.readTime}</span><h3><Link href={guide.href} hrefLang={guide.hrefLang}>{guide.title}</Link></h3><p>{guide.excerpt}</p><Link className="text-link" href={guide.href} hrefLang={guide.hrefLang}>{localized("Rehberi oku", "Read guide", "Ratgeber lesen", "阅读指南")} →</Link></article>)}</div><div className="center-action"><Link className="secondary-button" href={pathFor(locale, "blog")}>{localized("Tüm rehberleri görüntüle", "View all guides", "Alle Ratgeber", "查看全部指南")}</Link></div></div>
       </section>
       </details>
+      <details name="home-workshop" className="lab-more"><summary><span className="workshop-icon"><LineIcon name="code" /></span><strong>{localized("Dört kısa uygulama", "Four quick exercises", "Vier kurze Übungen", "四个小练习")}</strong><small>{localized("JSON ve Base64 işlemlerini dene", "Try JSON and Base64 operations", "JSON und Base64 ausprobieren", "试用 JSON 和 Base64")}</small></summary>
+        <InteractiveDemo locale={locale} />
+      </details>
+      </div>
+      </section>
+      </KnowledgeStart>
+      <section className="home-library" aria-labelledby="home-library-title">
+        <div className="workshop-intro">
+          <h2 id="home-library-title">{localized("Kısayollar ve kurulum", "Shortcuts and installation", "Kurzbefehle und Installation", "快捷方式与安装")}</h2>
+        </div>
+      <div className="workshop-panels">
       <details name="home-workshop" className="lab-more"><summary><span className="workshop-icon"><LineIcon name="save" /></span><strong>{localized("Araçlarım ve kısayollar", "My tools and shortcuts", "Meine Werkzeuge und Shortcuts", "我的工具和快捷方式")}</strong><small>{localized("Sık kullandığın araçlara geri dön", "Return to frequently used tools", "Oft genutzte Werkzeuge wiederfinden", "回到常用工具")}</small></summary>
       <section className="section knowledge-tool-support" aria-labelledby="support-title"><div className="container">
         <div className="section-heading"><span className="kicker">{localized("ÖĞRENDİĞİNİZİ DENEYİN", "PUT LEARNING INTO PRACTICE", "GELERNTES AUSPROBIEREN", "把所学付诸实践")}</span><h2 id="support-title">{localized("İhtiyaç duyduğunuzda yardımcı araçlar", "Supporting tools when you need them", "Hilfreiche Werkzeuge bei Bedarf", "按需使用辅助工具")}</h2><p>{localized("Rehberdeki küçük örneği çalıştırın, çıktıyı karşılaştırın ve yöntemin sınırlarını görün. Temel araç işlemleri tarayıcınızda çalışır.", "Run a guide's small example, compare the output, and examine the method's limits. Core tool operations run in your browser.", "Das kleine Beispiel ausprobieren, Ausgaben vergleichen und Grenzen prüfen. Kernfunktionen laufen im Browser.", "运行指南中的小型示例，对照输出并了解方法的边界。核心工具操作在浏览器中完成。")}</p></div>
@@ -158,9 +169,6 @@ export function HomePage({ locale }: { locale: Locale }) {
         <p className="knowledge-policy">{localized("Uzak AI servisi yok: AI sohbeti cihazda çalışır; isteğe bağlı model indirmesi ayrıca onay ister.", "No remote AI service: AI chat runs on-device; optional model downloads require a separate choice.", "Kein entfernter KI-Dienst: Gespräche bleiben lokal; optionale Modelldownloads erfordern eine eigene Auswahl.", "无需远程 AI 服务：对话在设备端处理；可选模型下载需要单独选择。")} <Link href={`${pathFor(locale, "agent")}#agent-visual`}>{localized("Görsel stüdyo", "Visual studio", "Bildstudio", "视觉工作室")} →</Link></p>
       </div></section>
       <PersonalToolsHub locale={locale} tools={homeToolIndex} />
-      </details>
-      <details name="home-workshop" className="lab-more"><summary><span className="workshop-icon"><LineIcon name="code" /></span><strong>{localized("Dört kısa uygulama", "Four quick exercises", "Vier kurze Übungen", "四个小练习")}</strong><small>{localized("JSON ve Base64 işlemlerini dene", "Try JSON and Base64 operations", "JSON und Base64 ausprobieren", "试用 JSON 和 Base64")}</small></summary>
-        <InteractiveDemo locale={locale} />
       </details>
       <details name="home-workshop" className="lab-more"><summary><span className="workshop-icon"><LineIcon name="install" /></span><strong>{localized("Kurulum ve açık kaynak", "Installation and open source", "Installation und Quellcode", "安装与源代码")}</strong><small>{localized("Uygulamayı kur veya kaynak kodunu incele", "Install the app or inspect the code", "App installieren oder Quellcode prüfen", "安装应用或查看源代码")}</small></summary>
       <PwaInstall locale={locale} />

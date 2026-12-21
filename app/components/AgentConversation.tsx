@@ -1,5 +1,7 @@
 "use client";
 
+import { AgentResearch } from "./AgentResearch";
+import { researchPrompt, type Findings } from "../lib/agent-research";
 import { documentAnswer, documentPrompts } from "../lib/agent-document";
 import { sampleEvent } from "./ExamplePrompt";
 import { contextSuggestions, resolveFastAnswer } from "../lib/agent-direct";
@@ -183,13 +185,17 @@ export function AgentConversation({ locale }: { locale: Locale }) {
       if (controller.signal.aborted) { lease.release(); return null; }
       aiLeaseRef.current = lease;
       setActiveProfile(lease.profileId);
+      // Do not infer cache persistence from an engine running in memory.
+      void inspectLocalAIEnvironment().then(environment => {
+        if (aiLeaseRef.current === lease && environment.supported) setAIEnvironment(environment);
+      }).catch(() => { /* storage may be unavailable in private browsing */ });
       setAIStatus("ready"); setAIProgress({ progress: 1, text: ai.enabled });
       scheduleLeaseIdleRelease();
       try { sessionStorage.setItem(localAIOptInKey, lease.profileId); } catch { /* optional warm-up preference */ }
       return lease;
     } catch (error) {
       if (controller.signal.aborted) return null;
-      setAIStatus("error"); setAIError(error instanceof Error ? error.message : ai.failed);
+      setAIStatus("error"); setAIError(error instanceof Error ? error.message : typeof error === "string" ? error : ai.failed);
       return null;
     } finally {
       controller.signal.removeEventListener("abort", stopTimer);
@@ -411,7 +417,7 @@ export function AgentConversation({ locale }: { locale: Locale }) {
         } catch (error) {
           if (runId !== generationRef.current) return;
           const issue = explainLocalAIError(error, locale);
-          setAIError(error instanceof Error ? error.message : ai.failed);
+          setAIError(error instanceof Error ? error.message : typeof error === "string" ? error : ai.failed);
           if (issue.code !== "quality") {
             aiLeaseRef.current = null;
             lease.release();
@@ -448,7 +454,7 @@ export function AgentConversation({ locale }: { locale: Locale }) {
       } catch { /* keep working without memory */ }
     } catch (error) {
       if (runId !== generationRef.current) return;
-      setAIError(error instanceof Error ? error.message : ai.failed);
+      setAIError(error instanceof Error ? error.message : typeof error === "string" ? error : ai.failed);
       const answer = createFastConversationResponse(locale, text, turns);
       const fallbackTurn: Turn = { locale, goal: displayGoal, answer, tools: [], time: Date.now(), mode: "fast", intent: "conversation", usedContext: didFastConversationUseHistory(text, turns) };
       const nextTurns = compactLocalAIConversationHistory([...turns, fallbackTurn]);
@@ -560,6 +566,23 @@ export function AgentConversation({ locale }: { locale: Locale }) {
   const prompts = useMemo(() => contextSuggestions(turns,locale), [turns,locale]);
   const selectedModel = LOCAL_AI_PROFILES[selectedProfile];
   const selectedIsCached = aiEnvironment?.cachedProfiles.includes(selectedProfile) ?? false;
+  async function interpretResults(results:Findings, signal:AbortSignal) {
+    if (!activeProfile || signal.aborted) return "";
+    // Hold a separate reference while the dialog is open. The chat can release
+    // its idle lease during a long search without interrupting interpretation.
+    const lease = await acquireLocalAIEngine(() => {}, signal, activeProfile);
+    try {
+      return await streamLocalAI(
+        lease.engine, researchPrompt(results, locale), () => {}, "conversation",
+        locale + ":research:" + lease.profileId, signal,
+      );
+    } finally {
+      lease.release();
+    }
+  }
+  const progressLabel = aiProgress.text==="download"
+    ? {tr:"Model dosyaları indiriliyor",en:"Downloading model files",de:"Modelldateien werden geladen",zh:"正在下载模型文件"}[locale]
+    : ai.loading;
   const activeModelLabel = activeProfile === "advanced" ? ai.advanced : activeProfile === "balanced" ? ai.balanced : ai.lite;
 
   return <section className={`agent-chat-app agent-chat-v74 agent-chat-v75 agent-chat-v76 ${turns.length ? "has-turns" : "is-empty"}`} aria-label={t.hello}>
@@ -603,9 +626,11 @@ export function AgentConversation({ locale }: { locale: Locale }) {
         const file = event.target.files?.[0];
         event.target.value = "";
         if (file) void attachFile(file);
-      }} /><button type="button" disabled={busy} onClick={() => fileRef.current?.click()}>＋ {ai.attach}</button><button type="button" onClick={() => void beginVoice()} disabled={busy || voice === "listening"}>{voice === "listening" ? t.listening : `◌ ${t.voice}`}</button>{busy && (aiStatus === "ready" || aiStatus === "loading") ? <button type="button" className="agent-stop-button" onClick={stopGeneration}>■ {ai.stop}</button> : <button type="button" className="primary-button" onClick={() => void submit()} disabled={!goal.trim() || busy || readingFile}>{busy ? t.thinking : t.send} ↑</button>}</div></div>
+      }} />
+      <AgentResearch locale={locale} disabled={busy} interpret={aiStatus==="ready" ? interpretResults : undefined} />
+      <button type="button" disabled={busy} onClick={() => fileRef.current?.click()}>＋ {ai.attach}</button><button type="button" onClick={() => void beginVoice()} disabled={busy || voice === "listening"}>{voice === "listening" ? t.listening : `◌ ${t.voice}`}</button>{busy && (aiStatus === "ready" || aiStatus === "loading") ? <button type="button" className="agent-stop-button" onClick={stopGeneration}>■ {ai.stop}</button> : <button type="button" className="primary-button" onClick={() => void submit()} disabled={!goal.trim() || busy || readingFile}>{busy ? t.thinking : t.send} ↑</button>}</div></div>
     {(aiStatus === "loading" || aiIssue) && <div className="agent-live-status" role="status">
-      {aiStatus === "loading" ? <><span>{ai.loading} · {Math.round(aiProgress.progress*100)}%</span>
+      {aiStatus === "loading" ? <><span>{progressLabel} · {Math.round(aiProgress.progress*100)}%</span>
         <button type="button" onClick={disableLocalAI}>{ai.cancelLoad}</button></>
         : aiIssue && <><span>{aiIssue.title} · {aiIssue.action}</span>
           <button type="button" onClick={() => {
@@ -669,7 +694,7 @@ export function AgentConversation({ locale }: { locale: Locale }) {
         de: "Der Browser nutzt Softwaregrafik. Qwen kann langsam laufen oder zu viel Speicher belegen. Prüfe die Hardwarebeschleunigung oder nutze den Schnellmodus ohne Download.",
         zh: "浏览器正在使用软件图形加速。Qwen 可能较慢或超出内存限制。请检查硬件加速，或使用无需下载的快速模式。"
       }[locale]}</p>}
-      {aiStatus === "loading" ? <><div className="agent-ai-progress" role="status"><span><i style={{ width: `${Math.round(aiProgress.progress * 100)}%` }} /></span><small>{Math.round(aiProgress.progress * 100)}% · {ai.loading}</small></div><button type="button" onClick={disableLocalAI}>{ai.cancelLoad}</button></> : aiStatus === "ready" ? <span className="agent-ai-ready-badge">✓ {ai.enabled}</span> : aiStatus !== "unsupported" ? <button type="button" onClick={() => void enableLocalAI(selectedProfile)}>{ai.improve} · {selectedIsCached ? ai.cached : selectedModel.downloadLabel}</button> : null}
+      {aiStatus === "loading" ? <><div className="agent-ai-progress" role="status"><span><i style={{ width: `${Math.round(aiProgress.progress * 100)}%` }} /></span><small>{Math.round(aiProgress.progress * 100)}% · {progressLabel}</small></div><button type="button" onClick={disableLocalAI}>{ai.cancelLoad}</button></> : aiStatus === "ready" ? <span className="agent-ai-ready-badge">✓ {ai.enabled}</span> : aiStatus !== "unsupported" ? <button type="button" onClick={() => void enableLocalAI(selectedProfile)}>{ai.improve} · {selectedIsCached ? ai.cached : selectedModel.downloadLabel}</button> : null}
       <div className="agent-ai-mode-proof"><span>✓ {message.toolReady}</span><span>✓ {message.context}</span><span>{aiStatus === "ready" ? "✓" : "↓"} {aiStatus === "ready" ? message.active : message.once}</span></div>
       {aiStatus==="ready" && <button type="button" className="agent-ai-stop-model" onClick={disableLocalAI}>{ai.stopModel}</button>}
         {aiIssue && aiStatus === "error" && <section className="agent-ai-friendly-error" role="alert"><strong>{aiIssue.title}</strong><p>{aiIssue.message}</p><small>{aiIssue.action}</small><button type="button" onClick={() => void enableLocalAI(selectedProfile)}>{modeText.retry}</button><details><summary>{locale === "tr" ? "Teknik ayrıntı" : locale === "de" ? "Technisches Detail" : locale === "zh" ? "技术详情" : "Technical detail"}</summary><code title={aiError}>{aiError.slice(0, 240)}</code></details></section>}

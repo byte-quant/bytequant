@@ -7,7 +7,7 @@ type Unit = { category: string; key: string; label: string; factor: number };
 type Conversion = { value: number; from: Unit; to: Unit };
 type History = readonly { goal: string; usedContext?: boolean }[];
 const aliases = new Map<string, Unit>();
-const durations: Record<string, number> = {s:1, min:60, h:3600, d:86400};
+const durations: Record<string, number> = {s:1, min:60, h:3600, d:86400, wk:604800};
 function register(category: string, key: string, names: string) {
   const seconds = category === "time" && durations[key];
   const definition = seconds ? { label: key, factor: seconds } : units[category][key];
@@ -45,6 +45,7 @@ register("temperature", "K", "k kelvin 开尔文");
 register("time", "s", "s sn sec saniye second seconds sekunde sekunden 秒");
 register("time", "min", "min dk dakika minute minutes minuten 分钟");
 register("time", "h", "h hr sa saat hour hours stunde stunden 小时");
+register("time", "wk", "wk hafta week weeks woche wochen 周 星期");
 register("time", "d", "d gun day days tag tage 天");
 
 function normalize(input: string) {

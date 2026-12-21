@@ -21,7 +21,7 @@ function Arrow() {
   return <svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><polyline points="5,15 15,5 5,5"/><line x1="15" y1="5" x2="15" y2="15"/></svg>;
 }
 
-export function KnowledgeStart({ locale, tools, guides }: { locale: Locale; tools: HomeToolSummary[]; guides: GuideHit[] }) {
+export function KnowledgeStart({ locale, tools, guides, children }: { children: React.ReactNode; locale: Locale; tools: HomeToolSummary[]; guides: GuideHit[] }) {
   const l = (tr: string, en: string, de: string, zh: string) => ({ tr, en, de, zh })[locale];
   const formatter = new Intl.DateTimeFormat(languageTag(locale), {day:"numeric", month:"short", year:"numeric", timeZone:"UTC"});
   const digest = homeDigest(locale).map(entry => ({ ...entry, date: formatter.format(new Date(entry.item.date)) }));
@@ -68,8 +68,6 @@ export function KnowledgeStart({ locale, tools, guides }: { locale: Locale; tool
       <PageChapters locale={locale} page="home" />
     </div>
 
-    <PracticalCases locale={locale} />
-
     <section id="reading" className="container home-briefs" aria-label={l("Bilim, teknoloji ve rehberler","Science, technology and guides","Wissenschaft, Technik und Ratgeber","科技动态与指南")}>
       <section className="knowledge-participation home-feed" aria-labelledby="knowledge-participation-title">
         <div className="home-section-heading">
@@ -102,7 +100,11 @@ export function KnowledgeStart({ locale, tools, guides }: { locale: Locale; tool
       </section>
     </section>
 
-    <OrderExample locale={locale} />
+    <section id="home-examples" aria-labelledby="practical-cases-title">
+      <PracticalCases locale={locale} />
+      <OrderExample locale={locale} />
+      {children}
+    </section>
 
     <section className="container home-next" aria-labelledby="home-next-title">
       <svg className="next-contours" viewBox="0 0 520 170" fill="none" aria-hidden="true">
