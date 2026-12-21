@@ -23,12 +23,12 @@ function scenario(slug,lang,custom) {
   const override = (fields, fallback) => {
     if (!custom) return fallback;
     if (custom.length !== fields.length) throw Error("Field mismatch: " + slug);
-    return Object.fromEntries(fields.map((field,i)=>[field.key,String(custom[i])]));
+    return Object.fromEntries(fields.map((field,i)=>[field.key,typeof custom[i] === "boolean" ? custom[i] : String(custom[i])]));
   };
   const fields = (list, data) => list.map(f=>[f.label[lang], String(data[f.key] ?? "")]).filter(([,v])=>v);
   const review=reviewTasks[slug];
   if (review) {
-    const input=review.sample[lang];
+    const input=custom?.[0] ?? review.sample[lang];
     return [[["",input]],()=>processTool(slug,input,"","default",lang)];
   }
   if(productivityToolSlugs.includes(slug)) {

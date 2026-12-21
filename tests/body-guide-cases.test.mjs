@@ -57,7 +57,8 @@ for (const locale of ["tr", "en", "de", "zh"]) {
     assert.equal(sourceFor(guide, locale).length, 6);
     const links = (input) => runStageTwoTool("markdown-baglanti-butunluk-denetleyici", input, "", locale);
     assert.deepEqual(counts(links(f.bareLink)), [1, 1]);
-    assert.match(links(f.bareLink).output, /hours.+undefined/);
+    const missing = { tr: "Tanım eksik", en: "Missing definition", de: "Definition fehlt", zh: "缺少定义" };
+    assert.ok(links(f.bareLink).output.includes("| hours | " + missing[locale] + " |"));
     assert.deepEqual(counts(links(f.bareLink + "\n" + f.linkDefinition)), [1, 0]);
     assert.throws(() => links(" \t"));
     const tables = (input) => runStageTwoTool("html-tablo-erisilebilirlik-denetleyici", input, "", locale);
