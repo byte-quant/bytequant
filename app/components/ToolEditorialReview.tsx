@@ -1,3 +1,4 @@
+import { DecisionCase } from "./DecisionCase";
 import { practiceQuestions } from "../lib/practice-questions";
 import { ToolComparison } from "./ToolComparison";
 import { exportNotes } from "../lib/export-notes";
@@ -59,6 +60,7 @@ export function ToolEditorialReview({ tool, locale, faq }: { tool: Tool; locale:
       {!tool.steps[locale].some(step=>step.includes(guidance.boundary[locale])) && <aside className="task-limit"><strong>{t.boundary}</strong>{guidance.boundary[locale]}</aside>}
       {exportNotes[tool.slug] && <aside className="case-reading"><p>{exportNotes[tool.slug][locale]}</p></aside>}
       {lesson && <article className="case-reading"><h3>{lesson[0]}</h3>{lesson.slice(1).map(text=><p key={text}>{text}</p>)}</article>}
+      <DecisionCase slug={tool.slug} locale={locale} />
       {demo && <details className="task-demo" id="computed-example">
         <summary>{{tr:"Örnek veriyi ve hesaplanan sonucu incele",en:"Inspect sample data and computed result",de:"Beispieldaten und Ergebnis ansehen",zh:"查看示例输入与实际结果"}[locale]}</summary>
         <div><section><h3>{{tr:"Örnek girdi",en:"Sample input",de:"Beispieleingabe",zh:"输入示例"}[locale]}</h3>{demo.input.map(([label,value],i)=><pre key={i} dir="auto">{label && <b>{label} · </b>}{value}</pre>)}</section>
