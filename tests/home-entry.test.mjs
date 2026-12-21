@@ -110,7 +110,7 @@ test("header menus are exclusive and secondary sections remain reachable in ever
       assert.ok(questions.every(([, , answer]) => answer.trim().length > 0));
     }
     const workshops = [...home.matchAll(/<details name="home-workshop"[^>]*><summary>([\s\S]*?)<\/summary>/g)];
-    assert.equal(workshops.length, 7, prefix);
+    assert.equal(workshops.length, 8, prefix);
     for (const [,summary] of workshops) {
       assert.match(summary, /<strong>[^<]+<\/strong><small>[^<]+<\/small>/);
     }

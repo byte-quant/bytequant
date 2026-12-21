@@ -1,3 +1,4 @@
+import type { Findings } from "./agent-research";
 import { modelIsComplete } from "./model-download";
 import { fold } from "./search-text";
 import { resolveFastAnswer, type AgentSiteDestination } from "./agent-direct";
@@ -119,6 +120,8 @@ export type LocalAIConversationTurn = {
   intent?: LocalAIMode;
   usedContext?: boolean;
   siteDestination?: AgentSiteDestination;
+  web?: Findings;
+  lookup?: string;
 };
 
 export type LocalAIEngine = {
@@ -140,7 +143,7 @@ export type LocalAIEngine = {
 };
 
 export type LocalAIHandle = { engine: LocalAIEngine; worker: Worker };
-export type LocalAILease = { engine: LocalAIEngine; profileId: LocalAIProfileId; release(): void };
+export type LocalAILease = { cpu?:boolean; engine: LocalAIEngine; profileId: LocalAIProfileId; release(): void };
 export type LocalAIEnvironment = {
   supported: boolean;
   reason: string;
@@ -996,6 +999,13 @@ export function createFastConversationResponse(locale: Locale, goal: string, his
   if (/(karar|seçenek|hangisini|decid|choose|option|entscheid|wahl|决定|选择)/i.test(text)) return copy.decide;
   if (/(açıkla|anlat|nedir|neden|explain|what is|why|erklär|warum|was ist|解释|为什么|是什么)/i.test(text)) return copy.explain;
   return createFastActionableFallback(locale, goal);
+}
+
+// Only explicit fallback responses qualify for automatic public lookup.
+// A confident local answer, draft, or workflow never needs a provider.
+export function needsLookup(locale:Locale,goal:string,answer:string) {
+  const copy=quickReplies[locale];
+  return answer===copy.explain || answer===copy.current || answer===createFastActionableFallback(locale,goal);
 }
 
 export function createFastFollowUpSuggestions(locale: Locale, goal: string, answer: string) {

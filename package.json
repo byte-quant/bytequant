@@ -7,9 +7,9 @@
     "node": ">=22.13.0"
   },
   "scripts": {
-    "dev": "node --experimental-strip-types --import ./tests/register-ts-loader.mjs scripts/tool-examples.mjs && vinext dev",
-    "build": "node --experimental-strip-types --import ./tests/register-ts-loader.mjs scripts/tool-examples.mjs && next build && node scripts/patch-static-language.mjs",
-    "build:sites": "node --experimental-strip-types --import ./tests/register-ts-loader.mjs scripts/tool-examples.mjs && vinext build",
+    "dev": "node scripts/prepare-local-runtime.mjs && node --experimental-strip-types --import ./tests/register-ts-loader.mjs scripts/tool-examples.mjs && vinext dev",
+    "build": "node scripts/prepare-local-runtime.mjs && node --experimental-strip-types --import ./tests/register-ts-loader.mjs scripts/tool-examples.mjs && next build && node scripts/patch-static-language.mjs",
+    "build:sites": "node scripts/prepare-local-runtime.mjs && node --experimental-strip-types --import ./tests/register-ts-loader.mjs scripts/tool-examples.mjs && vinext build",
     "start": "vinext start",
     "test": "node --experimental-strip-types --import ./tests/register-ts-loader.mjs --test tests/*.test.mjs",
     "sync:news": "node scripts/sync-news.mjs",
@@ -53,6 +53,7 @@
   },
   "dependencies": {
     "@mlc-ai/web-llm": "0.2.89",
+    "@wllama/wllama": "4.1.0",
     "drizzle-orm": "0.45.2",
     "next": "16.5.3",
     "nostr-tools": "2.24.1",

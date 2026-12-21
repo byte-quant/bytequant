@@ -1,3 +1,4 @@
+import { practicalAnswer } from "./agent-practical";
 import { dailyAnswer, dailyFollowUp } from "./agent-daily";
 import { percentageChange, quantityAnswer, quantitySuggestions } from "./agent-quantities";
 import { arithmeticChain, arithmeticReply, mathAnswer } from "./agent-math";
@@ -280,7 +281,7 @@ export function resolveFastAnswer(input: string, locale: Locale, history: Contex
     const follow = documentFollowUp(text.replace(/^(?:peki |and |und |那)/u,"").replace(/[?!. ]+$/u,""),locale,previous);
     if (follow) return follow;
   }
-  const daily = dailyAnswer(input,locale);
+  const daily = practicalAnswer(input,locale) ?? dailyAnswer(input,locale);
   if (daily) return { answer:daily };
   const quantity = quantityAnswer(input,locale,turns);
   if (quantity) return quantity;
