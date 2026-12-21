@@ -46,9 +46,14 @@ export function ToolPage({ tool, locale }: { tool: Tool; locale: Locale }) {
     : posts.map(p=>({slug:p.slug, relatedTools:p.relatedTools, title:p.title[locale], excerpt:p.excerpt[locale], sections:p.sections[locale]}));
   const focused = rankToolGuides(tool,library.filter(g=>g.relatedTools.includes(tool.slug)),getTool);
   const recommendations: Record<string,string[]> = {
+    "gorsel-sikistirici":["webp-png-jpg-gorsel-format-optimizasyonu"],
+    "pdf-birlestirme":["pdf-birlestirme-bolme-gizlilik-guvenlik","gorsellerden-pdf-olusturma-tarayici-rehberi"],
+    "kvkk-veri-maskeleyici":["csv-kvkk-maskeleme-json-pipeline","gizlilik-saklama-anonimlestirme-rehberi"],
+    "metin-farki-diff":["markdown-diff-editor-icerik-is-akisi","json-yapisal-diff-api-surumleme"],
+    "json-bicimlendirici":["json-yol-schema-birlestirme-rehberi","json-yapisal-diff-api-surumleme"],
     "kelime-sayaci":["unicode-text-percentage-time-productivity-workflow","inclusive-tone-headline-review"],
     "birim-fiyat-karsilastirici":["gunluk-hesaplamalari-e-tablo-olmadan"],
-    "pdf-bolme":["pdf-birlestirme-bolme-gizlilik-guvenlik","gorsellerden-pdf-olusturma-tarayici-rehberi"],
+    "pdf-bolme":["pdf-birlestirme-bolme-gizlilik-guvenlik"],
     "gorselden-pdf":["gorsellerden-pdf-olusturma-tarayici-rehberi","pdf-birlestirme-bolme-gizlilik-guvenlik"],
     "gorsel-boyutlandirici":["webp-png-jpg-gorsel-format-optimizasyonu","gorsellerden-pdf-olusturma-tarayici-rehberi"],
     "gorsel-format-donusturucu":["webp-png-jpg-gorsel-format-optimizasyonu","gorsellerden-pdf-olusturma-tarayici-rehberi"],

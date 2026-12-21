@@ -10,6 +10,69 @@ type Profile = { input: L; method: L; output: L; verification: L; workflow: L };
 export type ToolGuidanceDetails = { input: L; method: L; output: L; verification: L; boundary: L };
 
 const l = (tr: string, en: string, de: string, zh: string): L => ({ tr, en, de, zh });
+const taskLimits: Record<string,L> = {
+  "gorsel-sikistirici":l(
+    "Form 1 MB sınırı koyuyorsa kaliteyi 80 seçmek dosyanın 800 KB olacağı anlamına gelmez. İndirilen kopya hâlâ büyükse en uzun kenarı azaltın. Belge fotoğrafında küçük rakamların okunabildiğini kontrol edin.",
+    "For a 1 MB upload limit, quality 80 does not mean 800 KB. If the download is still too large, reduce the longest side. Check that small numbers in a document photo remain legible.",
+    "Bei einem Limit von 1 MB bedeutet Qualität 80 keine Zielgröße von 800 KB. Ist die Datei noch zu groß, verkürze die längste Seite. Bleiben kleine Ziffern im Beleg lesbar?",
+    "上传限额为 1 MB 时，质量选 80 不代表文件会缩至 800 KB。下载后若仍太大，缩短长边。拍摄的票据应能看清小号数字。"),
+  "csv-inceleyici":l(
+    'Bir not alanında “İzmir, Konak” varsa virgül sütun sınırı olmayabilir. Ham satırda iki yandaki çift tırnaklara bakın. Sadece o kayıttan sonra sütunlar kayıyorsa kapanmamış tırnağı arayın.',
+    'A comma in “Portland, Maine” can be part of a single field. Look for double quotes around it in the raw row. If only subsequent records shift, look for an unclosed quote.',
+    'Das Komma in „Berlin, Mitte“ kann zu einem Feld gehören. Prüfe die doppelten Anführungszeichen in der Rohzeile. Verrutschen erst die Folgezeilen, fehlt möglicherweise ein Schlusszeichen.',
+    '“上海,浦东”中的逗号可能属于同一个字段。查看原始行是否用英文双引号包住了地址。如果从这一行开始错列，请检查是否漏了结束引号。'),
+  "yuzde-degisim-hesaplayici":l(
+    "100’den 80’e düşüş %20’dir. Geri dönmek için 20’yi artık 80’e bölmeniz gerekir. Gerekli artış %25’tir. İndirimle zammı toplamak bu yüzden yanıltır.",
+    "A drop from 100 to 80 is 20%. Recovering the lost 20 starts at 80, so the required increase is 25%. Adding the discount and the markup misses this change of base.",
+    "Von 100 auf 80 sind es −20 %. Zurück rechnest du 20 geteilt durch 80. Die nötige Erhöhung beträgt 25 %, weil die Basis gewechselt hat.",
+    "从 100 降到 80 是下降 20%。恢复时需用差额 20 除以新基数 80，涨幅是 25%。两次计算的基数不同，不能把涨跌幅直接相加。"),
+  "metin-farki-diff":l(
+    "Bir paragraf hem silinmiş hem eklenmiş görünüyorsa önce yerinin değişip değişmediğine bakın. İki sürümdeki o paragrafı tek başına kelime düzeyinde karşılaştırın. Böylece taşınan metnin içinde değişen bir tarih gözden kaçmaz.",
+    "A paragraph marked as both removed and added may have moved. Compare just the two copies in word mode to catch a changed date inside the moved text.",
+    "Ein gelöschter und neu eingefügter Absatz kann bloß verschoben sein. Vergleiche nur diese beiden Fassungen auf Wortebene, damit ein geändertes Datum darin auffällt.",
+    "同一段落既被删除又被新增，可能只是位置发生变化。单独取出两版段落逐词比较，以免漏看其中改动的日期。"),
+  "pdf-bolme":l(
+    "Kapak ve içindekiler numarasızsa basılı 1. sayfa dosyada üçüncü sırada olabilir. 1–2 yazmadan önce küçük resimlerde ilk başlığı bulun. Çıktıdaki son sayfanın sonraki bölüme ait olmadığını da kontrol edin.",
+    "An unnumbered cover and contents page can put printed page 1 in position 3. Find the first heading in the thumbnails before entering a range. Check that the exported file ends before the next section.",
+    "Nach Deckblatt und Inhaltsverzeichnis kann die gedruckte Seite 1 an dritter Stelle stehen. Suche die erste Überschrift in den Miniaturen und prüfe, ob die Ausgabe vor dem nächsten Kapitel endet.",
+    "若封面和目录未编号，印刷页码 1 可能是文件的第 3 页。先通过缩略图找到第一处标题，再输入范围。导出后确认末页没有包含下一节。"),
+  "csv-ayirac-tespit-araci":l(
+    "12,50;3,00 satırında iki virgül ve bir noktalı virgül var. Başlık ürün;fiyat gibi iki alan bekliyorsa virgüller ondalık işareti olabilir. Birkaç siparişte aynı iki sütunun korunduğunu kontrol edin.",
+    "The row 12,50;3,00 contains two commas and one semicolon. If the header expects two fields, the commas may mark decimals. Check whether several orders retain the same two columns.",
+    "In 12,50;3,00 stehen zwei Kommas und ein Semikolon. Erwartet die Kopfzeile zwei Felder, können die Kommas Dezimalzeichen sein. Prüfe, ob mehrere Bestellungen je zwei Spalten behalten.",
+    "12,50;3,00 有两个逗号和一个分号。若表头只有两个字段，逗号可能是小数点。检查多笔订单是否均能分出两列。"),
+  "qr-kod-olusturucu":l(
+    "Menünün adresine geçici bir oturum kodu eklenmişse QR baskısı yarın çalışmayabilir. Bağlantıyı oturum açılmamış bir tarayıcıda deneyin. Menü değişecekse baskıya sizin yönettiğiniz kalıcı adresi koyun.",
+    "A menu link with a session token can stop working after printing. Open it in a signed-out browser. For a changing menu, encode a stable address you control.",
+    "Ein Menülink mit Sitzungscode kann nach dem Druck ablaufen. Öffne ihn abgemeldet. Für wechselnde Speisekarten eignet sich eine dauerhafte Adresse unter deiner Kontrolle.",
+    "菜单链接若包含临时会话码，印刷后可能失效。请在未登录的浏览器中测试。菜单经常更新时，使用自己管理的固定网址。"),
+  "birim-fiyat-karsilastirici":l(
+    "Konserve alırken yalnızca içindeki ürünü kullanıyorsanız süzme ağırlığına bakın. 400 g kutuda 240 g ürün için 36 TL ödediğinizde kullanılabilir kilonun bedeli 90 TL değil 150 TL’dir.",
+    "If you discard the liquid in a can, compare drained weights. A 400 g can costing 3.60 with 240 g drained costs 15 per usable kilogram, although the label weight suggests 9.",
+    "Beim Abgießen zählt das Abtropfgewicht. Eine 400-g-Dose für 3,60 € mit 240 g abgetropft kostet je nutzbarem Kilo 15 € statt der scheinbaren 9 €.",
+    "罐头若要沥干，应用固形物重量比较。花 36 元买 400 克罐头，沥干后只剩 240 克，实际每千克 150 元，按标重计算则只有 90 元。"),
+  "kelime-sayaci":l(
+    "Başlık ve kaynakça kelime sınırına dahil değilse yalnızca gövdeyi sayın. Sınıra yakınsanız kısa çizgili bir ifadeyi başvuru formuna da yapıştırın. İki sayaç bunu farklı sayabilir.",
+    "Count only the body if the title and bibliography are exempt. Close to the limit, try a hyphenated term in the submission form. Its counter may split the term differently.",
+    "Sind Titel und Literatur ausgenommen, zähle nur den Haupttext. Teste nahe der Grenze einen Bindestrichbegriff im Abgabeformular. Dort kann er anders gezählt werden.",
+    "若字数限制不含标题和参考文献，只粘贴正文。接近上限时，把一段中英混排文字放进提交表单，核对它对英文单词和汉字的计数方式。"),
+  "gorsel-boyutlandirici":l(
+    "1200 × 800 fotoğrafı oranını koruyarak 600 piksel genişliğe indirince yükseklik 400 olur. Kare bir profil resmi gerekiyorsa iki kenarı zorla eşitlemek yerine önce yüzü ortalayarak kare kırpın.",
+    "At 600 pixels wide a proportional 1200 × 800 photo is 400 pixels high. For a square avatar, crop around the face first so the resize does not stretch it.",
+    "Bei 600 Pixeln Breite wird ein Foto von 1200 × 800 proportional 400 Pixel hoch. Für ein quadratisches Profilbild zuerst um das Gesicht zuschneiden, um es nicht zu verzerren.",
+    "1200 × 800 的照片等比缩至宽 600 像素时，高度为 400。制作方形头像时先以脸部为中心裁成正方形，避免直接拉伸变形。"),
+  "gorsel-format-donusturucu":l(
+    "Şeffaf logoyu JPG olarak kaydettiğinizde arka plan sabitlenir. Sonradan PNG’ye dönmek saydamlığı geri getirmez. Koyu zeminde kullanılacak logoyu özgün şeffaf dosyadan aktarın.",
+    "Saving a transparent logo as JPEG flattens its background. Converting that JPEG to PNG cannot restore transparency. For a dark layout start from the transparent original.",
+    "JPEG speichert den Hintergrund eines transparenten Logos fest. Eine spätere PNG-Konvertierung stellt die Transparenz nicht wieder her. Für dunkle Seiten vom transparenten Original ausgehen.",
+    "透明标志转为 JPEG 后背景会固定，再转回 PNG 也无法恢复透明度。若用于深色页面，请从透明原图重新导出。"),
+  "sifre-gucu-testi":l(
+    "Gerçek parolanızı yazmayın. Deneme için uydurma bir kelimeye yıl ekleyin. Sayaç yükselse bile tahmin edilebilir bir son ek ve başka hesaplarda tekrar kullanım riski sürer.",
+    "Use a made-up example, never a real password. Append a year to a fictional word. Even if the score rises, that ending remains predictable and reuse across accounts remains risky.",
+    "Gib kein echtes Passwort ein. Hänge an ein erfundenes Wort eine Jahreszahl an. Auch bei höherem Wert bleibt die Endung vorhersehbar und eine Mehrfachnutzung riskant.",
+    "请勿输入真实密码。尝试给虚构的单词加上年份。即使分数上升，这种后缀仍容易预测，多账户重复使用也仍有风险。"),
+};
+
 const profile = (input: L, method: L, output: L, verification: L, workflow: L): Profile => ({ input, method, output, verification, workflow });
 
 const profiles = {
@@ -186,7 +249,7 @@ export function buildToolGuidance(tool: GuidanceSource) {
   const workflow = encodingWorkflows[tool.slug as keyof typeof encodingWorkflows] ?? specific?.workflow ?? p.workflow;
   const goal = { tr: clean(tool.short.tr), en: lowerFirst(clean(tool.short.en), "en"), de: clean(tool.short.de), zh: clean(tool.short.zh) } satisfies L;
   const boundary = specific?.boundary ?? specificBoundaries[tool.slug] ?? boundaries[tool.category];
-  const details = tool.slug==="unix-izin-hesaplayici" ? {
+  const baseDetails = tool.slug==="unix-izin-hesaplayici" ? {
     input:l("Üç basamaklı sekizlik izin veya dokuz karakterlik rwx dizisi.","Three octal permission digits or nine rwx characters.","Drei oktale Ziffern oder neun Zeichen in rwx-Schreibweise.","输入三位八进制权限值或九个字符表示的读写执行权限。"),
     method:l("Her üçlüde okuma 4, yazma 2 ve çalıştırma 1 değerini alır.","In each triplet read contributes 4, write 2 and execute 1.","Je Gruppe zählt Lesen 4, Schreiben 2 und Ausführen 1.","每组按读取 4、写入 2、执行 1 相加。"),
     output:l("Sahip, grup ve diğerlerinin izinlerini sayısal ve simgesel biçimde gösterir.","Numeric and symbolic permissions for owner, group and others.","Oktale und symbolische Rechte für Eigentümer, Gruppe und andere.","分别列出所有者、用户组和其他用户的数字与符号权限。"),
@@ -199,6 +262,7 @@ export function buildToolGuidance(tool: GuidanceSource) {
     verification:l("80, 95, 120, 140, 900 için p50 üçüncü değer olan 120 ms, p95 ise 900 ms olmalı.","For 80, 95, 120, 140, 900 expect p50 of 120 ms at rank three and p95 of 900 ms at rank five.","Bei 80, 95, 120, 140, 900 muss p50 bei 120 ms und p95 bei 900 ms liegen.","输入 80, 95, 120, 140, 900，核对 p50 为 120 毫秒，p95 为 900 毫秒。"),
     boundary:l("Saniye ve milisaniye karışmışsa önce birimleri eşitleyin. Beş ölçümde p95 yalnızca en yavaş yanıttır.","Convert seconds to milliseconds before pooling samples. With five readings p95 is just the slowest response.","Sekunden zuerst in Millisekunden umrechnen. Bei fünf Messungen entspricht p95 der langsamsten Antwort.","先统一为毫秒。只有五次测量时，p95 就是最慢的一次。")
   } : encodingToolGuidance[tool.slug] ?? reviewedToolGuidance[tool.slug] ?? { input, method, output, verification, boundary };
+  const details = taskLimits[tool.slug] ? { ...baseDetails, boundary: taskLimits[tool.slug] } : baseDetails;
   const useCases: Record<Locale, string[]> = {
     tr: [`İhtiyaç: ${goal.tr}`, `${workflow.tr} öncesinde ${details.output.tr}`, details.verification.tr],
     en: [`Use ${tool.title.en} when you need to ${goal.en}`, `Before ${workflow.en}, ${details.output.en}`, details.verification.en],

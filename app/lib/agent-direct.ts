@@ -1,7 +1,9 @@
+import { dailyAnswer, dailyFollowUp } from "./agent-daily";
 import { percentageChange, quantityAnswer, quantitySuggestions } from "./agent-quantities";
 import { arithmeticChain, arithmeticReply, mathAnswer } from "./agent-math";
 import { scienceAnswer } from "./agent-science";
 import { everydayAnswer } from "./agent-everyday";
+import { topicAnswer } from "./agent-topics";
 import { breakExample, durationAnswer } from "./agent-duration";
 import { comparePacks } from "./everyday-math";
 import { fold } from "./search-text";
@@ -267,6 +269,8 @@ export function resolveFastAnswer(input: string, locale: Locale, history: Contex
   const turns = adjacentTurns(history,locale);
   const previous = turns.at(-1);
   if (text.length <= 180 && previous) {
+    const update = dailyFollowUp(input,locale,previous.goal);
+    if (update) return {answer:update,usedContext:true};
     const calculation = arithmeticReply(input, turns, locale);
     if (calculation) return { answer: calculation, usedContext: true };
     if (continuation.test(text) || amountEdit.test(text) || explainPrice.test(text)) {
@@ -276,11 +280,13 @@ export function resolveFastAnswer(input: string, locale: Locale, history: Contex
     const follow = documentFollowUp(text.replace(/^(?:peki |and |und |那)/u,"").replace(/[?!. ]+$/u,""),locale,previous);
     if (follow) return follow;
   }
+  const daily = dailyAnswer(input,locale);
+  if (daily) return { answer:daily };
   const quantity = quantityAnswer(input,locale,turns);
   if (quantity) return quantity;
   const duration = durationAnswer(input, locale, turns);
   if (duration) return duration;
-  const answer = mathAnswer(input, locale) ?? scienceAnswer(input, locale) ?? everydayAnswer(input, locale);
+  const answer = mathAnswer(input, locale) ?? scienceAnswer(input, locale) ?? everydayAnswer(input, locale) ?? topicAnswer(input,locale);
   if (answer) return { answer };
   return directAnswer(input,locale,previous && !continuation.test(text) ? previous : undefined);
 }

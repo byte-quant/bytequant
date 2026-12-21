@@ -1,3 +1,4 @@
+import { modelIsComplete } from "./model-download";
 import { fold } from "./search-text";
 import { resolveFastAnswer, type AgentSiteDestination } from "./agent-direct";
 import type { Locale } from "./site";
@@ -198,7 +199,7 @@ export function supportsLocalAI() {
   if (typeof window === "undefined") return { supported: false, reason: "server" };
   if (!window.isSecureContext) return { supported: false, reason: "secure-context" };
   if (!("gpu" in navigator)) return { supported: false, reason: "webgpu" };
-  if (!("Worker" in window) || !("caches" in window)) return { supported: false, reason: "browser" };
+  if (!("Worker" in window) || (!("caches" in window) && !("indexedDB" in window))) return { supported: false, reason: "browser" };
   return { supported: true, reason: "ready" };
 }
 
@@ -221,20 +222,9 @@ export async function inspectLocalAIEnvironment(): Promise<LocalAIEnvironment> {
     && gpu.bufferMB >= 128
     && (storageAvailableMB === undefined || storageAvailableMB >= 3_200);
   try {
-    // Check the exact tensor manifest directly. Importing the full WebLLM runtime
-    // merely to inspect cache state would add avoidable work to the first view.
-    const cache = await caches.open("webllm/model");
-    const cached = await Promise.all((Object.keys(LOCAL_AI_PROFILES) as LocalAIProfileId[]).map(async (profileId) => {
-      const profile = localModelVariant(profileId, gpu.fp16);
-      const baseUrl = `${profile.modelUrl.replace(/\/$/u, "")}/resolve/main/`;
-      const manifestResponse = await cache.match(new URL("tensor-cache.json", baseUrl).href);
-      if (!manifestResponse) return null;
-      const manifest = await manifestResponse.clone().json() as { records?: Array<{ dataPath?: string }> };
-      const records = manifest.records?.filter((record): record is { dataPath: string } => typeof record.dataPath === "string") ?? [];
-      if (!records.length) return null;
-      const shards = await Promise.all(records.map((record) => cache.match(new URL(record.dataPath, baseUrl).href)));
-      return shards.every(Boolean) ? profileId : null;
-    }));
+    const cached = await Promise.all((Object.keys(LOCAL_AI_PROFILES) as LocalAIProfileId[]).map(async id =>
+      await modelIsComplete(localModelVariant(id,gpu.fp16), caches) ? id : null
+    ));
     return {
       supported: true,
       reason: "ready",
@@ -509,11 +499,11 @@ const quickReplies = {
     noMemory: "Bu sekmede henüz hatırlayabileceğim önceki bir bilgi yok. İsterseniz bir ayrıntıyı yazın; yalnızca bu sohbet oturumunda bağlam olarak kullanayım.",
     focus: "Bugün tek bir somut sonuç seçin, 25 dakikalık bildirim kapalı bir blok ayırın ve başlamadan önce ilk iki dakikalık adımı yazın. Blok bitince yalnızca sonucu ve bir sonraki adımı not edin.",
     thanks: "Rica ederim. İsterseniz kaldığımız yerden devam edebilir veya yeni bir konu açabilirsiniz.",
-    current: "Canlı internete erişmediğim için güncel hava, haber veya fiyatı doğrulayamam. Güvenilir güncel kaynağı kontrol edin; metni buraya getirirseniz cihazınızda açıklamaya veya düzenlemeye yardımcı olabilirim.",
+    current: "Sohbette anlık hava, haber veya fiyat verisi yok. Bir kavramı araştırmak için Araştır düğmesini kullanın. Güncel bir bülteni buraya yapıştırırsanız metni cihazınızda inceleyebilirim.",
     help: "Günlük bir soruyu birlikte düşünebilir veya hedefinizi ByteQuant araçlarıyla uygulanabilir bir sonuca dönüştürebilirim. Ne elde etmek istediğinizi tek cümleyle yazmanız yeterli.",
     write: "Elbette. Önce hedef kitleyi, vermek istediğiniz ana mesajı ve tercih ettiğiniz uzunluğu yazın; ardından taslağı hazırlayıp tonu birlikte iyileştirebiliriz.",
     decide: "Kararı birlikte sadeleştirebiliriz. Seçenekleri, sizin için en önemli iki ölçütü ve vazgeçemeyeceğiniz sınırı yazın; artıları, eksileri ve geri döndürülebilir en güvenli adımı çıkarayım.",
-    explain: "Bunu anlaşılır biçimde açıklayabilirim. Konuyu veya anlamadığınız cümleyi paylaşın; önce kısa yanıtı, ardından örnek ve dikkat edilmesi gereken sınırı vereyim.",
+    explain: "Hızlı modda buna güvenilir bir yanıtım yok. Araştır düğmesine basıp konuyu birkaç kelimeyle arayabilirsiniz. Kaynakları cihazda yorumlamak için Qwen’i açabilirsiniz.",
     json: "JSON, bilgiyi anahtar–değer çiftleriyle saklayan okunabilir ve hiyerarşik bir veri biçimidir. API yanıtları, ayarlar ve iç içe veriler için uygundur. CSV ise satır–sütun düzenindeki düz tablolar için daha küçük ve pratiktir. İç içe alanlar veya farklı veri türleri varsa JSON; Excel benzeri tek tablo ve toplu kayıt aktarımı varsa CSV seçin.",
     shortened: "Az önceki yanıtın kısa özeti:",
     recalledUser: "Bu sekmedeki son mesajınız şuydu:",
@@ -533,11 +523,11 @@ const quickReplies = {
     noMemory: "There is no earlier detail to recall in this tab yet. Share one if you like, and I will use it only as context for this chat session.",
     focus: "Choose one concrete outcome for today, reserve a 25-minute notification-free block, and write the first two-minute action before you begin. When the block ends, note only the result and the next step.",
     thanks: "You’re welcome. We can continue from here or start a new topic.",
-    current: "I have no live web access, so I cannot verify current weather, news, or prices. Check a reliable current source; if you bring the text here, I can help explain or organize it on-device.",
+    current: "This chat has no live web access to weather, news or prices. Use Research for background reading, or paste a current bulletin here to examine it locally.",
     help: "I can think through an everyday question with you or turn an outcome into a practical ByteQuant workflow. One sentence describing the result you want is enough.",
     write: "Absolutely. Tell me the audience, the main message, and the preferred length; then I can shape a draft and help refine its tone.",
     decide: "We can make the decision clearer. Share the options, your two most important criteria, and one non-negotiable limit; I will organize the trade-offs and the safest reversible next step.",
-    explain: "I can explain it plainly. Share the topic or confusing sentence and I will lead with the short answer, then add an example and the important limitation.",
+    explain: "I don’t have a reliable answer in Fast mode. Use Research to look up a few keywords or enable Qwen to interpret the sources on your device.",
     json: "JSON stores information as readable key–value structures and supports nested data, so it fits APIs, settings, and complex records. CSV is a compact row-and-column table. Choose JSON for nested fields or mixed data types; choose CSV for one flat table, spreadsheets, and large record exports.",
     shortened: "Here is the shorter version of my previous answer:",
     recalledUser: "Your latest message in this tab was:",
@@ -557,11 +547,11 @@ const quickReplies = {
     noMemory: "In diesem Tab gibt es noch keine frühere Angabe, an die ich anknüpfen kann. Sie können eine nennen; ich nutze sie nur in dieser Gesprächssitzung.",
     focus: "Wählen Sie heute ein konkretes Ergebnis, reservieren Sie 25 Minuten ohne Benachrichtigungen und notieren Sie vorher den ersten Zwei-Minuten-Schritt. Danach halten Sie nur Ergebnis und nächsten Schritt fest.",
     thanks: "Gern. Wir können hier weitermachen oder ein neues Thema beginnen.",
-    current: "Ich habe keinen Live-Webzugriff und kann Wetter, Nachrichten oder Preise nicht aktuell verifizieren. Prüfen Sie eine verlässliche aktuelle Quelle; eingefügten Text kann ich lokal erklären oder ordnen.",
+    current: "Im Chat gibt es keine Live-Daten zu Wetter, Nachrichten oder Preisen. Für Hintergrundwissen nutze Recherche. Eine aktuelle Meldung kannst du hier lokal auswerten.",
     help: "Ich kann eine Alltagsfrage mit Ihnen durchdenken oder ein Ziel in einen praktischen ByteQuant-Ablauf übersetzen. Ein Satz zum gewünschten Ergebnis genügt.",
     write: "Gern. Nennen Sie Zielgruppe, Kernaussage und gewünschte Länge; anschließend kann ich einen Entwurf strukturieren und den Ton mit Ihnen verbessern.",
     decide: "Wir können die Entscheidung übersichtlich machen. Nennen Sie Optionen, die zwei wichtigsten Kriterien und eine feste Grenze; ich ordne Abwägungen und den sichersten reversiblen nächsten Schritt.",
-    explain: "Ich erkläre es gern verständlich. Teilen Sie das Thema oder den unklaren Satz; zuerst kommt die Kurzantwort, danach ein Beispiel und die wichtigste Einschränkung.",
+    explain: "Im Schnellmodus habe ich darauf keine verlässliche Antwort. Suche über Recherche nach Stichworten. Mit Qwen kannst du die Quellen lokal einordnen.",
     json: "JSON speichert Informationen lesbar als Schlüssel-Wert-Strukturen und unterstützt verschachtelte Daten. Es eignet sich für APIs, Einstellungen und komplexe Datensätze. CSV ist eine kompakte Tabelle aus Zeilen und Spalten. JSON passt zu verschachtelten Feldern; CSV zu einer flachen Tabelle, Tabellenkalkulationen und großen Exporten.",
     shortened: "Hier ist die Kurzfassung meiner vorigen Antwort:",
     recalledUser: "Ihre letzte Nachricht in diesem Tab war:",
@@ -581,11 +571,11 @@ const quickReplies = {
     noMemory: "当前标签页还没有可回忆的先前信息。您可以告诉我一个细节，我只会在本次对话中把它作为语境使用。",
     focus: "今天先选一个明确结果，安排 25 分钟并关闭通知，开始前写下两分钟内能完成的第一步。时间结束后，只记录结果和下一步。",
     thanks: "不客气。我们可以继续当前话题，也可以开始新话题。",
-    current: "我无法访问实时网络，因此不能核实当前天气、新闻或价格。请先查看可靠的最新来源；把文字带到这里后，我可以在设备端帮助解释或整理。",
+    current: "聊天没有实时天气、新闻或价格数据。可点击“研究”查找背景知识，或粘贴最新公告在本机分析。",
     help: "我可以和您一起分析日常问题，也可以把目标转化为可执行的 ByteQuant 流程。只需用一句话说明想要的结果。",
     write: "当然可以。请告诉我读者、核心信息和希望的长度；我可以先整理草稿，再一起调整语气。",
     decide: "我们可以把决定变得更清楚。请提供选项、最重要的两个标准和一个不可妥协的限制；我会整理权衡并给出可撤回的安全下一步。",
-    explain: "我可以用简单语言解释。请提供主题或不清楚的句子；我会先给简短答案，再补充例子和重要限制。",
+    explain: "快速模式下我无法可靠回答这个问题。请点击“研究”搜索关键词，也可以启用 Qwen 在本机解读来源。",
     json: "JSON 用易读的键值结构保存信息，并支持嵌套数据，适合 API、设置和复杂记录。CSV 是紧凑的行列式表格。数据有嵌套字段或多种类型时选 JSON；只有一张扁平表格、需要电子表格处理或批量导出时选 CSV。",
     shortened: "这是上一条回答的简短版本：",
     recalledUser: "您在当前标签页中的上一条消息是：",
@@ -987,7 +977,7 @@ export function createFastConversationResponse(locale: Locale, goal: string, his
   if (creation) return creation;
   if (/(beni hatırlıyor musun|do you remember me|erinnerst du dich an mich|你记得我吗)/iu.test(text)) return previous ? copy.remembered : copy.noMemory;
   if (/(teşekkür|sağ ol|thanks|thank you|danke|谢谢)/i.test(text)) return copy.thanks;
-  if (/(hava|weather|wetter|新闻|haber|news|nachricht|天气|fiyat|price|preis|价格)/i.test(text)) return copy.current;
+  if (!/ne haber/iu.test(text) && /(hava durumu|hava nasıl|hava kaç|weather|wetter|新闻|haber|news|nachricht|天气|fiyat|price|preis|价格)/i.test(text)) return copy.current;
   if (/(ne yapabilirsin|yardım|help|was kannst|hilfe|能做什么|帮助)/i.test(text)) return copy.help;
   if (/(ad[ıi]n ne|sen kimsin|who are you|what(?:'s| is) your name|wie hei(?:ß|ss)t du|wer bist du|你是谁|你叫什么)/iu.test(text)) return copy.identity;
   if (/(nas[ıi]ls[ıi]n|ne haber|how are you|how(?:'s| is) it going|wie geht(?: es)? dir|你好吗|最近怎么样)/iu.test(text)) return copy.wellbeing;
@@ -1324,6 +1314,7 @@ export function compactLocalAIConversationHistory(turns: LocalAIConversationTurn
 
 type InitAttempt = {
   cancelled: boolean;
+  cancel?: () => void;
   profileId: LocalAIProfileId;
   worker: Worker | null;
   promise: Promise<LocalAIHandle>;
@@ -1371,7 +1362,7 @@ function scheduleIdleDisposal() {
   }, pooledProfileId === "advanced" || (typeof document !== "undefined" && document.hidden) ? 60_000 : LOCAL_AI_IDLE_TTL_MS);
 }
 
-function startPooledInitialization(profileId: LocalAIProfileId) {
+function startInitialization(profileId: LocalAIProfileId, notify: (event: LocalAIProgress) => void, pooled: boolean) {
   const attempt = {} as InitAttempt;
   attempt.cancelled = false;
   attempt.profileId = profileId;
@@ -1383,23 +1374,42 @@ function startPooledInitialization(profileId: LocalAIProfileId) {
     const profile = localModelVariant(profileId, gpu.fp16);
     const appConfig = buildAllowlistedLocalAIAppConfig(webllm, profileId, gpu.fp16);
     if (attempt.cancelled) throw new DOMException("Local AI initialization cancelled", "AbortError");
+    // Browsers may expose CacheStorage but deny access in a private session.
+    try { await caches.open("webllm/model"); }
+    catch {
+      if (typeof indexedDB === "undefined") throw new Error("model-storage-unavailable");
+      appConfig.cacheBackend = "indexeddb";
+    }
+    if (attempt.cancelled) throw new DOMException("Local AI initialization cancelled", "AbortError");
     const worker = new Worker(new URL("../workers/local-ai.worker.ts", import.meta.url), { type: "module", name: "bytequant-local-ai" });
     attempt.worker = worker;
     let disposed = false;
     let workerFailed: () => void;
     const failure = new Promise<never>((_,reject) => {
+      attempt.cancel = () => reject(new DOMException("Local AI initialization cancelled", "AbortError"));
       workerFailed = () => reject(new Error("worker-failed"));
       worker.addEventListener("error", workerFailed);
       worker.addEventListener("messageerror", workerFailed);
     });
     try {
+      const downloadShare = appConfig.cacheBackend === "cache" && typeof TransformStream !== "undefined" ? .8 : 0;
+      if (downloadShare) {
+        await Promise.race([failure, new Promise<void>((resolve,reject) => {
+          worker.onmessage = ({data}) => {
+            if (data.kind === "transfer") notify({progress: downloadShare * data.progress, text:"download"});
+            if (data.kind === "prepared") resolve();
+            if (data.kind === "prepare-error") reject(new Error(data.message));
+          };
+          worker.postMessage({kind:"prepare-files",profile});
+        })]);
+        worker.onmessage = null;
+      }
       const engine = await Promise.race([failure, webllm.CreateWebWorkerMLCEngine(worker, profile.modelId, {
         appConfig,
         logLevel: "WARN",
         initProgressCallback: (report) => {
           if (attempt.cancelled) return;
-          const progress = { progress: Math.max(0, Math.min(1, report.progress)), text: report.text };
-          progressListeners.forEach((listener) => listener(progress));
+          notify({progress: downloadShare + (1-downloadShare)*Math.max(0, Math.min(1, report.progress)), text: report.text});
         },
       })]);
       const handle = { engine: engine as LocalAIEngine, worker };
@@ -1408,8 +1418,7 @@ function startPooledInitialization(profileId: LocalAIProfileId) {
         await disposeHandle(handle);
         throw new DOMException("Local AI initialization cancelled", "AbortError");
       }
-      pooledHandle = handle;
-      pooledProfileId = profileId;
+      if (pooled) { pooledHandle = handle; pooledProfileId = profileId; }
       return handle;
     } catch (error) {
       if (!disposed) worker.terminate();
@@ -1422,7 +1431,7 @@ function startPooledInitialization(profileId: LocalAIProfileId) {
     if (pooledInit === attempt) pooledInit = null;
     attempt.worker = null;
   });
-  pooledInit = attempt;
+  if (pooled) pooledInit = attempt;
   return attempt;
 }
 
@@ -1431,6 +1440,7 @@ function cancelUnobservedInitialization() {
   const attempt = pooledInit;
   pooledInit = null;
   attempt.cancelled = true;
+  attempt.cancel?.();
   attempt.worker?.terminate();
 }
 
@@ -1465,6 +1475,7 @@ export async function acquireLocalAIEngine(
   if (pooledInit && pooledInit.profileId !== profileId) {
     if (pooledWaiters > 0) throw new Error("local-ai-profile-busy");
     pooledInit.cancelled = true;
+    pooledInit.cancel?.();
     pooledInit.worker?.terminate();
     pooledInit = null;
   }
@@ -1472,7 +1483,7 @@ export async function acquireLocalAIEngine(
   progressListeners.add(onProgress);
   pooledWaiters += 1;
   try {
-    const handle = pooledHandle ?? await waitForInitialization((pooledInit ?? startPooledInitialization(profileId)).promise, signal);
+    const handle = pooledHandle ?? await waitForInitialization((pooledInit ?? startInitialization(profileId, event => progressListeners.forEach(listener => listener(event)), true)).promise, signal);
     if (signal?.aborted) throw new DOMException("Local AI initialization cancelled", "AbortError");
     pooledReferences += 1;
     let released = false;
@@ -1498,29 +1509,14 @@ export async function acquireLocalAIEngine(
 export async function createLocalAIEngine(onProgress: (progress: LocalAIProgress) => void, profileId: LocalAIProfileId = "lite"): Promise<LocalAIHandle> {
   const capability = supportsLocalAI();
   if (!capability.supported) throw new Error(capability.reason);
-  const gpu = await detectLocalGPU();
-  if (!gpu) throw new Error("webgpu-adapter-unavailable");
-  const webllm = await import("@mlc-ai/web-llm");
-  const profile = localModelVariant(profileId, gpu.fp16);
-  const appConfig = buildAllowlistedLocalAIAppConfig(webllm, profileId, gpu.fp16);
-  const worker = new Worker(new URL("../workers/local-ai.worker.ts", import.meta.url), { type: "module", name: "bytequant-local-ai" });
-  try {
-    const engine = await webllm.CreateWebWorkerMLCEngine(worker, profile.modelId, {
-      appConfig,
-      logLevel: "WARN",
-      initProgressCallback: (report) => onProgress({ progress: Math.max(0, Math.min(1, report.progress)), text: report.text }),
-    });
-    return { engine: engine as LocalAIEngine, worker };
-  } catch (error) {
-    worker.terminate();
-    throw error;
-  }
+  return startInitialization(profileId,onProgress,false).promise;
 }
 
 export async function disposePooledLocalAIEngine() {
   clearIdleTimer();
   if (pooledInit) {
     pooledInit.cancelled = true;
+    pooledInit.cancel?.();
     pooledInit.worker?.terminate();
     pooledInit = null;
   }
@@ -1669,7 +1665,8 @@ async function generateLocalResponse(
   check: (token?: boolean) => void,
 ) {
   const cacheKey = responseCacheKey(messages, mode, cacheScope);
-  const cached = readCachedLocalAIResponse(cacheKey);
+  const research = cacheScope.includes(":research:");
+  const cached = research ? "" : readCachedLocalAIResponse(cacheKey);
   if (cached) { onText(cached); return cached; }
   const profileId = profileFromCacheScope(cacheScope);
   const localeCandidate = cacheScope.split(":")[0];
@@ -1679,8 +1676,8 @@ async function generateLocalResponse(
     const stream = await engine.chat.completions.create({
       messages: requestMessages,
       stream: true,
-      max_tokens: mode === "workflow" ? Math.min(440, profile.maxOutputTokens) : profile.maxOutputTokens,
-      temperature: mode === "workflow" ? 0.18 : attempt === 0 ? 0.38 : 0.24,
+      max_tokens: research ? 175 : mode === "workflow" ? Math.min(440, profile.maxOutputTokens) : profile.maxOutputTokens,
+      temperature: research || mode === "workflow" ? 0.18 : attempt === 0 ? 0.38 : 0.24,
       top_p: mode === "workflow" ? 0.78 : 0.86,
       repetition_penalty: attempt === 0 ? 1.07 : 1.12,
       extra_body: { enable_thinking: false },
@@ -1719,7 +1716,7 @@ async function generateLocalResponse(
     if (!repairedQuality.valid) throw new Error(`local-ai-response-quality-${repairedQuality.reason}`);
   }
   check();
-  rememberLocalAIResponse(cacheKey, finalOutput);
+  if (!research) rememberLocalAIResponse(cacheKey, finalOutput);
   onText(finalOutput);
   return finalOutput;
 }
