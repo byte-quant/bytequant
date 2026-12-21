@@ -114,10 +114,11 @@ test("header menus are exclusive and secondary sections remain reachable in ever
     for (const [,summary] of workshops) {
       assert.match(summary, /<strong>[^<]+<\/strong><small>[^<]+<\/small>/);
     }
-    const nav = agent.match(/<nav class="container page-reading-nav"[^>]*>([\s\S]*?)<\/nav>/)?.[1] ?? "";
-    const anchors = [...nav.matchAll(/href="#([^"]+)"/g)];
-    assert.equal(anchors.length, 4);
-    for (const [,id] of anchors) assert.ok(agent.includes('id="' + id + '"'), prefix + id);
+    const manual=agent.slice(agent.indexOf('class="agent-manual"'),agent.indexOf('<section id="agent-faq"'));
+    assert.equal((manual.match(/<details name="agent-guide"><summary>/g)??[]).length,4,prefix);
+    for(const id of ["agent-worked-examples","agent-capabilities","agent-use-cases","agent-privacy"])
+      assert.ok(manual.includes('id="'+id+'"'),prefix+id);
+    assert.ok(agent.includes('id="agent-visual"'));
     assert.match(agent, /class="agent-worked-grid"[\s\S]*?<dl>[\s\S]*?<code>[^<]+<\/code>/);
     assert.match(agent, /class="agent-cases"><details><summary>[\s\S]*?<\/summary><p>[^<]+<\/p>/);
   }
