@@ -119,3 +119,9 @@ test("a local draft keeps priority over brand-only output and repeated fragments
   assert.ok(addsInformation(q,"Turn the page."));
   assert.ok(addsInformation("Pick a name for a ship","Beacon"));
 });
+
+test("small-model choice loops do not displace the grounded local reply",()=>{
+  for(const draft of ['“doğu” veya “doğu”','At home or at home.', 'Wald oder Wald', '宁静或者宁静','book book book'])
+    assert.equal(addsInformation("Suggest something",draft),false,draft);
+  assert.equal(addsInformation("Suggest something","Mountains or rivers"),true);
+});

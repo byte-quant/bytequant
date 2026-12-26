@@ -264,6 +264,12 @@ export function addsInformation(question:string,answer:string) {
   const request=new Set(terms(question));
   const reply=terms(answer);
   if(!reply.length) return false;
+  // Small models can stall in short loops that the sentence-level quality
+  // check cannot see. Reject choices that consist of the same phrase twice.
+  const options=reply.join(" ");
+  if(/(?:^| )([\p{L}\p{N}]{2,}(?: [\p{L}\p{N}]+){0,4}) (?:veya|ya da|or|oder|或者) \1(?: |$)/u.test(options) ||
+     /(?:^| )([\p{L}]{3,})(?: \1){2,}(?: |$)/u.test(options) ||
+     /([\p{Script=Han}]{2,12})(?:或是|或者|还是)\1/u.test(options)) return false;
   if(/^(?:bytequant(?: ai)?|qwen(?:\d+)?|assistant|user|system)$/u.test(reply.join(" "))) return false;
   if(reply.length<=2 && request.size>=3 && reply.every(word=>request.has(word))) return false;
   return true;
