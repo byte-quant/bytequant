@@ -91,47 +91,23 @@ import { AGENT_VERSION } from "../lib/agent-session";
 export function AgentPage({ locale }: { locale: Locale }) {
   const c = content[locale];
   const answers = {
-  "tr": [
-    [
-      "İndirimden önceki fiyatı nasıl bulurum?",
-      "“%20 indirimden sonra 800 TL olan ürünün ilk fiyatı neydi?” yazın. İndirimden sonra fiyatın %80’i kalır. 800 ÷ 0,80 = 1000 TL. Kontrol için 1000’den 200 çıkarın. 800’e %20 eklemek 960 verir, çünkü taban değişmiştir."
+    tr:[
+      ["CPU modeli nasıl seçilir?", "Sohbetin üstünden Hızlı mod’u aç. WebGPU gerektirmeyen Qwen3.5 seçeneklerinden 0.8B yaklaşık 533 MB, 2B ise 1,28 GB indirir. Belleğin sınırlıysa küçük modeli seç. Büyük model daha uzun sürebilir. İndirme yalnızca onay verdiğinde başlar."],
+      ["Kaynaklı yanıtı nasıl denetlerim?", "Yanıtın yanındaki numaraya dokunarak asıl kaydı aç. Bir sayı için tarihi ve birimi karşılaştır. Yayın listesi yalnızca künyeleri gösterir. Cihazdaki modelin yorumu hata içerebilir."]
     ],
-    [
-      "İki listeyi nasıl karşılaştırırım?",
-      "“İki listeyi karşılaştır” yazın. Sonraki mesajın ilk satırına “Veri:” yazıp her kaydı ayrı satıra yapıştırın. İki liste arasına yalnızca --- içeren bir satır ekleyin. Baştaki ve sondaki boşluklar temizlenir, büyük ve küçük harfler ayrı tutulur. Yinelenen kayıtlar bir kez sayılır."
-    ]
-  ],
-  "en": [
-    [
-      "How can I recover the original price?",
-      "Ask “Original price after a 20% discount leaves 800?” The remaining 80% is 800, so 800 ÷ 0.80 = 1000. Check by subtracting 200 from 1000. Adding 20% to 800 gives 960 because the base changed."
+    en:[
+      ["Which CPU model should I choose?", "Open Fast mode above the chat. Neither Qwen3.5 CPU option needs WebGPU. The 0.8B model downloads about 533 MB and uses less memory. The 2B model downloads 1.28 GB and can take longer. Downloads start only after confirmation."],
+      ["How can I check a sourced answer?", "Open a numbered reference to see the original record. Check the date and units for numerical claims. Publication listings show metadata only. An on-device interpretation may contain errors."]
     ],
-    [
-      "How do I compare two lists?",
-      "Ask “Compare lists”. Begin the next message with “Data:” on its own line. Paste one record per line, separating the lists with a line containing only ---. Outer spaces are trimmed. Case matters and duplicates count once."
-    ]
-  ],
-  "de": [
-    [
-      "Wie finde ich den ursprünglichen Preis?",
-      "Frage „Ursprungspreis bei 20% Rabatt und Endpreis 800?“ Die verbleibenden 80 % sind 800. Also 800 ÷ 0,80 = 1000. Zur Kontrolle 200 von 1000 abziehen. Ein Aufschlag von 20 % auf 800 ergibt nur 960, da sich der Grundwert ändert."
+    de:[
+      ["Welches CPU-Modell passt zu meinem Gerät?", "Öffne den Schnellmodus über dem Chat. Beide CPU-Modelle von Qwen3.5 funktionieren ohne WebGPU. 0.8B benötigt etwa 533 MB und weniger Arbeitsspeicher. 2B lädt 1,28 GB und kann länger brauchen. Der Download beginnt erst nach deiner Bestätigung."],
+      ["Wie prüfe ich eine Antwort mit Quellen?", "Öffne den nummerierten Beleg, um den Originaleintrag zu sehen. Prüfe Datum und Einheit bei Zahlen. Die Literaturliste enthält nur bibliografische Angaben. Das lokale Modell kann sich irren."]
     ],
-    [
-      "Wie vergleiche ich zwei Listen?",
-      "„Listen vergleichen“ schreiben. Die nächste Nachricht mit „Daten:“ in einer eigenen Zeile beginnen. Ein Eintrag pro Zeile. Listen durch eine Zeile mit --- trennen. Äußere Leerzeichen werden entfernt, Großschreibung zählt und Duplikate zählen einmal."
+    zh:[
+      ["如何选择 CPU 模型？", "点击对话上方的快速模式。两种 Qwen3.5 CPU 模型都不需要 WebGPU。0.8B 下载约 533 MB，适合内存较小的设备。2B 下载约 1.28 GB，运行可能较慢。只有确认后才会开始下载。"],
+      ["如何核实有来源的回答？", "点击编号打开原始记录，核对数字的日期和单位。文献列表只显示书目信息。本地模型给出的解读仍可能有误。"]
     ]
-  ],
-  "zh": [
-    [
-      "如何计算降价前的原价？",
-      "输入“降价 20% 后为 800，原价多少？”剩余的 80% 为 800，所以 800 ÷ 0.80 = 1000。用 1000 减 200 验证。直接给 800 加 20% 只会得到 960，因为基数已经改变。"
-    ],
-    [
-      "怎样比较两个列表？",
-      "输入“比较列表”。下一条消息的第一行写“数据：”，每行一条记录。两组之间单独写一行 ---。会去除首尾空格，区分大小写，重复项只统计一次。"
-    ]
-  ]
-}[locale].concat(c.faq.map(([q,a]) => [q,a]));
+  }[locale].concat(c.faq.map(([q,a]) => [q,a]));
   const scenarios = scenarioContent[locale];
   const guide = {
     tr:["Ajan rehberi","Adım adım örnekler","Yanıt modları ve sınırları","Örnek sorular","Gizlilik ve model lisansları"],

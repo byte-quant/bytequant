@@ -1,6 +1,6 @@
-# ByteQuant AI 8.0.1
+# ByteQuant AI 8.1
 
-The application version is independent of the model name. Model settings show the current version. The application also accepts valid 7.6, 7.7 and 8.0 tool sessions and preserves unfinished input.
+The application version is independent of the model name. Model settings show the current version. The application also accepts valid 7.6, 7.7, 8.0 and 8.0.1 tool sessions and preserves unfinished input.
 
 ## How a reply is produced
 
@@ -10,6 +10,14 @@ The application version is independent of the model name. Model settings show th
 - Automatic research can send public search terms to reference providers. Providers see the device IP address. Filters can miss private details. Use **Device only** for a private conversation. A supported source lookup can return a short excerpt with attribution, structured data, or links. When Qwen is active, it may also return a separate interpretation. Citation and number checks cannot establish that every claim follows from its source.
 
 A change of subject drops unrelated turns from the model prompt. A short request alone does not pull in the last answer. Explicit edits, shared subjects and relevant preferences still carry context forward.
+
+## Local CPU profiles and offline use
+
+Qwen3.5 runs on a dedicated WebAssembly worker with the 0.8B (533 MB) or 2B (1.28 GB) profile. The visitor chooses when to download. The downloaded size excludes runtime memory. The larger profile can be slow on a phone. Both models can produce irrelevant or inaccurate answers, including fluent mistakes in Turkish. A source link, date and unit help check an answer.
+
+The CPU files are pinned by revision. Check the upstream Apache-2.0 model card, the LFS size and SHA-256, then recompute the checksums in file order for each 16 MiB block. Each cache key includes the model revision. The worker verifies blocks again before loading. The PWA keeps application assets in a separate cache. An offline model needs the full set of weights and a prior online start of the worker and runtime. Clearing site data removes both.
+
+The web reader ranks short source passages according to the question. A quotation includes its source and license. An interpretation is labeled separately. Topical overlap and citation checks cannot prove that a response follows from its sources.
 
 ## Release checks
 

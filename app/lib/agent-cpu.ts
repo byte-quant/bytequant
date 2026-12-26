@@ -1,3 +1,4 @@
+import { cachedCpuBytes, cpuProfiles, type CpuSize } from "./cpu-profiles";
 import type { LocalAIEngine, LocalAILease, LocalAIProgress } from "./local-ai";
 
 export function supportsCpu() {
@@ -5,12 +6,14 @@ export function supportsCpu() {
     && typeof WebAssembly!=="undefined" && typeof TransformStream!=="undefined" && "caches" in window;
 }
 
-export async function acquireCpuEngine(onProgress:(p:LocalAIProgress)=>void,signal:AbortSignal):Promise<LocalAILease> {
+export async function acquireCpuEngine(onProgress:(p:LocalAIProgress)=>void,signal:AbortSignal,profile:CpuSize="small"):Promise<LocalAILease> {
   signal.throwIfAborted();
   if (!supportsCpu()) throw new Error("cpu-browser-unavailable");
   const estimate=await navigator.storage?.estimate?.().catch(()=>undefined);
-  if (estimate?.quota && estimate.quota-(estimate.usage??0)<510_000_000 &&
-      !(await (await caches.open("qwen-cpu/model")).keys()).length) throw new Error("storage-quota");
+  if (estimate?.quota) {
+    const needed=cpuProfiles[profile].bytes-await cachedCpuBytes(profile);
+    if (needed && estimate.quota-(estimate.usage??0)<needed) throw new Error("storage-quota");
+  }
   signal.throwIfAborted();
   const worker=new Worker(new URL("../workers/qwen-cpu.worker.ts",import.meta.url),{type:"module",name:"bytequant-qwen-cpu"});
   let id=0;
@@ -52,7 +55,7 @@ export async function acquireCpuEngine(onProgress:(p:LocalAIProgress)=>void,sign
           }
         }
       };
-      worker.postMessage({kind:"init",id});
+      worker.postMessage({kind:"init",id,profile});
     });
   } catch(error) { release();throw error; }
   finally { signal.removeEventListener("abort",release); }
@@ -61,7 +64,7 @@ export async function acquireCpuEngine(onProgress:(p:LocalAIProgress)=>void,sign
       if (closed || (pending && !pending.done)) throw new Error("cpu-busy");
       const output:Pending={tokens:[],done:false};
       pending=output;
-      worker.postMessage({kind:"generate",id:++id,messages:request.messages,limit:request.max_tokens});
+      worker.postMessage({kind:"generate",id:++id,messages:request.messages,limit:request.max_tokens,temperature:request.temperature});
       return (async function*() {
         try {
           while (true) {

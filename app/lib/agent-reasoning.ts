@@ -38,11 +38,30 @@ function translationLanguage(text:string) {
   return targets.length===1?targets[0][0]:undefined;
 }
 
+// Interpret the operation in a metaphor separately from its subject. A
+// plain question about light, time or a real measurement is not a story.
+export function figurativeOperation(input:string) {
+  const t=fold(input);
+  if (/\d|\b(?:nedir|kim yazdi|what is|was ist|author)\b|是什么|谁写的/u.test(t)) return;
+  const abstract=/\b(?:sessizli\w*|mutlulug\w*|hayal\w*|zamani|anilar\w*|silence|happiness|memories|dreams?|stille|freude|traume|erinnerungen)\b|寂静|沉默|快乐|回忆|梦想/u.test(t);
+  const light=/\b(?:isik\w*|isig\w*|moonlight|sunlight|light|licht|mondlicht|sonnenlicht)\b|月光|阳光|光线/u.test(t);
+  if (!abstract && !light) return;
+  const contain=/\b(?:sise\w*|kavanoz\w*|jar|bottl\w*|glas|flasche\w*)\b|装瓶|瓶子|罐子/u.test(t);
+  if (light && contain && /koysa|saklasa|haps(e|ol)|doldursa|\b(?:if|could|would|wenn|konnte)\b|假如|如果/u.test(t)) return "capture-light";
+  if (!abstract) return;
+  if (/\b(?:dilim\w*|bolsem|bolsek|slice\w*|split|divide|scheiben|teilen)\b|切片|分成/u.test(t)) return "divide";
+  if (contain) return "preserve";
+}
+
 // A genre or title alone is not a creative-writing request. Questions
 // about the author, definition or publication should remain searchable.
 export function invitesImagination(input:string){
   const text=fold(input);
   if(/\b(?:kim yazdi|yazari|nedir|kimdir|kime ait|ne zaman|hangi yil|who wrote|who is|what is|when was|author of|wer schrieb|wann wurde|was ist)\b|谁写的|作者是谁|是什么/u.test(text)) return false;
+  if (figurativeOperation(text)) return true;
+  if(/\b(?:sessizli\w*|mutlulug\w*|hayal\w*|silence|happiness|stille|freude)\b|寂静|快乐/u.test(text) &&
+     /\b(?:tart\w*|cebine|weigh|wiegen)\b|称重/u.test(text)) return true;
+  if(!/\d/u.test(text) && /\b\w{3,}(?:sak|sek) (?:da |de )?(?:ne |nasil |kim |nerede |hangi |\w+ ne )/u.test(text)) return true;
   if(/\b(?:\w+(?:saydi|seydi)\w*|olsam|hayal (?:et|edelim)|varsayalim|farz et|diyelim ki|what if|imagine|suppose|if .{1,56} (?:were|could)|was ware wenn|stell dir vor)\b|假如|如果|想象/u.test(text)) return true;
   return /\b(?:masal\w*|hikaye\w*|diyalog\w*|siir\w*|story|tale|poem|dialogue|geschichte|marchen|gedicht|dialog)\b|童话|故事|诗|对话/u.test(text) &&
     /\b(?:yaz\w*|anlat\w*|donustur\w*|cevir\w*|uydur\w*|kur|olustur\w*|write|make|create|tell|turn|compose|schreib\w*|erzahl\w*|verfass\w*|mach\w*)\b|写|讲|编|改成|让/u.test(text);

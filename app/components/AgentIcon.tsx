@@ -14,6 +14,8 @@ const icons={
   voice:"M3 9h4l5-4v14l-5-4H3ZM16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14",
   close:"M6 6l12 12M6 18 18 6",
   down:"M6 9l6 6 6-6",
+  send:"M12 20V4M5 11l7-7 7 7",
+  sparkle:"M11 4c-1 7-2 8-9 9 7 1 8 2 9 9 1-7 2-8 9-9-7-1-8-2-9-9ZM19 2v6m-3-3h6",
   menu:"M3 6h18M3 12h13M3 18h18"
 };
 export function AgentIcon({name}:{name:keyof typeof icons}){

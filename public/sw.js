@@ -1,23 +1,47 @@
 /* ByteQuant service worker: same-origin application shell caching only.
    Tool inputs and generated outputs are never persisted by this worker. */
-const CACHE = "bytequant-shell-v14";
-const SHELL = ["/", "/en/", "/de/", "/zh/", "/ajan/", "/en/agent/", "/de/agent/", "/zh/agent/", "/is-istasyonu/", "/en/workstation/", "/de/workstation/", "/zh/workstation/", "/workspace/", "/offline.html", "/favicon.png", "/app-icon.svg", "/app-icon-maskable.svg", "/manifest.webmanifest"];
+const CACHE = "bytequant-shell-v15-BUILD";
+const SHELL = ["/", "/en/", "/de/", "/zh/", "/ajan/", "/en/agent/", "/de/agent/", "/zh/agent/", "/is-istasyonu/", "/en/workstation/", "/de/workstation/", "/zh/workstation/", "/workspace/", "/offline.html", "/offline.js", "/favicon.png", "/app-icon.svg", "/app-icon-maskable.svg", "/manifest.webmanifest"];
+
+// The first visit is not controlled yet. Resolve the exact versioned
+// scripts/styles from the agent HTML before installing its offline shell.
+const agents=new Set(["/ajan/", "/en/agent/", "/de/agent/", "/zh/agent/"]);
+async function prepareShell() {
+  const cache=await caches.open(CACHE);
+  const assets=new Set();
+  await Promise.allSettled(SHELL.map(async path=>{
+    const response=await fetch(path,{cache:"reload",credentials:"omit"});
+    if (!response.ok || response.headers.get("Content-Length")==="0") return;
+    if(agents.has(path)){
+      const html=await response.clone().text();
+      for(const part of html.matchAll(/(?:src|href)="(\/_next\/static\/[a-z0-9._/-]+\.(?:js|css|woff2)(?:\?dpl=[a-z0-9-]+)?)"/giu))
+        assets.add(part[1]);
+    }
+    await cache.put(path,response);
+  }));
+  if(!await cache.match("/offline.html")) throw new Error("Missing offline page");
+  // Limit concurrent requests and never preload model weights.
+  const queue=Array.from(assets);
+  await Promise.all(Array.from({length:4},async()=>{
+    while(queue.length){
+      const asset=queue.shift();
+      try {
+        const response=await fetch(asset,{credentials:"omit"});
+        if(response.ok && response.status!==206 && (await response.clone().blob()).size)
+          await cache.put(asset,response);
+      } catch { /* An online visit can repopulate an unavailable asset. */ }
+    }
+  }));
+}
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches.open(CACHE)
-      .then((cache) => Promise.allSettled(SHELL.map(async (path) => {
-        const response = await fetch(path, { cache: "reload" });
-        if (response.ok && response.headers.get("Content-Length") !== "0") await cache.put(path, response);
-      })))
-      .then(() => self.skipWaiting())
-  );
+  event.waitUntil(prepareShell().then(()=>self.skipWaiting()));
 });
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((key) => key.startsWith("bytequant-") && key !== CACHE).map((key) => caches.delete(key))))
+      .then((keys) => Promise.all(keys.filter((key) => key.startsWith("bytequant-shell-") && key !== CACHE).map((key) => caches.delete(key))))
       .then(() => self.clients.claim())
   );
 });
@@ -32,35 +56,38 @@ self.addEventListener("fetch", (event) => {
   if (["/ads.txt", "/robots.txt", "/sitemap.xml"].includes(url.pathname)) return;
 
   if (request.mode === "navigate") {
+    // Store only the path. Query strings can contain sensitive values.
     const pageKey = url.pathname;
-    event.respondWith(
-      fetch(request)
-        .then((response) => {
-          if (response.ok && response.headers.get("Content-Length") !== "0") {
-            const copy = response.clone();
-            // Store only the path. Query strings can contain sensitive values
-            // and must never become persistent cache keys.
-            caches.open(CACHE).then((cache) => cache.put(pageKey, copy));
-          }
-          return response;
-        })
-        .catch(() => caches.match(pageKey).then((cached) => cached || caches.match("/offline.html")))
-    );
+    event.respondWith((async()=>{
+      const cache=await caches.open(CACHE);
+      const fallback=async()=>await cache.match(pageKey) || await cache.match("/offline.html") || Response.error();
+      try {
+        const response=await fetch(request);
+        if(response.status>=500 || response.headers.get("Content-Length")==="0") return fallback();
+        // Do not persist query-bearing responses or a redirect under the wrong page.
+        if(response.ok && !response.redirected && !url.search && response.headers.get("Content-Type")?.includes("text/html")) {
+          await cache.put(pageKey,response.clone()).catch(()=>{});
+        }
+        return response;
+      } catch {return fallback();}
+    })());
     return;
   }
 
-  if (["script", "style", "image", "font"].includes(request.destination)) {
+  const chunk = url.pathname.startsWith("/_next/static/");
+  const runtime = /^\/qwen-cpu\/wllama-[\d.]+\.wasm$/u.test(url.pathname);
+  const versioned = chunk && /^\?dpl=[a-z0-9-]+$/i.test(url.search);
+  if(url.search && !versioned) return;
+  if (["script", "style", "image", "font"].includes(request.destination) || chunk || runtime) {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE);
       const cached = await cache.match(request);
       // Fingerprinted resources never change. Avoid persisting empty CDN hits.
-      const chunk = url.pathname.startsWith("/_next/static/");
-      const versioned = chunk && /^\?dpl=[a-z0-9-]+$/i.test(url.search);
-      if (chunk && cached && cached.headers.get("Content-Length") !== "0") return cached;
+      if ((chunk || runtime) && cached && cached.headers.get("Content-Length") !== "0") return cached;
       try {
         const response = await fetch(request);
         if (!response.ok || response.status === 206) return cached || response;
-        if (chunk && (response.headers.get("Content-Length") === "0" ||
+        if ((chunk || runtime) && (response.headers.get("Content-Length") === "0" ||
           !(await response.clone().blob()).size)) {
           return fetch(request, { cache: "reload" });
         }

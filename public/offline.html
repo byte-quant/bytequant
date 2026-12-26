@@ -7,19 +7,18 @@
   <meta name="description" content="ByteQuant offline fallback with privacy-safe cache guidance in English, German, Chinese, and Turkish.">
   <meta name="robots" content="noindex,nofollow,noarchive">
   <title>ByteQuant · Offline</title>
+  <script src="/offline.js" defer></script>
   <style>
     :root{color-scheme:light dark;font-family:system-ui,-apple-system,sans-serif}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#10141b;color:#f5f7fb}.card{width:min(560px,calc(100% - 40px));padding:40px;border:1px solid #384150;border-radius:24px;background:#171d27}.brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:22px}.mark{width:36px;height:36px;border-radius:10px;background:linear-gradient(90deg,#f2f3f5 0 48%,#3657ff 48%)}h1{font-size:clamp(30px,7vw,48px);line-height:1.05;margin:32px 0 16px}p{color:#bcc6d5;line-height:1.65}button{margin-top:18px;border:0;border-radius:12px;padding:13px 18px;background:#3657ff;color:white;font-weight:700;cursor:pointer}
+    [hidden]{display:none}nav{display:flex;align-items:center;flex-wrap:wrap;gap:14px}a{color:inherit;text-underline-offset:.2em}a:focus-visible,button:focus-visible{outline:3px solid currentColor;outline-offset:5px}
   </style>
 </head>
 <body>
   <main class="card">
     <div class="brand"><span class="mark"></span>ByteQuant</div>
     <h1>You are offline.</h1>
-    <p>Previously opened ByteQuant pages may still work from the installed app cache. Tool inputs are never written to the offline cache. Reconnect to open a page that has not been visited yet.</p>
-    <p lang="de">Sie sind offline. Bereits besuchte Seiten können weiterhin aus dem App-Cache funktionieren; Werkzeugeingaben werden dort nie gespeichert.</p>
-    <p lang="zh">您当前处于离线状态。已访问的页面可能仍可从应用缓存打开；工具输入绝不会写入离线缓存。</p>
-    <p lang="tr">Çevrimdışısınız. Daha önce açılan sayfalar uygulama önbelleğinden çalışabilir; araç girdileri çevrimdışı önbelleğe asla yazılmaz.</p>
-    <button type="button" onclick="location.reload()">Try again / Erneut versuchen / 重试 / Yeniden dene</button>
+    <p>Open the assistant to calculate or use a model already saved on this device. Reconnect to read new sources.</p>
+    <nav><button type="button">Try again</button><a href="/en/agent/">Open ByteQuant AI</a></nav>
   </main>
 </body>
 </html>
