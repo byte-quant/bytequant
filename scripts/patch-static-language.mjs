@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -39,3 +40,11 @@ async function patchDirectory(directory, language) {
 }
 
 await patchDirectory(fileURLToPath(new URL("../out/", import.meta.url)));
+
+// Invalidate cached HTML and its fingerprinted assets together on a new release.
+const worker=new URL("../out/sw.js",import.meta.url);
+const shell=createHash("sha256");
+for(const path of ["ajan/index.html","en/agent/index.html","de/agent/index.html","zh/agent/index.html","offline.html","offline.js","manifest.webmanifest","sw.js"])
+  shell.update(await readFile(new URL("../out/"+path,import.meta.url)));
+const sw=await readFile(worker,"utf8");
+await writeFile(worker,sw.replace("bytequant-shell-v15-BUILD","bytequant-shell-v15-"+shell.digest("hex").slice(0,14)));

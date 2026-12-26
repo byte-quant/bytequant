@@ -1,4 +1,25 @@
-import { Fragment } from "react";
+import { Fragment, useState } from "react";
+import type { Locale } from "../lib/site";
+import { AgentIcon } from "./AgentIcon";
+
+function CodeSample({text,lang,locale}:{text:string;lang:string;locale:Locale}){
+  const [state,setState]=useState<"copy"|"done"|"manual">("copy");
+  const labels={
+    tr:["Kodu kopyala","Kopyalandı","Kodu seçip kopyala"],
+    en:["Copy code","Copied","Select and copy the code"],
+    de:["Code kopieren","Kopiert","Code markieren und kopieren"],
+    zh:["复制代码","已复制","请选中并复制代码"]
+  }[locale];
+  return <div className="agent-code">
+    <div><span>{/^[a-z0-9+#.-]{1,20}$/iu.test(lang)?lang:""}</span>
+      <button type="button" onClick={async()=>{
+        try{await navigator.clipboard.writeText(text);setState("done");}
+        catch{setState("manual");}
+        window.setTimeout(()=>setState("copy"),2000);
+      }}><AgentIcon name={state==="done"?"check":"copy"}/>{labels[state==="copy"?0:state==="done"?1:2]}</button></div>
+    <pre tabIndex={0}><code>{text}</code></pre>
+  </div>;
+}
 
 // Render a small subset of plain-text formatting. Untrusted HTML, links,
 // actions and images are never interpreted by the renderer.
@@ -10,7 +31,15 @@ function inline(text:string){
 }
 const cells=(line:string)=>line.trim().replace(/^\||\|$/gu,"").split("|").map(value=>value.trim());
 const bullet=/^\s*(?:[-*•]|\d{1,3}[.)])\s+(.+)/u;
-export function AgentText({text}:{text:string}){
+export function AgentText({text,locale,fast=false}:{text:string;locale:Locale;fast?:boolean}){
+  // Numerical answers keep the full equation and the original decimal conventions.
+  const equation=fast && text.split("\n")[0].match(/^([\d\s,.+×*÷/−%()°²³€₺$\p{L}-]{1,80})\s*([=≈])\s*([−+\d-][\d\s,.%°²³€₺$\p{L}/-]{0,38})$/u);
+  if(equation && /\d/u.test(equation[1])){
+    const note=text.slice(equation[0].length).trim();
+    return <div className="agent-equation"><p>{equation[1].trim()} {equation[2]} <strong>{equation[3]}</strong></p>
+      {note && <p>{note}</p>}</div>;
+  }
+  if(fast && !/^\s*(?:[-*•]|\d{1,3}[.)])\s+/mu.test(text)) return <p>{text}</p>;
   const lines=text.split("\n");
   const blocks=[];
   for(let i=0;i<lines.length;i++){
@@ -19,7 +48,7 @@ export function AgentText({text}:{text:string}){
     if(line.startsWith("\x60\x60\x60")){
       const start=++i;
       while(i<lines.length && !lines[i].startsWith("\x60\x60\x60")) i++;
-      blocks.push(<pre key={start-1} tabIndex={0}><code>{lines.slice(start,i).join("\n")}</code></pre>);
+      blocks.push(<CodeSample key={start-1} lang={line.slice(3).trim()} text={lines.slice(start,i).join("\n")} locale={locale}/>);
       continue;
     }
     if(line.includes("|") && lines[i+1]?.includes("|") && cells(lines[i+1]).every(c=>/^:?-{3,}:?$/u.test(c))){

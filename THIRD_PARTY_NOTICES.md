@@ -40,7 +40,7 @@ are distributed locally under the [SIL Open Font License 1.1](public/fonts/Manro
 
 - [@wllama/wllama 4.1.0](https://github.com/ngxson/wllama) runs the CPU model in a browser worker. The distribution includes its [MIT notice](/qwen-cpu/WLLAMA-LICENSE.txt).
 - [llama.cpp](https://github.com/ggml-org/llama.cpp) is distributed within the WebAssembly runtime under the MIT license. Copyright (c) 2023-2024 The ggml authors.
-- [Qwen2.5-0.5B-Instruct-GGUF](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/tree/9217f5db79a29953eb74d5343926648285ec7e67) is licensed under Apache-2.0. The browser downloads the Q4_K_M file directly from the publisher on user request. The site does not redistribute model weights.
+- Alibaba Cloud’s [Qwen3.5-0.8B](https://huggingface.co/Qwen/Qwen3.5-0.8B) and [Qwen3.5-2B](https://huggingface.co/Qwen/Qwen3.5-2B) and the [0.8B](https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF/tree/6ab461498e2023f6e3c1baea90a8f0fe38ab64d0) and [2B](https://huggingface.co/unsloth/Qwen3.5-2B-GGUF/tree/f6d5376be1edb4d416d56da11e5397a961aca8ae) GGUF conversions by Unsloth are licensed under [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0). The CPU worker fetches the selected Q4_K_M file from Hugging Face on request. The site does not redistribute weights. Checksums are recorded in app/lib/cpu-profiles.ts and app/lib/cpu-hashes.ts.
 
 ## Public data in ByteQuant AI
 

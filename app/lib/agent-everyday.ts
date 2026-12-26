@@ -14,6 +14,21 @@ export function everydayAnswer(input: string, locale: Locale, now = new Date()) 
     return l("Cihaz takvimine göre", "By your device calendar", "Laut Gerätekalender", "按设备日历") + ": " +
       new Intl.DateTimeFormat(locale,{dateStyle:"full"}).format(d);
   }
+  // Split a measured quantity only when both the total and the number
+  // of equal parts are unambiguous. Do not infer conversions or losses.
+  const amount=text.match(/(?:^|\s)(\d+(?:[.,]\d{1,2})?)\s*(litres?|liters?|litre|ml|l|kg|kilogram|gram|g|km|cm|metre|meters?|m|升|毫升|公斤|千克|克|米)(?:yi|yu|i|u)?(?=\s|$|[一-龥])/u);
+  const parts=text.match(/(?:^|\s|(?<=\p{Script=Han}))(\d+)\s*(?:esit|equal|gleich(?:e|en|massig)|个|份)/u);
+  if(amount && parts && amount.index!==parts.index && (text.match(/\d+(?:[.,]\d+)?/gu)??[]).length===2 &&
+     !/[-+/%]|fire\b|kalan|artar|loss|leftover|rest\b|剩|损/u.test(text) &&
+     /bol|doldur|dagit|paylas|her bir|kisi basi|split|divide|share|each|verteile|teil|pro |均分|平分|平均/u.test(text)) {
+    const total=Number(amount[1].replace(",",".")),n=Number(parts[1]);
+    const unit=amount[2], fmt=(v:number)=>showNumber(locale,v);
+    if(!Number.isSafeInteger(n) || !Number.isSafeInteger(Math.round(total*100))) return;
+    if(!n) return l("Parça sayısı sıfır olamaz.","The number of parts must be positive.","Die Anzahl der Teile muss positiv sein.","份数应大于零。");
+    const value=total/n;
+    return l("Her birine","Each","Je Teil","每份")+" "+fmt(value)+" "+unit+"\n"+
+      fmt(total)+" ÷ "+fmt(n)+(Math.abs(value-Number(value.toFixed(8)))>1e-12?" ≈ ":" = ")+fmt(value)+" "+unit;
+  }
   if (/paylas|bolus|bolsek|kisi basi|bolustur|split|per person|teilen|pro person|平分|每人/u.test(text)) {
     const people = text.match(/(\d+)\s*(?:kisi|people|persons?|personen|人)/u);
     const bill = text.match(/(\d+(?:[.,]\d{1,2})?)\s*(tl|₺|usd|\$|eur|€|yuan|元)/u);

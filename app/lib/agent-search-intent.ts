@@ -21,17 +21,36 @@ export function safeKeywords(text:string) {
     && !/\b(?:password|api[ -]?key|bearer|auth|secret|key|otp|e-?mail|email|telefon|address|adres|mahalle|sokak|mah\.|tel|mobile|kundennummer|strasse|diagnose|hastaliklarim|tahlil|cv|resume|passport)\b/u.test(t);
 }
 
+// Drop audience and length instructions from public explanation queries.
+// Only the subject of the current message can be returned. The full request
+// still has to pass the same privacy checks as every other automatic search.
+export function explanationSubject(text:string){
+  const cleaned=text.trim().replace(/[?.!。！？]+$/u,"").trim();
+  const patterns=[
+    /^(.+?)\s+(?:(?:hiç\s+)?(?:görmemiş|duymamış|bilmeyen|tanımayan)\s+birine\s+(?:onu\s+)?)?(?:tek|bir|iki|kısa bir)\s+cümle(?:yle|de)\s+(?:anlat|açıkla|özetle)$/iu,
+    /^(?:describe|explain)\s+(.+?)\s+in (?:one|a|two) (?:short )?sentences?$/iu,
+    /^(?:beschreibe|erkläre)\s+(.+?)\s+in (?:einem satz|zwei sätzen)$/iu,
+    /^用一两?句话(?:解释|描述|介绍)(.+)$/u
+  ];
+  for(const pattern of patterns) {
+    const subject=cleaned.match(pattern)?.[1]?.trim();
+    if(subject && subject.length<=65 && subject.split(/\s+/u).length<=6 &&
+       !/["“”‘’$%+?!]|\b(?:daha once|gonderdigim|yazdigim|verdigim|previous|earlier|vorher)\b|刚才|上次/u.test(fold(subject)))
+      return subject;
+  }
+}
+
 // Strip command frames without transliterating the term sent to the search
 // provider. In particular, preserve Turkish and German proper names.
 export function searchTopic(text:string) {
-  return text.trim().normalize("NFC")
+  return (explanationSubject(text) ?? text).trim().normalize("NFC")
     .replace(/^[\s:,.!?，。！？：]+|[\s:,.!?，。！？：]+$/gu,"")
     .replace(/^(?:(?:(?:lütfen|lutfen|bana|please|can you|could you|bitte|kannst du)\s+|请帮我|请|帮我|请问))+/iu,"")
     .replace(/^(?:[iİı]nternet üzerinden|[iİı]nternet(?:ten|te)?|web(?:den|de)?|online|on the web)\s+/iu,"")
     .replace(/^(?:ara[şs]t[ıi]r(?:ma yap|ır mısın|abilir misin)?|ara|bak|bul|research|search (?:the )?(?:web|internet|online)(?: for)?|look up|recherchiere(?: (?:online|im (?:netz|internet|web)))?(?: zu| über)?|suche (?:im (?:netz|internet|web)|online)(?: nach)?)(?=[\s:,.]|$)[\s:,.]*/iu,"")
     .replace(/^(?:联网搜索|上网查(?:一下)?|网上搜(?:索)?|联网查(?:询)?|搜索|查资料|研究一下|什么是|介绍一下)/u,"")
     .replace(/(?:[，, ]*(?:ve (?:bana )?|and |und |并|然后)?(?:özetle|ozetle|anlat|açıkla|özet çıkar|kaynak göster|summari[sz]e(?: it)?|explain it|fasse (?:es )?zusammen|总结(?:一下)?|解释一下))$/iu,"")
-    .replace(/(?:^|\s)(?:(?:hakkında|konusunda|ile ilgili|hakkinda)\s+)?(?:(?:[iİ]nternetten|webden|webde|[iİ]nternette)\s+)?(?:ara[şs]t[ıi]r(?:ır mısın|abilir misin)?|araştırma yap|ara|bak|bul|kaynaklarıyla açıkla)$/iu,"")
+    .replace(/(?:^|\s)(?:(?:hakkında|konusunda|konusunu|ile ilgili|hakkinda)\s+)?(?:(?:[iİ]nternetten|webden|webde|[iİ]nternette)\s+)?(?:ara[şs]t[ıi]r(?:ır mısın|abilir misin)?|araştırma yap|ara|bak|bul|kaynaklarıyla açıkla)$/iu,"")
     .replace(/[\s?!,。！？.]+$/u,"")
     .replace(/^(?:(?:ve )?(?:bana )?özetle|and summari[sz]e|the|about|konu|关于)(?:\s+|$)/iu,"")
     .replace(/^(?:(?:scientific |academic |research |scholarly )?(?:papers|studies|articles) (?:about|on)|(?:wissenschaftliche )?(?:studien|fachartikel) (?:über|zu))\s+/iu,"")
@@ -87,7 +106,7 @@ export function decideSearch(text:string,unanswered:boolean,hasInput=false):Sear
     /\b(?:miyim|muyum|senin|sana|sence|sorarsam|soruyorum|tercih etmem|\w+(?:seydi|saydi|meliyim|maliyim)\w*|what if|should i|would you|was ware wenn|soll ich)\b|假如|我该/u.test(t))) return;
   if (!explicit && /\b(?:daha once|soylemistim|hatirliyor|hatirla|konusmustuk|yazdigim|bilgisayarim|telefonum|yasiyorum|mesajim|sormustum|my|our|we discussed|remember|earlier|vorhin|erinnerst|meine|mein)\b|之前|刚才|记得/u.test(t)) return;
   const topic=searchTopic(text);
-  if (!explicit && !comparisonSubjects(text) && !requestsPapers(text) && !/[?？]$|^(?:who|what|when|why|where|how|is|does|was|in welchem|wie|wer|wo|wann|warum|neden|nasil|hangi|ne zaman|kim|anlat|acikla|explain|tell me|erklare)\b|(?:kac|nerede|nelerdir|nedir|kimdir|kim yazdi|yazari kim|hangi ulkede|ne zaman dogdu|nerede dogdu|ne zaman kuruldu|neresi|dogum tarihi|olum tarihi|nufusu|baskenti|kimdi|nasil calisir|ne demek|kac yil|bilgi ver(?:ir misin)?|hakkinda ne biliyorsun|anlatir misin|aciklar misin|nasil olusur|neden olusur|nasil meydana gelir|nasil yapilir|ne ise yarar|hakkinda bilgi|cozumu|nasil cozulur)$|为什么|如何|什么|是谁|怎么|多少|哪里/u.test(fold(text.trim()))) return;
+  if (!explicit && !explanationSubject(text) && !comparisonSubjects(text) && !requestsPapers(text) && !/[?？]$|^(?:who|what|when|why|where|how|is|does|was|in welchem|wie|wer|wo|wann|warum|neden|nasil|hangi|ne zaman|kim|anlat|acikla|explain|tell me|erklare)\b|(?:kac|nerede|nelerdir|nedir|kimdir|kim yazdi|yazari kim|hangi ulkede|ne zaman dogdu|nerede dogdu|ne zaman kuruldu|neresi|dogum tarihi|olum tarihi|nufusu|baskenti|kimdi|nasil calisir|ne demek|kac yil|bilgi ver(?:ir misin)?|hakkinda ne biliyorsun|anlatir misin|aciklar misin|nasil olusur|neden olusur|nasil meydana gelir|nasil yapilir|ne ise yarar|hakkinda bilgi|cozumu|nasil cozulur)$|为什么|如何|什么|是谁|怎么|多少|哪里/u.test(fold(text.trim()))) return;
   if (context.test(fold(topic)) || !/\p{L}/u.test(topic) || topic.length<2 || /^(?:internet uzerinden|internetten|internette|web|online|interneti|bir sey|bir konu|internet|bilgi|arastir|ve bana|ve|ozetle|search|research|recherchiere|搜索)$/u.test(fold(topic))) return explicit?{kind:"clarify",topic:""}:undefined;
   if (!safeKeywords(text.replace(/^(?:请帮我|帮我|请问)/u,"").replace(/^(?:[İi]nternetten )?(?:araştır|research|recherchiere|搜索)[:：]/iu,"")) || !safeKeywords(topic)
       || topic.length>110 || topic.split(/\s+/u).length>12 || (!explicit && ((t.match(/\d/gu)?.length??0)>=5 || /[“”"]|\b(?:yaz|write|edit|rewrite|correct|schreibe|translate|cevir|duzelt|hazirla|kaydet|sil|ekle|gonder|bende|bana ait|calculate|hesapla|could you|can you)\b|写一|翻译/u.test(t)))) return explicit?{kind:"private",topic:""}:undefined;

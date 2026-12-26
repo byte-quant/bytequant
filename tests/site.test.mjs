@@ -45,7 +45,7 @@ test("exports the complete four-language site", async () => {
     assert.match(page, /GitHub/);
     assert.match(page, /open-source|açık kaynak|Open Source|开源/i);
     assert.match(page, /og:locale:alternate/);
-    assert.match(page, /ByteQuant AI 8\.0\.1/);
+    assert.match(page, /ByteQuant AI 8\.1/);
   }
   assert.match(home, /<title>ByteQuant ·/);
   assert.match(home, /og\.png/);
@@ -147,7 +147,7 @@ test("exports the complete four-language site", async () => {
   for (const page of [home, english, german, chinese]) assert.doesNotMatch(page, /class="palette-trigger"/);
   assert.match(manifest, /standalone/);
   assert.match(manifest, /app-icon-maskable\.svg/);
-  assert.match(worker, /bytequant-shell-v14/);
+  assert.match(worker, /bytequant-shell-v15-[a-f0-9]{14}/);
   assert.match(worker, /Content-Length.+=== "0"/);
   assert.match(worker, /\/en\/agent\//);
   assert.match(worker, /\/en\/workstation\//);
@@ -850,7 +850,7 @@ test("exports the four-language local agent, domain integrity, and security head
     assert.doesNotThrow(() => jsonLd(page));
     assert.match(page, /WebApplication/);
     assert.match(page, /FAQPage/);
-    assert.match(page, /ByteQuant AI 8\.0\.1/);
+    assert.match(page, /ByteQuant AI 8\.1/);
     assert.match(page, /hrefLang="tr-TR"/);
     assert.match(page, /hrefLang="en-US"/);
     assert.match(page, /hrefLang="de-DE"/);

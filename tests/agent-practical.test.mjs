@@ -42,7 +42,7 @@ test("The CPU downloader rejects unverified cache entries and incomplete downloa
   assert.equal(writes,0);
   assert.equal(fetcher.mock.callCount(),3);
   for (const {arguments:[url,opts]} of fetcher.mock.calls) {
-    assert.match(url,/^https:\/\/huggingface\.co\/Qwen\/Qwen2\.5-0\.5B-Instruct-GGUF\/resolve\/[a-f0-9]{40}\//);
+    assert.match(url,/^https:\/\/huggingface\.co\/unsloth\/Qwen3\.5-0\.8B-GGUF\/resolve\/[a-f0-9]{40}\//);
     assert.equal(opts.credentials,"omit");
     assert.equal(opts.referrerPolicy,"no-referrer");
   }

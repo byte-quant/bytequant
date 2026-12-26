@@ -1,4 +1,4 @@
-import { invitesImagination } from "./agent-reasoning";
+import { figurativeOperation, hasInlineSubject, invitesImagination } from "./agent-reasoning";
 import { AGENT_VERSION } from "./agent-session";
 import { fold } from "./search-text";
 import type { LocalAIConversationTurn as Turn } from "./local-ai";
@@ -189,7 +189,7 @@ export function conversationMove(input:string,locale:Locale,history:Turn[]=[],mo
   const metaphor=/\b(?:sessizli\w*|yalnizli\w*|mutlulug\w*|zamanin|hayalin|huzurun|silence|happiness|time|loneliness|stille|zeit|gluck)\b|安静|时间|幸福/u.test(t) && /reng|renk|colou?r|farbe|颜色/u.test(t);
   if(metaphor) return {kind:"imagine",answer:l("Bunu bir benzetme olarak düşünürdüm. Aklıma sabahın ilk ışığındaki soluk mavi geliyor. Sokak henüz uyanmamış, uzaktan tek bir kuş sesi duyuluyor. Senin aklına nasıl bir sahne geliyor?","I’d take it as a metaphor. I picture pale blue at first light, a street still asleep and one bird in the distance. What scene comes to mind for you?","Als Bild denke ich an das blasse Blau vor Sonnenaufgang. Die Straße schläft noch, in der Ferne ruft ein Vogel. Welche Szene fällt dir ein?","我会把它当成比喻。脑海里是天刚亮时的浅蓝，街道还在睡，远处传来一声鸟鸣。你想到了什么画面？")};
   const why=reason.test(t);
-  const follow=last && (why || backward.test(t) || /^(?:bu mantikli mi|does that make sense|ergibt das sinn|这合理吗)$/u.test(t));
+  const follow=last && !hasInlineSubject(input) && (why || backward.test(t) || /^(?:bu mantikli mi|does that make sense|ergibt das sinn|这合理吗)$/u.test(t));
   const first=follow && reason.test(prior) ? history.at(-2) : last;
   const seed=first && first.locale===locale && first.intent==="conversation" && !first.transient && !first.web &&
     !first.lookup && !/[📎🖼\n@]/u.test(first.goal) && first.goal.length<220 && invitesImagination(normalized(first.goal))?first:undefined;
@@ -221,7 +221,23 @@ export function conversationMove(input:string,locale:Locale,history:Turn[]=[],mo
         "If the ground stopped suddenly, air, oceans and loose objects would keep moving east through inertia. With a gradual stop and an unchanged orbit, a full day and night would take about a year.",
         "Bei einem abrupten Stopp würden Luft und Wasser durch Trägheit weiter nach Osten strömen. Bei einem langsamen Stopp und unveränderter Umlaufbahn würden Tag und Nacht zusammen etwa ein Jahr dauern.",
         "若突然停转，大气和海洋会因惯性继续向东运动。若逐渐停转且公转轨道不变，一个完整的昼夜约为一年。")};
-    const question=seed?.goal ?? input;
+    const image=figurativeOperation(t);
+    if(image==="capture-light") return {kind:"imagine",answer:l(
+      "Kapağı açınca avucuna bir damla serinlik düşerdi. Işık çoktan camdan geçip gitmiş, bize de camın üstündeki parmak izlerimiz kalmış olurdu.",
+      "You’d tip out a single cool drop of dew. The light would have slipped through the glass long ago, leaving only our fingerprints behind.",
+      "Beim Öffnen fiele ein kühler Tautropfen in deine Hand. Das Licht wäre längst durchs Glas entwischt. Geblieben wären unsere Fingerabdrücke.",
+      "打开盖子，掌心落下一滴凉凉的露水。光早就穿过玻璃溜走了，只剩下我们的指纹。")};
+    if(image==="divide") return {kind:"imagine",answer:l(
+      "İstediğin kadar. Her parçanın sınırını bir sesle çizebilirsin. Parmaklarını bir kez şıklatınca iki parça olur. Biri sesin öncesi, öteki sonrası.",
+      "As many as you like. Use a sound to mark each cut. Snap your fingers once and you have two pieces, one before the snap and one after.",
+      "So viele du möchtest. Jeder Laut setzt einen Schnitt. Schnipp einmal mit den Fingern und du hast zwei Stücke, eins davor und eins danach.",
+      "想分几份都行。用声音做分界线，打一个响指就有两份，一份在响指之前，一份在响指之后。")};
+    if(image==="preserve") return {kind:"imagine",answer:l(
+      "Üstüne bugünün tarihini yazardım. Yıllar sonra kapağı açınca önce bu odanın kokusu, sonra unuttuğum bir ayrıntı geri gelirdi. Sanki şişede o anın tamamı saklanmış gibi.",
+      "I’d write today’s date on the label. Years later I’d open it and catch the scent of this room, then remember a detail I’d forgotten. Somehow the whole moment went in with it.",
+      "Ich würde das heutige Datum darauf schreiben. Jahre später käme beim Öffnen erst der Geruch dieses Zimmers zurück, dann ein vergessenes Detail. Als hätte der ganze Augenblick hineingepasst.",
+      "我会在标签上写下今天的日期。多年后打开，先闻到这个房间的气味，再想起一个遗忘的细节。仿佛整个瞬间都装了进去。")};
+    const question=follow && seed ? seed.goal : input;
     const container=/(?:cebi|cebinde|cantasi|valizi|sandigi|pocket|bag|suitcase|tasche|koffer|口袋|箱子)/u.test(normalized(question));
     if(container && story.test(t) && follow) return {kind:"imagine",usedContext:true,answer:l(
       "Bir sabah küçük bir çocuk sordu. “"+question+"” O anda avucuna küçücük bir sabah düştü. İçinde kuş sesleri, ekmek kokusu ve hâlâ uyuyan bir sokak vardı. Çocuk onu en uzun kış gecesine sakladı. Gece bitmeyecek gibi olduğunda elini açtı. Güneş doğdu.",

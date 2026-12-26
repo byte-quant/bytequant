@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { briefSummary, evidenceNote, reviewAnalysis, sourceList, type Findings } from "../lib/agent-research";
+import { briefSummary, directPassages, evidenceNote, reviewAnalysis, sourceList, type Findings } from "../lib/agent-research";
 import type { Locale } from "../lib/site";
 import "./AgentResearch.css";
 
@@ -52,10 +52,10 @@ export function ResearchBrief({locale,result,retry,interpret}:Props) {
   const pending=useRef<AbortController|null>(null);
   useEffect(()=>()=>pending.current?.abort(),[]);
   useEffect(()=>{ if (!interpret) pending.current?.abort(); },[interpret]);
-  const insight=evidenceNote(result,locale);
-  const quotes=result.articles.filter(a=>a.history && a.excerpt).slice(0,result.subjects?2:1);
+  const insight=result.articles.length ? evidenceNote(result,locale) : "";
+  const quotes=directPassages(result,locale);
   const record=result.articles.find(s=>s.fact || (s.provider==="Wikidata" && s.excerpt));
-  const primary=result.subjects || record || result.reading ? briefSummary(result,locale) : "";
+  const primary=result.subjects || record?.fact || result.reading || !quotes.length ? briefSummary(result,locale) : "";
   const display=primary.startsWith(result.topic+" — ")?primary.slice(result.topic.length+3):primary;
   const providers=new Set(all.map(a=>a.provider).filter(Boolean));
   async function analyze() {
@@ -74,39 +74,49 @@ export function ResearchBrief({locale,result,retry,interpret}:Props) {
       if (!controller.signal.aborted) setNote(l("Yerel model yanıt veremedi.","Local model unavailable.","Lokales Modell nicht verfügbar.","本机模型未能作答。"));
     } finally { pending.current=null;setWorking(false); }
   }
+  // Keep full quotations and their attribution together in Sources when
+  // the comparison already has a short factual description for every side.
+  const compareWithFacts=result.subjects?.every(subject=>result.articles.some(
+    entry=>entry.subject===subject && entry.provider==="Wikidata" && entry.excerpt));
+  const evidence=quotes.length>0 && <div className="brief-evidence">
+      {quotes.map(cited=><figure key={cited.href}>
+        {result.subjects && <strong>{cited.subject}</strong>}
+        <blockquote>“{cited.excerpt}” {withLinks("["+(all.indexOf(cited)+1)+"]")}</blockquote>
+        <figcaption><a href={cited.history} target="_blank" rel="noopener noreferrer">{l("Wikipedia yazarları","Wikipedia contributors","Wikipedia-Autoren","维基百科贡献者")}</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></figcaption>
+      </figure>)}
+    </div>;
   return <section className="source-brief" aria-label={result.topic}>
     <div className="brief-head"><span>{l("Web araştırması","Web research","Webrecherche","联网研究")}</span>
       <time dateTime={new Date(result.checkedAt!).toISOString()}>{new Date(result.checkedAt!).toLocaleTimeString(locale,{hour:"2-digit",minute:"2-digit"})}</time>
     </div>
-    <h3>{result.topic}</h3>
-    {display ? <p className="brief-answer">{withLinks(display)}</p> :
-      !quotes.length && <p>{withLinks(briefSummary(result,locale))}</p>}
+    {!result.subjects && <h3>{result.topic}</h3>}
+    {display && (result.subjects ? <div className="brief-compare">{display.split("\n").map((row,i)=>{
+      const split=row.indexOf(" — ");
+      return <div key={i}><strong>{split<0?row:row.slice(0,split)}</strong>
+        {split>=0 && <p>{withLinks(row.slice(split+3))}</p>}</div>;
+    })}</div>:<p className="brief-answer">{withLinks(display)}</p>)}
     {result.synthesis && <aside className="brief-synthesis"><small>{l("Cihazdaki modelin yorumu · Kaynaklarla doğrula","On-device analysis · Check the sources","Lokale Analyse · Quellen prüfen","本地模型解读 · 请核对来源")}</small><p>{withLinks(result.synthesis)}</p></aside>}
     {result.background && <div className="brief-explainer"><small>{l("ByteQuant açıklaması","ByteQuant explanation","ByteQuant erklärt","ByteQuant 解读")}</small><p>{result.background}</p></div>}
     {insight && <p className="brief-insight">{withLinks(insight)}</p>}
     {result.reading?.kind==="weather" && <small>© MET Norway · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a> · {all[0].provider}</small>}
     {result.reading?.kind==="rate" && <small><a href="https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html" target="_blank" rel="noopener noreferrer">ECB</a> · Frankfurter</small>}
-    {quotes.map(cited=><details key={cited.href} className="brief-quote" open={!display || (result.subjects && !result.synthesis && !result.articles.some(a=>a.provider==="Wikidata" && (a.subject??a.title)===(cited.subject??cited.title))) || (!result.synthesis && !result.subjects && !result.academic && !result.background && !record?.href.includes("#P"))}>
-      <summary>{l("Kaynaktan kısa alıntı","Short source excerpt","Kurzes Quellenzitat","原文节选")} · {result.subjects?cited.title:"Wikipedia"}</summary>
-      <figure>
-      <blockquote>“{cited.excerpt}”</blockquote>
-      <figcaption><a href={cited.href} target="_blank" rel="noopener noreferrer">[{all.indexOf(cited)+1}] {cited.title}</a> · <a href={cited.history} target="_blank" rel="noopener noreferrer">{l("Wikipedia yazarları","Wikipedia contributors","Wikipedia-Autoren","维基百科贡献者")}</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></figcaption>
-    </figure></details>)}
+    {!compareWithFacts && evidence}
     {all.length>0 && <>
-      <details className="brief-list" open={all.length<=2 || result.academic}>
+      <details className="brief-list" open={result.academic || (!quotes.length && !record && !result.reading)}>
         <summary>{l("Kaynaklar","Sources","Quellen","来源")} · {all.length}{providers.size>1 && <span className="brief-indexes">{Array.from(providers).join(" · ")}</span>}</summary>
+        {compareWithFacts && evidence}
         <ol>{all.map((entry,i)=><li key={entry.href}><a href={entry.href} target="_blank" rel="noopener noreferrer">
           <b>{i+1}</b><span>{entry.title}<small>{[entry.provider,entry.journal,entry.year].filter(Boolean).join(" · ")}</small></span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.65"><path d="M4 16 16 4M5 4h11v11"/></svg>
         </a></li>)}</ol>
       </details>
-      {result.papers.length>0 && <small>{l("Yayınlar başlık ve künyeye göre seçildi. Tam metin incelenmedi.","Publications matched by metadata. Full texts were not reviewed.","Publikationen nach Metadaten ausgewählt. Volltexte wurden nicht geprüft.","文献根据元数据匹配，未审阅全文。")}</small>}
+      {result.articles.length>0 && result.papers.length>0 && <small>{l("Yayınlar başlık ve künyeye göre seçildi. Tam metin incelenmedi.","Publications matched by metadata. Full texts were not reviewed.","Publikationen nach Metadaten ausgewählt. Volltexte wurden nicht geprüft.","文献根据元数据匹配，未审阅全文。")}</small>}
     </>}
-    {result.failed.length>0 && <small>{l("Yanıt alınamadı","Unavailable","Nicht erreichbar","无法访问")} · {result.failed.join(", ")}</small>}
+    {result.failed.length>0 && all.length>0 && <small>{l("Yanıt alınamadı","Unavailable","Nicht erreichbar","无法访问")} · {result.failed.join(", ")}</small>}
     {note && <aside role="status"><strong>{l("Qwen yorumu · Kaynaklarla doğrulayın","Qwen analysis · Verify with sources","Qwen-Einordnung · Belege prüfen","Qwen 解读 · 请核对来源")}</strong><p>{note}</p></aside>}
     <div className="brief-actions">
       {working?<button type="button" onClick={()=>pending.current?.abort()}>{l("Yorumu durdur","Stop analysis","Analyse stoppen","停止分析")}</button>
         : interpret && !result.synthesis && quotes.length>0 && <button type="button" onClick={()=>void analyze()}>{l("Qwen ile yorumla","Analyze with Qwen","Mit Qwen auswerten","用 Qwen 解读")}</button>}
-      {!working && retry && <button type="button" onClick={retry}>{l("Tekrar ara","Search again","Erneut suchen","重新搜索")}</button>}
+      {!working && retry && (!all.length || !!result.failed.length || !!result.reading) && <button type="button" onClick={retry}>{l("Tekrar ara","Search again","Erneut suchen","重新搜索")}</button>}
     </div>
   </section>;
 }

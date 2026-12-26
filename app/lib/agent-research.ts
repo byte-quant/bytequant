@@ -19,6 +19,13 @@ export function reviewAnalysis(answer:string,results:Findings) {
   const citations=Array.from(answer.matchAll(/\[(\d+)\]/gu),m=>Number(m[1]));
   if (!citations.length || citations.some(n=>n<1 || n>sources.length || !(sources[n-1].fact || sources[n-1].excerpt)) || /https?:|<\||www\./iu.test(answer) || answer.length>900) return "";
   const support=citations.map(i=>[sources[i-1].title,sources[i-1].fact,sources[i-1].excerpt].join(" ")).join(" ");
+  // Reject a cited paragraph that shares no topical words with its records.
+  // This is a relevance screen, not a semantic proof.
+  const keys=(s:string)=>terms(s.replace(/\[\d+\]/gu,"")).filter(t=>t.length>=4 || /\p{Script=Han}/u.test(t))
+    .filter(t=>!/^(?:this|that|with|from|which|have|they|olan|icin|daha|gibi|eine|sind|diese)$/u.test(t));
+  const shared=new Set(keys(support).map(t=>t.slice(0,5)));
+  const proposed=keys(answer);
+  if(proposed.length>=5 && shared.size && !proposed.some(t=>shared.has(t.slice(0,5)))) return "";
   const values=(v:string)=>v.replace(/\[\d+\]/gu,"").match(/\d+(?:[.,]\d+)*/gu)??[];
   const known=new Set(values(support));
   if (values(answer).some(v=>!known.has(v))) return "";
@@ -46,6 +53,26 @@ async function read(url:string, params:Record<string,string>, signal:AbortSignal
   return response.json();
 }
 
+// Select one short verbatim sentence. A cause, a date and a definition
+// are different questions even when they resolve to the same article.
+export function selectPassage(lead:string,question:string,lang:Locale){
+  const q=fold(question);
+  const cause=/\b(?:neden|nasil|niye|how|why|wie|warum)\b|为什么|如何|怎么/u.test(q);
+  const when=/\b(?:ne zaman|tarih\w*|hangi yil|when|what year|wann|jahr)\b|何时|哪年/u.test(q);
+  const why=/(?:sonucunda|sayesinde|neden olur|olusur|yol acar|araciligiyla|donustur|kaynaklan|etkisiyle|cunku|because|occurs when|caused by|results? from|converts?|by using|through |durch |entsteht|indem|weil |因为|由于|导致|产生|形成)/u;
+  const keywords=terms(q).filter(k=>k.length>=4);
+  const options=segment(lead,lang,"sentence").filter(line=>line.length>=12 && line.length<=260 && !/(?:\.\.\.|…)$/u.test(line));
+  const score=(line:string,i:number)=>{
+    const text=fold(line);
+    const matches=keywords.filter(k=>text.includes(k)).length;
+    return (i?0:2)+Math.min(3,matches)+(cause && why.test(text)?7:0)+
+      (when && /(?:^|\D)\d{3,4}(?!\d)/u.test(text)?6:0)-
+      (/^(?:bu|bunlar|these|this|they|es|diese|该|此)\s/u.test(text)?1:0);
+  };
+  return options.map((line,i)=>({line,rank:score(line,i)})).sort((a,b)=>b.rank-a.rank)[0]?.line ||
+    (lead.length>238?lead.slice(0,237).trimEnd()+"…":lead);
+}
+
 async function wikipedia(topic:string, lang:Locale, signal:AbortSignal,question="") {
   const root="https://"+lang+".wikipedia.org";
   const process=/\b(?:neden|nasil|how|why|wie|warum)\b|为什么|如何|怎么/u.test(fold(question));
@@ -59,11 +86,7 @@ async function wikipedia(topic:string, lang:Locale, signal:AbortSignal,question=
     .sort((a,b)=>a.index-b.index).slice(0,3).map(page=>{
       const title=clean(page.title);
       const lead=clean(page.extract);
-      const sentences=segment(lead,lang,"sentence").filter(part=>part.length>=12 && part.length<=260 && !part.endsWith("..."));
-      const mechanism=process && sentences.find(part=>
-        /(?:sonucunda|sayesinde|neden olur|olusur|yol acar|araciligiyla|donustur|because|occurs when|caused by|results? from|converts?|by using|durch |entsteht|indem|weil |因为|通过|形成|由于|导致)/u.test(fold(part)));
-      const first=mechanism || sentences[0];
-      const excerpt=first || (lead.length>240?lead.slice(0,239).trimEnd()+"…":lead);
+      const excerpt=selectPassage(lead,question,lang);
       return {title,excerpt,provider:"Wikipedia",href:root+"/?curid="+page.pageid,
         history:root+"/w/index.php?curid="+page.pageid+"&action=history"};
     });
@@ -468,6 +491,26 @@ export function sourceList(result: Findings) {
   return [...result.articles,...result.papers];
 }
 
+// Only quote a matching article. A related search result can still be
+// opened from Sources, but is not presented as the answer to this question.
+export function directPassages(result:Findings,locale:Locale){
+  if(result.reading || result.academic) return [];
+  return (result.subjects??[result.topic]).flatMap(subject=>{
+    const page=result.articles.find(a=>a.provider==="Wikipedia" && a.history && a.excerpt &&
+      matchesTopic(a.title,subject,locale) && (!result.subjects || a.subject===subject));
+    return page?[page]:[];
+  });
+}
+
+export function publicationOverview(papers:Source[],locale:Locale){
+  const years=papers.flatMap(p=>p.year && p.year<=new Date().getFullYear()?[p.year]:[]);
+  const span=years.length?Array.from(new Set([Math.min(...years),Math.max(...years)])).join("–"):"";
+  const lang={tr:"en yeni tarihli kayıt",en:"most recent dated record",de:"jüngster datierter Eintrag",zh:"日期最新的记录"}[locale];
+  const paper=years.length?papers.find(p=>p.year===Math.max(...years)):undefined;
+  if(!paper) return "";
+  return span+" · "+lang+" — "+paper.title+" ["+(papers.indexOf(paper)+1)+"]";
+}
+
 export function briefSummary(result: Findings, locale:Locale) {
   if (result.reading) return result.reading.answer+" [1]";
   if (result.subjects) return result.subjects.map(subject=>{
@@ -489,6 +532,10 @@ export function briefSummary(result: Findings, locale:Locale) {
       if(label && value) return record.title+" — "+label+" · "+value+cite;
     }
     return [record.title,record.excerpt,record.fact].filter(Boolean).join(" — ")+cite;
+  }
+  if (!result.articles.length) {
+    const overview=publicationOverview(result.papers,locale);
+    if(overview) return overview+"\n"+l("Yayın başlıkları tek başına araştırma sonucunu kanıtlamaz.","Publication titles alone do not establish research findings.","Publikationstitel allein belegen keine Forschungsergebnisse.","仅凭论文标题无法确定研究结论。");
   }
   if (result.articles.length) return l("Konuyla en yakından eşleşen madde","Closest matching article","Passendster Artikel","最匹配的词条")+" · "+result.articles[0].title+" [1]";
   return l("Konuyla ilgili yayınlar buldum. Başlıklar tek başına sonuçları doğrulamaya yetmiyor.","I found related references. Their titles alone cannot establish the findings.","Ich habe passende Quellen gefunden. Titel allein belegen keine Ergebnisse.","找到了相关文献，仅凭标题无法验证结论。");
@@ -521,7 +568,8 @@ export function evidenceNote(result: Findings, locale:Locale) {
 }
 
 export function copyBrief(result:Findings,locale:Locale) {
-  return [briefSummary(result,locale),result.synthesis,result.background?"ByteQuant · "+result.background:"",evidenceNote(result,locale),...sourceList(result).map((s,i)=>
+  const quotes=directPassages(result,locale).map(page=>"“"+page.excerpt+"” ["+(result.articles.indexOf(page)+1)+"] · Wikipedia · CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/ · "+page.history);
+  return [briefSummary(result,locale),...quotes,result.synthesis,result.background?"ByteQuant · "+result.background:"",evidenceNote(result,locale),...sourceList(result).map((s,i)=>
     "["+(i+1)+"] "+s.title+" · "+s.provider+" "+s.href
   )].filter(Boolean).join("\n");
 }

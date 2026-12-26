@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     id: "/",
     name: "ByteQuant · Privacy-First Browser Tools",
     short_name: "ByteQuant",
-    description: "342 distinct privacy-first tools, an explainable local agent, a visual workstation, direct P2P collaboration, and source-transparent updates.",
+    description: "342 distinct privacy-first tools, an assistant with on-device models and optional web research, a visual workstation, direct P2P collaboration, and source-transparent updates.",
     start_url: "/?source=pwa",
     scope: "/",
     display: "standalone",
@@ -24,7 +24,7 @@ export default function manifest(): MetadataRoute.Manifest {
     ],
     shortcuts: [
       { name: "ByteQuant Workstation", short_name: "Workstation", description: "Build visual workflows with encrypted local projects", url: "/en/workstation/?source=pwa-shortcut", icons: [{ src: "/app-icon.svg", sizes: "any", type: "image/svg+xml" }] },
-      { name: "ByteQuant Local Agent", short_name: "Local Agent", description: "Plan a private multi-step tool workflow", url: "/en/agent/?source=pwa-shortcut", icons: [{ src: "/app-icon.svg", sizes: "any", type: "image/svg+xml" }] },
+      { name: "ByteQuant AI", short_name: "Local Agent", description: "Ask a question, research a topic or use a local model", url: "/en/agent/?source=pwa-shortcut", icons: [{ src: "/app-icon.svg", sizes: "any", type: "image/svg+xml" }] },
       { name: "ByteQuant Community", short_name: "Community", description: "Share safe workflows and open a direct P2P chat", url: "/en/community/?source=pwa-shortcut", icons: [{ src: "/app-icon.svg", sizes: "any", type: "image/svg+xml" }] },
       { name: "ByteQuant Updates", short_name: "Updates", description: "Read source-transparent science, technology, and security updates", url: "/en/updates/?source=pwa-shortcut", icons: [{ src: "/app-icon.svg", sizes: "any", type: "image/svg+xml" }] },
       { name: "JSON Formatter", short_name: "JSON", description: "Validate and format JSON locally", url: "/en/tools/json-bicimlendirici/?source=pwa-shortcut", icons: [{ src: "/app-icon.svg", sizes: "any", type: "image/svg+xml" }] },
