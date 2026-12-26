@@ -1,6 +1,6 @@
 import type { AgentSession } from "./agent-core";
 
-export const AGENT_VERSION = "ByteQuant AI 8.0";
+export const AGENT_VERSION = "ByteQuant AI 8.0.1";
 export const AGENT_SESSION_KEY = "bytequant:local-agent:v1";
 export const AGENT_AUTO_PREPARE_KEY = "bytequant:local-agent:auto-prepare:v1";
 export const AGENT_SESSION_LIMIT = 200_000;
@@ -9,7 +9,7 @@ export function readAgentPlan(raw: string | null): AgentSession["plan"] | null {
   if (!raw || raw.length > AGENT_SESSION_LIMIT) return null;
   try {
     const plan = JSON.parse(raw) as AgentSession["plan"];
-    if (![AGENT_VERSION, "ByteQuant AI 7.7", "ByteQuant AI 7.6"].includes(plan?.version) || !(["tr", "en", "de", "zh"] as string[]).includes(plan.locale) || typeof plan.goal !== "string" || plan.goal.length > 20_000 || !Array.isArray(plan.steps) || plan.steps.length < 1 || plan.steps.length > 6) return null;
+    if (![AGENT_VERSION, "ByteQuant AI 8.0", "ByteQuant AI 7.7", "ByteQuant AI 7.6"].includes(plan?.version) || !(["tr", "en", "de", "zh"] as string[]).includes(plan.locale) || typeof plan.goal !== "string" || plan.goal.length > 20_000 || !Array.isArray(plan.steps) || plan.steps.length < 1 || plan.steps.length > 6) return null;
     const operations = ["encode", "decode", "csv-to-json", "json-to-csv", "format", "minify", "sort", "deduplicate", "mask", "inspect", "extract"];
     const validSteps = plan.steps.every((step) => typeof step?.id === "string" && /^step-[1-6]-[a-z0-9-]+$/.test(step.id) && typeof step.toolSlug === "string" && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(step.toolSlug) && typeof step.title === "string" && step.title.length <= 180 && typeof step.reason === "string" && step.reason.length <= 600 && ["goal", "previous", "manual"].includes(step.inputMode) && typeof step.requiresFile === "boolean" && Array.isArray(step.parameterHints) && step.parameterHints.length <= 5 && step.parameterHints.every((hint) => typeof hint === "string" && hint.length <= 500) && (step.operation === undefined || operations.includes(step.operation)));
     if (!Number.isFinite(plan.confidence) || plan.confidence < 0 || plan.confidence > 1) return null;

@@ -7,16 +7,16 @@ import { promptInstalledModel } from "../app/lib/agent-browser-model.ts";
 
 const turn=(goal,answer="Ok")=>({goal,answer,locale:"tr",intent:"conversation",tools:[]});
 
-test("8.0 recognizes its application version separately from a running model and migrates both prior versions",()=>{
+test("8.0.1 recognizes its application version separately from a running model and migrates prior versions",()=>{
   for(const [locale,query] of [["tr","Hangi sürümsün?"],["en","What version are you?"],["de","Welche Version bist du?"],["zh","你是什么版本？"]]){
     const result=conversationMove(query,locale,[],"Qwen3.5");
     assert.ok(result.exact && result.answer.includes(AGENT_VERSION) && result.answer.includes("Qwen3.5"));
   }
-  for(const version of ["ByteQuant AI 7.6","ByteQuant AI 7.7",AGENT_VERSION]){
+  for(const version of ["ByteQuant AI 7.6","ByteQuant AI 7.7","ByteQuant AI 8.0",AGENT_VERSION]){
     const plan={...createAgentPlan("Base64 encode",publicTools,"en"),version};
     const json=JSON.stringify({plan,currentStep:0,stepOutputs:{},completedStepIds:[],preparedInput:"unfinished work"});
     const read=readAgentSession(json);
-    assert.equal(read.plan.version,"ByteQuant AI 8.0");
+    assert.equal(read.plan.version,"ByteQuant AI 8.0.1");
     assert.equal(read.preparedInput,"unfinished work");
   }
 });

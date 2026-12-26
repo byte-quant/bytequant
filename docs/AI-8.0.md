@@ -1,6 +1,6 @@
-# ByteQuant AI 8.0
+# ByteQuant AI 8.0.1
 
-The application version is independent of the model name. Model settings show the current version. The application also accepts valid 7.6 and 7.7 tool sessions and preserves unfinished input.
+The application version is independent of the model name. Model settings show the current version. The application also accepts valid 7.6, 7.7 and 8.0 tool sessions and preserves unfinished input.
 
 ## How a reply is produced
 
@@ -8,6 +8,8 @@ The application version is independent of the model name. Model settings show th
 - When a user starts Qwen, the model can use selected context to draft and revise answers. The model runs on the device. Hardware, available memory and browser support determine which profiles work. A smaller CPU model can produce fluent but incorrect text, especially when translating. For supported language pairs the app first tries a translation pack already installed in the browser.
 - On compatible browsers, Fast mode can use the Prompt API for open questions if the browser reports a model already available for the interface language. It skips a model that needs downloading, times out stalled requests and releases the session. Files and tool workflows are excluded from this path.
 - Automatic research can send public search terms to reference providers. Providers see the device IP address. Filters can miss private details. Use **Device only** for a private conversation. A supported source lookup can return a short excerpt with attribution, structured data, or links. When Qwen is active, it may also return a separate interpretation. Citation and number checks cannot establish that every claim follows from its source.
+
+A change of subject drops unrelated turns from the model prompt. A short request alone does not pull in the last answer. Explicit edits, shared subjects and relevant preferences still carry context forward.
 
 ## Release checks
 

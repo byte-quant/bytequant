@@ -147,3 +147,28 @@ test("on-device translation reuses only installed packs and a non-private immedi
   assert.equal(await run(),undefined);
   assert.equal(calls,1);
 });
+
+test("fresh subjects do not import the last answer through a pronoun or a short creative request",()=>{
+  for(const [locale,previous,request,second,edit] of [
+    ["tr","Bir dağ konuşabilseydi ne söylerdi?","Kum fırtınasını hiç görmemiş birine onu tek cümleyle anlat.","Bir deniz feneri için şiir yaz.","Onu kısalt"],
+    ["en","Write about a moonlit forest","Describe coral reefs to someone who has never seen them and explain how it works.","Write a short poem about pottery.","Could you make it shorter?"],
+    ["de","Erzähl eine Geschichte über Katzen","Wie funktioniert das Fahrrad?","Schreib ein Gedicht über Bäume.","Mach das kürzer"],
+    ["zh","写一段猫的故事","请解释这个词：蒸发","写一首关于春天的诗","再写短一些"]
+  ]){
+    const turns=[{locale,goal:previous,answer:"Unrelated topic",tools:[],time:1,mode:"ai",intent:"conversation"}];
+    for(const question of [request,second]){
+      const selected=selectLocalAIConversationContext(turns,locale,question,"conversation");
+      assert.deepEqual(selected,[],question);
+      assert.doesNotMatch(JSON.stringify(buildLocalAIMessages(locale,question,{},selected,false,null,"lite")),/Unrelated topic/);
+    }
+    assert.equal(selectLocalAIConversationContext(turns,locale,edit,"conversation").length,2,edit);
+  }
+});
+
+test("personalization uses a stated preference rather than an unrelated recent answer",()=>{
+  const turns=["My favorite color is green","Draw a railway map"].map((goal,time)=>({
+    goal,time,locale:"en",answer:"Answer "+time,tools:[],mode:"ai",intent:"conversation"
+  }));
+  const result=selectLocalAIConversationContext(turns,"en","Recommend a theme for me","conversation");
+  assert.deepEqual(result.map(m=>m.content.split("\n")[1]),["My favorite color is green","Answer 0"]);
+});
