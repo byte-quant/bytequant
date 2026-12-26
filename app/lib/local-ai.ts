@@ -1,4 +1,4 @@
-import { planAnswer, revisionChain } from "./agent-reasoning";
+import { hasInlineSubject, planAnswer, revisionChain } from "./agent-reasoning";
 import { clubNameDraft } from "./agent-dialogue";
 import type { Findings } from "./agent-research";
 import { modelIsComplete } from "./model-download";
@@ -198,7 +198,7 @@ const informationalTerms = /(?:\b(?:nedir|ne demek|ne zaman|neden|nasıl çalı�
 const memoryReferenceTerms = /(?:\b(?:az önce|önceki|en son|bunu|şunu|onu|cevabın|yanıtın|ne demiş|hatırla|beni hatırlıyor|benim adım ne|devam et|detaylandır|örnek ver|just now|previous|last (?:answer|message)|that|it|what did (?:i|you) say|remember|my name|continue|expand|give an example|vorher|gerade|letzte antwort|das|daran|erinner|mein name|weiter|ausführlicher|beispiel)\b|刚才|上一条|之前|这个|那个|记得|我的名字|继续|详细|举例)/iu;
 
 export function referencesLocalAIHistory(goal: string) {
-  return memoryReferenceTerms.test(goal);
+  return memoryReferenceTerms.test(goal) && !hasInlineSubject(goal);
 }
 
 export function supportsLocalAI() {
@@ -1292,7 +1292,7 @@ export function selectLocalAIConversationContext(
   const tokenSet = (value: string) => {
     const normalized = fold(value);
     const tokens = new Set((normalized.match(/[\p{Script=Latin}\p{N}]{3,}/gu) ?? [])
-      .filter(token => !/^(?:this|that|with|from|have|what|your|about|icin|bunu|olan|nasil|daha|aber|oder|eine|dies|diese)$/u.test(token)));
+      .filter(token => !/^(?:the|for|and|are|you|was|can|would|could|please|explain|write|this|that|with|from|have|what|your|about|bir|onu|ona|tek|gibi|ile|anlat|yaz|icin|bunu|olan|nasil|daha|der|das|die|und|ein|ist|wie|uber|fur|aber|oder|eine|dies|diese)$/u.test(token)));
     // Han words need not have spaces. Overlapping pairs also match inside longer phrases.
     for (const run of normalized.match(/\p{Script=Han}{2,}/gu) ?? []) {
       for (let i=1; i<run.length; i++) tokens.add(run.slice(i-1,i+1));
@@ -1316,9 +1316,15 @@ export function selectLocalAIConversationContext(
   const candidates = new Set(ranked.map(item=>matchingIntent[item.index]));
   if(chain.length) chain.filter(t=>sameLocale.includes(t)).forEach(t=>candidates.add(t));
   else if (explicitReference) sameLocale.slice(-3).forEach(turn=>candidates.add(turn));
-  const selected=candidates.size?sameLocale.filter(turn=>candidates.has(turn)):matchingIntent.slice(-1).filter(t=>latestGoal.length<75 &&
-    (planAnswer(latestGoal,true).local || /tercih|oner|recommend|prefer|empfehl|推荐/u.test(fold(latestGoal))) &&
-    !t.web && !t.transient);
+  // A local-only request is a privacy decision, not evidence of a follow-up.
+  // Personal recommendations can use the user's most recent stated preference.
+  const personalChoice=/\b(?:bana|benim|tercihim\w*|for me|my|mir|mein\w*)\b|适合我|我的/u.test(fold(latestGoal));
+  if(!candidates.size && intent==="conversation" && personalChoice) {
+    const preference=matchingIntent.findLast(t=>!t.web && !t.transient &&
+      /\b(?:sevdigim|seviyorum|tercih\w*|hoslan\w*|prefer\w*|favou?rite|i like|mag|lieblings\w*|bevorzuge)\b|我喜欢|我偏好/u.test(fold(t.goal)));
+    if(preference) candidates.add(preference);
+  }
+  const selected=sameLocale.filter(turn=>candidates.has(turn));
   return selected.flatMap((turn) => [
     { role: "user" as const, content: `[previous user message]\n${escapePromptData(sliceAtBoundary(turn.goal, 1_200))}` },
     { role: "assistant" as const, content: `[previous assistant answer]\n${escapePromptData(sliceAtBoundary([turn.answer,turn.web?.reading?.detail,turn.web?.background,turn.web?.synthesis].filter(Boolean).join("\n"), 1_200))}` },
@@ -1640,14 +1646,25 @@ export function assessLocalAIResponseQuality(value: string,request=""): LocalAIR
   if (/^(?:system(?: prompt)?|developer|verified host workflow|<user_request>|\[previous (?:user|assistant))/iu.test(clean)) {
     return { valid: false, reason: "internal" };
   }
+  if (/^(?:onceki taslak kalit\w*|the previous draft failed quality|der vorige entwurf bestand die|上一份草稿未通过质量)/u.test(fold(clean))) {
+    return { valid: false, reason: "internal" };
+  }
   // An instruction echoed as the entire answer is not a completed task.
   // Explicit copying, quotation, editing and transformation can legitimately
   // share most of the input and must not be flagged by this heuristic.
   const goal=fold(request.replace(/<\/?user_request>/gu,"").trim());
   if(goal && goal.length<=480 && !/[:：\n“”"]|\b(?:repeat|copy|quote|rewrite|translate|aynen|tekrarla|duzelt|cevir|wiederhol\w*|ubersetz\w*)\b|重复|翻译/u.test(goal)) {
     const words=(text:string)=>fold(text).match(/[\p{L}\d]+/gu)??[];
-    const asked=new Set(words(goal)),answered=words(clean);
+    const source=words(goal),asked=new Set(source),answered=words(clean);
     const overlap=answered.filter(word=>asked.has(word)).length;
+    // Near copies often inflect the subject but leave the command itself intact.
+    const copiedTail=source.length>=5 && answered.length>=4 &&
+      source.slice(-4).every((word,i)=>word===answered.at(i-4));
+    if(copiedTail) {
+      const stems=new Set(source.map(word=>word.slice(0,4)));
+      const novel=answered.filter(word=>!stems.has(word.slice(0,4))).length;
+      if(novel<=2 && novel<=answered.length*.25) return {valid:false,reason:"repetitive"};
+    }
     if(asked.size>=4 && overlap>=asked.size*.75 && overlap>=answered.length*.8) return {valid:false,reason:"repetitive"};
   }
   const segments = clean.split(/(?:\r?\n+|(?<=[.!?。！？])\s+)/u)
@@ -1733,6 +1750,7 @@ async function generateLocalResponse(
 ) {
   const cacheKey = responseCacheKey(messages, mode, cacheScope);
   const research = cacheScope.includes(":research:");
+  const cpuChat=cacheScope.includes(":cpu:") && mode==="conversation" && !research;
   const cached = research ? "" : readCachedLocalAIResponse(cacheKey);
   if (cached) { onText(cached); return cached; }
   const profileId = profileFromCacheScope(cacheScope);
@@ -1758,7 +1776,7 @@ async function generateLocalResponse(
       check(true);
       output += token;
       const now = typeof performance === "undefined" ? Date.now() : performance.now();
-      if (now - lastUpdate >= 45) {
+      if (!cpuChat && now - lastUpdate >= 45) {
         lastUpdate = now;
         onText(sanitizeLocalAIOutput(output));
       }
@@ -1779,7 +1797,14 @@ async function generateLocalResponse(
     // output allowance and preserve the request, not the failed draft.
     const remaining=profile.contextTokenBudget-messages.reduce((n,m)=>n+estimateLocalAITokens(m.content)+12,0)
       -estimateLocalAITokens(repairPrompt[locale])-24;
-    const repair=remaining>64?[
+    // The 0.5B model sometimes repeats a failed draft or the quality report.
+    // Keep the original system and data boundaries, with the user request last.
+    const retryHint={tr:"Yanıtı Türkçe ver. İsteği tekrarlamadan doğrudan cevapla.",
+      en:"Answer directly in English without restating the request.",
+      de:"Antworte direkt auf Deutsch, ohne die Frage zu wiederholen.",
+      zh:"直接用简体中文回答，不要复述问题。"}[locale];
+    const repair=cpuChat ? messages.map((msg,i)=>i===0 && msg.role==="system" && remaining>64
+      ? {...msg,content:msg.content+"\n"+retryHint}:msg) : remaining>64?[
       ...messages,
       { role: "assistant" as const, content: truncateToTokenBudget(finalOutput || "[empty draft]",Math.min(240,remaining)) },
       { role: "user" as const, content: repairPrompt[locale] },

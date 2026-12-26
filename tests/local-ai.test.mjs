@@ -420,3 +420,27 @@ test("the installed WebLLM package resolves all three pinned WebGPU profiles", a
     assert.equal(model.overrides.max_history_size,1);
   }
 });
+
+test("CPU chat withholds echoed commands and retries without putting a rejected draft into context",async()=>{
+  clearLocalAIResponseCache();
+  const task="Kum fırtınasını hiç görmemiş birine onu tek cümleyle anlat.";
+  const echo="Kum fırtınası, çok fazla görmeden birinin onu tek cümleyle anlat.";
+  const result="Rüzgârın kaldırdığı kum taneleri havayı doldurup görüşü engeller.";
+  const bad="Önceki taslak kalitide bir adaya isim öner. Kısa olsun.";
+  assert.equal(assessLocalAIResponseQuality(bad).reason,"internal");
+  assert.equal(assessLocalAIResponseQuality(echo,task).reason,"repetitive");
+  assert.equal(assessLocalAIResponseQuality(echo,"Repeat: "+task).valid,true);
+  const calls=[],updates=[];
+  const engine={chat:{completions:{create:async({messages})=>{
+    calls.push(messages);
+    const content=calls.length===1?echo:result;
+    return (async function*(){yield {choices:[{delta:{content}}]};})();
+  }}}};
+  const input=buildLocalAIMessages("tr",task,{},[],false,null,"lite");
+  const output=await streamLocalAI(engine,input,text=>updates.push(text),"conversation","tr:cpu:lite");
+  assert.equal(output,result);
+  assert.deepEqual(updates.filter(Boolean),[result]);
+  assert.equal(calls.length,2);
+  assert.deepEqual(calls[1].at(-1),input.at(-1));
+  assert.ok(!JSON.stringify(calls[1]).includes(echo));
+});

@@ -48,9 +48,25 @@ export function invitesImagination(input:string){
     /\b(?:yaz\w*|anlat\w*|donustur\w*|cevir\w*|uydur\w*|kur|olustur\w*|write|make|create|tell|turn|compose|schreib\w*|erzahl\w*|verfass\w*|mach\w*)\b|写|讲|编|改成|让/u.test(text);
 }
 
+// A pronoun may refer to a subject introduced in this request. In that
+// case select older messages by shared subject, never by recency alone.
+export function hasInlineSubject(input:string){
+  const text=fold(input.trim());
+  if(/\b(?:onceki|az once|son yanit\w*|previous|earlier|last answer|vorher\w*|letzte\w* antwort)\b|之前|刚才|上一条/u.test(text)) return false;
+  if(/[:：]\s*\S/u.test(text) && /\b(?:bunu|sunu|this|das)\b|这个|这段/u.test(text)) return true;
+  if(/\bdas\s+(?!bitte\b|noch\w*\b|kurzer\b|erste\w*\b|zweite\w*\b|nochmal\b|einfacher\b)\p{Lu}\p{L}{2,}/u.test(input)) return true;
+  const mark=/\b(?:onu|ona|it|its|that)\b/u.exec(text);
+  if(!mark || mark.index===0) return false;
+  const prefix=text.slice(0,mark.index);
+  if(/\b(?:bunu|yanitini|cevabini|make|rewrite|summari[sz]e|translate|shorten|expand|edit|revise)\b/u.test(prefix)) return false;
+  const subject=(prefix.match(/[\p{L}]{3,}/gu)??[]).filter(word=>
+    !/^(?:bir|daha|lutfen|bana|benim|icin|kez|simdi|sadece|kisa|biraz|basit|sekilde|please|could|would|can|you|how|why|does|what|will|the|tell|explain|describe|write|and|for|about|again|just|briefly|think|know|say|was|should|want)$/u.test(word));
+  return subject.length>=2 || (subject.length===1 && /[,;]|\b(?:and|ve|if|when|which|that|who|ile)\b/u.test(prefix));
+}
+
 export function planAnswer(input:string,hasHistory=false) {
   const text=fold(input.trim()).replace(/[-–]/gu," ");
-  const reference=hasHistory && references.test(text);
+  const reference=hasHistory && references.test(text) && !hasInlineSubject(input);
   const target=translationLanguage(text);
   const creative=invitesImagination(text);
   const kind=target || creative || (create.test(text) && !/\b(?:kim yazdi|yazari kim|who wrote|wer schrieb)\b|谁写的/u.test(text))?"write":analyze.test(text)?"analyze":explain.test(text)?"explain":"general";
