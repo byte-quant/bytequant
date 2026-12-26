@@ -1,8 +1,10 @@
 "use client";
 
 import { acquireCpuEngine, supportsCpu } from "../lib/agent-cpu";
+import { understandQuestion } from "../lib/agent-language";
+import { dialogueAnswer, practicalConversation } from "../lib/agent-dialogue";
 import { currentAnswer, currentQuery, followUpTopic } from "../lib/agent-current";
-import { decideSearch, searchHelp, searchTopic, safeKeywords } from "../lib/agent-search-intent";
+import { decideSearch, requestsPapers, searchHelp, searchTopic, safeKeywords } from "../lib/agent-search-intent";
 import { needsLookup } from "../lib/local-ai";
 import { AgentResearch, ResearchBrief, searchPreference, type SearchMode } from "./AgentResearch";
 import { research, briefSummary, copyBrief, researchPrompt, type Findings } from "../lib/agent-research";
@@ -368,7 +370,7 @@ export function AgentConversation({ locale }: { locale: Locale }) {
     try { sessionStorage.setItem(searchPreference, mode); } catch { /* only this page */ }
   }
 
-  async function submitLookup(text:string, topic:string, {runId,submittedAt}:ReturnType<typeof beginRequest>, offer=false) {
+  async function submitLookup(text:string, topic:string, {runId,submittedAt}:ReturnType<typeof beginRequest>, offer=false, previous?:Findings) {
     const controller=new AbortController();
     replyRef.current=controller;
     activePromptRef.current=text;
@@ -387,7 +389,7 @@ export function AgentConversation({ locale }: { locale: Locale }) {
       if (!offer) {
         const query=currentQuery(topic,locale);
         web=query?await currentAnswer(query,topic,locale,controller.signal):
-          await research(topic,locale,controller.signal,{question:text,onProgress:progress});
+          await research(topic,locale,controller.signal,{question:understandQuestion(text,locale),onProgress:progress,previous});
         if (runId!==generationRef.current) return;
         answer=briefSummary(web,locale);
       }
@@ -424,18 +426,27 @@ export function AgentConversation({ locale }: { locale: Locale }) {
     const fileResult = file ? documentAnswer(text, locale, file) : undefined;
     const locked=!!(file || attachment || visualFile || providedLease);
     const explicit=decideSearch(text,false,locked);
-    if (!locked && searchMode!=="off" && (searchMode==="auto" || explicit?.kind==="live") && safeKeywords(text.replace(/([A-Za-z]{3})\/(?=[A-Za-z]{3}\b)/gu,"$1 "))) {
-      const continued=followUpTopic(text,turns.at(-1)?.web,locale);
-      if (continued) return submitLookup(text,continued,stamp);
-      const topic=searchTopic(text);
+    // Keep the user's message intact for history, file operations and tools.
+    // Only the local Q&A and public-topic parsers use spelling suggestions.
+    const question=locked?text:understandQuestion(text,locale);
+    const dialogue=locked || explicit?undefined:dialogueAnswer(question,locale,turns);
+    const practical=locked || explicit?undefined:practicalConversation(question,locale);
+    if (!locked && !dialogue && !practical && searchMode!=="off" && (searchMode==="auto" || explicit?.kind==="live") && safeKeywords(text.replace(/([A-Za-z]{3})\/(?=[A-Za-z]{3}\b)/gu,"$1 "))) {
+      const continued=followUpTopic(question,turns.at(-1)?.web,locale);
+      if (continued) return submitLookup(text,continued,stamp,false,turns.at(-1)?.web);
+      if(searchMode==="auto" && !explicit && requestsPapers(question)){
+        const papers=decideSearch(question,true);
+        if(papers?.kind==="unknown") return submitLookup(text,papers.topic,stamp);
+      }
+      const topic=searchTopic(question);
       if (currentQuery(topic,locale)) return submitLookup(text,topic,stamp);
     }
     if (explicit?.kind==="explicit" && searchMode!=="off") return submitLookup(text,explicit.topic,stamp);
     const warning=explicit ? (explicit.kind==="explicit" ?
       l("Web kapalı. Web menüsünden aramayı açabilirsiniz.","Web is off. Turn it on in the Web menu.","Web ist aus. Im Webmenü aktivieren.","联网已关闭，可通过网络菜单启用。") :
       searchHelp(explicit.kind,locale)) : "";
-    const resolved = warning ? {answer:warning} : fileResult ? { ...fileResult, usedContext: !attachment, siteDestination: undefined } :
-      !providedLease && !attachment && !visualFile ? resolveFastAnswer(text, locale, localTurns) : undefined;
+    const resolved:ReturnType<typeof resolveFastAnswer> = warning ? {answer:warning} : dialogue ?? (practical ? {answer:practical} : fileResult ? { ...fileResult, usedContext: !attachment, siteDestination: undefined } :
+      !providedLease && !attachment && !visualFile ? resolveFastAnswer(question, locale, localTurns) : undefined);
     setPreviousFile(fileResult ? file : null);
     const direct = resolved?.answer;
     const visualIntent = detectVisualIntent(text, Boolean(visualFile));
@@ -444,7 +455,7 @@ export function AgentConversation({ locale }: { locale: Locale }) {
       const displayGoal = visualFile ? `${text}\n🖼 ${visualFile.name}` : text;
       const nextTurns = compactLocalAIConversationHistory([...turns, { locale, goal: displayGoal, answer, tools: ["visual-studio"], time: submittedAt, mode: "fast", intent: "workflow", usedContext: false }]);
       setTurns(nextTurns); setPlan(null); setShowWorkflowPlan(false); setVisualRequest({ id: submittedAt, command: text, file: visualFile }); setVisualFile(null); setAttachment(null); setGoal(""); setAutomation(null); setAutomationError("");
-      try { sessionStorage.setItem(historyKey(locale), JSON.stringify(nextTurns.filter(t=>!t.web && !t.lookup))); sessionStorage.removeItem(AGENT_SESSION_KEY); } catch { /* continue without optional memory */ }
+      try { sessionStorage.setItem(historyKey(locale), JSON.stringify(nextTurns.filter(t=>!t.web && !t.lookup && !t.transient))); sessionStorage.removeItem(AGENT_SESSION_KEY); } catch { /* continue without optional memory */ }
       return;
     }
     const submittedAttachment = fileResult ? file : attachment;
@@ -453,21 +464,22 @@ export function AgentConversation({ locale }: { locale: Locale }) {
       revealReplyRef.current = true;
       const nextTurns = compactLocalAIConversationHistory([...turns, {
         locale, goal: displayGoal, answer: direct, tools: resolved.tool ? [resolved.tool] : [],
-        time: submittedAt, mode: "fast", intent: "conversation", usedContext: !!resolved.usedContext, siteDestination: resolved.siteDestination,
+        time: submittedAt, mode: "fast", intent: "conversation", usedContext: !!resolved.usedContext,
+        transient:!!dialogue?.usedContext && turns.some(t=>t.web || t.transient), siteDestination: resolved.siteDestination,
       }]);
       setTurns(nextTurns); setGoal(""); setAttachment(null); setPlan(null); setPreparedInput(""); setData("");
       setInputInherited(false); setShowWorkflowPlan(false); setAutomation(null); setAutomationError("");
       try {
         sessionStorage.removeItem(AGENT_SESSION_KEY);
-        sessionStorage.setItem(historyKey(locale), JSON.stringify(nextTurns.filter(t=>!t.web && !t.lookup)));
+        sessionStorage.setItem(historyKey(locale), JSON.stringify(nextTurns.filter(t=>!t.web && !t.lookup && !t.transient)));
       } catch { /* In-memory chat still works. */ }
       return;
     }
     const request = resolveAgentRequest(text, tools, locale, plan, !preparedInput || Boolean(automationError), Boolean(submittedAttachment));
     const workflow = request.workflow;
-    const fastAnswer=workflow ? request.plan.response : createFastConversationResponse(locale,text,localTurns);
-    if (!workflow && !locked && searchMode!=="off" && needsLookup(locale,text,fastAnswer)) {
-      const lookup=decideSearch(text,true);
+    const fastAnswer=workflow ? request.plan.response : createFastConversationResponse(locale,question,localTurns);
+    if (!workflow && !locked && (text===question || safeKeywords(text)) && searchMode!=="off" && needsLookup(locale,question,fastAnswer)) {
+      const lookup=decideSearch(question,true);
       if (lookup?.kind==="unknown" && (searchMode==="auto" || aiStatus!=="ready")) {
         return submitLookup(text,lookup.topic,stamp,searchMode!=="auto");
       }
@@ -478,7 +490,7 @@ export function AgentConversation({ locale }: { locale: Locale }) {
     try {
       const next = request.plan;
       const intent = workflow ? "workflow" : "conversation";
-      const conversationContext = selectLocalAIConversationContext(localTurns, locale, text, intent);
+      const conversationContext = selectLocalAIConversationContext(turns, locale, text, intent);
       setShowWorkflowPlan(workflow);
       const extractedInput = request.payload;
       const completedOutput = automation?.steps.every((step) => step.status === "completed") ? automation.output : "";
@@ -504,6 +516,8 @@ export function AgentConversation({ locale }: { locale: Locale }) {
             workflow ? "workflow" : "conversation",
             cpuActive ? locale+":cpu:lite" : `${locale}:${lease.profileId}`,
             reply.signal,
+            undefined,
+            aiEnvironment?.softwareGPU && !lease.cpu ? 60_000 : undefined,
           );
           if (runId !== generationRef.current) return;
           if (generated) { answer = generated; mode = "ai"; }
@@ -537,13 +551,13 @@ export function AgentConversation({ locale }: { locale: Locale }) {
       const usedContext = mode === "ai"
         ? conversationContext.length > 0 && (referencesLocalAIHistory(text) || next.conversation.isFollowUp)
         : (workflow && next.conversation.isFollowUp) || didFastConversationUseHistory(text, localTurns);
-      const nextTurns = compactLocalAIConversationHistory([...turns, { locale, goal: displayGoal, answer, tools: workflow ? finalPlan.steps.map((step) => step.title) : [], time: submittedAt, mode, intent, usedContext }]);
+      const nextTurns = compactLocalAIConversationHistory([...turns, { locale, goal: displayGoal, answer, tools: workflow ? finalPlan.steps.map((step) => step.title) : [], time: submittedAt, mode, intent, usedContext, transient:mode==="ai" && turns.some(t=>t.web || t.transient) }]);
       setPlan(workflow ? finalPlan : null); setTurns(nextTurns); setPreparedInput(detectedInput); setData(detectedInput); setInputInherited(Boolean(inheritedInput)); setStreamingGoal(""); setStreamingResponse(""); setBusy(false); setAttachment(null);
       setAutomation(automaticResult);
       try {
         if (workflow) sessionStorage.setItem(AGENT_SESSION_KEY, JSON.stringify({ plan: finalPlan, currentStep: 0, stepOutputs: {}, completedStepIds: [], preparedInput: detectedInput || undefined }));
         else sessionStorage.removeItem(AGENT_SESSION_KEY);
-        sessionStorage.setItem(historyKey(locale), JSON.stringify(nextTurns.filter(t=>!t.web && !t.lookup)));
+        sessionStorage.setItem(historyKey(locale), JSON.stringify(nextTurns.filter(t=>!t.web && !t.lookup && !t.transient)));
       } catch { /* keep working without memory */ }
     } catch (error) {
       if (runId !== generationRef.current) return;
@@ -552,7 +566,7 @@ export function AgentConversation({ locale }: { locale: Locale }) {
       const fallbackTurn: Turn = { locale, goal: displayGoal, answer, tools: [], time: submittedAt, mode: "fast", intent: "conversation", usedContext: didFastConversationUseHistory(text, localTurns) };
       const nextTurns = compactLocalAIConversationHistory([...turns, fallbackTurn]);
       setPlan(null); setTurns(nextTurns); setStreamingGoal(""); setStreamingResponse(""); setBusy(false);
-      try { sessionStorage.setItem(historyKey(locale), JSON.stringify(nextTurns.filter(t=>!t.web && !t.lookup))); } catch { /* keep working without memory */ }
+      try { sessionStorage.setItem(historyKey(locale), JSON.stringify(nextTurns.filter(t=>!t.web && !t.lookup && !t.transient))); } catch { /* keep working without memory */ }
     }
   }
 
@@ -678,6 +692,7 @@ export function AgentConversation({ locale }: { locale: Locale }) {
       return await streamLocalAI(
         lease.engine, researchPrompt(results, locale, turns.at(-1)?.goal), () => {}, "conversation",
         locale + (cpu?":cpu:research:":":research:") + lease.profileId, signal,
+        undefined,aiEnvironment?.softwareGPU && !cpu?60_000:undefined,
       );
     } finally {
       if (!cpu) lease.release();
@@ -815,12 +830,12 @@ export function AgentConversation({ locale }: { locale: Locale }) {
     <section className={`agent-local-ai-panel agent-ai-auto ${aiStatus}`} aria-label={ai.automatic} aria-live="polite">
       <div><span aria-hidden="true">✦</span><div><strong>{aiStatus === "ready" ? message.active : message.inactive}</strong><small>{aiStatus === "unsupported" ? (supportsCpu()?l("WebGPU yok. CPU seçeneğini kullanabilirsiniz.","No WebGPU. You can use CPU mode.","Kein WebGPU. Der CPU-Modus ist verfügbar.","无 WebGPU，可使用 CPU 模式。"):ai.unsupported) : aiStatus === "error" ? ai.failed : aiStatus === "ready" ? `${activeModelLabel} · ${ai.intro}` : ai.intro}</small></div></div>
       {aiEnvironment?.softwareGPU && aiStatus !== "ready" && <p role="note">{{
-        tr: "Tarayıcı yazılımsal grafik kullanıyor. Qwen yavaş çalışabilir veya belleği aşabilir. Donanım hızlandırmayı kontrol edin ya da indirmeden Hızlı modu kullanın.",
-        en: "Your browser is using software graphics. Qwen may run slowly or exceed memory limits. Check hardware acceleration or use Instant mode without downloading.",
-        de: "Der Browser nutzt Softwaregrafik. Qwen kann langsam laufen oder zu viel Speicher belegen. Prüfe die Hardwarebeschleunigung oder nutze den Schnellmodus ohne Download.",
-        zh: "浏览器正在使用软件图形加速。Qwen 可能较慢或超出内存限制。请检查硬件加速，或使用无需下载的快速模式。"
+        tr: "Tarayıcı yazılımsal grafik kullanıyor. Önce Hızlı modu veya CPU seçeneğini deneyin. Qwen 3.5 bu cihazda çok yavaş çalışabilir. İlk çıktı 60 saniyede gelmezse durdurulur.",
+        en: "Your browser is using software graphics. Try Instant mode or the CPU option first. Qwen 3.5 may be very slow here. It stops if there is no initial output in 60 seconds.",
+        de: "Der Browser nutzt Softwaregrafik. Probiere zuerst den Schnellmodus oder die CPU-Option. Qwen 3.5 kann hier sehr langsam sein und stoppt nach 60 Sekunden ohne erste Ausgabe.",
+        zh: "浏览器正在使用软件图形加速。建议先使用快速模式或 CPU 选项。Qwen 3.5 在此设备上可能很慢，若 60 秒内没有首次输出则停止。"
       }[locale]}</p>}
-      {aiStatus === "loading" ? <><div className="agent-ai-progress" role="status"><span><i style={{ width: `${Math.round(aiProgress.progress * 100)}%` }} /></span><small>{Math.round(aiProgress.progress * 100)}% · {progressLabel}</small></div><button type="button" onClick={disableLocalAI}>{ai.cancelLoad}</button></> : aiStatus === "ready" ? <span className="agent-ai-ready-badge">✓ {ai.enabled}</span> : aiEnvironment?.supported && aiStatus !== "unsupported" ? <button type="button" onClick={() => void enableLocalAI(selectedProfile)}>{ai.improve} · {selectedIsCached ? ai.cached : selectedModel.downloadLabel}</button> : null}
+      {aiStatus === "loading" ? <><div className="agent-ai-progress" role="status"><span><i style={{ width: `${Math.round(aiProgress.progress * 100)}%` }} /></span><small>{Math.round(aiProgress.progress * 100)}% · {progressLabel}</small></div><button type="button" onClick={disableLocalAI}>{ai.cancelLoad}</button></> : aiStatus === "ready" ? <span className="agent-ai-ready-badge">✓ {ai.enabled}</span> : aiEnvironment?.supported && !(aiEnvironment.softwareGPU && supportsCpu()) && aiStatus !== "unsupported" ? <button type="button" onClick={() => void enableLocalAI(selectedProfile)}>{ai.improve} · {selectedIsCached ? ai.cached : selectedModel.downloadLabel}</button> : null}
       <div className="agent-ai-mode-proof"><span>✓ {message.toolReady}</span><span>✓ {message.context}</span><span>{aiStatus === "ready" ? "✓" : "↓"} {aiStatus === "ready" ? message.active : message.once}</span></div>
       {aiStatus==="ready" && <button type="button" className="agent-ai-stop-model" onClick={disableLocalAI}>{ai.stopModel}</button>}
       {aiEnvironment && supportsCpu() && aiStatus!=="loading" && aiStatus!=="ready" && <div className="cpu-option">
@@ -844,6 +859,10 @@ export function AgentConversation({ locale }: { locale: Locale }) {
           })}
         </div>
         <p>ⓘ {ai.download} {selectedIsCached ? ai.cached : selectedModel.downloadLabel}</p>
+        {aiEnvironment.softwareGPU && supportsCpu() && aiStatus!=="loading" && aiStatus!=="ready" &&
+          <div className="cpu-option"><button type="button" disabled={busy} onClick={()=>void enableLocalAI(selectedProfile)}>
+            {l("Yine de Qwen 3.5’i dene","Try Qwen 3.5 anyway","Qwen 3.5 trotzdem testen","仍要尝试 Qwen 3.5")} · {selectedIsCached?ai.cached:selectedModel.downloadLabel}
+          </button></div>}
         <small className="agent-ai-disclosure">{ai.disclosure}</small>
 
 

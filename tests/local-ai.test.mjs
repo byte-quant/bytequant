@@ -309,25 +309,25 @@ test("attachment reading is byte-bounded before decoding and reports truncation"
 });
 
 test("conversation memory is locale-scoped, validated, and bounded", () => {
-  const valid = Array.from({ length: 18 }, (_, index) => ({
+  const valid = Array.from({ length: 60 }, (_, index) => ({
     locale: "de", goal: `Ziel ${index}`, answer: `Antwort ${index}`, tools: [], time: index, mode: "ai",
   }));
   valid.push({ locale: "en", goal: "wrong locale", answer: "ignore", tools: [], time: 99, mode: "fast" });
   const turns = readLocalAIConversationHistory(JSON.stringify(valid), "de");
-  assert.equal(turns.length, 12);
-  assert.equal(turns.at(-1).goal, "Ziel 17");
+  assert.equal(turns.length, 48);
+  assert.equal(turns.at(-1).goal, "Ziel 59");
   assert.deepEqual(readLocalAIConversationHistory(JSON.stringify([{ locale: "de", goal: "x".repeat(4_001), answer: "a", tools: [], time: 1 }]), "de"), []);
   assert.deepEqual(readLocalAIConversationHistory("not-json", "de"), []);
 });
 
 test("conversation writer matches reader limits without silently losing the newest long turn", () => {
-  const turns = Array.from({ length: 12 }, (_, index) => ({
+  const turns = Array.from({ length: 32 }, (_, index) => ({
     locale: "en", goal: `goal-${index} ${"g".repeat(8_000)}`, answer: `answer-${index} ${"a".repeat(6_000)}`, tools: ["tool".repeat(100)], time: index, mode: "ai",
   }));
   const compacted = compactLocalAIConversationHistory(turns);
   const serialized = JSON.stringify(compacted);
-  assert.ok(serialized.length <= 64_000);
-  assert.match(compacted.at(-1).goal, /goal-11/);
+  assert.ok(serialized.length <= 128_000);
+  assert.match(compacted.at(-1).goal, /goal-31/);
   assert.ok(compacted.at(-1).goal.length <= 4_000);
   assert.ok(compacted.at(-1).answer.length <= 3_000);
   assert.deepEqual(readLocalAIConversationHistory(serialized, "en"), compacted);

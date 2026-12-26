@@ -2,8 +2,8 @@ import {fold} from "./search-text";
 import type {Locale} from "./site";
 import type {Findings,Source} from "./agent-research";
 
-// Approximate city centres, never browser coordinates. Only these fixed
-// public points and currency codes can leave the device through this module.
+// Approximate city centres, never browser coordinates. The only user-dependent
+// parameters sent here are fixed public points and currency codes.
 const cities: [string,number,number,string?,string?][]=[
   ["İstanbul",41.01,28.97,undefined,"伊斯坦布尔"],["Ankara",39.93,32.86],["İzmir",38.42,27.14],
   ["Adana",37,35.32],["Adıyaman",37.76,38.28],["Afyonkarahisar",38.76,30.54,undefined,"afyon"],
@@ -38,10 +38,12 @@ const codes:Record<string,string>={
   tl:"TRY",lira:"TRY",lirasi:"TRY",try:"TRY",里拉:"TRY",sterlin:"GBP",gbp:"GBP",英镑:"GBP",
   cny:"CNY",yuan:"CNY",人民币:"CNY",jpy:"JPY",日元:"JPY",chf:"CHF",cad:"CAD",aud:"AUD"
 };
-type Query={kind:"weather";city:typeof cities[number];tomorrow:boolean}|{kind:"rate";base:string;quote:string;amount:number};
+type Query={kind:"quakes"}|{kind:"weather";city:typeof cities[number];tomorrow:boolean}|{kind:"rate";base:string;quote:string;amount:number};
 
 export function currentQuery(topic:string,locale:Locale):Query|undefined {
   const t=fold(topic).replace(/[?？!。]+$/u,"").trim();
+  // Never answer a local or historical request with an unrelated global event.
+  if (/^(?:(?:dunyada(?:ki)? )?(?:son|bugunku|guncel) depremler?|(?:latest|recent) (?:worldwide )?earthquakes?(?: worldwide)?|(?:aktuelle|letzte) erdbeben(?: weltweit)?|(?:全球)?最新地震)$/u.test(t)) return {kind:"quakes"};
   if (/\b(?:hava|yagmur|sicaklik|derece|weather|temperature|rain|wetter|regen|temperatur)\b|天气|下雨|气温/u.test(t)) {
     const name=t.replace(/['’](?:da|de|ta|te)\b/gu,"").replace(/\b(?:hava(?:si)?|nasil|durumu|bugun|su an|simdi|kac|derece|sicaklik|yagmur|var|mi|yagacak|yarin|icin|goster|ver|tahmini|what|s|is|it|the|how|will|weather|in|today|tomorrow|right|now|rain|temperature|forecast|wie|wird|das|ist|wetter|heute|morgen|regen|temperatur)\b|今天|明天|现在|天气|气温|怎么样|如何|会|下雨|吗|的|['’,]/gu," ").replace(/\s+/gu," ").trim();
     const city=cities.find(([label,,,,alias])=>fold(label)===name || alias?.split("|").includes(name));
@@ -123,9 +125,35 @@ async function weather(query:Extract<Query,{kind:"weather"}>,locale:Locale,signa
     source:{title:"MET Norway · "+city,provider:l("Saatlik veriden hesaplandı","Calculated from hourly data","Aus Stundenwerten berechnet","根据每小时数据计算"),journal:new Date(updated).toLocaleString(locale,{timeZone,day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",timeZoneName:"short"}),href}};
 }
 
+async function earthquakes(locale:Locale,signal:AbortSignal,now:number):Promise<Reading>{
+  const feed="https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_day.geojson";
+  const {metadata,features}=await get(feed,signal);
+  const generated=metadata?.generated;
+  if(!Number.isSafeInteger(generated) || generated>now+300000 || now-generated>3600000 ||
+    !Array.isArray(features) || metadata.count!==features.length) throw new Error("outdated");
+  type EventRow={id:string;properties:{time:number;mag:number;place:string;type:string}};
+  const rows=(features as EventRow[]).filter(({id,properties:p})=>
+    /^[a-z0-9]{4,32}$/iu.test(id) && p?.type==="earthquake" && Number.isFinite(p.mag) && p.mag>=4.5 &&
+    Number.isSafeInteger(p.time) && p.time>=now-day && p.time<=generated &&
+    typeof p.place==="string" && p.place.length>0 && p.place.length<=180 && !/[<>\[\]\n\u202a-\u202e]/u.test(p.place)
+  ).sort((a,b)=>b.properties.time-a.properties.time);
+  if(!rows.length) throw new Error("no-records");
+  const l=words(locale);
+  const {id,properties:event}=rows[0];
+  const time=(stamp:number)=>new Date(stamp).toLocaleString(locale,{dateStyle:"medium",timeStyle:"short",timeZone:"UTC"})+" UTC";
+  return {
+    answer:"M "+event.mag.toLocaleString(locale)+" · "+event.place+" · "+time(event.time),
+    detail:l("Dünya genelinde son 24 saatteki 4,5 ve üzeri depremler arasında en yeni kayıt. Veriler değişebilir. Erken uyarı amacıyla kullanmayın.",
+      "Latest worldwide M4.5+ event in the past 24 hours. Data may change. Do not use for early warning.",
+      "Neuestes Beben ab M4,5 weltweit in den letzten 24 Stunden. Vorläufige Angaben. Nicht zur Frühwarnung geeignet.",
+      "全球近24小时内最新的4.5级及以上地震。数据可能修订，不能用于预警。"),
+    source:{title:"USGS · "+event.place,provider:"USGS",journal:time(generated),href:"https://earthquake.usgs.gov/earthquakes/eventpage/"+id}
+  };
+}
+
 export async function currentAnswer(query:Query,topic:string,locale:Locale,signal:AbortSignal):Promise<Findings>{
   const checkedAt=Date.now();
-  const providers=[query.kind==="weather"?"MET Norway":"Frankfurter"];
+  const providers=[{weather:"MET Norway",rate:"Frankfurter",quakes:"USGS"}[query.kind]];
   const controller=new AbortController();
   const cancel=()=>controller.abort();
   signal.throwIfAborted();
@@ -134,7 +162,7 @@ export async function currentAnswer(query:Query,topic:string,locale:Locale,signa
   const base={topic,checkedAt,providers,papers:[],failed:[]};
   try {
     const {answer,detail,source}=query.kind==="weather"?await weather(query,locale,controller.signal,checkedAt):
-      await rate(query,locale,controller.signal,checkedAt);
+      query.kind==="quakes"?await earthquakes(locale,controller.signal,checkedAt):await rate(query,locale,controller.signal,checkedAt);
     signal.throwIfAborted();
     return {...base,articles:[source],reading:{answer,detail,kind:query.kind}};
   } catch {
@@ -152,6 +180,12 @@ export function followUpTopic(text:string,last:Findings|undefined,locale:Locale)
     const previous=currentQuery(last.topic,locale);
     if(previous?.kind==="weather") return previous.city[0]+{tr:" yarın hava",en:" weather tomorrow",de:" Wetter morgen",zh:"明天天气"}[locale];
   }
-  if(!last.reading && /^(?:nerede dogdu|ne zaman (?:dogdu|oldu|kuruldu)|nufusu (?:kac|ne kadar)|baskenti neresi|hangi ulkede|(?:when|where) was (?:she|he) born|(?:wo|wann) wurde (?:er|sie) geboren|在哪里出生|什么时候出生)$/u.test(t))
+  if(last.reading?.kind==="rate"){
+    const previous=currentQuery(last.topic,locale);
+    const change=t.match(/^(?:ya |what about |how about |那)?(\d{1,5}(?:[.,]\d{1,2})?)\s*([a-z]+|美元|欧元|里拉|人民币)?(?:呢)?$/u);
+    if(previous?.kind==="rate" && change && (!change[2] || codes[change[2]]===previous.base))
+      return change[1]+" "+previous.base+" "+previous.quote;
+  }
+  if(!last.reading && /^(?:nerede dogdu|kac yasinda oldu|(?:hangi yil|ne zaman|kac yilinda) (?:dogdu|oldu|kuruldu)|nufusu (?:kac|ne kadar)|baskenti neresi|hangi ulkede|(?:when|where) was (?:she|he) born|when did (?:she|he) die|how old was (?:she|he) when (?:she|he) died|wann starb (?:er|sie)|(?:wo|wann) wurde (?:er|sie) geboren|在哪里出生|什么时候出生|什么时候去世|去世时几岁)$/u.test(t))
     return last.topic;
 }

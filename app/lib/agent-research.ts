@@ -1,9 +1,10 @@
 import type { Locale } from "./site";
 import { safeKeywords } from "./agent-search-intent";
 import { fold } from "./search-text";
+import { topicAnswer } from "./agent-topics";
 
 export type Source = { title:string; provider?:string; fact?:string; href:string; excerpt?:string; history?:string; year?:number; journal?:string };
-export type Findings = { topic:string; reading?:{answer:string;detail:string;kind:"weather"|"rate"}; checkedAt?:number; providers?:string[]; articles:Source[]; papers:Source[]; failed:string[] };
+export type Findings = { topic:string; background?:string; academic?:boolean; reading?:{answer:string;detail:string;kind:"weather"|"rate"|"quakes"}; checkedAt?:number; providers?:string[]; articles:Source[]; papers:Source[]; failed:string[] };
 const clean = (text:unknown) => typeof text === "string"
   ? text.replace(/<[^>]{0,200}>|[\u202a-\u202e\u2066-\u2069]/gu,"").replaceAll("&amp;","&").replaceAll("&quot;",'"').replaceAll("&#39;","'").replaceAll("&nbsp;"," ").replace(/\s+/gu," ").trim() : "";
 
@@ -82,6 +83,24 @@ async function crossref(topic:string,signal:AbortSignal):Promise<Source[]> {
   }).slice(0,3);
 }
 
+// OpenAlex CC0 bibliographic fields only. Never fetch abstracts or full texts.
+async function openAlex(topic:string,signal:AbortSignal):Promise<Source[]> {
+  const text=topic.replace(/[^\p{L}\d -]/gu," ").trim();
+  if(!text) return [];
+  const {results}=await read("https://api.openalex.org/works",{
+    filter:"title.search:"+text,per_page:"4",select:"title,doi,publication_year"
+  },signal);
+  if(!Array.isArray(results)) throw new Error("catalog-unavailable");
+  return results.slice(0,4).flatMap(row=>{
+    const title=clean(row?.title).slice(0,220);
+    const doi=typeof row?.doi==="string" && row.doi.match(/^https:\/\/doi\.org\/(10\.\d{4,9}\/[^\s?#<>]+)$/iu);
+    if(!title || !doi || doi[1].split("/").some((part:string)=>/^\.\.?$/u.test(part))) return [];
+    const year=row.publication_year;
+    return [{title,provider:"OpenAlex",href:"https://doi.org/"+doi[1].split("/").map(encodeURIComponent).join("/"),
+      year:Number.isInteger(year) && year>=1000 && year<=9999?year:undefined}];
+  });
+}
+
 type Claim = {rank?:string; mainsnak?:{datavalue?:{value?:{id?:string; time?:string; precision?:number; amount?:string; unit?:string}}}; qualifiers?:{P585?:{datavalue?:{value?:{time?:string}}}[]}};
 const wikidataUrl="https://www.wikidata.org/w/api.php";
 
@@ -91,11 +110,11 @@ function requestedFact(question:string) {
   if (/hangi ulkede|which country|in welchem land|哪个国家/u.test(t)) return "P17";
   if (/baskenti|capital of|hauptstadt|首都/u.test(t)) return "P36";
   if (/nerede dogdu|where was .+ born|wo wurde .+ geboren|在哪里出生/u.test(t)) return "P19";
-  if (/ne zaman dogdu|dogum tarihi|born|birth date|geboren|出生/u.test(t)) return "P569";
-  if (/ne zaman öldü/iu.test(question) || /olum tarihi|died|death date|gestorben|去世/u.test(t)) return "P570";
+  if (/(?:ne zaman|hangi yil|kac yilinda) dogdu|dogum tarihi|born|birth date|geboren|出生/u.test(t)) return "P569";
+  if (/(?:ne zaman|hangi yıl|kaç yılında) öldü/iu.test(question) || /olum tarihi|died|when did .+ die|death date|gestorben|starb|去世/u.test(t)) return "P570";
   if (/nufus|population|einwohner|bevolkerung|人口/u.test(t)) return "P1082";
   if (/atom numarasi|atomic number|ordnungszahl|原子序数/u.test(t)) return "P1086";
-  if (/kurulus tarihi|ne zaman kuruldu|founded|gegrundet|成立时间/u.test(t)) return "P571";
+  if (/kurulus tarihi|(?:ne zaman|hangi yil|kac yilinda) kuruldu|founded|gegrundet|成立时间/u.test(t)) return "P571";
 }
 
 function claimText(rows:Claim[],property:string,locale:Locale) {
@@ -134,6 +153,30 @@ async function entities(topic:string,lang:Locale,question:string,signal:AbortSig
     result.excerpt=clean(description.value).slice(0,190);
   }
   const property=requestedFact(question);
+  // Restrict extra requests to biography questions. Use precision and rank
+  // from each statement, never years scraped from a description or a title.
+  if (!property && /kimdir|who (?:is|was)|wer (?:ist|war)|是谁|kaç yaşında öldü|how old .+ (?:die|died)|wie alt .+ starb|去世时几岁/iu.test(question)) {
+    const dates=await Promise.allSettled(["P569","P570"].map(async key=>{
+      const data=await read(wikidataUrl,{action:"wbgetclaims",entity:item.id,property:key,format:"json",origin:"*"},signal);
+      const valid=(data.claims?.[key]??[] as Claim[]).filter((v:Claim)=>v.rank!=="deprecated" && v.mainsnak?.datavalue);
+      const preferred=valid.filter((v:Claim)=>v.rank==="preferred");
+      const active:Claim[]=preferred.length?preferred:valid;
+      if(active.length!==1) return;
+      const value=active[0].mainsnak?.datavalue?.value;
+      const day=value?.time?.match(/^\+(\d{4}-\d\d-\d\d)T/u)?.[1];
+      if(!day || value?.precision!==11 || Number(day.slice(0,4))<1583 || !Number.isFinite(Date.parse(day)) ||
+         new Date(day).toISOString().slice(0,10)!==day || Date.parse(day)>Date.now()) return;
+      return day;
+    }));
+    signal.throwIfAborted();
+    const [start,end]=dates.map(d=>d.status==="fulfilled"?d.value:undefined);
+    if(start && end && start<end) {
+      const age=Number(end.slice(0,4))-Number(start.slice(0,4))-Number(end.slice(5)<start.slice(5));
+      const format=(v:string)=>new Date(v).toLocaleDateString(lang,{dateStyle:"long",timeZone:"UTC"});
+      if(age>=0 && age<=125) result.fact=format(start)+" – "+format(end)+" · "+
+        {tr:age+" yaşında öldü",en:"Died aged "+age,de:"Gestorben mit "+age+" Jahren",zh:"享年"+age+"岁"}[lang];
+    }
+  }
   if (property) {
     try {
       const facts=await read(wikidataUrl,{action:"wbgetclaims",entity:item.id,property,format:"json",origin:"*"},signal);
@@ -217,14 +260,45 @@ function selectResults(rows:Source[],topic:string,limit:number) {
     }).slice(0,limit);
 }
 
-type SearchOptions={question:string; onProgress?:(done:number,total:number)=>void};
+// Original teaching notes are shown separately from retrieved evidence.
+// Require an exact public subject, never an accidental keyword in a title.
+function backgroundFor(topic:string,question:string,locale:Locale) {
+  const l=(tr:string,en:string,de:string,zh:string)=>({tr,en,de,zh})[locale];
+  if(!/\b(?:nasil|neden|nedir|how|why|explain|what is|wie|warum|erklare)\b|为什么|如何|怎么|是什么/u.test(fold(question))) return;
+  const key=fold(topic);
+  if (/^(?:ay tutulmasi|lunar eclipse|mondfinsternis|月食)$/u.test(key)) return l(
+    "Dolunay sırasında Dünya, Güneş ile Ay arasındadır. Ay’ın yörüngesi eğik olduğu için Ay çoğu ay Dünya’nın gölgesinin üstünden ya da altından geçer. Gölgenin içine girdiğinde tutulma olur. Tam tutulmada bile atmosferimizden geçip Ay’a ulaşan kırmızı ışık, yüzeyin bakır renginde görünmesini sağlayabilir.",
+    "At full Moon, Earth lies between the Sun and Moon. The Moon’s orbit is tilted, so it usually passes above or below Earth’s shadow. An eclipse happens when it crosses that shadow. During totality, red light filtered through Earth’s atmosphere can give the Moon a copper colour.",
+    "Bei Vollmond steht die Erde zwischen Sonne und Mond. Wegen der geneigten Mondbahn zieht der Mond meist am Erdschatten vorbei. Durchquert er ihn, entsteht eine Finsternis. Bei totaler Verfinsterung kann rotes Licht, das die Erdatmosphäre durchquert hat, den Mond kupferfarben erscheinen lassen.",
+    "满月时地球位于太阳和月球之间。由于月球轨道倾斜，月球通常从地影上方或下方经过。进入地影时才会发生月食。月全食时，穿过地球大气层的红光仍可照到月球，使它呈铜红色。");
+  if (/^(?:gunes tutulmasi|solar eclipse|sonnenfinsternis|日食)$/u.test(key)) return l(
+    "Yeni ayda Ay, Güneş ile Dünya arasından geçer. Yörüngelerin eğimi yüzünden çoğu kez gölgesi Dünya’yı ıskalar. Gölge yeryüzüne düştüğünde, bulunduğun yerden bakış açısı Güneş’in ne kadarının örtüleceğini belirler. Güneş’e doğrudan bakma.",
+    "At new Moon the Moon passes between Earth and the Sun. Its tilted orbit usually makes its shadow miss Earth. When the shadow reaches Earth, your position determines how much of the Sun is covered. Never look directly at the Sun.",
+    "Bei Neumond zieht der Mond zwischen Erde und Sonne hindurch. Durch die Bahnneigung verfehlt sein Schatten meist die Erde. Trifft er sie, hängt der verdeckte Anteil der Sonne vom Standort ab. Schau nie direkt in die Sonne.",
+    "新月时月球从地球和太阳之间经过。由于轨道倾斜，月影往往错过地球。当月影落到地面时，观测位置决定了太阳被遮挡的程度。切勿直视太阳。");
+  if (/^(?:kutup isiklari|kuzey isiklari|aurora borealis|northern lights|polarlicht|nordlichter|极光)$/u.test(key)) return l(
+    "Dünya’nın manyetik alanı yüklü parçacıkları kutuplara yakın bölgelere yönlendirir. Bu parçacıklar üst atmosferde oksijen ve azotla çarpışıp onlara enerji aktarır. Gazlar bu enerjiyi ışık olarak geri verir. Örneğin sık görülen yeşil parıltı oksijenden gelir.",
+    "Earth’s magnetic field guides charged particles toward the polar regions. Collisions transfer energy to oxygen and nitrogen high in the atmosphere. These gases release energy as light. Oxygen produces the common green glow.",
+    "Das Erdmagnetfeld lenkt geladene Teilchen in die Polarregionen. Beim Zusammenstoß übertragen sie Energie auf Sauerstoff und Stickstoff in der Hochatmosphäre. Die Gase strahlen Licht ab. Das häufige grüne Leuchten stammt vom Sauerstoff.",
+    "地球磁场引导带电粒子进入极区。它们在高层大气中与氧和氮碰撞并传递能量，随后气体以光的形式释放能量。常见的绿色极光来自氧。");
+  return topicAnswer(question,locale);
+}
+
+type SearchOptions={question:string; previous?:Findings; onProgress?:(done:number,total:number)=>void};
 export async function research(query:string,locale:Locale,signal:AbortSignal,options?:SearchOptions):Promise<Findings> {
   const topic=query.trim();
   if (!publicTopic(topic) || !safeKeywords(topic)) throw new Error("invalid-topic");
   const started=Date.now();
+  // A factual follow-up may reuse only same-topic public citations from
+  // the immediately previous brief. Retries and new questions always refresh.
+  const previous=options?.previous;
+  const reuse=!!previous && !!options && previous.topic===topic && !previous.reading && !!previous.checkedAt &&
+    previous.checkedAt<=started && started-previous.checkedAt<300000 && !previous.failed.length &&
+    !!requestedFact(options.question);
   const providers:[string,(s:AbortSignal)=>Promise<Source[]>][]=[
     ["Wikipedia",s=>wikipedia(topic,locale,s,options?.question)],["Crossref",s=>crossref(topic,s)]
   ];
+  const academic=!!options && /\b(?:makale\w*|bilimsel|akademik|papers?|scholarly|scientific|studies|studien|fachartikel|wissenschaftliche\w*)\b|学术|文献|论文/u.test(fold(options.question));
   if (options) {
     providers.push(["Wikidata",s=>entities(topic,locale,options.question,s)]);
     const text=fold(options.question);
@@ -233,7 +307,10 @@ export async function research(query:string,locale:Locale,signal:AbortSignal,opt
     else if (/biyoloji|hucre|hastalik|bagisiklik|protein|genetik|fotosentez|tip |kanser|virus|vitamin|disease|cancer|health|medical|photosynth|genetic|biology|zelle|krankheit|gesundheit|medizin|biologie|医学|细胞|疾病|光合作用|生物/u.test(text))
       providers.push(["Europe PMC",s=>publications(topic,s)]);
     else providers.push(["Open Library",s=>books(topic,s)]);
+    if (academic)
+      providers.push(["OpenAlex",s=>openAlex(topic,s)]);
   }
+  if(reuse) providers.splice(0,providers.length,providers[2]);
   let completed=0;
   options?.onProgress?.(0,providers.length);
   const batches=await Promise.all(providers.map(async ([name,load])=>{
@@ -253,9 +330,13 @@ export async function research(query:string,locale:Locale,signal:AbortSignal,opt
   signal.throwIfAborted();
   const failed=batches.filter(b=>b.failed).map(b=>b.name);
   if (!options) return {topic,articles:batches[0].rows,papers:batches[1].rows,failed};
+  if(reuse) return {topic,articles:[...batches[0].rows,...previous.articles.filter(s=>s.provider!=="Wikidata")],
+    papers:previous.papers,failed,checkedAt:previous.checkedAt,providers:previous.providers};
   const articles=[...batches[2].rows,...selectResults(batches[0].rows,topic,2)];
-  const papers=selectResults([...batches[3].rows,...batches[1].rows],topic,4);
-  return {topic,articles,papers,failed,checkedAt:started,providers:batches.map(b=>b.name)};
+  const papers=selectResults([...batches.slice(3).flatMap(batch=>batch.rows),...batches[1].rows],topic,5);
+  if (academic) papers.sort((a,b)=>(b.year??0)-(a.year??0));
+  const background=!academic && articles.some(a=>fold(a.title)===fold(topic))?backgroundFor(topic,options.question,locale):undefined;
+  return {topic,articles,papers,failed,checkedAt:started,providers:batches.map(b=>b.name),academic,background};
 }
 
 // Show only words actually present in the two leads. Comparing vocabulary
@@ -350,7 +431,14 @@ export function briefSummary(result: Findings, locale:Locale) {
     ? l("Kaynaklara ulaşılamadı. Bağlantınızı kontrol edip tekrar deneyin.","Could not reach the sources. Check your connection and retry.","Quellen nicht erreichbar. Verbindung prüfen und erneut versuchen.","无法访问来源，请检查网络后重试。")
     : l("Yeterince yakın bir eşleşme bulamadım. Özel adı veya daha kısa bir konuyu deneyin.","No close match. Try a proper name or fewer keywords.","Kein passender Treffer. Versuche einen Eigennamen oder weniger Suchbegriffe.","没有找到合适的结果。请尝试专有名称或更短的关键词。");
   const record=result.articles.find(a=>a.fact || (a.provider==="Wikidata" && a.excerpt));
-  if (record) return [record.title,record.excerpt,record.fact].filter(Boolean).join(" · ")+" ["+(all.indexOf(record)+1)+"]";
+  if (record) {
+    const cite=" ["+(all.indexOf(record)+1)+"]";
+    if(record.fact && record.href.includes("#P")) {
+      const [label,value]=record.fact.split(" · ");
+      if(label && value) return record.title+" — "+label+" · "+value+cite;
+    }
+    return [record.title,record.excerpt,record.fact].filter(Boolean).join(" — ")+cite;
+  }
   if (result.articles.length) return l("Konuyla en yakından eşleşen madde","Closest matching article","Passendster Artikel","最匹配的词条")+" · "+result.articles[0].title+" [1]";
   return l("Konuyla ilgili yayınlar buldum. Başlıklar tek başına sonuçları doğrulamaya yetmiyor.","I found related references. Their titles alone cannot establish the findings.","Ich habe passende Quellen gefunden. Titel allein belegen keine Ergebnisse.","找到了相关文献，仅凭标题无法验证结论。");
 }
@@ -373,6 +461,7 @@ export function evidenceNote(result: Findings, locale:Locale) {
         "词条也提到 "+year+" 年，具体日期请核对结构化记录。")+" "+cite(fact)+" "+cite(lead);
     }
   }
+  if (fact || result.background || (result.articles.length && !result.academic)) return "";
   const dated=result.papers.filter(p=>p.year && p.year<=new Date().getFullYear()).sort((a,b)=>a.year!-b.year!);
   if (!dated.length) return "";
   const first=dated[0],last=dated.at(-1)!;
@@ -381,7 +470,7 @@ export function evidenceNote(result: Findings, locale:Locale) {
 }
 
 export function copyBrief(result:Findings,locale:Locale) {
-  return [briefSummary(result,locale),evidenceNote(result,locale),...sourceList(result).map((s,i)=>
+  return [briefSummary(result,locale),result.background?"ByteQuant · "+result.background:"",evidenceNote(result,locale),...sourceList(result).map((s,i)=>
     "["+(i+1)+"] "+s.title+" · "+s.provider+" "+s.href
-  )].join("\n");
+  )].filter(Boolean).join("\n");
 }

@@ -30,10 +30,10 @@ export function AgentResearch({locale,disabled,mode,change}:{
       </header>
       {options.map(([id,label,text])=><button type="button" className="search-choice" key={id} aria-pressed={mode===id} onClick={()=>{change(id);dialog.current?.close();}}>
         <strong>{label} {mode===id?"✓":""}</strong><small>{text}</small></button>)}
-      <p>{l("Arama terimi ve IP adresi Wikipedia, Wikidata, Crossref ve konuya göre Open Library, Europe PMC veya Stack Overflow’a iletilir. Hava için MET Norway şehir merkezinin koordinatlarını, kur için Frankfurter para birimi kodlarını ve tarihi alır. İkisi de IP adresini görür. Dosya ve sohbet geçmişi eklenmez. Özel bilgi girmeyin.",
-        "Search terms and your IP go to Wikipedia, Wikidata, Crossref and, depending on the topic, Open Library, Europe PMC or Stack Overflow. MET Norway gets city centre coordinates for weather. Frankfurter gets currency codes and the date for rates. Both see your IP. No files or chat history. Avoid private information.",
-        "Suchbegriff und IP gehen an Wikipedia, Wikidata, Crossref und je nach Thema Open Library, Europe PMC oder Stack Overflow. MET Norway erhält Stadtkoordinaten, Frankfurter Währungscodes und Datum. Beide sehen die IP-Adresse. Ohne Dateien und Chatverlauf. Keine privaten Daten eingeben.",
-        "搜索词和 IP 地址会发送到维基百科、Wikidata、Crossref，以及根据主题选择的 Open Library、Europe PMC 或 Stack Overflow。MET Norway 接收市中心坐标，Frankfurter 接收货币代码和日期。两者均可见 IP 地址。不附加历史记录或文件。请勿输入隐私信息。")}</p>
+      <p>{l("Arama terimi ve IP adresi Wikipedia, Wikidata, Crossref ve konuya göre Open Library, OpenAlex, Europe PMC veya Stack Overflow’a iletilir. Küresel deprem listesi USGS’den sorgu metni gönderilmeden alınır. Hava için MET Norway şehir merkezinin koordinatlarını, kur için Frankfurter para birimi kodlarını ve tarihi alır. İkisi de IP adresini görür. Dosya ve sohbet geçmişi eklenmez. Özel bilgi girmeyin.",
+        "Search terms and your IP go to Wikipedia, Wikidata, Crossref and, depending on the topic, Open Library, OpenAlex, Europe PMC or Stack Overflow. Global earthquake data comes from USGS without sending your query. MET Norway gets city centre coordinates for weather. Frankfurter gets currency codes and the date for rates. Both see your IP. No files or chat history. Avoid private information.",
+        "Suchbegriff und IP gehen an Wikipedia, Wikidata, Crossref und je nach Thema Open Library, OpenAlex, Europe PMC oder Stack Overflow. Die weltweite Erdbebenliste kommt ohne Suchtext vom USGS. MET Norway erhält Stadtkoordinaten, Frankfurter Währungscodes und Datum. Beide sehen die IP-Adresse. Ohne Dateien und Chatverlauf. Keine privaten Daten eingeben.",
+        "搜索词和 IP 地址会发送到维基百科、Wikidata、Crossref，以及根据主题选择的 Open Library、OpenAlex、Europe PMC 或 Stack Overflow。全球地震信息来自 USGS，不发送查询内容。MET Norway 接收市中心坐标，Frankfurter 接收货币代码和日期。两者均可见 IP 地址。不附加历史记录或文件。请勿输入隐私信息。")}</p>
     </dialog>
   </>;
 }
@@ -54,6 +54,10 @@ export function ResearchBrief({locale,result,retry,interpret}:Props) {
   useEffect(()=>{ if (!interpret) pending.current?.abort(); },[interpret]);
   const insight=evidenceNote(result,locale);
   const cited=result.articles.find(a=>a.history && a.excerpt);
+  const record=result.articles.find(s=>s.fact || (s.provider==="Wikidata" && s.excerpt));
+  const primary=record || result.reading ? briefSummary(result,locale) : "";
+  const display=primary.startsWith(result.topic+" — ")?primary.slice(result.topic.length+3):primary;
+  const providers=new Set(all.map(a=>a.provider).filter(Boolean));
   async function analyze() {
     if (!interpret || pending.current) return;
     const controller=new AbortController();
@@ -75,17 +79,21 @@ export function ResearchBrief({locale,result,retry,interpret}:Props) {
       <time dateTime={new Date(result.checkedAt!).toISOString()}>{new Date(result.checkedAt!).toLocaleTimeString(locale,{hour:"2-digit",minute:"2-digit"})}</time>
     </div>
     <h3>{result.topic}</h3>
-    {(!cited || result.articles[0]!==cited) && <p>{withLinks(briefSummary(result,locale))}</p>}
+    {display ? <p className="brief-answer">{withLinks(display)}</p> :
+      !cited && <p>{withLinks(briefSummary(result,locale))}</p>}
+    {result.background && <div className="brief-explainer"><small>{l("ByteQuant açıklaması","ByteQuant explanation","ByteQuant erklärt","ByteQuant 解读")}</small><p>{result.background}</p></div>}
+    {insight && <p className="brief-insight">{withLinks(insight)}</p>}
     {result.reading?.kind==="weather" && <small>© MET Norway · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a> · {all[0].provider}</small>}
     {result.reading?.kind==="rate" && <small><a href="https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html" target="_blank" rel="noopener noreferrer">ECB</a> · Frankfurter</small>}
-    {cited && <figure>
+    {cited && <details className="brief-quote" open={!display || (!result.academic && !result.background && !record?.href.includes("#P"))}>
+      <summary>{l("Kaynaktan kısa alıntı","Short source excerpt","Kurzes Quellenzitat","原文节选")} · Wikipedia</summary>
+      <figure>
       <blockquote>“{cited.excerpt}”</blockquote>
       <figcaption><a href={cited.href} target="_blank" rel="noopener noreferrer">[{all.indexOf(cited)+1}] {cited.title}</a> · <a href={cited.history} target="_blank" rel="noopener noreferrer">{l("Wikipedia yazarları","Wikipedia contributors","Wikipedia-Autoren","维基百科贡献者")}</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></figcaption>
-    </figure>}
-    {insight && <p className="brief-insight">{withLinks(insight)}</p>}
+    </figure></details>}
     {all.length>0 && <>
-      <details className="brief-list" open={all.length<=3}>
-        <summary>{l("Kaynaklar","Sources","Quellen","来源")} · {all.length}</summary>
+      <details className="brief-list" open={all.length<=2 || result.academic}>
+        <summary>{l("Kaynaklar","Sources","Quellen","来源")} · {all.length}{providers.size>1 && <span className="brief-indexes">{Array.from(providers).join(" · ")}</span>}</summary>
         <ol>{all.map((entry,i)=><li key={entry.href}><a href={entry.href} target="_blank" rel="noopener noreferrer">
           <b>{i+1}</b><span>{entry.title}<small>{[entry.provider,entry.journal,entry.year].filter(Boolean).join(" · ")}</small></span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.65"><path d="M4 16 16 4M5 4h11v11"/></svg>
         </a></li>)}</ol>

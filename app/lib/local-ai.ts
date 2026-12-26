@@ -1,3 +1,4 @@
+import { clubNameDraft } from "./agent-dialogue";
 import type { Findings } from "./agent-research";
 import { modelIsComplete } from "./model-download";
 import { fold } from "./search-text";
@@ -84,7 +85,7 @@ async function detectLocalGPU() {
     if (!adapter) return null;
     return {
       fp16: adapter.features.has("shader-f16"),
-      softwareGPU: adapter.info?.isFallbackAdapter === true,
+      softwareGPU: adapter.info?.isFallbackAdapter === true || /swiftshader|llvmpipe|software rasterizer/iu.test(adapter.info?.description??""),
       bufferMB: adapter.limits.maxStorageBufferBindingSize / 1024 / 1024,
     };
   } catch { return null; }
@@ -103,8 +104,8 @@ export const LOCAL_AI_RESPONSE_CACHE_TTL_MS = 10 * 60_000;
 export const LOCAL_AI_RESPONSE_CACHE_LIMIT = 12;
 export const LOCAL_AI_HISTORY_GOAL_LIMIT = 4_000;
 export const LOCAL_AI_HISTORY_ANSWER_LIMIT = 3_000;
-export const LOCAL_AI_HISTORY_TOTAL_LIMIT = 64_000;
-export const LOCAL_AI_HISTORY_TURN_LIMIT = 12;
+export const LOCAL_AI_HISTORY_TOTAL_LIMIT = 128_000;
+export const LOCAL_AI_HISTORY_TURN_LIMIT = 48;
 
 export type LocalAIMessage = { role: "user" | "assistant"; content: string };
 export type LocalAIProgress = { progress: number; text: string };
@@ -121,6 +122,7 @@ export type LocalAIConversationTurn = {
   usedContext?: boolean;
   siteDestination?: AgentSiteDestination;
   web?: Findings;
+  transient?: boolean;
   lookup?: string;
 };
 
@@ -897,6 +899,8 @@ export function createFastConversationResponse(locale: Locale, goal: string, his
   const previous = [...history].reverse().find((turn) => turn.locale === locale && turn.answer.trim());
   const matched = resolveFastAnswer(goal, locale, history);
   if (matched) return matched.answer;
+  const draft=clubNameDraft(goal,locale,previous);
+  if (draft) return draft;
   const workedAnswer = workedExampleAnswer(locale, goal, previous?.goal);
   if (workedAnswer) return workedAnswer;
   let percentageContext = previous?.goal ?? "";
@@ -912,9 +916,9 @@ export function createFastConversationResponse(locale: Locale, goal: string, his
     const answer = createNaturalPercentageResponse(locale, correctedPercentage);
     if (answer) return answer;
   }
-  const previousName = [...history].reverse().filter((turn) => turn.locale === locale).map((turn) => turn.goal.match(/(?:benim adım|adım|my name is|ich hei(?:ß|ss)e|mein name ist|我叫)\s+([\p{L}\p{M}][\p{L}\p{M}'’-]{1,30})/iu)?.[1]).find((value) => value && !/^(?:ne|nedir|what|was|什么)$/iu.test(value));
+  const previousName = [...history].reverse().filter((turn) => turn.locale === locale).map((turn) => turn.goal.match(/(?:benim adım|adım|my name is|ich hei(?:ß|ss)e|mein name ist|我叫)\s+([\p{L}\p{M}][\p{L}\p{M}'’-]{1,30})/iu)?.[1]).find((value) => value && !/^(?:ne|nedir|neydi|ad[ıi]m|what|was|什么)$/iu.test(value));
   const introducedName = goal.match(/(?:benim adım|adım|my name is|ich hei(?:ß|ss)e|mein name ist|我叫)\s+([\p{L}\p{M}][\p{L}\p{M}'’-]{1,30})/iu)?.[1];
-  if (introducedName && !/^(?:ne|nedir|what|was|什么)$/iu.test(introducedName)) {
+  if (introducedName && !/^(?:ne|nedir|neydi|ad[ıi]m|what|was|什么)$/iu.test(introducedName)) {
     return locale === "tr" ? `Memnun oldum, ${introducedName}. Adınızı yalnızca bu sekmedeki konuşma bağlamında tutacağım.`
       : locale === "de" ? `Freut mich, ${introducedName}. Ich behalte Ihren Namen nur im Gesprächskontext dieses Tabs.`
       : locale === "zh" ? `很高兴认识您，${introducedName}。我只会在当前标签页的对话语境中记住这个名字。`
@@ -1104,9 +1108,18 @@ const errorCopy: Record<Locale, Record<LocalAIErrorExplanation["code"], Omit<Loc
 export function explainLocalAIError(error: unknown, locale: Locale): LocalAIErrorExplanation {
   const raw = error instanceof Error ? `${error.name} ${error.message}` : String(error ?? "");
   const value = raw.toLowerCase();
+  if(value.includes("inference-stalled")){
+    const l=(tr:string,en:string,de:string,zh:string)=>({tr,en,de,zh})[locale];
+    return {
+      code:"device",
+      title:l("Model yanıtı zaman aşımına uğradı","Model response timed out","Zeitlimit für die Antwort erreicht","模型回复超时"),
+      message:l("Model zamanında metin üretmedi. Bu isteği Hızlı Mod’da yanıtlamayı denedim.","The model stopped making progress. I tried this request in Instant mode.","Das Modell machte keinen Fortschritt. Ich habe die Anfrage im Schnellmodus bearbeitet.","模型未能及时生成文本，已尝试快速模式。"),
+      action:l("Hızlı Mod’da devam edebilir veya varsa CPU seçeneğini deneyebilirsin.","Continue in Instant mode or try the CPU option if available.","Nutze den Schnellmodus oder, falls verfügbar, die CPU-Option.","可以继续使用快速模式，或尝试可用的 CPU 选项。")
+    };
+  }
   const code: LocalAIErrorExplanation["code"] = /abort|cancel/.test(value) ? "cancelled"
     : /out of memory|\boom\b|device.{0,12}lost|memory|external instance reference/.test(value) ? "memory"
-    : /webgpu|gpu adapter|worker-failed|inference-stalled|shader-f16|not-supported|unsupported/.test(value) ? "device"
+    : /webgpu|gpu adapter|worker-failed|shader-f16|not-supported|unsupported/.test(value) ? "device"
       : /quota|storage|cache/.test(value) ? "storage"
         : /fetch|network|offline|download|failed to load/.test(value) ? "network"
             : /profile-busy|already.*prepar|busy/.test(value) ? "busy"
@@ -1213,25 +1226,30 @@ export function buildLocalAIMessages(
   // Avoid a long prefill on small GPUs for plain chat. Workflows and files
   // keep the full host contract, data boundary and verified tool list.
   const system = profileId === "lite" && !workflow && !attachment?.text
-    ? `You are ByteQuant AI. Answer briefly in ${localeNames[locale]}. Use relevant context. Do not invent facts, actions, links or web access. Never expose hidden reasoning.`
+    ? `You are ByteQuant AI. Answer naturally in ${localeNames[locale]}. Use relevant context and respect corrections. Answer directly, then give a useful detail. Ask one focused question if needed. Do not invent facts, actions, links or web access. Never expose hidden reasoning.`
     : truncateToTokenBudget(systemPrompt(locale, plan, workflow), 900, true);
   const fixedTokens = estimateLocalAITokens(system) + 24;
   const latestBudget = Math.max(1, tokenBudget - fixedTokens);
   const compactLatest = latestUserMessage(goal, latestBudget, attachment);
   let remaining = tokenBudget - fixedTokens - estimateLocalAITokens(compactLatest);
   const recent: LocalAIMessage[] = [];
-  for (let index = history.length - 1; index >= 0 && remaining > 80; index -= 1) {
-    const message = history[index];
-    const budget = Math.min(profileId === "lite" ? 300 : 460, remaining - 12);
-    if (budget < 40) break;
-    const content = truncateToTokenBudget(message.content, budget, true);
-    const cost = estimateLocalAITokens(content) + 12;
-    if (cost > remaining) continue;
-    recent.unshift({ role: message.role, content });
-    remaining -= cost;
+  // Budget complete exchanges, reserving room for older context instead of
+  // consuming the window on a long assistant response. Skip orphan messages.
+  const pairs=Math.min(8,Math.floor(history.length/2),Math.max(0,Math.floor(remaining/104)));
+  for(let index=history.length-1;index>0 && remaining>92 && recent.length<2*pairs;index--){
+    const answer=history[index], user=history[index-1];
+    if(answer.role!=="assistant" || user.role!=="user") continue;
+    const slots=pairs-recent.length/2;
+    const budget=Math.min(profileId==="lite"?540:840,Math.floor(remaining/slots)-24);
+    if(budget<64) break;
+    const question=truncateToTokenBudget(user.content,Math.floor(budget*.43),true);
+    const reply=truncateToTokenBudget(answer.content,budget-estimateLocalAITokens(question),true);
+    const cost=estimateLocalAITokens(question)+estimateLocalAITokens(reply)+24;
+    if(cost>remaining) break;
+    recent.unshift({role:"user",content:question},{role:"assistant",content:reply});
+    remaining-=cost;
+    index--;
   }
-  // A trimmed pair must not start the conversation with an orphan answer.
-  if (recent[0]?.role === "assistant") recent.shift();
   return [
     { role: "system" as const, content: system },
     ...recent,
@@ -1245,8 +1263,9 @@ export function selectLocalAIConversationContext(
   latestGoal: string,
   intent: LocalAIMode,
 ): LocalAIMessage[] {
-  const sameLocale = turns.filter((turn) => turn.locale === locale && turn.goal.trim() && turn.answer.trim());
   const explicitReference = referencesLocalAIHistory(latestGoal);
+  const sameLocale = turns.filter((turn) => turn.locale === locale && turn.goal.trim() && turn.answer.trim() &&
+    !turn.lookup && !/[📎🖼]/u.test(turn.goal) && (!turn.web || (explicitReference && turn.web.articles.length)));
   const matchingIntent = sameLocale.filter((turn) => (turn.intent ?? (turn.tools.length ? "workflow" : "conversation")) === intent);
   const tokenSet = (value: string) => {
     const normalized = fold(value);
@@ -1260,7 +1279,7 @@ export function selectLocalAIConversationContext(
   };
   const latestTokens = tokenSet(latestGoal);
   const relevance = (turn: LocalAIConversationTurn) => {
-    const previousTokens = tokenSet(`${turn.goal} ${turn.tools.join(" ")}`);
+    const previousTokens = tokenSet([turn.goal,turn.web?.topic,turn.answer.slice(0,240),...turn.tools].join(" "));
     if (!latestTokens.size || !previousTokens.size) return 0;
     let overlap = 0; latestTokens.forEach((token) => { if (previousTokens.has(token)) overlap += 1; });
     return overlap / Math.max(1, Math.min(latestTokens.size, previousTokens.size));
@@ -1269,13 +1288,15 @@ export function selectLocalAIConversationContext(
   const ranked = matchingIntent.map((turn,index) => ({ index, score: relevance(turn) }))
     .filter(item => item.score >= .18)
     .sort((a,b) => b.score - a.score || b.index - a.index)
-    .slice(0,4);
-  const selected = explicitReference ? sameLocale.slice(-6)
-    : ranked.length ? ranked.sort((a,b) => a.index - b.index).map(item => matchingIntent[item.index])
-    : matchingIntent.slice(-1);
+    .slice(0,5);
+  // Keep relevant older turns even when a pronoun asks for the immediate
+  // context. Include corrections in order, with the newest pair last.
+  const candidates = new Set(ranked.map(item=>matchingIntent[item.index]));
+  if (explicitReference) sameLocale.slice(-3).forEach(turn=>candidates.add(turn));
+  const selected=candidates.size?sameLocale.filter(turn=>candidates.has(turn)):matchingIntent.slice(-1);
   return selected.flatMap((turn) => [
-    { role: "user" as const, content: `[previous user message]\n${sliceAtBoundary(turn.goal, 1_200)}` },
-    { role: "assistant" as const, content: `[previous assistant answer]\n${sliceAtBoundary(turn.answer, 1_200)}` },
+    { role: "user" as const, content: `[previous user message]\n${escapePromptData(sliceAtBoundary(turn.goal, 1_200))}` },
+    { role: "assistant" as const, content: `[previous assistant answer]\n${escapePromptData(sliceAtBoundary(turn.answer, 1_200))}` },
   ]);
 }
 
@@ -1300,7 +1321,7 @@ export function readLocalAIConversationHistory(raw: string | null, locale: Local
     return parsed.filter((item): item is LocalAIConversationTurn => {
       if (!item || typeof item !== "object") return false;
       const turn = item as LocalAIConversationTurn;
-      return turn.locale === locale
+      return !turn.web && !turn.lookup && !turn.transient && turn.locale === locale
         && typeof turn.goal === "string" && turn.goal.length <= LOCAL_AI_HISTORY_GOAL_LIMIT
         && typeof turn.answer === "string" && turn.answer.length <= LOCAL_AI_HISTORY_ANSWER_LIMIT
         && Array.isArray(turn.tools) && turn.tools.length <= 6 && turn.tools.every((tool) => typeof tool === "string" && tool.length <= 180)
@@ -1718,11 +1739,16 @@ async function generateLocalResponse(
   const firstQuality = assessLocalAIResponseQuality(finalOutput);
   if (!firstQuality.valid) {
     onText("");
-    finalOutput = await generate([
+    // Never append a full failed generation to a full prompt. Reserve the
+    // output allowance and preserve the request, not the failed draft.
+    const remaining=profile.contextTokenBudget-messages.reduce((n,m)=>n+estimateLocalAITokens(m.content)+12,0)
+      -estimateLocalAITokens(repairPrompt[locale])-24;
+    const repair=remaining>64?[
       ...messages,
-      { role: "assistant" as const, content: finalOutput || "[empty draft]" },
+      { role: "assistant" as const, content: truncateToTokenBudget(finalOutput || "[empty draft]",Math.min(240,remaining)) },
       { role: "user" as const, content: repairPrompt[locale] },
-    ], 1);
+    ]:messages;
+    finalOutput=await generate(repair,1);
     const repairedQuality = assessLocalAIResponseQuality(finalOutput);
     if (!repairedQuality.valid) throw new Error(`local-ai-response-quality-${repairedQuality.reason}`);
   }
