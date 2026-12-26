@@ -5,7 +5,7 @@ import type {Locale} from "./site";
 // suggested spelling to enable an external action, change data or edit a file.
 const vocabulary={
   tr:"merhaba nasılsın selam teşekkürler teşekkür ederim günaydın geceler akşamlar nedir nerededir nerede neresi neresidir neydi kimdir doğdu öldü yılı hangi nasıl neden oluşur oluştu çalışır oluyor açıklayabilir anlatır mısın özetle basit açıkla istiyorum söyler misin verebilir yardımcı bugün yarın derece sıcaklık durumu hava yağmur yüzde dolar avro lira saniye dakika saat hesapla toplamı işlem sonucu çevir kaçtır çarpı bölü üçgen dörtgen daire kenarı alanı çevresi fotosentez gezegen güneş dünya tutulması sistemi enerji elektrik atom kimya fizik matematik yapay zeka öğrenme ışıkları kara delik başkenti nüfusu ülkesi okyanus büyük Türkiye İstanbul Ankara İzmir Japonya Almanya Fransa İngiltere Çin Amerika İtalya İspanya bilgisayarım internetim bağlantı yavaşladı çözüm örnek hatırlıyor",
-  en:"hello morning thanks please what where when which explain simpler example compare tell capital population country temperature weather forecast today tomorrow calculate percent percentage convert minutes seconds hours photosynthesis energy electricity triangle planet eclipse science computer language learning Japan Germany France Turkey London Istanbul",
+  en:"hello morning thanks please what where when which explain simpler example compare tell capital population country temperature weather forecast today tomorrow calculate percent percentage convert minute minutes second seconds hour hours photosynthesis energy electricity triangle planet eclipse science computer language learning Japan Germany France Turkey London Istanbul",
   de:"hallo danke heute morgen funktioniert warum erklären Beispiel Hauptstadt Bevölkerung Wetter Temperatur Prozent berechnen Minuten Sekunden Fotosynthese Energie Dreieck Deutschland Japan Berlin München",
   zh:""
 };
@@ -28,6 +28,7 @@ export function understandQuestion(input:string,locale:Locale) {
   const list:{key:string;label:string}[]=words[locale];
   return input.replace(/[\p{Script=Latin}\p{M}]+/gu,(token,offset)=>{
     const key=fold(token);
+    if (/^(?:nereye|nereden|nerede|nereyi|neresi|neredeyim|neredesin|olarak|birisi|biri|kime|kimin)$/u.test(key)) return token;
     if (key.length<4 || key.length>25 || /^[A-Z]{2,}$/u.test(token)) return token;
     const exact=list.find(w=>w.key===key);
     if (exact) return locale==="tr" && token===key && !["misin","mi","yili"].includes(key)?exact.label:token;

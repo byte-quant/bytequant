@@ -5,7 +5,7 @@ import { toolPath, type Locale } from "../lib/site";
 const copy = {
   tr: {
     title: "İki mesajda sonuca ulaş",
-    intro: "Her örnekte önce isteği, sonra ikinci mesajı gönder. Sonucu karttaki değerle karşılaştır. Model indirmene gerek yok.",
+    intro: "Her örnekte önce isteği, sonra ikinci mesajı gönder. Sonucu verilen değerle karşılaştır. Model indirmene gerek yok.",
     steps: ["1. İsteğiniz", "2. Sonraki mesajınız", "Kontrol edeceğiniz sonuç"],
     cases: [
       ["Tablodan JSON'a", "CSV verisini JSON'a dönüştür", 'id;name\n007;Ada', '"id": "007"', "İlk mesaj işlemi seçer. Tabloyu ikinci mesajda yapıştırdığınızda aynı plan çalışır. Noktalı virgül ve elektronik tablodan kopyalanan sekmeler desteklenir. 007 sayıya çevrilmez; baştaki sıfırlar korunur. İki sütuna aynı başlığı verirseniz dönüşüm durur: sütunları benzersiz adlandırıp yeniden deneyin.", "json-csv-donusturucu"],
@@ -18,7 +18,7 @@ const copy = {
   },
   en: {
     title: "Get a result in two messages",
-    intro: "Send the two messages in order and compare the result with the value on the card. No model download is needed.",
+    intro: "Send the two messages in order and compare the result with the expected value. No model download is needed.",
     steps: ["1. Your request", "2. Your next message", "Result to check"],
     cases: [
       ["Table to JSON", "Convert CSV to JSON", 'id;name\n007;Ada', '"id": "007"', "The first message selects the operation. Paste the table in the second message to run that same plan. Semicolons and tabs copied from spreadsheets are supported. 007 remains a string, preserving its leading zeros. Repeated column names stop conversion: give each column a unique name and retry.", "json-csv-donusturucu"],
@@ -31,7 +31,7 @@ const copy = {
   },
   de: {
     title: "In zwei Nachrichten zum Ergebnis",
-    intro: "Senden Sie die Nachrichten der Reihe nach und vergleichen Sie das Ergebnis mit der Karte. Kein Modelldownload erforderlich.",
+    intro: "Senden Sie die Nachrichten der Reihe nach und vergleichen Sie das Ergebnis mit dem angegebenen Wert. Kein Modelldownload erforderlich.",
     steps: ["1. Ihre Anfrage", "2. Ihre nächste Nachricht", "Zu prüfendes Ergebnis"],
     cases: [
       ["Tabelle zu JSON", "CSV zu JSON konvertieren", 'id;name\n007;Ada', '"id": "007"', "Die erste Nachricht wählt den Vorgang. Die Tabelle in der zweiten Nachricht führt denselben Plan aus. Semikolons und aus Tabellen kopierte Tabulatoren werden unterstützt. 007 bleibt eine Zeichenfolge mit führenden Nullen. Doppelte Spaltennamen stoppen die Umwandlung: eindeutige Namen vergeben und erneut versuchen.", "json-csv-donusturucu"],
@@ -44,7 +44,7 @@ const copy = {
   },
   zh: {
     title: "两条消息完成任务",
-    intro: "按顺序发送两条消息，然后对照卡片检查结果。无需下载模型。",
+    intro: "按顺序发送两条消息，然后对照示例检查结果。无需下载模型。",
     steps: ["1. 您的请求", "2. 下一条消息", "需要核对的结果"],
     cases: [
       ["表格转 JSON", "将CSV转为JSON", 'id;name\n007;Ada', '"id": "007"', "第一条消息选择操作，第二条消息粘贴表格后执行同一计划。支持分号及从电子表格复制的制表符。007 仍为字符串，保留开头的零。重复列名会停止转换：请为各列设置唯一名称后重试。", "json-csv-donusturucu"],
@@ -60,13 +60,15 @@ const copy = {
 export function AgentWorkedGuide({ locale }: { locale: Locale }) {
   const text = copy[locale];
   return <section className="section agent-worked-guide" id="agent-worked-examples"><div className="container">
-    <div className="section-heading"><span className="kicker">BYTEQUANT AI 7.7</span><h2>{text.title}</h2><p>{text.intro}</p></div>
-    <div className="agent-worked-grid">{text.cases.map(([title, first, next, output, explanation, slug]) => <article key={slug}>
-      <h3>{title}</h3><dl><dt>{text.steps[0]}</dt><dd>{first}</dd><dt>{text.steps[1]}</dt><dd><pre>{next}</pre></dd><dt>{text.steps[2]}</dt><dd><code>{output}</code></dd></dl>
-      <details><summary>{{tr:"Sonucu nasıl kontrol ederim?",en:"How do I check this?",de:"Wie prüfe ich das?",zh:"如何检查结果？"}[locale]}</summary><p>{explanation}</p></details>
-      <ExamplePrompt locale={locale} prompt={first} />
-      <Link href={toolPath(locale, slug)}>{text.open} →</Link>
-    </article>)}</div>
+    <div className="section-heading"><h2>{text.title}</h2><p>{text.intro}</p></div>
+    <div className="agent-worked-grid">{text.cases.map(([title, first, next, output, explanation, slug]) => <details name="agent-procedure" key={slug}>
+      <summary>{title}</summary><dl><dt>{text.steps[0]}</dt><dd>{first}</dd><dt>{text.steps[1]}</dt><dd><pre>{next}</pre></dd><dt>{text.steps[2]}</dt><dd><code>{output}</code></dd></dl>
+      <p>{explanation}</p>
+      <div className="procedure-links">
+        <ExamplePrompt locale={locale} prompt={first} />
+        <Link href={toolPath(locale, slug)}>{text.open} →</Link>
+      </div>
+    </details>)}</div>
     <div className="agent-notes">
     <details className="agent-mode-boundary">
       <summary>{{tr:"Hızlı modun sınırları",en:"Fast mode limits",de:"Grenzen des Schnellmodus",zh:"快速模式的限制"}[locale]}</summary>

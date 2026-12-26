@@ -53,9 +53,9 @@ export function ResearchBrief({locale,result,retry,interpret}:Props) {
   useEffect(()=>()=>pending.current?.abort(),[]);
   useEffect(()=>{ if (!interpret) pending.current?.abort(); },[interpret]);
   const insight=evidenceNote(result,locale);
-  const cited=result.articles.find(a=>a.history && a.excerpt);
+  const quotes=result.articles.filter(a=>a.history && a.excerpt).slice(0,result.subjects?2:1);
   const record=result.articles.find(s=>s.fact || (s.provider==="Wikidata" && s.excerpt));
-  const primary=record || result.reading ? briefSummary(result,locale) : "";
+  const primary=result.subjects || record || result.reading ? briefSummary(result,locale) : "";
   const display=primary.startsWith(result.topic+" — ")?primary.slice(result.topic.length+3):primary;
   const providers=new Set(all.map(a=>a.provider).filter(Boolean));
   async function analyze() {
@@ -80,17 +80,18 @@ export function ResearchBrief({locale,result,retry,interpret}:Props) {
     </div>
     <h3>{result.topic}</h3>
     {display ? <p className="brief-answer">{withLinks(display)}</p> :
-      !cited && <p>{withLinks(briefSummary(result,locale))}</p>}
+      !quotes.length && <p>{withLinks(briefSummary(result,locale))}</p>}
+    {result.synthesis && <aside className="brief-synthesis"><small>{l("Cihazdaki modelin yorumu · Kaynaklarla doğrula","On-device analysis · Check the sources","Lokale Analyse · Quellen prüfen","本地模型解读 · 请核对来源")}</small><p>{withLinks(result.synthesis)}</p></aside>}
     {result.background && <div className="brief-explainer"><small>{l("ByteQuant açıklaması","ByteQuant explanation","ByteQuant erklärt","ByteQuant 解读")}</small><p>{result.background}</p></div>}
     {insight && <p className="brief-insight">{withLinks(insight)}</p>}
     {result.reading?.kind==="weather" && <small>© MET Norway · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a> · {all[0].provider}</small>}
     {result.reading?.kind==="rate" && <small><a href="https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html" target="_blank" rel="noopener noreferrer">ECB</a> · Frankfurter</small>}
-    {cited && <details className="brief-quote" open={!display || (!result.academic && !result.background && !record?.href.includes("#P"))}>
-      <summary>{l("Kaynaktan kısa alıntı","Short source excerpt","Kurzes Quellenzitat","原文节选")} · Wikipedia</summary>
+    {quotes.map(cited=><details key={cited.href} className="brief-quote" open={!display || (result.subjects && !result.synthesis && !result.articles.some(a=>a.provider==="Wikidata" && (a.subject??a.title)===(cited.subject??cited.title))) || (!result.synthesis && !result.subjects && !result.academic && !result.background && !record?.href.includes("#P"))}>
+      <summary>{l("Kaynaktan kısa alıntı","Short source excerpt","Kurzes Quellenzitat","原文节选")} · {result.subjects?cited.title:"Wikipedia"}</summary>
       <figure>
       <blockquote>“{cited.excerpt}”</blockquote>
       <figcaption><a href={cited.href} target="_blank" rel="noopener noreferrer">[{all.indexOf(cited)+1}] {cited.title}</a> · <a href={cited.history} target="_blank" rel="noopener noreferrer">{l("Wikipedia yazarları","Wikipedia contributors","Wikipedia-Autoren","维基百科贡献者")}</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></figcaption>
-    </figure></details>}
+    </figure></details>)}
     {all.length>0 && <>
       <details className="brief-list" open={all.length<=2 || result.academic}>
         <summary>{l("Kaynaklar","Sources","Quellen","来源")} · {all.length}{providers.size>1 && <span className="brief-indexes">{Array.from(providers).join(" · ")}</span>}</summary>
@@ -104,7 +105,7 @@ export function ResearchBrief({locale,result,retry,interpret}:Props) {
     {note && <aside role="status"><strong>{l("Qwen yorumu · Kaynaklarla doğrulayın","Qwen analysis · Verify with sources","Qwen-Einordnung · Belege prüfen","Qwen 解读 · 请核对来源")}</strong><p>{note}</p></aside>}
     <div className="brief-actions">
       {working?<button type="button" onClick={()=>pending.current?.abort()}>{l("Yorumu durdur","Stop analysis","Analyse stoppen","停止分析")}</button>
-        : interpret && cited && <button type="button" onClick={()=>void analyze()}>{l("Qwen ile yorumla","Analyze with Qwen","Mit Qwen auswerten","用 Qwen 解读")}</button>}
+        : interpret && !result.synthesis && quotes.length>0 && <button type="button" onClick={()=>void analyze()}>{l("Qwen ile yorumla","Analyze with Qwen","Mit Qwen auswerten","用 Qwen 解读")}</button>}
       {!working && retry && <button type="button" onClick={retry}>{l("Tekrar ara","Search again","Erneut suchen","重新搜索")}</button>}
     </div>
   </section>;

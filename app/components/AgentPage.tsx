@@ -1,8 +1,6 @@
 import { ReadingQuestions } from "./ReadingQuestions";
 import "./AgentReadingDesk.css";
-import { AgentOrbit } from "./AgentOrbit";
 import { ModelSources } from "./ModelSources";
-import Link from "next/link";
 import { absoluteUrl, languageTag, organizationId, pathFor, siteUrl, websiteId, type Locale } from "../lib/site";
 import { AgentConversation } from "./AgentConversation";
 import { AgentVisualStudioLoader } from "./AgentVisualStudioLoader";
@@ -141,7 +139,6 @@ export function AgentPage({ locale }: { locale: Locale }) {
     de:["Agentenhilfe","Schritt für Schritt","Antwortmodi und Grenzen","Beispielfragen","Datenschutz und Modelllizenzen"],
     zh:["助手指南","分步示例","回答模式与限制","提问示例","隐私和模型许可"]
   }[locale];
-  const visualPrompt = { tr: "Bir görsel oluşturmak veya yüklediğim resmi düzenlemek istiyorum", en: "I want to create a visual or edit an image I upload", de: "Ich möchte ein Bild erstellen oder ein hochgeladenes Bild bearbeiten", zh: "我想创建视觉内容或编辑我上传的图片" }[locale];
   const pageUrl = absoluteUrl(pathFor(locale, "agent"));
   const agentName = AGENT_VERSION;
   const schemas = [
@@ -153,23 +150,11 @@ export function AgentPage({ locale }: { locale: Locale }) {
   return <SiteShell locale={locale} alternateHref={pathFor(locale === "tr" ? "en" : "tr", "agent")} languageHrefs={{ tr: pathFor("tr", "agent"), en: pathFor("en", "agent"), de: pathFor("de", "agent"), zh: pathFor("zh", "agent") }}>
     <SchemaScript data={schemas} />
     <div className="ai-studio">
-    <section className="agent-banner">
-      <div className="container">
-        <div className="agent-identity">
-          <h1><AgentOrbit />ByteQuant <span>AI</span></h1>
-          <p>{{tr:"Bir konuyu araştır, hesap yap veya birlikte bir taslak hazırla.",en:"Explore a topic, run the numbers or draft something together.",de:"Ein Thema recherchieren, etwas berechnen oder gemeinsam schreiben.",zh:"探索主题、完成计算，或一起起草文本。"}[locale]}</p>
-          <Link href={`${pathFor(locale, "agent")}?q=${encodeURIComponent(visualPrompt)}#local-agent`}>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="2"/><path d="M4 18l5-5 3 3 4-5 5 6"/></svg>
-            {c.visual} <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13L13 3M4 3h9v9" fill="none" stroke="currentColor" strokeWidth="1.6"/></svg>
-          </Link>
-        </div>
-      </div>
-    </section>
     <section id="local-agent" className="section agent-console-section"><div className="container"><AgentConversation locale={locale} /></div></section>
     </div>
     <div className="agent-library">
     <section id="agent-visual" className="section agent-visual-section"><div className="container"><AgentVisualStudioLoader locale={locale} /></div></section>
-    <section className="agent-manual" aria-labelledby="manual-title">
+    <section id="agent-manual" className="agent-manual" aria-labelledby="manual-title">
       <h2 id="manual-title">{guide[0]}</h2>
       <div className="manual-items">
         <details name="agent-guide">
