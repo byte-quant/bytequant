@@ -65,6 +65,14 @@ function parseConversion(text: string, previous?: Conversion): Conversion | unde
       if (to) return { ...previous, to };
     }
   }
+  // Turkish case endings in “dakikayı saniyeye çevir” apply to known
+  // units only. Never strip arbitrary text, abbreviations or numeric signs.
+  const spoken=text.match(/^([+-]?\d+(?:[.,]\d+)?)\s*([\p{L}]+)\s+([\p{L}]+)\s+(?:cevir|donustur)(?:ir misin|ur musun|ebilir misin)?$/u);
+  if (spoken) {
+    const from=aliases.get(spoken[2])??aliases.get(spoken[2].replace(/y?[iu]$/u,""));
+    const to=aliases.get(spoken[3])??aliases.get(spoken[3].replace(/y?[ae]$/u,""));
+    if(from && to) return {value:number(spoken[1]),from,to};
+  }
   const inverted = text.match(/^(?:how many|wie viele?) (.+?) (?:are there in|are in|in|sind|entsprechen) (.+)$/u);
   const match = (inverted?.[2] ?? text.replace(/^(?:convert |rechne |把)/u,"")).match(amount);
   if (!match) return;

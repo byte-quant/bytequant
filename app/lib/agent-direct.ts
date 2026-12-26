@@ -1,3 +1,4 @@
+import { percentageFollowUp } from "./agent-worked-answers";
 import { practicalAnswer } from "./agent-practical";
 import { dailyAnswer, dailyFollowUp } from "./agent-daily";
 import { percentageChange, quantityAnswer, quantitySuggestions } from "./agent-quantities";
@@ -272,6 +273,13 @@ export function resolveFastAnswer(input: string, locale: Locale, history: Contex
   if (text.length <= 180 && previous) {
     const update = dailyFollowUp(input,locale,previous.goal);
     if (update) return {answer:update,usedContext:true};
+    let base="";
+    for(const turn of turns) base=percentageFollowUp(turn.goal,base)??turn.goal;
+    const correction=percentageFollowUp(input,base);
+    if(correction && /(?:lira|tl|usd|eur|gbp|euro|dolar)/u.test(fold(correction))){
+      const result=resolveFastAnswer(correction,locale,[]);
+      if(result) return {...result,usedContext:true};
+    }
     const calculation = arithmeticReply(input, turns, locale);
     if (calculation) return { answer: calculation, usedContext: true };
     if (continuation.test(text) || amountEdit.test(text) || explainPrice.test(text)) {

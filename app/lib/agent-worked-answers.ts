@@ -23,7 +23,7 @@ export function workedExampleAnswer(locale: Locale, goal: string, previousGoal =
 /** Resolve one explicit percentage correction against the user's previous operands. */
 export function percentageFollowUp(goal: string, previousGoal: string) {
   if (goal.length > 90 || !/^(?:peki|ya |şimdi|what about|and |now|und |jetzt|那么|那|改为)/iu.test(goal.trim())) return null;
-  const next = goal.match(/(?:%\s*(\d+(?:[.,]\d+)?)|(\d+(?:[.,]\d+)?)\s*%)/u);
+  const next = goal.match(/(?:(?:%|yüzde)\s*(\d+(?:[.,]\d+)?)|(\d+(?:[.,]\d+)?)\s*%)/iu);
   if (!next || (goal.match(/\d+(?:[.,]\d+)?/gu) ?? []).length !== 1) return null;
   const rate = next[1] ?? next[2];
   if (/\d+(?:[.,]\d+)?\s*%\s*(?:of|von)\s*\d/iu.test(previousGoal)) return previousGoal.replace(/\d+(?:[.,]\d+)?\s*%/u, `${rate}%`);
