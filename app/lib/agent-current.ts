@@ -176,6 +176,11 @@ export async function currentAnswer(query:Query,topic:string,locale:Locale,signa
 export function followUpTopic(text:string,last:Findings|undefined,locale:Locale) {
   if(!last?.articles.length) return;
   const t=fold(text).replace(/[?？!。]+$/u,"").replace(/^(?:peki|ve|and|und)[,\s]+/u,"").trim();
+  if(last.subjects) {
+    // Only reuse the selected public topic, never the entire prior message.
+    const select=t.match(/^(?:(?:what about|tell me (?:more )?about|explain|was ist mit|erklare|那|介绍一下|解释一下)\s*)?(?:the |die |den |dem |das )?(birinci|ilk|ikinci|first|second|erste[nrs]?|zweite[nrs]?|第一|第二)(?:si(?:ni)?|yi|ini| one|项|个)?(?: (?:hakkinda )?(?:ne|nasil|bilgi ver|anlat|acikla|detaylandir)|呢)?$/u);
+    if(select) return last.subjects[/^(?:ilk|birinci|first|erste|第一)/u.test(select[1])?0:1];
+  }
   if(last.reading?.kind==="weather" && /^(?:yarin(?: nasil)?|tomorrow|what about tomorrow|morgen|明天呢)$/u.test(t)){
     const previous=currentQuery(last.topic,locale);
     if(previous?.kind==="weather") return previous.city[0]+{tr:" yarın hava",en:" weather tomorrow",de:" Wetter morgen",zh:"明天天气"}[locale];

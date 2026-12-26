@@ -45,7 +45,7 @@ test("exports the complete four-language site", async () => {
     assert.match(page, /GitHub/);
     assert.match(page, /open-source|açık kaynak|Open Source|开源/i);
     assert.match(page, /og:locale:alternate/);
-    assert.match(page, /ByteQuant AI 7\.7/);
+    assert.match(page, /ByteQuant AI 8\.0/);
   }
   assert.match(home, /<title>ByteQuant ·/);
   assert.match(home, /og\.png/);
@@ -673,15 +673,23 @@ test("exports instant search, live demo, and opt-in global community sharing", a
   assert.match(styles, /\.community-security-strip/);
 });
 
-test("keeps the exact owner-provided Auto Ads tag without manual placeholder inventory", async () => {
+test("retains the exact Auto Ads tag on publisher pages and excludes all four chat pages", async () => {
   const [home, tool, guide, agent, workstation, community] = await Promise.all([
     read("en/index.html"), read("en/tools/json-bicimlendirici/index.html"), read("en/blog/index.html"),
     read("en/agent/index.html"), read("en/workstation/index.html"), read("en/community/index.html"),
   ]);
-  for (const page of [home, tool, guide, agent, workstation, community]) {
+  const chatPages=[agent, ...await Promise.all(["ajan","de/agent","zh/agent"].map(path=>read(path+"/index.html")))];
+  const publisherPages=[home,tool,guide,workstation,community];
+  for (const page of [...publisherPages,...chatPages]) {
     assert.doesNotMatch(page, /data-ad-status="auto-ads-eligible"|class="[^"]*\bad-slot\b/);
+    assert.match(page, /google-adsense-account/);
   }
-  for (const page of [home, tool, guide, agent, workstation, community]) {
+  for (const page of chatPages) {
+    assert.doesNotMatch(page, /<(?:link|script)\b[^>]*(?:src|href)="[^"]*adsbygoogle\.js/);
+    assert.match(page, /class="agent-workspace"/);
+    assert.doesNotMatch(page, /<\/header>\s*return\s*<section/);
+  }
+  for (const page of publisherPages) {
     // next/script with afterInteractive is represented by a preload in static
     // HTML and injects the executable tag only after hydration. Requiring a
     // server-rendered script here would reintroduce the hydration race this
@@ -842,7 +850,7 @@ test("exports the four-language local agent, domain integrity, and security head
     assert.doesNotThrow(() => jsonLd(page));
     assert.match(page, /WebApplication/);
     assert.match(page, /FAQPage/);
-    assert.match(page, /ByteQuant AI 7\.7/);
+    assert.match(page, /ByteQuant AI 8\.0/);
     assert.match(page, /hrefLang="tr-TR"/);
     assert.match(page, /hrefLang="en-US"/);
     assert.match(page, /hrefLang="de-DE"/);

@@ -5,6 +5,11 @@ type Entry = [RegExp,string,string,string,string];
 // Match a complete question after removing a short, explicit question frame.
 // A keyword inside a document, negation or a different question is not enough.
 const explanations: Entry[] = [
+  [/^(?:gunes (?:gece(?:leri)? (?:nereye (?:gider|gidiyor)|neden (?:yok|gorunmez))|neden (?:dogar|batar))|gece (?:ve )?gunduz nasil olusur|where does the sun go at night|why does the sun (?:set|rise)|what causes day and night|wohin geht die sonne nachts|wie entstehen tag und nacht|晚上太阳去哪了|为什么会有昼夜)$/u,
+    "Gece olduğunda Güneş hâlâ ışık saçıyor. Dünya kendi ekseni etrafında döndükçe bulunduğun yer Güneş’e dönük taraftan karanlık tarafa geçiyor. Bir lambanın karşısında topu çevirirsen üzerindeki bir noktanın sırayla aydınlanıp karardığını görebilirsin.",
+    "The Sun still shines at night. As Earth spins, your part of the planet turns away from the Sun. Rotate a ball in front of a lamp and watch one spot move into shadow and back into light.",
+    "Die Sonne scheint auch nachts. Durch die Erdrotation dreht sich dein Standort von der Sonne weg. Drehe einen Ball vor einer Lampe und beobachte, wie ein Punkt in den Schatten und zurück ins Licht wandert.",
+    "夜晚太阳仍然在发光。地球自转使你所在的地方转到背光的一面。把球放在灯前转动，就能看到球上的一个点轮流进入阴影和亮处。"],
   [/^(?:dunya kac yasinda|dunyanin yasi|how old is (?:the )?earth|wie alt ist die erde|地球有多老|地球多少岁|地球的年龄)$/,
     "Dünya yaklaşık 4,54 milyar yaşında. Bu tahmin, göktaşları ile Dünya’daki çok eski minerallerin tarihlendirilmesine dayanır.",
     "Earth is about 4.54 billion years old. The estimate draws on dating meteorites and ancient minerals on Earth.",

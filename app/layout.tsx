@@ -1,3 +1,4 @@
+import { PublisherBoundary } from "./components/PublisherBoundary";
 import type { Metadata } from "next";
 import Script from "next/script";
 import "./globals.css";
@@ -37,7 +38,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <meta name="google-adsense-account" content="ca-pub-4158794981134847" />
       </head>
       <body data-bytequant-origin={BYTEQUANT_CANONICAL_ORIGIN} data-bytequant-signature={BYTEQUANT_BUILD_SIGNATURE}>
-        <Script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4158794981134847" crossOrigin="anonymous" strategy="afterInteractive" />
+        <PublisherBoundary>
+          <Script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4158794981134847" crossOrigin="anonymous" strategy="afterInteractive" />
+        </PublisherBoundary>
         <DomainGuard />
         <PwaProvider>{children}</PwaProvider>
       </body>
