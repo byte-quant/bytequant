@@ -20,7 +20,7 @@ export function ReasoningCheck({locale,problem,prompt,faq,answerId}:{answerId:st
   if(Array.from(question).reduce((n,x)=>n+x.charCodeAt(0),0)%2) options.reverse();
   const display=(x:string)=>x==="✓"?labels[5]:x==="✗"?labels[6]:x;
   return <fieldset className="reason-check">
-    <legend>{prompt || labels[0]}</legend>
+    <legend className="sr-only">{prompt || labels[0]}</legend>
     <code dir="ltr">{question}</code>
     <div>{options.map(value=><button type="button" key={value} dir="auto" aria-pressed={choice===value}
       onClick={()=>{setChoice(value);setReveal(true)}}>{display(value)}</button>)}</div>

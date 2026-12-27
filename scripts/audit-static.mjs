@@ -12,6 +12,8 @@ const localeCanonicalErrors = new Set();
 const documentQualityErrors = new Set();
 let schemaBlocks = 0;
 const chunks = new Set();
+const indexedPages = new Map();
+const origin = "https://bytequant.org";
 for (const file of files) {
   const name = path.relative(root, file).replaceAll("\\", "/");
   if (!/^_next\/static\/.+\.(css|js)$/.test(name)) continue;
@@ -58,6 +60,24 @@ for (const file of htmlFiles) {
     if (href.startsWith("/") && !href.startsWith("/_next/") && !localTargetExists(href)) brokenLinks.add(`${path.relative(root, file)} -> ${href}`);
   }
   const canonical = /<link rel="canonical" href="([^"]+)"/.exec(html)?.[1] ?? /<link href="([^"]+)" rel="canonical"/.exec(html)?.[1];
+  if (relativeFile.endsWith("index.html")) {
+    const url = origin + "/" + relativeFile.slice(0, -"index.html".length);
+    const head = html.split("</head>", 1)[0];
+    const alternates = new Set([...head.matchAll(/<link rel="alternate" hreflang="[^"]+" href="([^"]+)"/gi)].map(match => match[1]));
+    const links = new Set();
+    for (const [,href] of html.matchAll(/<a\b[^>]*?\bhref="([^"]+)"/g)) {
+      if (!href.startsWith("/") || href.startsWith("//")) continue;
+      const target = href.split(/[?#]/, 1)[0].replace(/\/?$/, "/");
+      links.add(origin + target);
+    }
+    indexedPages.set(url, {
+      canonical, alternates, links, descriptionText,
+      title: /<title>(.*?)<\/title>/.exec(head)?.[1],
+      blocked: /<meta name="(?:robots|googlebot)" content="[^"]*\b(?:noindex|none)\b/i.test(head),
+      manifest: /<link rel="manifest" href="([^"]+)"/.exec(head)?.[1],
+      expectedManifest: expectedLang === "tr" ? "/manifest.webmanifest" : "/" + expectedLang.slice(0,2) + "/app.webmanifest",
+    });
+  }
   const expectedLocalePrefix = relativeFile.startsWith("de/") ? "/de/" : relativeFile.startsWith("zh/") ? "/zh/" : relativeFile.startsWith("en/") ? "/en/" : null;
   if (canonical && expectedLocalePrefix && !new URL(canonical).pathname.startsWith(expectedLocalePrefix)) localeCanonicalErrors.add(`${relativeFile} -> ${canonical}`);
   if (/http-equiv="X-Content-Type-Options"/i.test(html)) localeCanonicalErrors.add(`${relativeFile} contains an ineffective X-Content-Type-Options meta tag`);
@@ -65,6 +85,30 @@ for (const file of htmlFiles) {
 
 const sitemap = readFileSync(path.join(root, "sitemap.xml"), "utf8");
 const sitemapUrls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => match[1]);
+const mapped = new Set(sitemapUrls);
+const titles = new Map();
+const descriptions = new Map();
+for (const url of mapped) {
+  const page = indexedPages.get(url);
+  assert.ok(page && page.canonical === url && !page.blocked, "Missing, noncanonical or blocked page " + url);
+  assert.equal(page.manifest, page.expectedManifest, "Incorrect install language on " + url);
+  assert.ok(page.alternates.has(url), "Missing self-reference on " + url);
+  for (const alternate of page.alternates) {
+    assert.ok(mapped.has(alternate) && indexedPages.get(alternate)?.alternates.has(url), "Missing return link " + url + " -> " + alternate);
+  }
+  for (const [field, values] of [["title", titles], ["descriptionText", descriptions]]) {
+    const key = page[field]?.trim();
+    assert.ok(key && !values.has(key), "Missing or duplicate " + field + " on " + url + " and " + values.get(key));
+    values.set(key, url);
+  }
+}
+// Only actual links from reachable pages count, not schema URLs or translation tags.
+const reached = new Set([origin + "/"]);
+for (const url of reached) {
+  for (const target of indexedPages.get(url).links) if (mapped.has(target)) reached.add(target);
+}
+const unreachable = sitemapUrls.filter(url => !reached.has(url));
+assert.equal(unreachable.length, 0, "No crawl path from home to " + unreachable.slice(0, 5).join(", "));
 assert.equal(invalidSchemas.size, 0, `Invalid JSON-LD: ${[...invalidSchemas].join(", ")}`);
 assert.equal(brokenLinks.size, 0, `Broken internal links:\n${[...brokenLinks].slice(0, 20).join("\n")}`);
 assert.equal(localeCanonicalErrors.size, 0, `Locale/canonical errors:\n${[...localeCanonicalErrors].slice(0, 20).join("\n")}`);

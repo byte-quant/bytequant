@@ -1,6 +1,7 @@
 "use client";
 
-import dynamic from "next/dynamic";
+import WorkstationClient from "./WorkstationClient";
+import { useSyncExternalStore } from "react";
 import type { Locale } from "../lib/site";
 
 const loadingCopy = {
@@ -14,13 +15,9 @@ function Loading({ locale }: { locale: Locale }) {
   return <div className="workstation-loading" role="status"><span /><p>{loadingCopy[locale]}</p></div>;
 }
 
-const loadWorkstation = () => import("./WorkstationClient");
-const WorkstationTr = dynamic(loadWorkstation, { ssr: false, loading: () => <Loading locale="tr" /> });
-const WorkstationEn = dynamic(loadWorkstation, { ssr: false, loading: () => <Loading locale="en" /> });
-const WorkstationDe = dynamic(loadWorkstation, { ssr: false, loading: () => <Loading locale="de" /> });
-const WorkstationZh = dynamic(loadWorkstation, { ssr: false, loading: () => <Loading locale="zh" /> });
-
+// Include the editor in the offline shell, but only initialize storage in a browser.
+const subscribe = () => () => {};
 export function WorkstationLoader({ locale }: { locale: Locale }) {
-  const WorkstationClient = locale === "tr" ? WorkstationTr : locale === "de" ? WorkstationDe : locale === "zh" ? WorkstationZh : WorkstationEn;
-  return <WorkstationClient locale={locale} />;
+  const ready = useSyncExternalStore(subscribe, () => true, () => false);
+  return ready ? <WorkstationClient locale={locale} /> : <Loading locale={locale} />;
 }

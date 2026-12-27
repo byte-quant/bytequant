@@ -38,3 +38,13 @@
   #workspace-start .workspace-first-run button { width:100%; }
   .workspace-preview { display:grid; gap:8px; }
 }
+
+#workspace-start .workspace-trial {display:grid; gap:10px; flex:0 0 min(32%, 320px); min-width:0}
+#workspace-start .workspace-trial button {width:100%; white-space:normal; overflow-wrap:anywhere; line-height:1.35; padding:12px 15px}
+#workspace-start .workspace-trial button:not(.primary-button) {background:transparent; border:1px solid #52788a; color:#ecf8ff}
+#workspace-start .workspace-trial button:hover {box-shadow:0 0 0 2px #94ffed}
+#workspace-start .workspace-first-run .workspace-outcome {font-size:.92rem; max-width:62ch; color:#b2d6db; margin-top:14px}
+#workspace-start .workspace-first-run>div, .workspace-guided-layout>* {min-width:0; overflow-wrap:anywhere}
+#workstation-app .workspace-guided-action textarea {font-size:1rem; line-height:1.55}
+#workstation-app .workspace-guided-steps button[aria-current=step] {border-color:#85eedb}
+#workstation-app :is(.workspace-guided-steps button,.workspace-guided-actions a,.workspace-guided-actions button,.workspace-guided-footer button) {min-height:44px;white-space:normal;overflow-wrap:anywhere}

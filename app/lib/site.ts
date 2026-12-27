@@ -138,6 +138,11 @@ export function absoluteUrl(path: string) {
 
 export function localizedLanguageUrls(trPath: string, enPath: string) {
   if (/^\/en\/blog\//.test(enPath)) return bilingualLanguageUrls(trPath, enPath);
+  return fourLanguageUrls(trPath, enPath);
+}
+
+// Only use after confirming that all four destinations are published.
+export function fourLanguageUrls(trPath: string, enPath: string) {
   const trUrl = absoluteUrl(trPath);
   const enUrl = absoluteUrl(enPath);
   const deUrl = absoluteUrl(localizedPath("de", trPath, enPath));

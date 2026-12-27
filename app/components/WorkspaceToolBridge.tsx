@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { workspaceResults } from "./workspace-results";
 import { useEffect, useState } from "react";
 import { WORKSPACE_HANDOFF_KEY, readWorkspaceHandoff, type WorkspaceHandoff } from "../lib/workspace-handoff";
 import { WORKSPACE_MAX_TEXT } from "../lib/workspace-types";
@@ -21,14 +21,26 @@ function setNativeValue(element: HTMLInputElement | HTMLTextAreaElement, value: 
   element.focus({ preventScroll: true });
 }
 
+const transfer = {
+  tr: ["Kontrol edilen CSV’yi aktar", "Bu seçenek rapor yerine tablonun kendisini bir sonraki adıma taşır.", "Aktarım yapılamadı. Veri boyutunu ve tarayıcı depolama iznini kontrol edin."],
+  en: ["Pass the reviewed CSV", "Pass the table itself to the next step instead of the inspection report.", "Transfer failed. Check the data size and browser storage permission."],
+  de: ["Geprüfte CSV übernehmen", "Die Tabelle selbst anstelle des Prüfberichts zum nächsten Schritt weitergeben.", "Übertragung fehlgeschlagen. Prüfe die Datenmenge und die Speicherberechtigung."],
+  zh: ["传递已核对的 CSV", "将表格本身而非检查报告传递给下一步。", "传递失败。请检查数据大小和浏览器存储权限。"],
+} as const;
+
 export function WorkspaceToolBridge({ slug, locale }: { slug: string; locale: Locale }) {
   const t = copy[locale];
   const [handoff, setHandoff] = useState<WorkspaceHandoff | null>(null);
   const [notice, setNotice] = useState("");
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
-      const value = readWorkspaceHandoff(sessionStorage.getItem(WORKSPACE_HANDOFF_KEY));
-      if (value?.toolSlug === slug) setHandoff(value);
+      try {
+        const value = readWorkspaceHandoff(sessionStorage.getItem(WORKSPACE_HANDOFF_KEY));
+        setHandoff(value?.toolSlug === slug ? value : null);
+        if (value?.toolSlug === slug && !value.completed && location.hash === "#workspace-transfer") {
+          requestAnimationFrame(() => document.getElementById("workspace-transfer")?.scrollIntoView({block:"start"}));
+        }
+      } catch { setHandoff(null); }
     });
     return () => cancelAnimationFrame(frame);
   }, [slug]);
@@ -37,26 +49,44 @@ export function WorkspaceToolBridge({ slug, locale }: { slug: string; locale: Lo
   const applyInput = () => {
     const scope = document.querySelector<HTMLElement>(".workbench");
     const field = scope?.querySelector<HTMLTextAreaElement>("textarea:not([readonly]):not([disabled])")
-      ?? scope?.querySelector<HTMLInputElement>('input:not([type="file"]):not([type="hidden"]):not([type="password"]):not([readonly]):not([disabled])');
+      ?? scope?.querySelector<HTMLInputElement>('input:is([type="text"],[type="search"],[type="url"],[type="email"],:not([type])):not([readonly]):not([disabled])');
     if (!field || !handoff.input) { setNotice(t.missing); return; }
-    setNativeValue(field, handoff.input.slice(0, WORKSPACE_MAX_TEXT));
+    if (field.maxLength >= 0 && handoff.input.length > field.maxLength) { setNotice(transfer[locale][2]); return; }
+    setNativeValue(field, handoff.input);
     field.scrollIntoView({ behavior: "smooth", block: "center" });
     setNotice(t.applied);
   };
 
-  const capture = () => {
-    const scope = document.querySelector<HTMLElement>(".workbench");
-    const candidates = Array.from(scope?.querySelectorAll<HTMLElement>("[data-agent-output], pre, output") ?? []).reverse();
-    const output = candidates.map((item) => item.innerText.trim()).find((value) => value.length > 0 && value.length <= WORKSPACE_MAX_TEXT);
-    if (!output) { setNotice(t.noOutput); return; }
+  const csv = slug === "csv-inceleyici";
+  const capture = (table = false) => {
+    const scope = document.querySelector<HTMLElement>("#tool-workbench .workbench");
+    const panel = scope?.querySelector(".result-panel");
+    const raw = panel && workspaceResults.get(panel);
+    const ready = scope?.querySelector<HTMLElement>('[data-agent-output][data-ready="true"]');
+    const fallback = ready ?? scope?.querySelector<HTMLElement>('[data-agent-output]:not([data-ready]), output:not([data-ready]), pre.has-output');
+    const result = raw ?? fallback?.textContent;
+    if (!result?.trim()) { setNotice(t.noOutput); return; }
+    const output = table && csv ? scope?.querySelector<HTMLTextAreaElement>("textarea[data-agent-input]")?.value : result;
+    if (!output || output.length > WORKSPACE_MAX_TEXT) { setNotice(transfer[locale][2]); return; }
     const next = { ...handoff, output, completed: true };
-    sessionStorage.setItem(WORKSPACE_HANDOFF_KEY, JSON.stringify(next));
-    setHandoff(next); setNotice(t.saved);
+    try {
+      const payload = JSON.stringify(next);
+      if (!readWorkspaceHandoff(payload)) throw new Error("Transfer too large");
+      sessionStorage.setItem(WORKSPACE_HANDOFF_KEY, payload);
+      setHandoff(next);
+      setNotice(t.saved);
+    } catch { setNotice(transfer[locale][2]); }
   };
 
-  return <aside className="workspace-tool-bridge" aria-label={t.label}>
-    <div><span className="workspace-live-dot" /><strong>{t.label}</strong><small>{handoff.nodeId}</small></div>
-    <div className="workspace-bridge-actions"><button type="button" className="secondary-button" onClick={applyInput}>{t.input}</button><button type="button" className="primary-button" onClick={capture}>{t.capture}</button><Link className="text-link" href={handoff.returnPath}>{t.back} →</Link></div>
+  return <aside id="workspace-transfer" tabIndex={-1} className="workspace-tool-bridge" aria-label={t.label}>
+    <div><span className="workspace-live-dot" /><strong>{t.label}</strong></div>
+    {csv && <p>{transfer[locale][1]}</p>}
+    <div className="workspace-bridge-actions">
+      <button type="button" className="secondary-button" onClick={applyInput} disabled={!handoff.input}>{t.input}</button>
+      {csv && <button type="button" className="primary-button" onClick={() => capture(true)}>{transfer[locale][0]}</button>}
+      <button type="button" className={csv ? "secondary-button" : "primary-button"} onClick={() => capture()}>{t.capture}</button>
+      <a className="text-link" href={handoff.returnPath.replace(/\/?$/, "/") + "#workstation-app"}>{t.back} →</a>
+    </div>
     {notice && <p role="status">{notice}</p>}<small>{t.privacy}</small>
   </aside>;
 }

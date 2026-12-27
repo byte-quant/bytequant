@@ -264,7 +264,7 @@ const baseTools: BaseTool[] = [
   },
   {
     slug: "jwt-decoder", category: "data", mark: "24",
-    title: { tr: "JWT Decoder", en: "JWT Decoder" },
+    title: { tr: "JWT Çözücü (JWT Decoder)", en: "JWT Decoder" },
     short: { tr: "JWT Header ve Payload bölümlerini imza doğrulamadan yerel JSON olarak okuyun.", en: "Read JWT header and payload as local JSON without verifying the signature." },
     description: { tr: "JSON Web Token'ın Base64URL kodlu Header ve Payload bölümlerini tarayıcıda çözer; exp, iat ve nbf zamanlarını okunabilir tarihle açıklar. İmzayı doğrulamaz ve tokenı hiçbir sunucuya göndermez.", en: "Decodes the Base64URL header and payload of a JSON Web Token in the browser and explains exp, iat, and nbf times. It does not verify the signature or send the token to a server." },
     useCases: { tr: ["Kimlik doğrulama hata ayıklama", "Claim inceleme", "Süre sonu kontrolü"], en: ["Authentication debugging", "Inspecting claims", "Checking token expiry"] },

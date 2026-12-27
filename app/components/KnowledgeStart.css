@@ -410,11 +410,9 @@
   .home-redesign .desk-cases .home-section-heading { margin-bottom:4px; }
   .home-redesign .desk-case-cards article { padding:16px; }
   .home-redesign .workshop-intro p { margin-top:6px; }
-  .desk .home-redesign .workshop-panels>.lab-more:not([open])>summary small { display:none; }
-  .desk .home-redesign .workshop-panels>.lab-more>summary { padding-block:12px; min-height:60px; }
-  .desk .home-redesign .workshop-panels>.lab-more:not([open])>summary { grid-template-rows:auto; }
-  .desk .home-redesign .workshop-panels>.lab-more:not([open])>summary :is(strong,.workshop-icon),
-  .desk .home-redesign .workshop-panels>.lab-more:not([open])>summary::after { grid-row:1; }
+  .desk .home-redesign .workshop-panels>.lab-more>summary { padding-block:14px; min-height:60px; gap:4px 10px; }
+  .desk .home-redesign .workshop-panels>.lab-more>summary small { font-size:.875rem; line-height:1.45; }
+
 }
 
 .desk .home-redesign .case-related { min-width:32px; }
@@ -478,3 +476,24 @@
 .desk .order-workshop .order-sheet { grid-row:auto; grid-column:auto; }
 .desk .order-workshop .order-example h2 { font-size:1.22rem; }
 .desk .order-workshop .order-example .order-links { grid-column:1; }
+
+.home-intro .home-flow-entry {
+  grid-column:1/-1; display:flex; align-items:center; gap:14px; padding:14px 18px;
+  border-radius:18px; background:color-mix(in srgb,var(--home-accent) 7%,var(--surface));
+  border:1px solid var(--home-edge); color:var(--home-accent); margin-top:12px;
+}
+.home-flow-entry:hover {border-color:currentColor}
+.home-flow-entry svg {flex:none; width:21px; height:21px}
+.home-flow-entry span {flex:1; color:var(--muted); font-size:.94rem; line-height:1.5}
+.home-flow-entry strong {margin-inline-end:14px; font-size:1rem; color:var(--text)}
+@media(max-width:780px) {
+ .home-intro .home-flow-entry {padding:12px 14px; gap:10px}
+ .home-flow-entry strong {display:block; margin:0 0 2px}
+}
+.home-library .app-install-card {margin-top:18px; background:var(--surface); padding:clamp(16px,2vw,22px); border:1px solid var(--line); border-radius:20px}
+.home-library .app-install-card>div {display:flex; align-items:center; gap:12px}
+.home-library .app-install-card>div span {flex:none; display:grid; place-items:center; width:42px; aspect-ratio:1; border-radius:13px; color:#b0fff2; background:#102d44; font-weight:750}
+.home-library .app-install-card h3 {font-size:1.02rem; line-height:1.4; margin:0; overflow-wrap:anywhere}
+.home-library .app-install-card p {font-size:.94rem; line-height:1.55; margin:12px 0; color:var(--muted)}
+.home-library .app-install-card button {min-height:44px; display:flex; justify-content:space-between; width:100%; align-items:center; padding:10px 16px; border-radius:12px; background:#076660; color:white; font-weight:650; gap:10px}
+.home-library .app-install-card button:hover {background:#064f4d}

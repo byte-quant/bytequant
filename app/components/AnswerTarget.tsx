@@ -7,11 +7,12 @@ export function AnswerTarget() {
   useEffect(() => {
     function reveal() {
       const id = location.hash.slice(1);
-      if (id !== "computed-example" && id !== "guide-practice" && !/^(answer|starter)-\d+$/.test(id)) return;
+      if (id !== "self-test" && id !== "lab" && id !== "computed-example" && id !== "guide-practice" && !/^(answer|starter)-\d+$/.test(id)) return;
       const target = document.getElementById(id);
       if (target instanceof HTMLDetailsElement) {
-        const group = target.closest<HTMLDetailsElement>("details.questions-more");
-        if (group) group.open = true;
+        for (let parent = target.parentElement; parent; parent = parent.parentElement) {
+          if (parent instanceof HTMLDetailsElement) parent.open = true;
+        }
         target.open = true;
         target.scrollIntoView({ block: "start" });
       }

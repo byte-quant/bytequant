@@ -28,7 +28,8 @@ test("the shared shell applies the final design system to every page family", as
   assert.match(styles, /\.workspace-journey>\*\{min-width:0\}/);
   assert.match(styles, /\.community-identity-card,\.experience-v3 \.community-identity-card>\*\{min-width:0\}/);
   assert.match(styles, /\.hero-product \.floating-note\{right:4px;bottom:-12px/);
-  assert.match(styles, /\.install-icon i\{right:0;bottom:0\}/);
+  assert.match(styles, /\.footer-install \.install-trigger \{[^}]*width:fit-content; max-width:100%; height:auto/);
+  assert.match(styles, /dialog\.pwa-guide-overlay \.pwa-guide-dialog \{max-height:100%; overflow:auto/);
   assert.match(styles, /\.workstation-feature-grid li\{min-width:0;overflow:hidden\}/);
 });
 
