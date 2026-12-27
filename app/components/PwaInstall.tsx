@@ -54,7 +54,12 @@ export function PwaProvider({ children }: { children: ReactNode }) {
     window.addEventListener("appinstalled", appInstalled);
 
     if ("serviceWorker" in navigator && process.env.NODE_ENV === "production" && isAuthorizedByteQuantHostname(location.hostname)) {
-      const register = () => navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => setState((current) => current === "installed" ? current : "manual"));
+      // Use the same release as the page chunks. A CDN can keep /sw.js for
+      // hours even when the browser revalidates its service worker.
+      const release = process.env.NEXT_DEPLOYMENT_ID || "shell-v15";
+      const register = () => navigator.serviceWorker
+        .register("/sw.js?dpl=" + encodeURIComponent(release), { scope: "/", updateViaCache: "none" })
+        .catch(() => setState((current) => current === "installed" ? current : "manual"));
       if (document.readyState === "complete") void register();
       else window.addEventListener("load", register, { once: true });
       return () => {

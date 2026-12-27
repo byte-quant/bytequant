@@ -75,6 +75,10 @@ test("CPU models use separate immutable revisions and count contiguous local blo
 
 test("offline shell never warms an external model, keeps downloads separate and bypasses query responses",()=>{
   const sw=readFileSync(new URL("../public/sw.js",import.meta.url),"utf8");
+  const install=readFileSync(new URL("../app/components/PwaInstall.tsx",import.meta.url),"utf8");
+  assert.match(install,/process\.env\.NEXT_DEPLOYMENT_ID/);
+  assert.match(install,/register\("\/sw\.js\?dpl="\s*\+\s*encodeURIComponent\(release\)/);
+  assert.match(install,/updateViaCache:\s*"none"/);
   assert.match(sw,/key\.startsWith\("bytequant-shell-"\)/);
   assert.doesNotMatch(sw,/huggingface|\.gguf/);
   assert.match(sw,/!response.redirected && !url.search/);
