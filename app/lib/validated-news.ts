@@ -12,14 +12,23 @@ const newsSourceHosts: Record<NewsItem["source"], ReadonlySet<string>> = {
   NOAA: new Set(["oceanservice.noaa.gov", "www.noaa.gov", "noaa.gov"]),
 };
 
+// The same publisher policy applies to cards, draft handoffs and relay quotes.
+export function publisherUrl(source: unknown, value: unknown): URL | undefined {
+  if (typeof source !== "string" || typeof value !== "string" || !Object.hasOwn(newsSourceHosts, source)) return;
+  try {
+    const url = new URL(value);
+    if (url.protocol === "https:" && !url.username && !url.password && !url.port &&
+        newsSourceHosts[source as NewsItem["source"]].has(url.hostname)) return url;
+  } catch { /* Ignore malformed links. */ }
+}
+
 export function validatedNews(items: NewsItem[]) {
   const ids = new Set<string>(); const urls = new Set<string>(); const titles = new Set<string>();
   return items.filter((item) => {
     const title = item.title.toLocaleLowerCase("en").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
-    let url: URL;
-    try { url = new URL(item.url); } catch { return false; }
+    const url = publisherUrl(item.source, item.url);
     const timestamp = Date.parse(item.date);
-    if (!item.id || title.length < 8 || item.title.length > 240 || url.protocol !== "https:" || url.username || url.password || !newsSourceHosts[item.source]?.has(url.hostname)
+    if (!item.id || title.length < 8 || item.title.length > 240 || !url
       || !Number.isFinite(timestamp) || timestamp > Date.now() + 36 * 60 * 60 * 1000 || !item.sourceSummary.trim() || item.sourceSummary.length > 281 || item.sourceSummary.split(/\s+/).length > 24) return false;
     url.hash = "";
     for (const parameter of [...url.searchParams.keys()]) if (/^(?:utm_.+|fbclid|gclid)$/i.test(parameter)) url.searchParams.delete(parameter);

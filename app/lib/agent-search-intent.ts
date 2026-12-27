@@ -14,10 +14,20 @@ const negative = /(?:arama yapma|arastirma(?: yapma)?$|arastirma istemiyorum|ara
 const personal = /\b(?:ben|benim|bende|bana ait|(?:adresim|annem|babam|arkadasim|ailem|gozum|cocugum|esim|kardesim|sevgilim|evcil hayvanim|banka hesabim|sifrem|telefonum|hesabim|hastaligim|dosyam|kimligim|numaram|ilacim|evim|adim|ismim|soyadim|kilom|boyum|yag oranim|agirligim|muayenem|randevum|sagligim|sonuclarim|e postam|adresin|merkezim|kartim|epostam|parolam|ibanim|konumum|maasim|telefon numarasi|adresini|numarani|hastayim)[a-z]*|ssn|private|secret|token|password|passwort|parola|sifre|iban|tc kimlik|api key|my|mine|i|i['’]m|we|our|ich|mich|mein(?:e|er|en|em)?|unser|geburtsdatum|kredi karti|patient|diagnosis)\b|我|密码|住址|电话|身份证|个人信息|私密|账户|病历/u;
 const context = /^(?:bunu|onu|sunu|yukaridaki|bu (?:dosya|metin|tablo|gorsel|veri|konu(?:yu|da)?)|it|this|that|these|the (?:last|previous)|das|dies|dazu|daruber|vorige|这个|上述|它|之前的|刚才的)(?:\s|$|[一-龥])/u;
 
+// Check the original message before extracting a public topic. Never rewrite
+// the user's input or send normalized credentials to a provider.
+export function containsCredentials(text: string) {
+  const normalized = fold(text.normalize("NFKC").replace(/\p{Cf}/gu, ""));
+  return /\b(?:pin(?:im|imi|in)?|otp|sifrem\w*|parolam\w*|(?:giris|onay|dogrulama|guvenlik|kurtarma) kod\w*|(?:verification|recovery|access|login|security|one[ -]time) (?:code|passcode|password)|password|passcode|passwort\w*|zugangscode|bestatigungscode|einmalcode|anmeldecode|api[ -]?(?:key|anahtari\w*)|bearer)\b|验证码|校验码|密码|口令|密钥|恢复码|登入码|登录码/u.test(normalized);
+}
+
 export function safeKeywords(text:string) {
+  if (text.length > 150 || containsCredentials(text)) return false;
+  text = text.normalize("NFKC").replace(/\p{Cf}/gu, "");
+
   // A Turkish apostrophe suffix on a word isn't the English pronoun "I".
   const t=fold(text).replace(/(\p{L})['’]i(?=\s+(?:karsilastir|kiyasla))/gu,"$1");
-  return text.length<=150 && !personal.test(t) && !/[\r\n@\\/{}[\]<>`=:;_|#]|https?|www\.|\w\.\w|(?:\d[\s().+-]*){6}|[\p{Script=Latin}\d-]{30,}|(?:^|\s)[A-Z]{2}\d{2}\s*\d{3}/u.test(text)
+  return !personal.test(t) && !/[\r\n@\\/{}[\]<>`=:;_|#]|https?|www\.|\w\.\w|(?:\p{Nd}[\s().+-]*){6}|[\p{Script=Latin}\d-]{30,}|(?:^|\s)[A-Z]{2}\d{2}\s*\d{3}/u.test(text)
     && !/\b(?:password|api[ -]?key|bearer|auth|secret|key|otp|e-?mail|email|telefon|address|adres|mahalle|sokak|mah\.|tel|mobile|kundennummer|strasse|diagnose|hastaliklarim|tahlil|cv|resume|passport)\b/u.test(t);
 }
 

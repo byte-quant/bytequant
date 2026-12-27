@@ -397,3 +397,16 @@
   .desk #local-agent .studio-greeting svg { width:36px; height:36px; }
   .desk #local-agent .agent-chat-v76.is-empty { padding-bottom:18px; }
 }
+
+/* Keep the file name and removal action on one row, with space for Send. */
+.desk #local-agent .agent-chat-v76.has-turns:has(.agent-attachment)>.agent-chat-stream {
+  max-height:max(144px,calc(var(--frame) - 352px));
+}
+.desk #local-agent .agent-composer .agent-attachment { flex-flow:row nowrap; }
+.desk #local-agent .agent-composer .agent-attachment span {
+  flex:1 1 auto; width:auto; font-size:.88rem; line-height:1.45;
+}
+.desk #local-agent .agent-composer .agent-attachment button {
+  flex:none; width:44px!important; min-height:44px!important;
+  font-size:1.2rem; color:var(--text); background:var(--surface);
+}

@@ -48,6 +48,7 @@ export function HeroToolSearch({ locale, tools, placeholder, guides, home = fals
   const [expanded, setExpanded] = useState(false);
   const searchRef = useRef<HTMLFormElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const resultsRef = useRef<HTMLDivElement>(null);
   const resultsId = useId();
   const helpId = useId();
   const router = useRouter();
@@ -73,13 +74,14 @@ export function HeroToolSearch({ locale, tools, placeholder, guides, home = fals
   const firstHref = results.length ? toolPath(locale, results[0].tool.slug) : readings[0]?.href;
   useEffect(() => {
     if (!active) return;
-    const dismissOutside = (event: PointerEvent) => {
+    const dismissOutside = (event: MouseEvent) => {
       if (event.target instanceof Node && !searchRef.current?.contains(event.target)) setExpanded(false);
     };
-    document.addEventListener("pointerdown", dismissOutside);
-    return () => document.removeEventListener("pointerdown", dismissOutside);
+    document.addEventListener("click", dismissOutside, true);
+    return () => document.removeEventListener("click", dismissOutside, true);
   }, [active]);
   function update(value: string) {
+    if (resultsRef.current) resultsRef.current.scrollTop = 0;
     setQuery(value);
     setExpanded(true);
   }
@@ -93,6 +95,17 @@ export function HeroToolSearch({ locale, tools, placeholder, guides, home = fals
       return;
     }
     if (!["ArrowUp", "ArrowDown"].includes(event.key)) return;
+    if (!active && (home || query.trim()) && event.target === inputRef.current) {
+      event.preventDefault();
+      setExpanded(true);
+      const last = event.key === "ArrowUp";
+      requestAnimationFrame(() => {
+        if (document.activeElement !== inputRef.current) return;
+        const choices = resultsRef.current?.querySelectorAll<HTMLElement>("a,button");
+        if (choices?.length) choices[last ? choices.length - 1 : 0].focus();
+      });
+      return;
+    }
     const links = [...event.currentTarget.querySelectorAll<HTMLElement>(".hero-tool-results :is(a,button)")];
     if (!links.length) return;
     event.preventDefault();
@@ -115,7 +128,7 @@ export function HeroToolSearch({ locale, tools, placeholder, guides, home = fals
       <svg width="19" height="19" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="8.5" cy="8.5" r="4.5" stroke="currentColor" strokeWidth="1.7" fill="none"/><path d="m12 12 4 4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"/></svg>
       <span className="sr-only">{t.label}</span>
       <input ref={inputRef} type="search" value={query} onChange={(event) => update(event.target.value)} onFocus={() => setExpanded(true)} onClick={() => setExpanded(true)}
-        placeholder={placeholder ?? t.placeholder} autoComplete="off" aria-controls={active ? resultsId : undefined} aria-describedby={helpId} />
+        placeholder={placeholder ?? t.placeholder} autoComplete="off" maxLength={160} aria-controls={active ? resultsId : undefined} aria-describedby={helpId} />
     </label>
     {home && query && <button className="home-search-clear" type="button" aria-label={ui.clear} onClick={() => { update(""); inputRef.current?.focus(); }}>×</button>}
     {home && <button type="submit" className="home-search-submit" aria-label={firstHref ? (results[0]?.tool.title ?? readings[0]?.title) : t.label}>
@@ -123,7 +136,7 @@ export function HeroToolSearch({ locale, tools, placeholder, guides, home = fals
     </button>}
     <small id={helpId}>{home ? ui.hint : t.hint}</small>
     <span className="sr-only" role="status">{active ? count ? ui.count(count) : t.empty : ""}</span>
-    {active && <div className="hero-tool-results" id={resultsId}>
+    {active && <div className="hero-tool-results" id={resultsId} ref={resultsRef}>
       {suggest ? <>
         <p className="home-search-group">{prompt}</p>
         {homeTasks.map(({ slug, question }) => <button type="button" className="home-example" key={slug}
