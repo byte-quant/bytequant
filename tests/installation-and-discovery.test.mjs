@@ -1,0 +1,52 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+
+const read = file => readFileSync(new URL("../out" + file, import.meta.url), "utf8");
+const worker = read("/sw.js");
+const shell = JSON.parse(worker.match(/const SHELL = (\[[^;]+\]);/)[1]);
+for (const lang of ["tr", "en", "de", "zh"]) {
+  const root = lang === "tr" ? "/" : "/" + lang + "/";
+  const manifest = root + (lang === "tr" ? "manifest.webmanifest" : "app.webmanifest");
+  const flow = root + (lang === "tr" ? "is-istasyonu/" : "workstation/");
+  const tools = root + (lang === "tr" ? "araclar/" : "tools/");
+
+  test(lang + " installation keeps the app identity and launches in the selected language", () => {
+    const app = JSON.parse(read(manifest));
+    assert.equal(app.id, "/");
+    assert.equal(app.scope, "/");
+    assert.equal(app.display, "standalone");
+    assert.equal(app.lang, lang === "zh" ? "zh-CN" : lang);
+    assert.equal(app.start_url, root + "?source=pwa");
+    assert.equal(app.shortcuts[0].url, flow + "?source=pwa-shortcut");
+    assert.ok(shell.includes(manifest) && shell.includes(flow) && shell.includes(root));
+    for (const shortcut of app.shortcuts) {
+      const target = shortcut.url.split("?")[0];
+      assert.ok(target.startsWith(root));
+      assert.ok(read(target + "index.html").includes('href="' + manifest + '"'));
+    }
+    for (const size of [192, 512]) {
+      const icon = app.icons.find(image => image.type === "image/png" && image.sizes === size + "x" + size);
+      const bytes = readFileSync(new URL("../out" + icon.src, import.meta.url));
+      assert.equal(bytes.readUInt32BE(16), size);
+      assert.equal(bytes.readUInt32BE(20), size);
+    }
+  });
+
+  test(lang + " sample journey and practice anchors are available in the exported document", () => {
+    const home = read(root + "index.html").split("</body>")[0];
+    assert.ok(home.includes('class="home-flow-entry" href="' + flow + '#workstation-app"'));
+    assert.ok(home.indexOf('class="app-install-card"') > 0);
+    assert.doesNotMatch(home, /<details[^>]*>\s*<summary>[^]*?<\/summary>\s*<section class="app-install-card"/);
+    const page = read(flow + "index.html");
+    const example = page.match(/<section class="section workstation-example">([\s\S]*?)<\/section>/)?.[1];
+    assert.ok(example?.includes("[EMAIL_1]") && example.includes("001"));
+    assert.ok(page.indexOf('class="section workstation-example"') < page.indexOf('class="lab-more workstation-optional-guide"'));
+    for (const slug of ["csv-inceleyici", "kvkk-veri-maskeleyici", "json-csv-donusturucu"]) {
+      assert.ok(example.includes('href="' + tools + slug + '/"'));
+      const tool = read(tools + slug + "/index.html");
+      assert.ok(tool.includes('href="#self-test"'));
+      assert.match(tool, /<details class="study-practice" id="self-test"><summary>[^<]+<\/summary><fieldset class="reason-check">/);
+    }
+  });
+}

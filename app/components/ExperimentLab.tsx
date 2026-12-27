@@ -89,7 +89,7 @@ export function ExperimentLab({ locale, initial = "speed", embedded }: {
   const detail = rate ? (b - a) + " " + point : speed ? l("Kazanç", "Saved", "Ersparnis", "节省") + "  " + unit(a - b) : null;
   const shareUrl = () => new URL(pathFor(locale, "home").replace(/\/?$/, "/") + "#lab-" + [kind, x, y].join("-"), location.origin).href;
   const href = embedded === "guide" ? toolPath(locale, config.tool) : postPath(locale, config.guide);
-  return <section className={embedded ? "bq-lab embedded-lab" : "bq-lab knowledge-hero"} aria-label={label} id="lab">
+  const lab = <section className={embedded ? "bq-lab embedded-lab" : "bq-lab knowledge-hero"} aria-label={label} id={embedded ? undefined : "lab"}>
     <div className={embedded ? "lab-layout" : "container knowledge-hero-grid lab-layout"}>
       <div className="lab-copy">
         <div className="lab-label"><i aria-hidden="true">▥</i> ByteQuant / {label}</div>
@@ -142,4 +142,9 @@ export function ExperimentLab({ locale, initial = "speed", embedded }: {
       </div>
     </div>
   </section>;
+  if (!embedded) return lab;
+  return <details className="practice-extra" id="lab">
+    <summary>{label} · {titles[initial]}</summary>
+    {lab}
+  </details>;
 }

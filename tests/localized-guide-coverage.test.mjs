@@ -19,16 +19,22 @@ for (const guide of localizedGuides) {
     assert.ok(original);
 
     const addresses = Object.fromEntries(locales.map(locale => [languageTag(locale), absoluteUrl(postPath(locale, guide.slug))]));
+    for (const locale of locales) addresses[locale] = addresses[languageTag(locale)];
     addresses["x-default"] = addresses["en-US"];
     for (const locale of locales) {
       const path = postPath(locale, guide.slug);
       const markup = readFileSync("out" + path.replace(/\/$/, "") + "/index.html", "utf8");
       const head = markup.split("</head>")[0];
       const alternates = [...head.matchAll(/<link[^>]*hreflang=[^>]+>/gi)].map(([tag]) => [tag.match(/hreflang="([^"]+)"/i)[1], tag.match(/href="([^"]+)"/)[1]]);
-      assert.equal(alternates.length, 5, path);
+      assert.equal(alternates.length, 9, path);
       assert.deepEqual(Object.fromEntries(alternates), addresses, path);
       assert.ok(head.includes('rel="canonical" href="' + absoluteUrl(path) + '"'), path);
-      assert.ok(sitemap.includes("<loc>" + absoluteUrl(path) + "</loc>"), path);
+      const start = sitemap.indexOf("<loc>" + absoluteUrl(path) + "</loc>");
+      assert.ok(start !== -1, path);
+      const entry = sitemap.slice(start, sitemap.indexOf("</url>", start));
+      const links = [...entry.matchAll(/hreflang="([^"]+)" href="([^"]+)"/g)].map(([,lang,url]) => [lang,url]);
+      assert.equal(links.length, 9, path);
+      assert.deepEqual(Object.fromEntries(links), addresses, path);
       if (locale === "tr" || locale === "en") continue;
       if (!annotated.has(guide)) continue;
       assert.ok(guide.copy[locale].sourceNote && guide.sources?.length, path);

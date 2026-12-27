@@ -1,5 +1,6 @@
 "use client";
 
+import { workspaceResults } from "./workspace-results";
 import { words } from "../lib/text-words";
 
 import { useMemo, useState, type ReactNode } from "react";
@@ -803,11 +804,17 @@ function GenericToolWorkbench({ slug, locale }: { slug: string; locale: Locale }
           {batchSlugs.has(slug) && <label className="batch-toggle"><input type="checkbox" checked={batch} onChange={(event) => { setBatch(event.target.checked); resetResult(); }} /><span><strong>{labels.batch}</strong><small>{labels.batchHelp}</small></span></label>}
           <button type="button" className="primary-button run-button" onClick={run} disabled={busy}>{busy ? labels.running : urlTool ? urlAction : labels.run}<span aria-hidden="true"> →</span></button>
         </div>
-        <div className="result-panel" aria-live="polite" aria-busy={busy}>
+        <div className="result-panel" aria-live="polite" aria-busy={busy}
+          ref={panel => {
+            if (panel) workspaceResults.set(panel, !busy && operationState === "success" ? output : "");
+          }}>
           <div className="result-header"><span>{labels.output}<small className="frontier-state" data-state={operationState}>{operationLabel}</small></span><div className="output-actions"><button type="button" onClick={copyOutput} disabled={!output || busy}>{labels.copy}</button><button type="button" onClick={downloadOutput} disabled={!output || busy}>{labels.download}</button></div></div>
           {metrics.length > 0 && <div className="metric-strip">{metrics.map((metric) => <div key={metric.label}><strong>{metric.value}</strong><span>{metric.label}</span></div>)}</div>}
           <StructuredToolOutput output={output} empty={urlTool ? (mode === "decode" ? "A%20%26%20B → A & B" : "A & B → A%20%26%20B") : labels.empty} />
           <div id={`${slug}-workbench-error`}><ToolNotice notice={notice} locale={locale} /></div>
+          {output && operationState === "success" && <a className="workspace-review-link" href="#workspace-transfer">
+            {ui(locale, { tr: "Akışa aktarılacak sonucu seç", en: "Choose what to pass to the flow", de: "Übergabe an den Ablauf wählen", zh: "选择传给流程的结果" })} ↑
+          </a>}
           {output && operationState === "success" && <div className="workbench-trust-card"><span aria-hidden="true">✓</span><p>{privacyConfirmation}</p></div>}
         </div>
       </div>

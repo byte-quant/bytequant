@@ -1,5 +1,6 @@
 "use client";
 
+import { workspaceResults } from "./workspace-results";
 import { useEffect, useMemo, useState } from "react";
 import { consentChangeEvent, favoritesStorageKey, hasPreferenceConsent, openPrivacySettings } from "../lib/consent";
 import { pathFor, toolPath, type Locale } from "../lib/site";
@@ -43,6 +44,9 @@ function firstInput(scope: HTMLElement | null) {
 }
 
 function readableOutput(scope: HTMLElement | null) {
+  const panel = scope?.querySelector(".result-panel");
+  const raw = panel && workspaceResults.get(panel);
+  if (raw != null) return raw.length <= maxTransferLength ? raw : "";
   const ready = Array.from(scope?.querySelectorAll<HTMLElement>('[data-agent-output][data-ready="true"]') ?? []).reverse();
   const legacy = Array.from(scope?.querySelectorAll<HTMLElement>('[data-agent-output]:not([data-ready]), output:not([data-ready]), .result-panel pre.has-output, .rich-result-panel pre, .diff-output, .markdown-preview') ?? []).reverse();
   const candidates = ready.length ? ready : legacy;
@@ -154,7 +158,7 @@ export function ToolExperience({ slug, title, locale, related, compare }: { slug
     </section>
     {notice && <p className="tool-experience-notice" role="status">{notice}</p>}
     {state === "complete" && <aside className="local-trust-card"><span aria-hidden="true">✓</span><div><strong>{t.privacy}</strong><p>{t.privacyBody}</p></div></aside>}
-    {compare && state === "complete" && (before || after) && <section className="before-after-panel"><header><div><span className="kicker">{t.compareKicker}</span><h2>{t.compare}</h2></div><button type="button" onClick={refreshComparison}>{t.refresh}</button></header><div><article><strong>{t.before}</strong><StructuredToolOutput output={before} empty="—" compact /></article><article><strong>{t.after}</strong><StructuredToolOutput output={after} empty="—" compact /></article></div></section>}
-    {state === "complete" && after && <section className="tool-next-actions"><div><span className="kicker">{t.nextKicker}</span><h2>{t.next}</h2><p>{({ tr: `${title} çıktısı bu sekmede kısa süre tutulur. ${relatedMap.get(target)?.title ?? related[0]?.title ?? "Seçtiğiniz araç"} ile devam edebilir veya daha uzun bir görsel akış kurabilirsiniz.`, en: `${title} output stays briefly in this tab. Continue with ${relatedMap.get(target)?.title ?? related[0]?.title ?? "your selected tool"}, or build a longer visual flow.`, de: `Die Ausgabe von ${title} bleibt kurz in diesem Tab. Fahren Sie mit ${relatedMap.get(target)?.title ?? related[0]?.title ?? "dem ausgewählten Werkzeug"} fort oder erstellen Sie einen längeren visuellen Ablauf.`, zh: `${title}的输出会在当前标签页短暂保留。您可以继续使用${relatedMap.get(target)?.title ?? related[0]?.title ?? "所选工具"}，或建立更长的可视化流程。` } as const)[locale]}</p></div><div className="tool-transfer-control"><label><span>{t.choose}</span><select value={target} onChange={(event) => setTarget(event.target.value)}>{related.map((item) => <option key={item.slug} value={item.slug}>{item.title}</option>)}</select></label><button type="button" className="primary-button" onClick={transfer}>{t.transfer} →</button><button type="button" className="secondary-button" onClick={transferToWorkspace}>{t.flow} <span aria-hidden="true" className="link-arrow" /></button></div></section>}
+    {compare && state === "complete" && (before || after) && <details className="practice-extra"><summary>{t.compare}</summary><section className="before-after-panel"><header><div><span className="kicker">{t.compareKicker}</span><h2>{t.compare}</h2></div><button type="button" onClick={refreshComparison}>{t.refresh}</button></header><div><article><strong>{t.before}</strong><StructuredToolOutput output={before} empty="—" compact /></article><article><strong>{t.after}</strong><StructuredToolOutput output={after} empty="—" compact /></article></div></section></details>}
+    {state === "complete" && after && <details className="practice-extra"><summary>{t.next}</summary><section className="tool-next-actions"><div><span className="kicker">{t.nextKicker}</span><h2>{t.next}</h2><p>{({ tr: `${title} çıktısı bu sekmede kısa süre tutulur. ${relatedMap.get(target)?.title ?? related[0]?.title ?? "Seçtiğiniz araç"} ile devam edebilir veya daha uzun bir görsel akış kurabilirsiniz.`, en: `${title} output stays briefly in this tab. Continue with ${relatedMap.get(target)?.title ?? related[0]?.title ?? "your selected tool"}, or build a longer visual flow.`, de: `Die Ausgabe von ${title} bleibt kurz in diesem Tab. Fahren Sie mit ${relatedMap.get(target)?.title ?? related[0]?.title ?? "dem ausgewählten Werkzeug"} fort oder erstellen Sie einen längeren visuellen Ablauf.`, zh: `${title}的输出会在当前标签页短暂保留。您可以继续使用${relatedMap.get(target)?.title ?? related[0]?.title ?? "所选工具"}，或建立更长的可视化流程。` } as const)[locale]}</p></div><div className="tool-transfer-control"><label><span>{t.choose}</span><select value={target} onChange={(event) => setTarget(event.target.value)}>{related.map((item) => <option key={item.slug} value={item.slug}>{item.title}</option>)}</select></label><button type="button" className="primary-button" onClick={transfer}>{t.transfer} →</button><button type="button" className="secondary-button" onClick={transferToWorkspace}>{t.flow} <span aria-hidden="true" className="link-arrow" /></button></div></section></details>}
   </>;
 }

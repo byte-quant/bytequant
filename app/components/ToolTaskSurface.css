@@ -234,3 +234,11 @@
   white-space: pre-wrap; overflow-wrap: anywhere; padding: 0; margin: .75rem 0;
   font-size: .9rem; line-height: 1.55; color: var(--text); background: transparent;
 }
+
+.desk .workspace-tool-bridge {display:grid; gap:12px; min-width:0; padding:clamp(14px,3vw,24px)}
+.desk .workspace-tool-bridge p {margin:0; line-height:1.6}
+.desk .workspace-tool-bridge .workspace-bridge-actions {display:flex; flex-wrap:wrap; gap:10px}
+.desk .workspace-bridge-actions :is(button,a) {min-height:44px; height:auto; white-space:normal; overflow-wrap:anywhere; line-height:1.35}
+@media(max-width:640px) {
+  .desk .workspace-tool-bridge .workspace-bridge-actions {display:grid; grid-template-columns:minmax(0,1fr)}
+}

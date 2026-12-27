@@ -64,6 +64,12 @@ export function KnowledgeStart({ locale, tools, guides, children }: { children: 
           </Link>
         </li>)}</ul>
       </nav>
+      <a className="home-flow-entry" href={pathFor(locale,"workstation") + "/#workstation-app"}>
+        <LineIcon name="flow" />
+        <span><strong>{l("Görsel iş akışları","Visual workflows","Visuelle Abläufe","可视化工作流")}</strong>
+        {l("Örnek CSV’yi incele, e-postaları maskele ve JSON’a dönüştür.","Inspect a sample CSV, mask emails and convert it to JSON.","Beispiel-CSV prüfen, E-Mails maskieren und in JSON umwandeln.","检查示例 CSV，遮蔽邮箱并转为 JSON。")}</span>
+        <Arrow />
+      </a>
       <PageChapters locale={locale} page="home" />
     </div>
 
@@ -111,7 +117,7 @@ export function KnowledgeStart({ locale, tools, guides, children }: { children: 
       <h2 id="home-next-title">{l("Buradan devam et", "Continue exploring", "Weiter entdecken", "继续探索")}</h2>
       <div className="home-next-links">
         <a href={pathFor(locale,"community").replace(/\/?$/, "/")+"#question-draft"}><LineIcon name="chat" /><strong>{l("Toplulukta soru hazırla","Draft a community question","Community-Frage entwerfen","起草社区问题")} <Arrow /></strong><span>{l("Örneğini ekle, paylaşmadan önce gözden geçir.", "Add an example and review it before sharing.", "Beispiel ergänzen und vor dem Teilen prüfen.", "添加示例，分享前先检查。")}</span></a>
-        <Link href={pathFor(locale,"workstation")}><LineIcon name="flow" /><strong>{l("Görsel akış oluştur","Build a visual flow","Visuellen Ablauf bauen","创建可视化工作流")} <Arrow /></strong><span>{l("Örneğin bir CSV’yi aç, filtrele ve sonucu dışa aktar.", "For example, open a CSV, filter it and export the result.", "Zum Beispiel eine CSV öffnen, filtern und das Ergebnis exportieren.", "例如，打开 CSV、筛选并导出结果。")}</span></Link>
+        <Link href={pathFor(locale,"workstation")}><LineIcon name="flow" /><strong>{l("Görsel akış oluştur","Build a visual flow","Visuellen Ablauf bauen","创建可视化工作流")} <Arrow /></strong><span>{l("Hazır akışları ara veya bu cihazdaki son işine dön.", "Search templates or resume work on this device.", "Vorlagen suchen oder lokal weiterarbeiten.", "搜索模板或继续本设备上的工作。")}</span></Link>
       </div>
     </section>
   </div>;

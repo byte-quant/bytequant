@@ -165,6 +165,7 @@ export function HomePage({ locale }: { locale: Locale }) {
       <section className="home-library" aria-labelledby="home-library-title">
         <div className="workshop-intro">
           <h2 id="home-library-title">{localized("Kısayollar ve kurulum", "Shortcuts and installation", "Kurzbefehle und Installation", "快捷方式与安装")}</h2>
+          <PwaInstall locale={locale} />
         </div>
       <div className="workshop-panels">
       <details name="home-workshop" className="lab-more"><summary><span className="workshop-icon"><LineIcon name="save" /></span><strong>{localized("Araçlarım ve kısayollar", "My tools and shortcuts", "Meine Werkzeuge und Shortcuts", "我的工具和快捷方式")}</strong><small>{localized("Sık kullandığın araçlara geri dön", "Return to frequently used tools", "Oft genutzte Werkzeuge wiederfinden", "回到常用工具")}</small></summary>
@@ -176,8 +177,7 @@ export function HomePage({ locale }: { locale: Locale }) {
       </div></section>
       <PersonalToolsHub locale={locale} tools={homeToolIndex} />
       </details>
-      <details name="home-workshop" className="lab-more"><summary><span className="workshop-icon"><LineIcon name="install" /></span><strong>{localized("Kurulum ve açık kaynak", "Installation and open source", "Installation und Quellcode", "安装与源代码")}</strong><small>{localized("Uygulamayı kur veya kaynak kodunu incele", "Install the app or inspect the code", "App installieren oder Quellcode prüfen", "安装应用或查看源代码")}</small></summary>
-      <PwaInstall locale={locale} />
+      <details name="home-workshop" className="lab-more"><summary><span className="workshop-icon"><LineIcon name="code" /></span><strong>{localized("Açık kaynak ve lisans", "Source code and licence", "Quellcode und Lizenz", "源代码与许可")}</strong><small>{localized("GitHub’da kodu ve son değişiklikleri incele", "Review code and recent changes on GitHub", "Code und Änderungen auf GitHub ansehen", "在 GitHub 查看代码和最近的更改")}</small></summary>
 
       <section className="section open-source-section" aria-labelledby="open-source-title">
         <div className="container open-source-grid">

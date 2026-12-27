@@ -1,19 +1,20 @@
 /* ByteQuant service worker: same-origin application shell caching only.
    Tool inputs and generated outputs are never persisted by this worker. */
 const CACHE = "bytequant-shell-v15-BUILD";
-const SHELL = ["/", "/en/", "/de/", "/zh/", "/ajan/", "/en/agent/", "/de/agent/", "/zh/agent/", "/is-istasyonu/", "/en/workstation/", "/de/workstation/", "/zh/workstation/", "/workspace/", "/offline.html", "/offline.js", "/favicon.png", "/app-icon.svg", "/app-icon-maskable.svg", "/manifest.webmanifest"];
+const SHELL = ["/", "/en/", "/de/", "/zh/", "/ajan/", "/en/agent/", "/de/agent/", "/zh/agent/", "/is-istasyonu/", "/en/workstation/", "/de/workstation/", "/zh/workstation/", "/workspace/", "/offline.html", "/offline.js", "/favicon.png", "/app-192.png", "/en/app.webmanifest", "/de/app.webmanifest", "/zh/app.webmanifest", "/app-icon.svg", "/app-icon-maskable.svg", "/manifest.webmanifest"];
 
-// The first visit is not controlled yet. Resolve the exact versioned
-// scripts/styles from the agent HTML before installing its offline shell.
-const agents=new Set(["/ajan/", "/en/agent/", "/de/agent/", "/zh/agent/"]);
+// The first navigation is not controlled. Cache only entry dependencies
+// declared in the exported shell pages, never tool data or optional models.
 async function prepareShell() {
   const cache=await caches.open(CACHE);
   const assets=new Set();
   await Promise.allSettled(SHELL.map(async path=>{
     const response=await fetch(path,{cache:"reload",credentials:"omit"});
-    if (!response.ok || response.headers.get("Content-Length")==="0") return;
-    if(agents.has(path)){
+    if (!response.ok || response.redirected || response.headers.get("Content-Length")==="0") return;
+    if(path.endsWith("/")){
+      if (!response.headers.get("Content-Type")?.includes("text/html")) return;
       const html=await response.clone().text();
+      if (!html.trim()) return;
       for(const part of html.matchAll(/(?:src|href)="(\/_next\/static\/[a-z0-9._/-]+\.(?:js|css|woff2)(?:\?dpl=[a-z0-9-]+)?)"/giu))
         assets.add(part[1]);
     }
@@ -27,7 +28,7 @@ async function prepareShell() {
       const asset=queue.shift();
       try {
         const response=await fetch(asset,{credentials:"omit"});
-        if(response.ok && response.status!==206 && (await response.clone().blob()).size)
+        if(response.ok && !response.redirected && response.status!==206 && (await response.clone().blob()).size)
           await cache.put(asset,response);
       } catch { /* An online visit can repopulate an unavailable asset. */ }
     }
@@ -86,7 +87,7 @@ self.addEventListener("fetch", (event) => {
       if ((chunk || runtime) && cached && cached.headers.get("Content-Length") !== "0") return cached;
       try {
         const response = await fetch(request);
-        if (!response.ok || response.status === 206) return cached || response;
+        if (!response.ok || response.redirected || response.status === 206) return cached || response;
         if ((chunk || runtime) && (response.headers.get("Content-Length") === "0" ||
           !(await response.clone().blob()).size)) {
           return fetch(request, { cache: "reload" });
