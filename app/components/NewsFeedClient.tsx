@@ -5,7 +5,6 @@ import { validatedNews } from "../lib/validated-news";
 import { newsCommunityDraft } from "../lib/news-community-draft";
 import { fold } from "../lib/search-text";
 import { useDeferredValue, useSyncExternalStore, useMemo, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
 import { pathFor, type Locale } from "../lib/site";
 import type { NewsItem } from "../lib/generated-news";
 
@@ -79,7 +78,6 @@ function readableSummary(item: NewsItem, locale: Locale) {
 const key = "bytequant:news-favorites:v2";
 const reviewedKey = "bytequant:news-reviewed:v2";
 export function NewsFeedClient({ locale, items }: { locale: Locale; items: NewsItem[] }) {
-  const router = useRouter();
   const t = copy[locale];
   const ui = controls[locale];
   const searchRef = useRef<HTMLInputElement>(null);
@@ -134,7 +132,17 @@ export function NewsFeedClient({ locale, items }: { locale: Locale; items: NewsI
     setLimit(limit + 12);
     requestAnimationFrame(() => gridRef.current?.children[firstNew]?.querySelector<HTMLElement>("h3")?.focus());
   }
-  function toggle(field: "favorites" | "reviewed", id: string) { const setter = field === "favorites" ? setFavorites : setReviewed; const storage = field === "favorites" ? key : reviewedKey; setter((current) => { const next = current.includes(id) ? current.filter((item) => item !== id) : [...current, id].slice(-200); try { localStorage.setItem(storage, JSON.stringify(next)); } catch { /* optional preference */ } return next; }); }
+  const [storageError, setStorageError] = useState(false);
+  function toggle(field: "favorites" | "reviewed", id: string) {
+    const current = field === "favorites" ? savedFavorites : savedReviewed;
+    const next = current.includes(id) ? current.filter(item => item !== id) : [...current, id].slice(-200);
+    if (field === "favorites") setFavorites(next);
+    else setReviewed(next);
+    try {
+      localStorage.setItem(field === "favorites" ? key : reviewedKey, JSON.stringify(next));
+      setStorageError(false);
+    } catch { setStorageError(true); }
+  }
   async function share(item: NewsItem) { setStatusItem(item.id); const note = editorialNewsNote(item, locale); const title = note?.title ?? item.title; const summary = note?.facts ?? readableSummary(item, locale).text; setStatus(""); if (navigator.share) { try { await navigator.share({ title, text: summary, url: item.url }); setStatus(t.shared); return; } catch (error) { if (error instanceof DOMException && error.name === "AbortError") return; } } try { await navigator.clipboard.writeText(`${title}\n${summary}\n${item.url}`); setStatus(t.copied); } catch { setStatus(ui.shareError); } }
   function quoteInCommunity(item: NewsItem) {
     setStatusItem(item.id);
@@ -143,7 +151,8 @@ export function NewsFeedClient({ locale, items }: { locale: Locale; items: NewsI
     try {
       sessionStorage.setItem("bytequant:community-news-quote:v1", JSON.stringify(draft));
       setStatus(t.quoteReady);
-      router.push(`${community}#community-compose`);
+      // A static route fallback can lose the fragment during client navigation.
+      window.location.assign(community + "#community-compose");
     }
     catch { setStatus(t.quoteError); }
   }
@@ -175,8 +184,21 @@ export function NewsFeedClient({ locale, items }: { locale: Locale; items: NewsI
       </div>
     </div>
     <p className="news-result-count" role="status">{ui.shown(visible.length,filtered.length)}</p>
+    {storageError && <p className="news-storage-warning" role="status">{{
+      tr: "Tarayıcı listeyi kaydedemedi. Değişiklik yalnızca bu sayfada geçerli.",
+      en: "Your browser could not save the list. This change only applies to the current page.",
+      de: "Der Browser konnte die Liste nicht speichern. Die Änderung gilt nur auf dieser Seite.",
+      zh: "浏览器无法保存列表，更改仅在当前页面生效。",
+    }[locale]}</p>}
     <p className="sr-only" role="status">{status}</p>
-    <div className="news-grid" ref={gridRef}>{visible.map((item, index) => { const terms = glossary.filter((entry) => entry.pattern.test(item.title)).map((entry) => entry.terms[locale]); const summary = readableSummary(item, locale); const note = editorialNewsNote(item, locale); return <article className={`${reviewed.includes(item.id) ? "reviewed" : ""}${index === 0 ? " featured" : ""}`} key={item.id}>
+    <div className="news-grid" ref={gridRef} onKeyDown={event => {
+      if (event.key !== "Escape" || !(event.target instanceof Element)) return;
+      const menu = event.target.closest<HTMLDetailsElement>("details.news-actions[open]");
+      if (!menu) return;
+      event.preventDefault();
+      menu.open = false;
+      menu.querySelector("summary")?.focus();
+    }}>{visible.map((item, index) => { const terms = glossary.filter((entry) => entry.pattern.test(item.title)).map((entry) => entry.terms[locale]); const summary = readableSummary(item, locale); const note = editorialNewsNote(item, locale); return <article className={`${reviewed.includes(item.id) ? "reviewed" : ""}${index === 0 ? " featured" : ""}`} key={item.id}>
       <header><span>{t[item.category]}</span><small>{note ? ui.allLocal : reading.fallback}</small></header>
       <p className="news-meta"><strong>{item.source}</strong><span aria-hidden="true">·</span><time dateTime={item.date}>{new Intl.DateTimeFormat(locale, { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(item.date))}</time></p>
       <h3 lang={note ? locale : item.sourceLanguage} tabIndex={-1}>{note?.title ?? item.title}</h3>
@@ -204,7 +226,7 @@ export function NewsFeedClient({ locale, items }: { locale: Locale; items: NewsI
         </div></details>
         {status && statusItem === item.id && <p className="news-feedback" aria-hidden="true">{status}</p>}
       </footer>
-    </article>; })}{!visible.length && <div className="news-empty"><p>{savedOnly ? ui.noSaved : t.empty}</p><button type="button" onClick={resetFilters}>{resetCopy[locale]}</button></div>}</div>
+    </article>; })}{!visible.length && <div className="news-empty"><p>{savedOnly && validFavorites.length === 0 ? ui.noSaved : t.empty}</p><button type="button" onClick={resetFilters}>{resetCopy[locale]}</button></div>}</div>
     {visible.length < filtered.length && <button className="news-more" type="button" onClick={showMore}>{t.more} ↓</button>}
     {archiveItem && archiveNote && <section className="news-source-brief-prominent" data-news-note="editorial" aria-labelledby="news-archive-note-title">
       <small>{({ tr: "Arşivden okuma notu", en: "Reading note from the archive", de: "Lesenotiz aus dem Archiv", zh: "往期阅读笔记" })[locale]}</small>

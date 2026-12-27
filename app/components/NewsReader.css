@@ -117,3 +117,8 @@
   .desk .news-page .news-grid article footer .news-actions>summary { min-width:44px; }
   .desk .news-page .news-grid article footer :is(.news-source-action,button,.news-actions>summary) { padding-inline:8px; font-size:.83rem; }
 }
+
+.desk .news-page .news-storage-warning {
+  margin:8px 0 16px; padding:10px 14px; border-inline-start:3px solid var(--news-accent);
+  color:var(--text); background:var(--surface); font-size:.94rem; line-height:1.55;
+}

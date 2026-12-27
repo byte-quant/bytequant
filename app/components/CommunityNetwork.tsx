@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { matchesPost, draftIssue, draftFeedback } from "../lib/community-feed";
 import { toolPath } from "../lib/site";
+import { publisherUrl } from "../lib/validated-news";
 import { releaseFeed } from "../lib/community-connection";
 import { practice } from "../lib/community-practice";
 import { CommunityExperiment } from "./CommunityExperiment";
@@ -261,12 +262,10 @@ function safeSource(value: unknown): SourceQuote | undefined {
   if (!value || typeof value !== "object") return undefined;
   const candidate = value as Partial<SourceQuote>;
   if (typeof candidate.title !== "string" || typeof candidate.url !== "string" || typeof candidate.source !== "string") return undefined;
-  try {
-    const url = new URL(candidate.url);
-    if (url.protocol !== "https:" || url.username || url.password || candidate.url.length > 500) return undefined;
-    const result = { title: clean(candidate.title, 160), url: url.toString(), source: clean(candidate.source, 80) };
-    return result.title && result.source ? result : undefined;
-  } catch { return undefined; }
+  const url = publisherUrl(candidate.source, candidate.url);
+  if (!url || url.href.length > 500) return undefined;
+  const title = clean(candidate.title, 160);
+  return title ? { title, url: url.href, source: candidate.source } : undefined;
 }
 function bytesToBase64(value: Uint8Array) { let binary = ""; value.forEach((byte) => { binary += String.fromCharCode(byte); }); return btoa(binary); }
 function base64ToBytes(value: string) { return Uint8Array.from(atob(value), (char) => char.charCodeAt(0)); }
@@ -412,11 +411,14 @@ export function CommunityNetwork({ locale }: { locale: Locale }) {
       if (Array.isArray(followed)) setFollowing(followed.filter((item): item is string => typeof item === "string" && /^[0-9a-f]{64}$/i.test(item)).slice(-200));
 
       const quote = readStoredJson("sessionStorage", newsQuoteKey) as { title?: unknown; body?: unknown; url?: unknown; source?: unknown } | null;
-      const sourceQuote = safeSource(quote);
+      // A news handoff is single-use. Do not open an old quote on a normal visit.
+      if (quote) {
+        try { sessionStorage.removeItem(newsQuoteKey); } catch { /* Storage may be disabled. */ }
+      }
+      const sourceQuote = location.hash === "#community-compose" ? safeSource(quote) : undefined;
       if (sourceQuote && typeof quote?.title === "string" && typeof quote.body === "string") {
         setComposer({ title: clean(quote.title, 120), body: clean(quote.body, 1200), kind: "idea", group: locale === "tr" ? "Gündem" : locale === "de" ? "Updates" : locale === "zh" ? "动态" : "Updates" });
         setQuoteSource(sourceQuote); setComposerOpen(true);
-        try { sessionStorage.removeItem(newsQuoteKey); } catch { /* optional draft bridge */ }
       }
 
     }, 0);
@@ -618,7 +620,17 @@ export function CommunityNetwork({ locale }: { locale: Locale }) {
 
   function setHidden(pubkey: string) { if (!window.confirm(networkText.hideConfirm)) return; const next = [...new Set([...blocked, pubkey])].slice(-100); setBlocked(next); try { localStorage.setItem(blockedKey, JSON.stringify(next)); } catch { /* optional local moderation preference */ } }
   function reportPost(event: NostrEvent) { if (!window.confirm(reporting.confirm)) return; const next = [...new Set([...reported, event.id])].slice(-200); setReported(next); setEvents((current) => current.filter((item) => item.id !== event.id)); setSaved((current) => current.filter((id) => id !== event.id)); setStatus(reporting.hidden); try { localStorage.setItem(reportedKey, JSON.stringify(next)); } catch { /* current-session reporting still works */ } }
-  function toggleSaved(id: string) { const next = saved.includes(id) ? saved.filter((item) => item !== id) : [...saved, id].slice(-200); setSaved(next); try { localStorage.setItem("bytequant:nostr-saved:v1", JSON.stringify(next)); } catch { /* optional saved-post preference */ } }
+  function toggleSaved(id: string) {
+    const next = saved.includes(id) ? saved.filter(item => item !== id) : [...saved, id].slice(-200);
+    setSaved(next);
+    try { localStorage.setItem("bytequant:nostr-saved:v1", JSON.stringify(next)); }
+    catch {
+      setStatus(l("Okuma listesi kaydedilemedi. Değişiklik yalnızca bu sayfada geçerli.",
+        "Reading list could not be saved. This change only applies to the current page.",
+        "Leseliste konnte nicht gespeichert werden. Die Änderung gilt nur auf dieser Seite.",
+        "无法保存阅读清单。更改仅在当前页面生效。"));
+    }
+  }
   function toggleFollowing(pubkey: string) { const next = following.includes(pubkey) ? following.filter((item) => item !== pubkey) : [...following, pubkey].slice(-200); setFollowing(next); try { localStorage.setItem(followingKey, JSON.stringify(next)); } catch { /* optional device-only preference */ } }
   async function share(event: NostrEvent) { const { nip19 } = await import("nostr-tools"); const value = `nostr:${nip19.neventEncode({ id: event.id, author: event.pubkey, relays })}`; if (navigator.share) { try { await navigator.share({ title: "ByteQuant Community", text: value }); return; } catch (error) { if (error instanceof DOMException && error.name === "AbortError") return; } } try { await navigator.clipboard.writeText(value); setStatus(networkText.copiedLink); } catch { setStatus(t.error); } }
   function backupIdentity() {

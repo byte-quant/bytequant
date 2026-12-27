@@ -11,7 +11,7 @@ import { planAnswer, passageHighlights, reviseHighlights, translationInput, tran
 import { understandQuestion } from "../lib/agent-language";
 import { dialogueAnswer, practicalConversation } from "../lib/agent-dialogue";
 import { currentAnswer, currentQuery, followUpTopic } from "../lib/agent-current";
-import { comparisonSubjects, decideSearch, explanationSubject, requestsPapers, searchHelp, searchTopic, safeKeywords } from "../lib/agent-search-intent";
+import { comparisonSubjects, containsCredentials, decideSearch, explanationSubject, requestsPapers, searchHelp, searchTopic, safeKeywords } from "../lib/agent-search-intent";
 import { needsLookup } from "../lib/local-ai";
 import { AgentResearch, ResearchBrief, searchPreference, type SearchMode } from "./AgentResearch";
 import { research, reviewAnalysis, briefSummary, copyBrief, researchPrompt, type Findings } from "../lib/agent-research";
@@ -480,6 +480,7 @@ export function AgentConversation({ locale }: { locale: Locale }) {
     if (!text || busy || readingFile) return;
     const stamp=beginRequest(generationRef);
     const {runId,submittedAt}=stamp;
+    const sensitive = containsCredentials(text);
     setAutomationBusy(false);
     setVisualRequest(null);
     setAttachmentError("");
@@ -530,7 +531,7 @@ export function AgentConversation({ locale }: { locale: Locale }) {
     if (!attachment && !direct && !move && visualIntent.kind !== "none") {
       const answer = visualIntent.kind === "create" ? visualCopy[locale].readyCreate : visualCopy[locale].readyEdit;
       const displayGoal = visualFile ? `${text}\n🖼 ${visualFile.name}` : text;
-      const nextTurns = compactLocalAIConversationHistory([...turns, { locale, goal: displayGoal, answer, tools: ["visual-studio"], time: submittedAt, mode: "fast", intent: "workflow", usedContext: false }]);
+      const nextTurns = compactLocalAIConversationHistory([...turns, { locale, goal: displayGoal, answer, tools: ["visual-studio"], time: submittedAt, mode: "fast", intent: "workflow", usedContext: false, transient: sensitive || !!visualFile }]);
       setTurns(nextTurns); setPlan(null); setShowWorkflowPlan(false); setVisualRequest({ id: submittedAt, command: text, file: visualFile }); setVisualFile(null); setAttachment(null); setGoal(""); setAutomation(null); setAutomationError("");
       try { sessionStorage.setItem(historyKey(locale), JSON.stringify(nextTurns.filter(t=>!t.web && !t.lookup && !t.transient))); sessionStorage.removeItem(AGENT_SESSION_KEY); } catch { /* continue without optional memory */ }
       return;
@@ -542,7 +543,7 @@ export function AgentConversation({ locale }: { locale: Locale }) {
       const nextTurns = compactLocalAIConversationHistory([...turns, {
         locale, goal: displayGoal, answer: direct, tools: resolved.tool ? [resolved.tool] : [],
         time: submittedAt, mode: "fast", intent: "conversation", usedContext: !!resolved.usedContext,
-        transient:!!fileResult || (!!dialogue?.usedContext && turns.some(t=>t.web || t.transient)), siteDestination: resolved.siteDestination,
+        transient:sensitive || !!fileResult || (!!dialogue?.usedContext && turns.some(t=>t.web || t.transient)), siteDestination: resolved.siteDestination,
       }]);
       setTurns(nextTurns); setGoal(""); setAttachment(null); setPlan(null); setPreparedInput(""); setData("");
       setInputInherited(false); setShowWorkflowPlan(false); setAutomation(null); setAutomationError("");
@@ -656,11 +657,11 @@ export function AgentConversation({ locale }: { locale: Locale }) {
       const usedContext = mode === "ai"
         ? conversationContext.length > 0 && (reasoning.reference || referencesLocalAIHistory(text) || next.conversation.isFollowUp)
         : !!move?.usedContext || (translated && reasoning.reference) || (workflow && next.conversation.isFollowUp) || didFastConversationUseHistory(text, localTurns);
-      const nextTurns = compactLocalAIConversationHistory([...(providedLease?turns.slice(0,-1):turns), { locale, goal: displayGoal, answer, tools: workflow ? finalPlan.steps.map((step) => step.title) : [], time: submittedAt, mode, intent, usedContext, transient:!!submittedAttachment || (mode==="ai" && turns.some(t=>t.web || t.transient)) }]);
+      const nextTurns = compactLocalAIConversationHistory([...(providedLease?turns.slice(0,-1):turns), { locale, goal: displayGoal, answer, tools: workflow ? finalPlan.steps.map((step) => step.title) : [], time: submittedAt, mode, intent, usedContext, transient:sensitive || !!submittedAttachment || (mode==="ai" && turns.some(t=>t.web || t.transient)) }]);
       setPlan(workflow ? finalPlan : null); setTurns(nextTurns); setPreparedInput(detectedInput); setData(detectedInput); setInputInherited(Boolean(inheritedInput)); setStreamingGoal(""); setStreamingResponse(""); setBusy(false); setAttachment(null);
       setAutomation(automaticResult);
       try {
-        if (workflow) sessionStorage.setItem(AGENT_SESSION_KEY, JSON.stringify({ plan: finalPlan, currentStep: 0, stepOutputs: {}, completedStepIds: [], preparedInput: detectedInput || undefined }));
+        if (workflow && !sensitive && !submittedAttachment) sessionStorage.setItem(AGENT_SESSION_KEY, JSON.stringify({ plan: finalPlan, currentStep: 0, stepOutputs: {}, completedStepIds: [], preparedInput: detectedInput || undefined }));
         else sessionStorage.removeItem(AGENT_SESSION_KEY);
         sessionStorage.setItem(historyKey(locale), JSON.stringify(nextTurns.filter(t=>!t.web && !t.lookup && !t.transient)));
       } catch { /* keep working without memory */ }
@@ -919,7 +920,13 @@ export function AgentConversation({ locale }: { locale: Locale }) {
       {visualRequest && <section className="agent-inline-visual" aria-label={visualRequest.command}><AgentVisualStudioLoader key={visualRequest.id} locale={locale} initialCommand={visualRequest.command} initialFile={visualRequest.file} openOnMount embedded onClose={() => setVisualRequest(null)} /></section>}
     </div>
 
-    <div className="agent-composer"><label className="sr-only" htmlFor={`bytequant-ai-prompt-${locale}`}>{t.promptLabel}</label><textarea id={`bytequant-ai-prompt-${locale}`} aria-label={t.promptLabel} ref={inputRef} value={goal} readOnly={busy} onChange={(event) => { revisionRef.current++; setGoal(event.target.value); }} onKeyDown={(event) => { if (!event.nativeEvent.isComposing && event.key === "Enter" && !event.shiftKey) { event.preventDefault(); void submit(); } }} placeholder={l("Soru sor, iki konuyu karşılaştır veya bir metin ekle…","Ask a question, compare two topics or paste some text…","Stell eine Frage, vergleiche zwei Themen oder füge Text ein…","提问、比较两个主题，或粘贴一段文字…")} rows={turns.length?1:2} maxLength={20_000} />{attachment && <div className="agent-attachment"><span>📎 {attachment.name} · {attachment.text.length.toLocaleString(tags[locale])}{attachment.truncated ? ` · ${ai.truncated}` : ""}</span><button type="button" onClick={() => { setAttachment(null); setAttachmentError(""); }} aria-label={ai.remove}>×</button></div>}{visualFile && <div className="agent-attachment visual"><span>🖼 {visualFile.name} · {(visualFile.size / 1024 / 1024).toFixed(2)} MiB</span><button type="button" onClick={() => { setVisualFile(null); setAttachmentError(""); }} aria-label={ai.remove}>×</button></div>}{attachmentError && <small className="agent-voice-boundary" role="alert">ⓘ {attachmentError}</small>}{voice === "unavailable" && <small className="agent-voice-boundary" role="status">ⓘ {t.voiceUnavailable}</small>}<div><span>{({tr:"Yeni satır",en:"New line",de:"Zeilenumbruch",zh:"换行"})[locale]} · Shift + Enter</span><input aria-label={ai.attach} ref={fileRef} type="file" hidden accept=".txt,.md,.csv,.json,.xml,.yaml,.yml,.png,.jpg,.jpeg,.webp,text/plain,text/csv,application/json,image/png,image/jpeg,image/webp" disabled={busy} onChange={(event) => {
+    <div className="agent-composer"><label className="sr-only" htmlFor={`bytequant-ai-prompt-${locale}`}>{t.promptLabel}</label><textarea id={`bytequant-ai-prompt-${locale}`} aria-label={t.promptLabel} ref={inputRef} value={goal} readOnly={busy} onChange={(event) => { revisionRef.current++; setGoal(event.target.value); }} onKeyDown={(event) => { if (!event.nativeEvent.isComposing && event.key === "Enter" && !event.shiftKey) { event.preventDefault(); void submit(); } }} placeholder={l("Soru sor, iki konuyu karşılaştır veya bir metin ekle…","Ask a question, compare two topics or paste some text…","Stell eine Frage, vergleiche zwei Themen oder füge Text ein…","提问、比较两个主题，或粘贴一段文字…")} rows={turns.length?1:2} maxLength={20_000} />
+      {previousFile && !attachment && !visualFile && !busy && <div className="agent-attachment prior-file">
+        <span>{l("Etkin dosya", "Active file", "Aktive Datei", "当前文件")} · {previousFile.name}</span>
+        <button type="button" onClick={() => {setPreviousFile(null); inputRef.current?.focus();}}
+          aria-label={l("Dosya bağlamını kaldır", "Remove file context", "Dateikontext entfernen", "移除文件上下文")}>×</button>
+      </div>}
+      {attachment && <div className="agent-attachment"><span>📎 {attachment.name} · {attachment.text.length.toLocaleString(tags[locale])}{attachment.truncated ? ` · ${ai.truncated}` : ""}</span><button type="button" onClick={() => { setAttachment(null); setAttachmentError(""); }} aria-label={ai.remove}>×</button></div>}{visualFile && <div className="agent-attachment visual"><span>🖼 {visualFile.name} · {(visualFile.size / 1024 / 1024).toFixed(2)} MiB</span><button type="button" onClick={() => { setVisualFile(null); setAttachmentError(""); }} aria-label={ai.remove}>×</button></div>}{attachmentError && <small className="agent-voice-boundary" role="alert">ⓘ {attachmentError}</small>}{voice === "unavailable" && <small className="agent-voice-boundary" role="status">ⓘ {t.voiceUnavailable}</small>}<div><span>{({tr:"Yeni satır",en:"New line",de:"Zeilenumbruch",zh:"换行"})[locale]} · Shift + Enter</span><input aria-label={ai.attach} ref={fileRef} type="file" hidden accept=".txt,.md,.csv,.json,.xml,.yaml,.yml,.png,.jpg,.jpeg,.webp,text/plain,text/csv,application/json,image/png,image/jpeg,image/webp" disabled={busy} onChange={(event) => {
         const file = event.target.files?.[0];
         event.target.value = "";
         if (file) void attachFile(file);
