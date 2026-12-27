@@ -19,7 +19,7 @@ export const practice: Record<string, Exercise> = {
     },
   },
   "starter-2": {
-    sample: '{"id":"007"}  →  {"id":7}',
+    sample: '{"id":"007"}',
     question: {
       tr: "JSON geçerli olduğu halde 007 neden 7 oldu?",
       en: "Why did 007 become 7 even though the JSON is valid?",
@@ -34,7 +34,7 @@ export const practice: Record<string, Exercise> = {
     },
   },
   "starter-3": {
-    sample: "A, A, B → A, B",
+    sample: "A, a, A, B",
     question: {
       tr: "Büyük ve küçük harf farkını istemde nasıl belirtirim?",
       en: "How do I specify case sensitivity in a prompt?",
@@ -42,10 +42,10 @@ export const practice: Record<string, Exercise> = {
       zh: "如何在提示词中说明是否区分大小写？",
     },
     check: {
-      tr: "Şimdi A, a, B ile dene. İki A da kalacaksa “Büyük ve küçük harfleri farklı say, ilk karşılaşma sırasını koru” kuralını ekle.",
-      en: "Try A, a, B. To keep both forms of A, add “Treat upper and lower case as distinct and keep the order of first occurrence.”",
-      de: "Mit A, a, B testen. Für beide Varianten ergänzen „Groß- und Kleinschreibung unterscheiden und die Reihenfolge des ersten Auftretens erhalten.“",
-      zh: "再试 A, a, B。要保留两种写法，添加规则“区分大小写，按首次出现的顺序保留”。",
+      tr: "A ve a ayrı kalacaksa “Büyük ve küçük harfleri farklı say, ilk karşılaşma sırasını koru” kuralını ekle.",
+      en: "To keep both forms of A, add “Treat upper and lower case as distinct and keep the order of first occurrence.”",
+      de: "Für beide Varianten ergänzen „Groß- und Kleinschreibung unterscheiden und die Reihenfolge des ersten Auftretens erhalten.“",
+      zh: "要保留两种写法，添加规则“区分大小写，按首次出现的顺序保留”。",
     },
   },
   "starter-4": {
@@ -64,7 +64,7 @@ export const practice: Record<string, Exercise> = {
     },
   },
   "starter-5": {
-    sample: "A-1, A-2, A-1 → A-1, A-2",
+    sample: "B-4, A-2, B-4",
     question: {
       tr: "Tekrarları silerken ilk sırayı nasıl koruyabilirim?",
       en: "How do I preserve the original order when removing duplicates?",
@@ -79,3 +79,35 @@ export const practice: Record<string, Exercise> = {
     },
   },
 };
+
+// Only the five published fixtures are evaluated. The cURL case describes
+// the request locally and must never execute the sample.
+export function previewPractice(id: string, alternate: boolean) {
+  const source = practice[id]?.sample;
+  if (!source) return "";
+  switch (id) {
+    case "starter-1": {
+      const [device, , reading] = source.split(" · ");
+      return alternate ? reading : device + " · *** · " + reading;
+    }
+    case "starter-2": {
+      const { id: value } = JSON.parse(source) as { id: string };
+      return JSON.stringify({ id: alternate ? Number(value) : value });
+    }
+    case "starter-3": {
+      const unique = new Map<string,string>();
+      for (const tag of source.split(", ")) {
+        const key = alternate ? tag.toLowerCase() : tag;
+        if (!unique.has(key)) unique.set(key, tag);
+      }
+      return [...unique.values()].join(", ");
+    }
+    case "starter-4":
+      return alternate ? "GET /items" : "GET /items\nAccept: application/json";
+    case "starter-5": {
+      const codes = [...new Set(source.split(", "))];
+      return (alternate ? codes.sort() : codes).join(", ");
+    }
+    default: return "";
+  }
+}

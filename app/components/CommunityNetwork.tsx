@@ -5,6 +5,7 @@ import { matchesPost, draftIssue, draftFeedback } from "../lib/community-feed";
 import { toolPath } from "../lib/site";
 import { releaseFeed } from "../lib/community-connection";
 import { practice } from "../lib/community-practice";
+import { CommunityExperiment } from "./CommunityExperiment";
 import { QuestionDraft } from "./QuestionDraft";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Event as NostrEvent, SimplePool as SimplePoolType } from "nostr-tools";
@@ -226,32 +227,32 @@ const socialFrameCopy = {
 
 const starters: Record<Locale, Array<SocialContent & { id: string; author: string }>> = {
   tr: [
-    { id: "starter-1", v: 1, title: "KVKK paylaşımı öncesi üç adımlı kontrol", body: "Sentetik örnekle başlayın, maskeleme sonrasında önce/sonra farkını inceleyin ve yalnızca gerekli alanları dışa aktarın.", kind: "workflow", group: "Gizlilik", author: "ByteQuant" },
-    { id: "starter-2", v: 1, title: "JSON tesliminde sessiz hataları azaltın", body: "Biçimlendirmeden sonra şema kontrolü yapın; sürüm değiştiyse yapısal diff ile eklenen ve silinen alanları ayrıca inceleyin.", kind: "tip", group: "Veri", author: "ByteQuant" },
-    { id: "starter-3", v: 1, title: "Bir promptu paylaşmadan önce sınırlarını yazın", body: "Hedefi, beklenen çıktı biçimini ve yapılmaması gerekenleri ayrı satırlarda belirtin. Sonra Few-shot aracıyla en az bir olumlu ve bir sınır örneği ekleyin.", kind: "tip", group: "Yapay Zekâ", author: "ByteQuant" },
-    { id: "starter-4", v: 1, title: "API teslimi için tekrar kullanılabilir kontrol akışı", body: "Önce cURL komutunu güvenli biçimde inceleyin; gizli başlıkları kaldırın, eşdeğer kodu üretin ve Cache-Control ile CORS politikasını ayrı ayrı doğrulayın.", kind: "workflow", group: "Geliştirici", author: "ByteQuant" },
-    { id: "starter-5", v: 1, title: "Hangi yerel iş akışını görmek istersiniz?", body: "Yeni başlayanların uygulayabileceği bir araç zinciri önerin. Girdi örneğini sentetik tutun ve beklenen sonucu açıkça tarif edin.", kind: "question", group: "Topluluk", author: "ByteQuant" },
+    { id: "starter-1", v: 1, title: "Ölçümü paylaşırken kimliği korumak", body: "Bir sensör kaydında 84 değerini doğrulamak isteyen kişi, e-posta adresine ihtiyaç duymaz. Peki cihaz kodundan sahibine ulaşılabiliyorsa?", kind: "workflow", group: "Gizlilik", author: "ByteQuant" },
+    { id: "starter-2", v: 1, title: "Sipariş numarasının başındaki sıfırlar", body: "Etikette 007, dışa aktarılan dosyada 7 yazıyor. İki kayıt da JSON denetiminden geçer ama aynı barkodu bulamaz.", kind: "tip", group: "Veri", author: "ByteQuant" },
+    { id: "starter-3", v: 1, title: "A ve a aynı etiket mi?", body: "Bir arşivde büyük harf koleksiyonu, küçük harf alt grubu gösteriyor. “Tekrarları sil” demek bu ayrımı korumaya yetmez.", kind: "tip", group: "Yapay Zekâ", author: "ByteQuant" },
+    { id: "starter-4", v: 1, title: "Bir API isteğini güvenle tarif etmek", body: "Bir ekip arkadaşı sunucudan neden HTML döndüğünü araştırıyor. İstenen yanıt biçimini göstermek için oturum bilgisi paylaşmadan hangi başlığı tutabilirsin?", kind: "workflow", group: "Geliştirici", author: "ByteQuant" },
+    { id: "starter-5", v: 1, title: "Kayıt sırası mı, alfabetik sıra mı?", body: "Atölye sırası ilk başvuruya göre belirleniyor. Aynı kişi ikinci kez kaydolduğunda adını teke indirirken sıradaki yerini korumak istiyorsun.", kind: "question", group: "Topluluk", author: "ByteQuant" },
   ],
   en: [
-    { id: "starter-1", v: 1, title: "A three-step check before privacy-sensitive sharing", body: "Start with synthetic data, inspect the before/after diff after masking, and export only the fields the recipient needs.", kind: "workflow", group: "Privacy", author: "ByteQuant" },
-    { id: "starter-2", v: 1, title: "Reduce silent failures in JSON delivery", body: "Validate against a schema after formatting, then use a structural diff to review added and removed fields when versions change.", kind: "tip", group: "Data", author: "ByteQuant" },
-    { id: "starter-3", v: 1, title: "Write a prompt’s boundaries before sharing it", body: "Separate the goal, expected output format, and prohibited behavior. Then add at least one positive and one boundary example with the Few-shot tool.", kind: "tip", group: "AI", author: "ByteQuant" },
-    { id: "starter-4", v: 1, title: "A reusable API delivery check", body: "Inspect the cURL command safely, remove secret headers, generate equivalent code, then review Cache-Control and CORS policy independently.", kind: "workflow", group: "Developer", author: "ByteQuant" },
-    { id: "starter-5", v: 1, title: "Which local workflow should we document next?", body: "Suggest a tool chain a newcomer can reproduce. Keep the example input synthetic and describe the expected result clearly.", kind: "question", group: "Community", author: "ByteQuant" },
+    { id: "starter-1", v: 1, title: "Share a reading without identifying its owner", body: "A colleague checking a sensor reading of 84 needs no email address. What if the device code can also be traced back to its owner?", kind: "workflow", group: "Privacy", author: "ByteQuant" },
+    { id: "starter-2", v: 1, title: "The missing zeros in an order ID", body: "The label says 007 and the export says 7. Both records pass JSON validation, but a barcode lookup can fail.", kind: "tip", group: "Data", author: "ByteQuant" },
+    { id: "starter-3", v: 1, title: "Are A and a the same tag?", body: "In an archive, uppercase tags mark collections and lowercase tags mark subgroups. Asking a model to remove duplicates leaves that distinction open.", kind: "tip", group: "AI", author: "ByteQuant" },
+    { id: "starter-4", v: 1, title: "Describe a request without sharing a session", body: "A teammate is investigating an unexpected HTML response. Which header shows the format you requested without exposing your login?", kind: "workflow", group: "Developer", author: "ByteQuant" },
+    { id: "starter-5", v: 1, title: "Keep a waiting list in signup order", body: "Places in a workshop go to the first people to register. If someone signs up twice, their first place in line matters.", kind: "question", group: "Community", author: "ByteQuant" },
   ],
   de: [
-    { id: "starter-1", v: 1, title: "Drei Prüfungen vor datenschutzrelevanter Freigabe", body: "Mit synthetischen Daten beginnen, den Vorher/Nachher-Vergleich nach der Maskierung prüfen und nur notwendige Felder exportieren.", kind: "workflow", group: "Datenschutz", author: "ByteQuant" },
-    { id: "starter-2", v: 1, title: "Stille Fehler bei JSON-Ausgaben reduzieren", body: "Nach dem Formatieren per Schema prüfen und bei Versionswechseln hinzugefügte sowie entfernte Felder strukturell vergleichen.", kind: "tip", group: "Daten", author: "ByteQuant" },
-    { id: "starter-3", v: 1, title: "Grenzen eines Prompts vor dem Teilen festlegen", body: "Ziel, Ausgabeformat und unerwünschtes Verhalten getrennt notieren. Danach mit dem Few-shot-Werkzeug mindestens ein positives und ein Grenzbeispiel ergänzen.", kind: "tip", group: "KI", author: "ByteQuant" },
-    { id: "starter-4", v: 1, title: "Wiederverwendbare Prüfung für eine API-Übergabe", body: "cURL-Befehl sicher prüfen, geheime Header entfernen, äquivalenten Code erzeugen und Cache-Control sowie CORS getrennt kontrollieren.", kind: "workflow", group: "Entwicklung", author: "ByteQuant" },
-    { id: "starter-5", v: 1, title: "Welchen lokalen Ablauf sollen wir als Nächstes erklären?", body: "Einen Werkzeugablauf vorschlagen, den Einsteiger nachvollziehen können. Beispieldaten synthetisch halten und das erwartete Ergebnis klar beschreiben.", kind: "question", group: "Community", author: "ByteQuant" },
+    { id: "starter-1", v: 1, title: "Messwerte ohne Personenbezug teilen", body: "Um den Sensorwert 84 zu prüfen, braucht das Team keine E-Mail-Adresse. Lässt sich auch die Gerätekennung einer Person zuordnen?", kind: "workflow", group: "Datenschutz", author: "ByteQuant" },
+    { id: "starter-2", v: 1, title: "Die verlorenen Nullen einer Bestellnummer", body: "Auf dem Etikett steht 007, im Export 7. Beide JSON-Datensätze sind gültig, aber die Suche nach dem Barcode kann scheitern.", kind: "tip", group: "Daten", author: "ByteQuant" },
+    { id: "starter-3", v: 1, title: "Sind A und a dasselbe Kürzel?", body: "Im Archiv stehen Großbuchstaben für Sammlungen und Kleinbuchstaben für Untergruppen. Der Auftrag „Duplikate entfernen“ lässt diese Regel offen.", kind: "tip", group: "KI", author: "ByteQuant" },
+    { id: "starter-4", v: 1, title: "Eine API-Anfrage ohne Sitzungsdaten erklären", body: "Eine Kollegin untersucht eine unerwartete HTML-Antwort. Welcher Header zeigt das angeforderte Format, ohne Anmeldedaten preiszugeben?", kind: "workflow", group: "Entwicklung", author: "ByteQuant" },
+    { id: "starter-5", v: 1, title: "Die Reihenfolge einer Warteliste erhalten", body: "Die Plätze im Kurs werden nach Eingang der Anmeldungen vergeben. Bei einer doppelten Anmeldung soll der erste Platz in der Liste erhalten bleiben.", kind: "question", group: "Community", author: "ByteQuant" },
   ],
   zh: [
-    { id: "starter-1", v: 1, title: "隐私数据分享前的三步检查", body: "先使用合成数据，脱敏后查看前后差异，只导出接收方真正需要的字段。", kind: "workflow", group: "隐私", author: "ByteQuant" },
-    { id: "starter-2", v: 1, title: "减少 JSON 交付中的静默错误", body: "格式化后进行 Schema 验证；版本变化时用结构化差异检查新增与删除字段。", kind: "tip", group: "数据", author: "ByteQuant" },
-    { id: "starter-3", v: 1, title: "分享提示词前先写清边界", body: "分别写明目标、预期输出格式和禁止行为，再用 Few-shot 工具加入至少一个正向示例与一个边界示例。", kind: "tip", group: "AI", author: "ByteQuant" },
-    { id: "starter-4", v: 1, title: "可复用的 API 交付检查流程", body: "安全检查 cURL 命令，移除敏感请求头，生成等价代码，再分别核对 Cache-Control 与 CORS 策略。", kind: "workflow", group: "开发", author: "ByteQuant" },
-    { id: "starter-5", v: 1, title: "接下来想看到哪种本地工作流？", body: "推荐一个新手也能复现的工具链；示例输入应使用合成数据，并清楚说明预期结果。", kind: "question", group: "社区", author: "ByteQuant" },
+    { id: "starter-1", v: 1, title: "只分享读数，如何保护记录人？", body: "同事核对传感器读数 84 时用不到邮箱。如果设备编号也能查到使用者，还应该保留它吗？", kind: "workflow", group: "隐私", author: "ByteQuant" },
+    { id: "starter-2", v: 1, title: "订单号开头的零去了哪里？", body: "标签上写着 007，导出文件却显示 7。两条记录都能通过 JSON 校验，扫描条码时却可能查不到订单。", kind: "tip", group: "数据", author: "ByteQuant" },
+    { id: "starter-3", v: 1, title: "A 和 a 算不算同一个标签？", body: "档案馆用大写字母表示馆藏，小写字母表示子类。只告诉模型“去重”，它无法判断是否应保留这种区别。", kind: "tip", group: "AI", author: "ByteQuant" },
+    { id: "starter-4", v: 1, title: "不透露会话信息也能说明请求", body: "同事正在排查服务器为什么返回 HTML。保留哪个请求头，既能说明期望的格式，又不会泄露登录信息？", kind: "workflow", group: "开发", author: "ByteQuant" },
+    { id: "starter-5", v: 1, title: "保留候补名单上的原始顺序", body: "工作坊按报名先后分配名额。有人重复报名时，合并记录也要保留第一次报名的位置。", kind: "question", group: "社区", author: "ByteQuant" },
   ],
 };
 
@@ -699,7 +700,7 @@ export function CommunityNetwork({ locale }: { locale: Locale }) {
 
     <div className="community-reader">
       <div className="reader-rail">
-    <nav className="community-mobile-tabs" aria-label={t.feed}><a href="#community-feed"><span>⌂</span>{frame.feed}</a><a href="#community-compose"><span>＋</span>{frame.compose}</a><a href="#community-topics"><span>#</span>{frame.topics}</a><a href="#community-profile"><span>◎</span>{frame.profile}</a></nav>
+    {events.length>0 && <nav className="community-mobile-tabs" aria-label={t.feed}><a href="#community-feed"><span>⌂</span>{frame.feed}</a><a href="#community-compose"><span>＋</span>{frame.compose}</a><a href="#community-topics"><span>#</span>{frame.topics}</a><a href="#community-profile"><span>◎</span>{frame.profile}</a></nav>}
     <header className="community-network-head" id="feed-connect">
       <div>
         <span className="kicker">{t.eyebrow}</span><h2 id="global-community-title">{frame.feed}</h2>
@@ -798,6 +799,7 @@ export function CommunityNetwork({ locale }: { locale: Locale }) {
           const resource = isExample ? ({
             "starter-1": "kvkk-veri-maskeleyici", "starter-2": "json-bicimlendirici",
             "starter-3": "prompt-kalite-denetimi", "starter-4": "curl-kod-donusturucu",
+            "starter-5": "satir-siralayici-tekillestirici",
           } as Record<string,string>)[event.id] : null;
           const profile = profiles[event.pubkey] ?? { name: isExample ? "ByteQuant" : `${event.pubkey.slice(0, 8)}…`, about: "" };
           const postInteractions = interactions.filter((item) => tagValue(item, "e") === event.id);
@@ -826,11 +828,11 @@ export function CommunityNetwork({ locale }: { locale: Locale }) {
             {isExample ? <>
               <details id={event.id} className="reader-practice">
                 <summary>{practice[event.id].question[locale]}</summary>
-                <code>{practice[event.id].sample}</code>
+                <CommunityExperiment id={event.id} locale={locale} />
                 <p>{practice[event.id].check[locale]}</p>
               </details>
               <div className="example-next">
-              <Link href={resource ? toolPath(locale, resource) : pathFor(locale, "workstation")}>{resource ? l("Aracı dene","Try tool","Werkzeug testen","试用工具") : l("Akışları keşfet","Browse flows","Abläufe ansehen","查看工作流")} →</Link>
+              {resource && <Link href={toolPath(locale, resource)}>{l("Aracı dene","Try tool","Werkzeug testen","试用工具")} →</Link>}
               <a href="#question-draft" onClick={() => openQuestion(event.id)}>
                 {question.some(Boolean) ? l("Taslağıma dön", "Resume draft", "Zum Entwurf", "继续草稿") : l("Soruyla taslak aç","Draft this question","Frage übernehmen","用此问题起草")}
               </a>
