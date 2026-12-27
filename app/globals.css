@@ -1055,7 +1055,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 
 /* Local AI is opt-in and route-scoped; these states keep model setup understandable without
    turning the conversation into a technical control panel. */
-@media(max-width:480px){.mobile-install-row{grid-template-columns:40px minmax(0,1fr);overflow:hidden}.mobile-install-row>.install-trigger{width:40px;max-width:40px}}
 @media(max-width:900px){.main-nav{margin-left:auto}}
 
 /* Auto Ads-ready layout and July 2026 product cohesion pass. */
@@ -1090,7 +1089,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   .mobile-menu-heading{padding-inline:8px}
   .mobile-menu-product-grid>a{min-height:66px;padding:10px}
   .mobile-menu-section a{min-height:44px}
-  .mobile-install-row{position:sticky;bottom:-1px;background:var(--surface)}
+  .mobile-install-row{background:var(--surface)}
 }
 @media(max-width:420px){
   .mobile-menu-panel{right:8px;left:8px}
@@ -2926,7 +2925,9 @@ body:has(dialog.pwa-guide-overlay[open]) {overflow:hidden}
 .desk main :is(.practice-extra,.study-practice)[open]>summary::after {transform:rotate(225deg)}
 .desk main .practice-extra[open] {padding-bottom:14px}
 .desk .tool-workbench-stack:has(.workspace-tool-bridge) .practice-extra:has(.tool-next-actions) {display:none}
-.desk .mobile-menu .mobile-install-row {display:grid; grid-template-columns:minmax(0,1fr); gap:6px}
+/* Scroll the panel as a whole instead of compressing its controls. */
+.desk .mobile-menu .mobile-menu-panel > * {flex:none}
+.desk .mobile-menu .mobile-install-row {position:static; overflow:visible; display:grid; grid-template-columns:minmax(0,1fr); gap:6px}
 .desk .mobile-menu .mobile-install-row>.install-trigger {display:flex; width:100%; max-width:none; padding:10px; min-height:44px; white-space:normal}
 .desk .mobile-menu .mobile-install-row>.install-trigger b {display:inline; font-size:.93rem}
 .desk .workspace-tool-bridge :is(p,small) {color:#d6e9f4}
