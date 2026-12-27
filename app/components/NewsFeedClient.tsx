@@ -4,7 +4,8 @@ import { editorialNewsNote } from "../lib/editorial-news-notes";
 import { validatedNews } from "../lib/validated-news";
 import { newsCommunityDraft } from "../lib/news-community-draft";
 import { fold } from "../lib/search-text";
-import { useDeferredValue, useSyncExternalStore, useMemo, useRef, useState } from "react";
+import { useListPosition } from "./useListPosition";
+import { useCallback, useDeferredValue, useSyncExternalStore, useMemo, useRef, useState } from "react";
 import { pathFor, type Locale } from "../lib/site";
 import type { NewsItem } from "../lib/generated-news";
 
@@ -101,6 +102,11 @@ export function NewsFeedClient({ locale, items }: { locale: Locale; items: NewsI
   const safeItems = useMemo(() => validatedNews(items), [items]);
   const itemIds = useMemo(() => new Set(safeItems.map((item) => item.id)), [safeItems]);
   const validFavorites = useMemo(() => favorites.filter((id) => itemIds.has(id)), [favorites, itemIds]);
+  const restorePosition = useCallback((facet: string, depth: number) => {
+    setCategory(safeItems.find(item => item.category === facet)?.category ?? "all");
+    setLimit(Math.max(12,Math.min(depth,items.length)));
+  }, [safeItems,items.length]);
+  useListPosition(category, limit, restorePosition);
   const sources = useMemo(() => [...new Set(safeItems.map((item) => item.source))], [safeItems]);
   const noteIds = useMemo(() => new Set(safeItems.filter(item => editorialNewsNote(item, locale)).map(item => item.id)), [safeItems, locale]);
   const needles = useMemo(() => fold(deferredQuery.trim()).split(/\s+/u).filter(Boolean), [deferredQuery]);

@@ -1,3 +1,4 @@
+import { pageStyles } from "../scripts/read-page-styles.mjs";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
@@ -73,7 +74,7 @@ test("relay state and post actions expose accessible status and controls", async
 test("social feed supports device-local following and bounded progressive rendering", async () => {
   const [source, styles] = await Promise.all([
     read("app/components/CommunityNetwork.tsx"),
-    read("app/globals.css"),
+    pageStyles("Community"),
   ]);
 
   assert.match(source, /bytequant:nostr-following:v1/);
@@ -91,7 +92,7 @@ test("social feed supports device-local following and bounded progressive render
 test("community safer view rejects warning-tagged events and supports local report-and-hide", async () => {
   const [source, styles] = await Promise.all([
     read("app/components/CommunityNetwork.tsx"),
-    read("app/globals.css"),
+    pageStyles("Community"),
   ]);
 
   assert.match(source, /bytequant:nostr-reported:v1/);

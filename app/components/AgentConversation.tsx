@@ -166,6 +166,8 @@ export function AgentConversation({ locale }: { locale: Locale }) {
   const [visibleTurnCount, setVisibleTurnCount] = useState(8);
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
   const revealReplyRef = useRef(false);
+  const readingHistory = useRef(false);
+  const [showLatest, setShowLatest] = useState(false);
   const chatStreamRef = useRef<HTMLDivElement | null>(null);
   const primaryActionsRef = useRef<HTMLDivElement | null>(null);
   const prefillHandledRef = useRef(false);
@@ -361,6 +363,7 @@ export function AgentConversation({ locale }: { locale: Locale }) {
     const stream = chatStreamRef.current;
     if (!stream || (!turns.length && !busy)) return;
     const frame = requestAnimationFrame(() => {
+      if (readingHistory.current) return;
       const turn = stream.querySelector<HTMLElement>(".agent-turn:last-child");
       const latest = turn && turn.offsetHeight>0 && turn.offsetHeight<=stream.clientHeight-16 ? turn : turn?.querySelector<HTMLElement>(".agent-message.assistant");
       if (revealReplyRef.current && latest && !busy) {
@@ -378,6 +381,7 @@ export function AgentConversation({ locale }: { locale: Locale }) {
   useEffect(() => {
     if (!plan || busy) return;
     const frame = requestAnimationFrame(() => {
+      if (readingHistory.current) return;
       primaryActionsRef.current?.scrollIntoView({
         block: "nearest",
         behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
@@ -478,6 +482,8 @@ export function AgentConversation({ locale }: { locale: Locale }) {
   async function submit(forcedGoal?: string, providedLease?: LocalAILease) {
     const text = (forcedGoal ?? goal).trim();
     if (!text || busy || readingFile) return;
+    readingHistory.current = false;
+    setShowLatest(false);
     const stamp=beginRequest(generationRef);
     const {runId,submittedAt}=stamp;
     const sensitive = containsCredentials(text);
@@ -857,7 +863,11 @@ export function AgentConversation({ locale }: { locale: Locale }) {
     <section className={`agent-chat-app agent-chat-v74 agent-chat-v75 agent-chat-v76 ${turns.length ? "has-turns" : "is-empty"}`} aria-label={t.hello}>
     {!turns.length && !busy && <div className="studio-greeting"><AgentOrbit/><p>{l("Bugün neyi birlikte çözelim?","What shall we work on today?","Was lösen wir heute zusammen?","今天想一起解决什么问题？")}</p></div>}
     <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">{busy ? (researching ? streamingResponse : aiStatus === "ready" ? ai.generating : t.thinking) : turns.at(-1)?.answer ?? ""}</div>
-    <div className="agent-chat-stream" aria-label={l("Mesajlar","Messages","Nachrichten","消息")} ref={chatStreamRef} tabIndex={-1}>
+    <div className="agent-chat-stream" aria-label={l("Mesajlar","Messages","Nachrichten","消息")} ref={chatStreamRef} tabIndex={0} onScroll={({currentTarget: stream}) => {
+      const above = stream.scrollHeight - stream.clientHeight - stream.scrollTop > 76;
+      readingHistory.current = above;
+      setShowLatest(above);
+    }}>
       {turns.length > visibleTurnCount && <button type="button" className="agent-load-earlier" onClick={() => setVisibleTurnCount((current) => Math.min(turns.length, current + 6))}>{locale === "tr" ? "Önceki mesajları göster" : locale === "de" ? "Frühere Nachrichten zeigen" : locale === "zh" ? "显示更早消息" : "Show earlier messages"}</button>}
       {turns.slice(-visibleTurnCount).map((turn) => {
         const latest = turn === turns.at(-1);
@@ -920,6 +930,15 @@ export function AgentConversation({ locale }: { locale: Locale }) {
       {visualRequest && <section className="agent-inline-visual" aria-label={visualRequest.command}><AgentVisualStudioLoader key={visualRequest.id} locale={locale} initialCommand={visualRequest.command} initialFile={visualRequest.file} openOnMount embedded onClose={() => setVisualRequest(null)} /></section>}
     </div>
 
+    {showLatest && (turns.length > 0 || busy) && <button className="agent-jump" type="button" onClick={() => {
+      const stream = chatStreamRef.current;
+      if (stream) {
+        readingHistory.current = false;
+        stream.scrollTop = stream.scrollHeight;
+        stream.focus({preventScroll:true});
+      }
+      setShowLatest(false);
+    }}>↓ {l("Son mesaja git","Latest message","Letzte Nachricht","跳到最新消息")}</button>}
     <div className="agent-composer"><label className="sr-only" htmlFor={`bytequant-ai-prompt-${locale}`}>{t.promptLabel}</label><textarea id={`bytequant-ai-prompt-${locale}`} aria-label={t.promptLabel} ref={inputRef} value={goal} readOnly={busy} onChange={(event) => { revisionRef.current++; setGoal(event.target.value); }} onKeyDown={(event) => { if (!event.nativeEvent.isComposing && event.key === "Enter" && !event.shiftKey) { event.preventDefault(); void submit(); } }} placeholder={l("Soru sor, iki konuyu karşılaştır veya bir metin ekle…","Ask a question, compare two topics or paste some text…","Stell eine Frage, vergleiche zwei Themen oder füge Text ein…","提问、比较两个主题，或粘贴一段文字…")} rows={turns.length?1:2} maxLength={20_000} />
       {previousFile && !attachment && !visualFile && !busy && <div className="agent-attachment prior-file">
         <span>{l("Etkin dosya", "Active file", "Aktive Datei", "当前文件")} · {previousFile.name}</span>
@@ -1068,7 +1087,7 @@ export function AgentConversation({ locale }: { locale: Locale }) {
     </section></details></div>
     <div hidden={panel!=="tools"}>
       <p>{l("Dosya, görsel ve 342 araç","Files, images and 342 tools","Dateien, Bilder und 342 Werkzeuge","文件、图片与 342 个工具")}</p>
-    <details open className="agent-utilities"><summary><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" strokeWidth="1.7" fill="none"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>{t.utilities}<span>+</span></summary><div><section><label><span>{t.find}</span><input value={utilityQuery} onChange={(event) => setUtilityQuery(event.target.value)} placeholder={t.findPlaceholder} /></label>{utilityResults.map((result) => <Link href={toolPath(locale, result.tool.slug)} key={result.tool.slug}><strong>{result.tool.title[locale]}</strong><small>{result.tool.short[locale]}</small><span>→</span></Link>)}</section><section><label><span>{t.error}</span><textarea value={errorQuery} onChange={(event) => setErrorQuery(event.target.value)} placeholder={t.errorPlaceholder} rows={4} maxLength={30_000} /></label>{errorResult && <div className="agent-mini-error"><strong>{errorResult.title}</strong><p>{errorResult.explanation}</p><ol>{errorResult.actions.slice(0, 3).map((action) => <li key={action}>{action}</li>)}</ol></div>}</section></div></details>
+    <details className="agent-utilities"><summary><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" strokeWidth="1.7" fill="none"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>{t.utilities}<span>+</span></summary><div><section><label><span>{t.find}</span><input value={utilityQuery} onChange={(event) => setUtilityQuery(event.target.value)} placeholder={t.findPlaceholder} /></label>{utilityResults.map((result) => <Link href={toolPath(locale, result.tool.slug)} key={result.tool.slug}><strong>{result.tool.title[locale]}</strong><small>{result.tool.short[locale]}</small><span>→</span></Link>)}</section><section><label><span>{t.error}</span><textarea value={errorQuery} onChange={(event) => setErrorQuery(event.target.value)} placeholder={t.errorPlaceholder} rows={4} maxLength={30_000} /></label>{errorResult && <div className="agent-mini-error"><strong>{errorResult.title}</strong><p>{errorResult.explanation}</p><ol>{errorResult.actions.slice(0, 3).map((action) => <li key={action}>{action}</li>)}</ol></div>}</section></div></details>
     </div></dialog>
     </section>
     </div>

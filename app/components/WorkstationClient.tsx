@@ -7,9 +7,9 @@ import { createAgentPlan, type AgentPlan } from "../lib/agent-core";
 import { AGENT_VERSION, readAgentPlan } from "../lib/agent-session";
 import { WORKSPACE_ACTIVE_KEY, WORKSPACE_AGENT_GOAL_KEY, WORKSPACE_AGENT_INPUT_KEY, WORKSPACE_AGENT_PLAN_KEY, WORKSPACE_HANDOFF_KEY, WORKSPACE_TOOL_START_KEY, readActiveWorkspace, readWorkspaceAgentGoal, readWorkspaceAgentInput, readWorkspaceHandoff, readWorkspaceToolStart } from "../lib/workspace-handoff";
 import { createWorkspaceRecipe } from "../lib/workspace-recipe";
-import { deleteWorkspace, listWorkspaces, loadWorkspace, requestPersistentWorkspaceStorage, saveWorkspace, type WorkspaceSummary } from "../lib/workspace-storage";
+import { WorkspaceConflict, workspaceSnapshot, deleteWorkspace, listWorkspaces, loadWorkspace, requestPersistentWorkspaceStorage, saveWorkspace, type WorkspaceSummary } from "../lib/workspace-storage";
 import { decodeRecipeInWorker, encodeRecipeInWorker } from "../lib/workspace-worker-client";
-import { WORKSPACE_MAX_NODES, createWorkspace, documentFromRecipe, layoutWorkspaceGraph, propagateWorkspaceOutput, updateWorkspace, workspaceGraphSummary, workspaceId, type WorkspaceDocument, type WorkspaceNode } from "../lib/workspace-types";
+import { changeWorkspaceInput, WORKSPACE_MAX_NODES, createWorkspace, documentFromRecipe, layoutWorkspaceGraph, propagateWorkspaceOutput, updateWorkspace, workspaceGraphSummary, workspaceId, type WorkspaceDocument, type WorkspaceNode } from "../lib/workspace-types";
 import { categories, publicTools, tools, type ToolCategory } from "../lib/tools";
 import { pathFor, toolPath, type Locale } from "../lib/site";
 import { WorkspaceP2PPanel } from "./WorkspaceP2PPanel";
@@ -117,6 +117,9 @@ export default function WorkstationClient({ locale }: { locale: Locale }) {
   const [document, setDocument] = useState(() => createWorkspace(locale));
   const [projects, setProjects] = useState<WorkspaceSummary[]>([]);
   const [hydrated, setHydrated] = useState(false);
+  const saved = useRef<WorkspaceDocument | null>(null);
+  const flushProject = useRef<() => Promise<boolean>>(async () => false);
+  const [conflict, setConflict] = useState(false);
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [notice, setNotice] = useState("");
   const [query, setQuery] = useState("");
@@ -192,7 +195,7 @@ export default function WorkstationClient({ locale }: { locale: Locale }) {
         const recipeCode = new URLSearchParams(location.search).get("recipe");
         let initial = active;
         if (recipeCode) { initial = documentFromRecipe(await decodeRecipeInWorker(recipeCode)); setNotice(t.imported); history.replaceState(null, "", location.pathname); }
-        if (!initial) { const summaries = await listWorkspaces(); if (summaries[0]) initial = await loadWorkspace(summaries[0].id); }
+        if (!initial) { const summaries = await listWorkspaces(); if (summaries[0]) { initial = await loadWorkspace(summaries[0].id); saved.current = initial; } }
         initial ??= createWorkspace(locale);
         if (toolStart?.locale === locale) {
           const tool = tools.find((item) => item.slug === toolStart.toolSlug);
@@ -209,6 +212,7 @@ export default function WorkstationClient({ locale }: { locale: Locale }) {
         sessionStorage.removeItem(WORKSPACE_ACTIVE_KEY); sessionStorage.removeItem(WORKSPACE_HANDOFF_KEY); sessionStorage.removeItem(WORKSPACE_AGENT_GOAL_KEY); sessionStorage.removeItem(WORKSPACE_AGENT_INPUT_KEY); sessionStorage.removeItem(WORKSPACE_AGENT_PLAN_KEY); sessionStorage.removeItem(WORKSPACE_TOOL_START_KEY);
         if (!cancelled) {
           setDocument(initial);
+          void refreshProjects();
           const next = initial.nodes.find(node => node.status === "ready")
             ?? initial.nodes.find(node => node.status !== "complete") ?? initial.nodes.at(-1);
           setSelectedId(next?.id ?? null);
@@ -222,26 +226,62 @@ export default function WorkstationClient({ locale }: { locale: Locale }) {
       } catch { if (!cancelled) { setNotice(t.importError); setHydrated(true); } }
     })();
     return () => { cancelled = true; };
-  }, [extra.importedPlan, locale, t.importError, t.imported, t.restored]);
+  }, [refreshProjects, extra.importedPlan, locale, t.importError, t.imported, t.restored]);
 
   useEffect(() => {
     if (!hydrated) return;
-    const timeout = window.setTimeout(async () => {
+    let stale = false;
+    let pending: Promise<boolean> | undefined;
+    const persistChanges = async () => {
+      setConflict(false);
+      if (saved.current === document) { setSaveState("saved"); return true; }
+      if (!document.nodes.length && document.createdAt === document.updatedAt) { setSaveState("idle"); return true; }
       setSaveState("saving");
-      try { await saveWorkspace(document); setSaveState("saved"); await refreshProjects(); } catch { setSaveState("error"); }
-    }, 700);
-    return () => window.clearTimeout(timeout);
+      try {
+        await saveWorkspace(document);
+        if (!stale) {
+          saved.current = document;
+          setSaveState("saved");
+          // Avoid decrypting every project on each keystroke.
+          const summary = {id: document.id, name: document.name, updatedAt: document.updatedAt, nodes: document.nodes.length};
+          setProjects(items => [summary, ...items.filter(item => item.id !== summary.id)]);
+        }
+        return !stale;
+      } catch (error) {
+        if (!stale) { setSaveState("error"); setConflict(error instanceof WorkspaceConflict); }
+        return false;
+      }
+    };
+    const ensureSaved = () => pending ??= persistChanges().then(ok => {
+      if (!ok) pending = undefined;
+      return ok;
+    });
+    flushProject.current = ensureSaved;
+    const timeout = window.setTimeout(ensureSaved, 240);
+    const flush = () => { if (window.document.hidden) void ensureSaved(); };
+    const guard = (event: BeforeUnloadEvent) => {
+      if (saved.current !== document && (document.nodes.length || document.updatedAt !== document.createdAt)) {
+        event.preventDefault();
+        event.returnValue = true;
+      }
+    };
+    window.document.addEventListener("visibilitychange", flush);
+    window.addEventListener("beforeunload", guard);
+    return () => {
+      stale = true;
+      window.clearTimeout(timeout);
+      window.document.removeEventListener("visibilitychange", flush);
+      window.removeEventListener("beforeunload", guard);
+    };
   }, [document, hydrated, refreshProjects]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
-      if (target?.matches("input,textarea,select,[contenteditable=true]")) return;
+      if (!target?.closest(".workstation-app") || target.closest("input,textarea,select,[contenteditable=true],dialog")) return;
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "z") { event.preventDefault(); if (event.shiftKey) redo(); else undo(); }
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "y") { event.preventDefault(); redo(); }
-      if ((event.ctrlKey || event.metaKey) && (event.key === "+" || event.key === "=")) { event.preventDefault(); setZoom((value) => Math.min(1.5, Number((value + .1).toFixed(2)))); }
-      if ((event.ctrlKey || event.metaKey) && event.key === "-") { event.preventDefault(); setZoom((value) => Math.max(.55, Number((value - .1).toFixed(2)))); }
-      if ((event.key === "Delete" || event.key === "Backspace") && selectedId) { event.preventDefault(); removeNode(selectedId); }
+      if ((event.key === "Delete" || event.key === "Backspace") && selectedId && target.closest(".workspace-node") && !target.closest("button,a")) { event.preventDefault(); removeNode(selectedId); }
     };
     window.addEventListener("keydown", onKey); return () => window.removeEventListener("keydown", onKey);
   });
@@ -336,18 +376,28 @@ export default function WorkstationClient({ locale }: { locale: Locale }) {
     while (stack.length) { const current = stack.pop()!; if (current === connectFrom) { setNotice(extra.connectionBlocked); setConnectFrom(null); return; } if (visited.has(current)) continue; visited.add(current); stack.push(...(outgoing.get(current) ?? [])); }
     mutateDocument((current) => current.edges.some((edge) => edge.from === connectFrom && edge.to === nodeId) ? current : updateWorkspace(current, { edges: [...current.edges, { id: workspaceId("edge"), from: connectFrom, to: nodeId }] })); setConnectFrom(null);
   }
-  function updateNode(id: string, patch: Partial<WorkspaceNode>) { mutateDocument((current) => updateWorkspace(current, { nodes: current.nodes.map((node) => node.id === id ? { ...node, ...patch } : node) }), false); }
+  function updateNode(id: string, patch: Partial<WorkspaceNode>) {
+    if (patch.input !== undefined) {
+      const input = patch.input;
+      mutateDocument(current => changeWorkspaceInput(current, id, input));
+      return;
+    }
+    mutateDocument((current) => updateWorkspace(current, { nodes: current.nodes.map((node) => node.id === id ? { ...node, ...patch } : node) }), false); }
   function removeNode(id: string) { mutateDocument((current) => updateWorkspace(current, { nodes: current.nodes.filter((node) => node.id !== id), edges: current.edges.filter((edge) => edge.from !== id && edge.to !== id) })); setSelectedId(null); }
   function duplicateNode(node: WorkspaceNode) { if (document.nodes.length >= WORKSPACE_MAX_NODES) return; const copy = { ...node, id: workspaceId("node"), title: `${node.title} · 2`, x: node.x + 36, y: node.y + 36, output: "", status: node.input ? "ready" as const : "idle" as const }; mutateDocument((current) => updateWorkspace(current, { nodes: [...current.nodes, copy] })); setSelectedId(copy.id); }
   function removeEdge(id: string) { mutateDocument((current) => updateWorkspace(current, { edges: current.edges.filter((edge) => edge.id !== id) })); }
-  function openTool(event: React.MouseEvent, node: WorkspaceNode) {
+  async function openTool(event: React.MouseEvent, node: WorkspaceNode) {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    const href = (event.currentTarget as HTMLAnchorElement).href;
+    if (!await flushProject.current()) return;
     try {
-      const active = JSON.stringify(document);
+      const active = workspaceSnapshot(document);
       const payload = JSON.stringify({ version: 1, workspaceId: document.id, nodeId: node.id, toolSlug: node.toolSlug, input: node.input, output: "", returnPath, completed: false });
       if (!readActiveWorkspace(active) || !readWorkspaceHandoff(payload)) throw new Error("Invalid workspace transfer");
       sessionStorage.setItem(WORKSPACE_ACTIVE_KEY, active);
       sessionStorage.setItem(WORKSPACE_HANDOFF_KEY, payload);
+      window.location.assign(href);
     } catch {
       event.preventDefault();
       setNotice(t.saveError);
@@ -366,9 +416,19 @@ export default function WorkstationClient({ locale }: { locale: Locale }) {
   }
 
   async function createShareLink() { try { const code = await encodeRecipeInWorker(createWorkspaceRecipe(document, includeInputs)); setShareUrl(`${location.origin}${pathFor(locale, "workstation")}?recipe=${encodeURIComponent(code)}`); } catch { setNotice(t.importError); } }
-  async function createProject() { replaceDocument(createWorkspace(locale)); setNotice(""); }
-  async function openProject(id: string) { try { replaceDocument(await loadWorkspace(id)); } catch { setSaveState("error"); } }
-  async function removeProject(id: string) { if (!window.confirm(t.confirmDelete)) return; await deleteWorkspace(id); if (document.id === id) await createProject(); await refreshProjects(); }
+  async function createProject() { if (!await flushProject.current()) return; replaceDocument(createWorkspace(locale)); setNotice(""); }
+  async function openProject(id: string) { try {
+    if (!await flushProject.current()) return;
+    const next = await loadWorkspace(id);
+    saved.current = next;
+    replaceDocument(next);
+  } catch { setSaveState("error"); } }
+  async function removeProject(id: string) { if (!window.confirm(t.confirmDelete)) return; try {
+    if (id === document.id && !await flushProject.current()) return;
+    await deleteWorkspace(id);
+    if (document.id === id) replaceDocument(createWorkspace(locale));
+    await refreshProjects();
+  } catch { setSaveState("error"); } }
   async function persist() { setNotice(await requestPersistentWorkspaceStorage() ? t.persisted : t.local); }
 
   if (!hydrated) return <div className="workstation-loading" role="status">{t.unsaved}</div>;
@@ -408,8 +468,14 @@ export default function WorkstationClient({ locale }: { locale: Locale }) {
       </div>
       </details>
     </section>}
-    <header className="workstation-toolbar"><div><span className="workspace-live-dot" /><strong>{document.name}</strong><small>{saveState === "saving" ? t.saving : saveState === "saved" ? guided.privateSave : saveState === "error" ? t.saveError : t.unsaved}</small></div><label><span className="sr-only">{t.title}</span><input value={document.name} maxLength={100} onChange={(event) => mutateDocument((current) => updateWorkspace(current, { name: event.target.value || t.title }), false)} /></label><div><button type="button" onClick={() => setOnboardingOpen(true)}>? {guided.help}</button><button type="button" onClick={persist}>{t.persist}</button></div></header>
+    <header className="workstation-toolbar"><div><span className="workspace-live-dot" /><strong>{document.name}</strong><small>{saveState === "saving" ? t.saving : saveState === "saved" ? guided.privateSave : saveState === "error" ? t.saveError : guided.journey[0]}</small></div><label><span className="sr-only">{t.title}</span><input value={document.name} maxLength={100} onChange={(event) => mutateDocument((current) => updateWorkspace(current, { name: event.target.value || t.title }), false)} /></label><div><button type="button" onClick={() => setOnboardingOpen(true)}>? {guided.help}</button><button type="button" onClick={persist}>{t.persist}</button></div></header>
     {!guidedMode && <div className="workspace-commandbar" aria-label={t.canvas}><div><button type="button" onClick={undo} disabled={!past.length} title="Ctrl/⌘ Z">↶ {t.undo}</button><button type="button" onClick={redo} disabled={!future.length} title="Ctrl/⌘ Y">↷ {t.redo}</button><span className="workspace-history-count">v{past.length + 1} · {extra.version}</span><button type="button" onClick={() => mutateDocument(layoutWorkspaceGraph)}>{t.layout}</button><button type="button" onClick={() => { if (window.confirm(t.confirmClear)) { mutateDocument((current) => updateWorkspace(current, { nodes: [], edges: [] })); setSelectedId(null); } }}>{t.clear}</button></div><div className="workspace-health"><span><strong>{summary.nodes}</strong>{t.nodes}</span><span><strong>{summary.edges}</strong>{t.flow}</span><span><strong>{summary.ready}</strong>{t.ready}</span><span><strong>{summary.complete}</strong>{t.complete}</span>{summary.errors > 0 && <span className="error"><strong>{summary.errors}</strong>{t.errors}</span>}</div></div>}
+    {conflict && <div className="workspace-notice" role="alert">
+      <p>{({tr:"Başka bir penceredeki kayıt değişti. Üzerine yazılmadı.",en:"The saved project changed in another window. It has not been overwritten.",de:"Das Projekt wurde in einem anderen Fenster geändert. Es wurde nicht überschrieben.",zh:"项目在其他窗口已更改，未覆盖原记录。"})[locale]}</p>
+      <button type="button" onClick={() => replaceDocument(updateWorkspace({...document, id:workspaceId(), savedRevision:undefined}, {name:(document.name.slice(0,88)+" (2)")}))}>
+        {({tr:"Kopya olarak kaydet",en:"Save a copy",de:"Kopie speichern",zh:"保存副本"})[locale]}
+      </button>
+    </div>}
     {notice && <div className="workspace-notice" role="status">{notice}</div>}
     <div className="workspace-mode-switch"><div><strong>{guidedMode ? (locale === "tr" ? "Adım adım çalışma" : locale === "de" ? "Schritt für Schritt" : locale === "zh" ? "分步操作" : "Step-by-step workspace") : (locale === "tr" ? "Akış düzenleyicisi" : locale === "de" ? "Ablaufeditor" : locale === "zh" ? "流程编辑器" : "Flow editor")}</strong><small>{guidedMode ? (locale === "tr" ? "Sadece hedefi, adımları ve sıradaki işlemi gösterir." : locale === "de" ? "Zeigt nur Ziel, Schritte und die nächste Aktion." : locale === "zh" ? "仅显示目标、步骤与下一项操作。" : "Shows only the outcome, steps, and next action.") : (locale === "tr" ? `Projeler, bağlantılar ve ${publicTools.length} araçlık palet burada düzenlenir.` : locale === "de" ? `Hier werden Projekte, Verbindungen und ${publicTools.length} Werkzeuge bearbeitet.` : locale === "zh" ? `在此编辑项目、连接与 ${publicTools.length} 个工具。` : `Edit projects, connections, and the ${publicTools.length}-tool library here.`)}</small></div><button type="button" onClick={() => setGuidedMode((value) => !value)}>{guidedMode ? guided.editDetails : (locale === "tr" ? "Adım adım görünüme dön" : locale === "de" ? "Zur Schrittansicht" : locale === "zh" ? "返回分步视图" : "Return to step-by-step view")}</button></div>
     {guidedMode && document.nodes.length > 0 && <nav className="workspace-journey" aria-label={guided.overview}>{guided.journey.map((label, index) => { const active = index === 0 ? true : index === 1 ? Boolean(document.nodes[0]?.input) : summary.complete > 0; return <span className={active ? "active" : ""} key={label}><i>{active ? "✓" : index + 1}</i><strong>{label}</strong></span>; })}<small>{guided.deviceOnly}</small></nav>}

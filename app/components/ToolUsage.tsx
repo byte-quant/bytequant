@@ -78,3 +78,27 @@ export function PersonalToolsHub({ locale, tools }: { locale: Locale; tools: Per
   const Card = ({ tool, isPinned }: { tool: PersonalToolSummary; isPinned: boolean }) => <article className={`personal-tool-card ${isPinned ? "is-pinned" : ""}`}><header><ToolIcon tool={tool} size="md" /><span>{tool.categoryLabel}</span><button type="button" className="personal-pin-button" aria-pressed={isPinned} aria-label={`${isPinned ? l.unpin : l.pin}: ${tool.title}`} onClick={() => pin(tool.slug)}>{isPinned ? "★" : "☆"}</button></header><h3><Link href={toolPath(locale, tool.slug)}>{tool.title}</Link></h3><p>{tool.short}</p><footer><Link href={toolPath(locale, tool.slug)}>{l.open} →</Link>{usage[tool.slug]?.count ? <span>{usage[tool.slug].count}× {l.opened}</span> : <span>{l.local}</span>}</footer></article>;
   return <section className="section personal-tools-section" aria-labelledby={`personal-tools-${locale}`}><div className="container"><div className="section-heading split-heading personal-tools-heading"><div><span className="kicker">{l.kicker}</span><h2 id={`personal-tools-${locale}`}>{l.title}</h2></div><div><p>{l.body}</p><small>◇ {l.private}</small></div></div>{!consented ? <div className="personal-tools-consent"><span aria-hidden="true">◇</span><div><strong>{l.offTitle}</strong><p>{l.off}</p></div><button type="button" onClick={openPrivacySettings}>{l.manage} →</button></div> : <><div className="personal-tools-subheading"><div><strong>{l.pinned}</strong><span>{pinned.length}/12 {l.count}</span></div><small>{l.local}</small></div>{pinned.length ? <div className="personal-tool-grid pinned-grid">{pinned.map((tool) => <Card key={tool.slug} tool={tool} isPinned />)}</div> : <div className="personal-tools-empty"><span>☆</span><p>{l.empty}</p></div>}<div className="personal-tools-subheading suggestion-heading"><div><strong>{l.frequent}</strong><span>{suggestions.length}</span></div><small>{l.private}</small></div><div className="personal-tool-grid">{suggestions.map((tool) => <Card key={tool.slug} tool={tool} isPinned={false} />)}</div></>}</div></section>;
 }
+
+export function RecentTools({locale, tools}: {locale: Locale; tools: PersonalToolSummary[]}) {
+  const [recent, setRecent] = useState<PersonalToolSummary[]>([]);
+  useEffect(() => {
+    const sync = () => {
+      const usage = readUsage();
+      setRecent(tools.filter(tool => usage[tool.slug])
+        .sort((a,b) => usage[b.slug].lastUsed - usage[a.slug].lastUsed).slice(0,3));
+    };
+    const frame = requestAnimationFrame(sync);
+    const events = [consentChangeEvent, "pageshow", "storage", "bq-tool-usage"];
+    events.forEach(name => window.addEventListener(name, sync));
+    return () => {
+      cancelAnimationFrame(frame);
+      events.forEach(name => window.removeEventListener(name, sync));
+    };
+  }, [tools]);
+  if (!recent.length) return null;
+  const label = {tr:"Son kullandıkların",en:"Recently used",de:"Zuletzt verwendet",zh:"最近使用"}[locale];
+  return <nav className="recent-tools" aria-label={label}>
+    <strong>{label}</strong>
+    {recent.map(tool => <Link prefetch={false} key={tool.slug} href={toolPath(locale,tool.slug)}>{tool.title}</Link>)}
+  </nav>;
+}

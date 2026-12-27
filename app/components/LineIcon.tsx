@@ -1,4 +1,7 @@
 const paths = {
+  home:"M3 11l9-8 9 8v10h-6v-7H9v7H3z",
+  more:"M4 12h1m6 0h2m6 0h1",
+  panel:"M3 4h18v16H3zM9 4v16M5.5 8h1m-1 4h1",
   book: "M3 5q5-2 9 1 4-3 9-1v14q-5-2-9 1-4-3-9-1zM12 6v14",
   news: "M3 4h18v16H3zM7 8h4v4H7zM15 8h2M15 12h2M7 16h10",
   chat: "M4 4h16v13H9l-5 4zM8 9h8M8 13h4",

@@ -1,3 +1,4 @@
+import { pageStyles } from "../scripts/read-page-styles.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -7,7 +8,7 @@ const source = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8"
 test("AI 7.6 presents conversation before optional model controls without removing capabilities", async () => {
   const [conversation, styles] = await Promise.all([
     source("app/components/AgentConversation.tsx"),
-    source("app/globals.css"),
+    pageStyles("Agent"),
   ]);
   assert.match(conversation, /agent-conversation-welcome/);
   assert.match(conversation, /agent-model-drawer/);
@@ -27,7 +28,7 @@ test("Community 6.1 keeps the Nostr feature set in a responsive social timeline"
   const [network, page, styles] = await Promise.all([
     source("app/components/CommunityNetwork.tsx"),
     source("app/components/CommunityPage.tsx"),
-    source("app/globals.css"),
+    pageStyles("Community"),
   ]);
   assert.match(network, /community-network community-x-app/);
   assert.match(network, /community-social-v61/);

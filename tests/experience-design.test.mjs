@@ -1,3 +1,4 @@
+import { pageStyles } from "../scripts/read-page-styles.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -7,7 +8,7 @@ const read = (path) => readFile(path, "utf8");
 test("the shared shell applies the final design system to every page family", async () => {
   const [shell, styles] = await Promise.all([
     read("app/components/SiteShell.tsx"),
-    read("app/globals.css"),
+    pageStyles("Agent", "Community", "Workstation"),
   ]);
 
   assert.match(shell, /site-shell experience-v2 experience-v3/);
@@ -34,7 +35,7 @@ test("the shared shell applies the final design system to every page family", as
 });
 
 test("responsive product surfaces keep a single-column mobile reading path", async () => {
-  const styles = await read("app/globals.css");
+  const styles = await pageStyles("Agent", "Community", "Workstation");
   const finalLayer = styles.slice(styles.indexOf("Experience 8.0"));
 
   assert.match(finalLayer, /@media\(max-width:760px\)/);

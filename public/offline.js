@@ -11,5 +11,13 @@
     ["h1","p","button","a"].forEach((selector,i)=>{document.querySelector(selector).textContent=copy[i];});
     document.querySelector("a").href=copy[4];
   }
+  const home = lang === "tr" ? "/" : "/" + lang + "/";
+  const labels = {tr:["Ana sayfa","Akışlar"],en:["Home","Flows"],de:["Startseite","Abläufe"],zh:["首页","工作流"]}[lang];
+  for(const [i,href] of [home,lang==="tr"?"/is-istasyonu/":home+"workstation/"].entries()){
+    const link=document.createElement("a");
+    link.href=href;
+    link.textContent=labels[i];
+    document.querySelector("nav").append(link);
+  }
   document.querySelector("button").addEventListener("click",()=>location.reload());
 })();

@@ -1,3 +1,4 @@
+import { pageStyles } from "../scripts/read-page-styles.mjs";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
@@ -91,7 +92,7 @@ test("privacy masking keeps review guidance outside the transferable data payloa
 test("agent actions remain reachable and localized tool feedback cannot overflow", async () => {
   const [agent, styles] = await Promise.all([
     read("app/components/AgentConversation.tsx"),
-    read("app/globals.css"),
+    pageStyles("Agent", "Community", "Workstation"),
   ]);
   assert.match(agent, /const primaryActionsRef = useRef<HTMLDivElement \| null>\(null\)/);
   assert.match(agent, /primaryActionsRef\.current\?\.scrollIntoView/);
@@ -106,7 +107,7 @@ test("the shared Three.js visual layer is progressive, low-power, and fully clea
   const [scene, shell, styles] = await Promise.all([
     read("app/components/AmbientScene.tsx"),
     read("app/components/SiteShell.tsx"),
-    read("app/globals.css"),
+    pageStyles("Agent", "Community", "Workstation"),
   ]);
   assert.match(shell, /<AmbientScene \/>/);
   assert.match(scene, /await import\("three"\)/);
@@ -129,7 +130,7 @@ test("the shared Three.js visual layer is progressive, low-power, and fully clea
 test("the weighted grade calculator uses editable rows instead of a delimiter-only textarea", async () => {
   const [workbench, styles] = await Promise.all([
     read("app/components/AdvancedWorkbenches.tsx"),
-    read("app/globals.css"),
+    pageStyles("Agent", "Community", "Workstation"),
   ]);
   assert.match(workbench, /className="grade-rows"/);
   assert.match(workbench, /className="grade-add-row"/);
@@ -139,7 +140,7 @@ test("the weighted grade calculator uses editable rows instead of a delimiter-on
 });
 
 test("responsive quality layer prevents clipped community and localized tool controls", async () => {
-  const styles = await read("app/globals.css");
+  const styles = await pageStyles("Agent", "Community", "Workstation");
   assert.match(styles, /\.community-social-main\{[^}]*grid-template-columns:minmax\(0,1fr\)/);
   assert.match(styles, /\.community-global-composer[^}]*max-width:100%/);
   assert.match(styles, /\.tool-notice\{[\s\S]*?grid-template-columns:32px minmax\(0,1fr\)/);
@@ -178,7 +179,7 @@ test("Stage 1 AdSense gate preserves publisher identity and audits all canonical
 test("community device board uses a readable post preview instead of raw Markdown", async () => {
   const [composer, styles] = await Promise.all([
     read("app/components/CommunityComposer.tsx"),
-    read("app/globals.css"),
+    pageStyles("Agent", "Community", "Workstation"),
   ]);
   assert.match(composer, /className="community-draft-card"/);
   assert.match(composer, /className="community-preview-actions"/);

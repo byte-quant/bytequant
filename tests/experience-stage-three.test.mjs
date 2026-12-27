@@ -1,3 +1,4 @@
+import { pageStyles } from "../scripts/read-page-styles.mjs";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
@@ -16,7 +17,7 @@ test("community presents a familiar feed before technical connection details", a
   const [page, network, css] = await Promise.all([
     read("app/components/CommunityPage.tsx"),
     read("app/components/CommunityNetwork.tsx"),
-    read("app/globals.css"),
+    pageStyles("Agent", "Community", "Workstation"),
   ]);
   assert.match(page, /community-value-strip/);
   assert.match(page, /Hesap açmadan okuyun/);
