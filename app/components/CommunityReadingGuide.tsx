@@ -4,21 +4,21 @@ import { CommunityDraftScratchpad } from "./CommunityDraftScratchpad";
 
 const copy = {
   tr: {
-    label: "BYTEQUANT EDİTORYAL REHBERİ", title: "Tekrar denenebilir bir paylaşım nasıl hazırlanır?",
-    intro: "İyi bir araç sorusu, aynı sonucu başka birinin de üretebilmesini sağlar. Aşağıdaki örnekleri ByteQuant hazırladı; kullanıcı gönderisi veya canlı topluluk etkinliği değildir. Okumak ve araçları denemek için relay bağlantısı gerekmez.",
+    label: "BYTEQUANT EDİTORYAL REHBERİ", title: "Sorunu başkası da görebilsin",
+    intro: "CSV dosyanı açan kişi, iki sütun mu görmeli yoksa üç mü? Aynı girdiyi, seçtiğin ayarı ve değişen değeri yaz. Aşağıdaki iki örneği ByteQuant hazırladı.",
     cases: [
       { title: "CSV dönüşümünde kaybolan sütunu araştırın", slug: "json-csv-donusturucu", input: 'id,note\n007,"A,B"', result: '[{"id":"007","note":"A,B"}]', body: "Paylaşımda dönüşüm yönünü CSV → JSON olarak yazın. İki sütun ve bir kayıt beklediğinizi belirtin. Tırnaklar note içindeki virgülü korur; id metin olarak kalır. Sonucunuz üç sütunsa başlığı, ayıracı ve tırnakları karşılaştırın. Tam müşteri dosyasını paylaşmak yerine bu iki satırlık örneği kullanın." },
       { title: "Bir kodlama sorununu gidiş–dönüşle gösterin", slug: "base64-kodlayici", input: "Çay ☕", result: "w4dheSDimJU= → Çay ☕", body: "Önce kodlayın, sonra aynı çıktıyı çözün. Paylaşımınızda tarayıcı adını, işlem yönünü ve bozulan karakteri belirtin. Ç harfinin veya simgenin değişmesi, yalnız ASCII ile fark edilmeyen bir metin kodlama sorununa işaret eder. Base64 gizleme veya şifreleme değildir; örneğe parola eklemeyin." },
     ],
     input: "Küçük girdi", result: "Kontrol edilecek sonuç", open: "Örneği araçta deneyin",
-    reportTitle: "“Çalışmıyor” yerine şu bilgileri verin",
+    reportTitle: "Soruna dört ipucu ekle",
     checklist: ["Araç adı, seçilen işlem ve kullandığınız tarayıcı.", "Kişisel veri içermeyen en küçük girdi ve tekrarlama adımları.", "Beklediğiniz çıktı ile gerçekten gördüğünüz çıktı veya hata metni.", "Sorunun örnek girdiyle de oluşup oluşmadığı; ekran görüntüsü kullanıyorsanız kişisel alanları kaldırın."],
     boundariesTitle: "Hangi alan kim tarafından görülebilir?",
     boundaries: [["Global akış", "Bağlanmak seçtiğiniz bağımsız relay’lere ağ isteği gönderir. Yayınlanan içerik herkese açık olabilir ve kopyalanabilir; silme isteği bütün kopyaları geri almaz."], ["Cihaz arşivi", "Yerel pano otomatik olarak global akışa gönderilmez. Paylaşılan cihazda görünürlüğünü düşünün; dışa aktardığınız paket, kaydettiğiniz yerde ayrıca bir kopyadır."], ["Doğrudan görüşme", "P2P davetini yalnız görüşeceğiniz kişiyle paylaşın. Alıcı konuşmayı kopyalayabilir; birebir bağlantı, içerik üzerinde sonradan kontrol garantisi vermez."]],
   },
   en: {
     label: "BYTEQUANT EDITORIAL GUIDE", title: "How to prepare a reproducible post",
-    intro: "A useful tool question lets somebody else reproduce the same result. ByteQuant prepared the examples below; they are not user posts or evidence of live community activity. Reading them and trying the tools requires no relay connection.",
+    intro: "Should a reader see two columns or three when they open your CSV? Give them the exact input, the setting and the value that changed. Both examples below are from ByteQuant.",
     cases: [
       { title: "Investigate a misplaced CSV column", slug: "json-csv-donusturucu", input: 'id,note\n007,"A,B"', result: '[{"id":"007","note":"A,B"}]', body: "State that the direction is CSV → JSON and that you expect two columns and one record. Quotes preserve the comma inside note; id stays a string. If you see three columns, compare the header, delimiter, and quotes. Share this two-line fixture instead of an entire customer file." },
       { title: "Demonstrate an encoding issue with a round trip", slug: "base64-kodlayici", input: "Çay ☕", result: "w4dheSDimJU= → Çay ☕", body: "Encode first, then decode that exact output. Include the browser name, operation, and affected character in your post. A changed Ç or symbol points to a text encoding issue that an ASCII-only sample might miss. Base64 does not hide or encrypt secrets; keep passwords out of the sample." },
@@ -31,7 +31,7 @@ const copy = {
   },
   de: {
     label: "REDAKTIONELLER BYTEQUANT-RATGEBER", title: "Einen nachvollziehbaren Beitrag vorbereiten",
-    intro: "Eine hilfreiche Werkzeugfrage ermöglicht anderen, das Ergebnis nachzustellen. Die folgenden Beispiele stammen von ByteQuant; sie sind keine Nutzerbeiträge und belegen keine Live-Aktivität. Zum Lesen und Ausprobieren ist keine Relay-Verbindung nötig.",
+    intro: "Soll die CSV-Datei zwei oder drei Spalten enthalten? Nenne die Eingabe, die gewählte Einstellung und den veränderten Wert. Beide Beispiele stammen von ByteQuant.",
     cases: [
       { title: "Eine verschobene CSV-Spalte untersuchen", slug: "json-csv-donusturucu", input: 'id,note\n007,"A,B"', result: '[{"id":"007","note":"A,B"}]', body: "Nennen Sie CSV → JSON als Richtung und zwei Spalten mit einem Datensatz als Erwartung. Anführungszeichen erhalten das Komma in note; id bleibt Text. Bei drei Spalten vergleichen Sie Kopfzeile, Trennzeichen und Anführungszeichen. Teilen Sie dieses Beispiel mit zwei Zeilen statt einer vollständigen Kundendatei." },
       { title: "Kodierungsfehler durch Rückumwandlung zeigen", slug: "base64-kodlayici", input: "Çay ☕", result: "w4dheSDimJU= → Çay ☕", body: "Zuerst kodieren, dann genau dieses Ergebnis dekodieren. Nennen Sie Browser, Vorgang und betroffenes Zeichen. Ein verändertes Ç oder Symbol weist auf ein Kodierungsproblem hin, das ein reines ASCII-Beispiel übersehen kann. Base64 verschlüsselt keine Geheimnisse; verwenden Sie keine Passwörter im Beispiel." },
@@ -44,7 +44,7 @@ const copy = {
   },
   zh: {
     label: "BYTEQUANT 编辑指南", title: "如何准备可复现的分享",
-    intro: "有用的工具问题应让他人也能复现相同结果。以下示例由 ByteQuant 编写，并非用户帖子，也不表示社区的实时活动。阅读和试用工具无需连接中继。",
+    intro: "打开这份 CSV 时，应该看到两列还是三列？写下示例输入、选择的设置和发生变化的值。以下两个示例由 ByteQuant 编写。",
     cases: [
       { title: "调查 CSV 转换中的列错位", slug: "json-csv-donusturucu", input: 'id,note\n007,"A,B"', result: '[{"id":"007","note":"A,B"}]', body: "在帖子中注明方向为 CSV → JSON，预期有两列、一条记录。引号保留 note 内的逗号，id 仍为字符串。如果出现三列，请对照表头、分隔符和引号。分享这个两行样本，无需公开完整客户文件。" },
       { title: "通过往返转换展示编码问题", slug: "base64-kodlayici", input: "Çay ☕", result: "w4dheSDimJU= → Çay ☕", body: "先编码，再准确解码该输出。在帖子中注明浏览器、操作方向和异常字符。如果 Ç 或符号改变，可能是纯 ASCII 样本无法发现的文本编码问题。Base64 不能隐藏或加密秘密，请勿在示例中加入密码。" },
