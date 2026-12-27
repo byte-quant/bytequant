@@ -381,6 +381,17 @@ export function CommunityNetwork({ locale }: { locale: Locale }) {
   const actionTimesRef = useRef<Record<string, number[]>>({});
   const importRef = useRef<HTMLInputElement | null>(null);
 
+  const hasDraft = Boolean(composer.title.trim() || composer.body.trim() || question.some(value => value.trim()));
+  useEffect(() => {
+    if (!hasDraft) return;
+    function guard(event: BeforeUnloadEvent) {
+      event.preventDefault();
+      event.returnValue = true;
+    }
+    window.addEventListener("beforeunload", guard);
+    return () => window.removeEventListener("beforeunload", guard);
+  }, [hasDraft]);
+
   function detachFeed(reason: string) {
     const pool = poolRef.current;
     const subscription = subscriptionRef.current;
@@ -582,6 +593,12 @@ export function CommunityNetwork({ locale }: { locale: Locale }) {
 
   function editPost(event: NostrEvent, content: SocialContent) {
     if (!identity || event.pubkey !== identity.pubkey) return;
+    if ((composer.title.trim() || composer.body.trim()) && !window.confirm(l(
+      "Düzenleme açık taslağın yerine geçecek. Devam edilsin mi?",
+      "Replace the open draft with the post to edit?",
+      "Offenen Entwurf durch den Beitrag zum Bearbeiten ersetzen?",
+      "要用待编辑的帖子替换当前草稿吗？"
+    ))) return;
     setEditingId(event.id); setComposer({ title: content.title, body: content.body, kind: content.kind, group: content.group }); setQuoteSource(content.source); setComposerOpen(true); document.getElementById("global-community")?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
@@ -738,14 +755,14 @@ export function CommunityNetwork({ locale }: { locale: Locale }) {
         <section className={`community-global-composer${composerOpen ? " open" : ""}`} id="community-compose">
           <button type="button" className="community-compose-launch" aria-expanded={composerOpen} aria-controls="community-composer-fields" onClick={() => { if (composerOpen && location.hash === "#community-compose") history.replaceState(history.state, "", location.pathname + location.search);
             setComposerOpen((value) => !value); }}><span className="community-avatar">{(identity?.name || "BQ").slice(0, 2).toLocaleUpperCase(localeTags[locale])}</span><span><strong>{editingId ? actions.editing : composerOpen ? t.closeComposer : t.startPost}</strong><small>{secret ? t.composeHint : l("Önce taslak hazırla", "Draft first", "Entwurf beginnen", "先写草稿")}</small></span><b aria-hidden="true">{composerOpen ? "×" : "+"}</b></button>
-          {composerOpen && <div className="community-composer-fields" id="community-composer-fields">{quoteSource && <div className="community-source-quote" role="note"><small>{actions.quoted} · {quoteSource.source}</small><strong>{quoteSource.title}</strong><a href={quoteSource.url} target="_blank" rel="nofollow noreferrer noopener">{actions.source} <span aria-hidden="true" className="link-arrow" /></a></div>}<input aria-label={t.titleLabel} value={composer.title} maxLength={120} onChange={(event) => setComposer((current) => ({ ...current, title: event.target.value }))} placeholder={t.titleLabel} /><textarea aria-label={t.body} value={composer.body} maxLength={3000} rows={5} onChange={(event) => setComposer((current) => ({ ...current, body: event.target.value }))} placeholder={t.body} /><small className="community-character-count">{composer.title.length}/120 · {composer.body.length}/3000</small><div className="post-check" role="status">
+          {composerOpen && <fieldset disabled={busy} className="community-composer-fields" id="community-composer-fields">{quoteSource && <div className="community-source-quote" role="note"><small>{actions.quoted} · {quoteSource.source}</small><strong>{quoteSource.title}</strong><a href={quoteSource.url} target="_blank" rel="nofollow noreferrer noopener">{actions.source} <span aria-hidden="true" className="link-arrow" /></a></div>}<input aria-label={t.titleLabel} value={composer.title} maxLength={120} onChange={(event) => setComposer((current) => ({ ...current, title: event.target.value }))} placeholder={t.titleLabel} /><textarea aria-label={t.body} value={composer.body} maxLength={3000} rows={5} onChange={(event) => setComposer((current) => ({ ...current, body: event.target.value }))} placeholder={t.body} /><small className="community-character-count">{composer.title.length}/120 · {composer.body.length}/3000</small><div className="post-check" role="status">
             {feedback && <p>{draftFeedback[feedback][locale]}</p>}
             {!secret && <a href="#community-profile" onClick={() => {
               const panel = document.querySelector<HTMLDetailsElement>("#community-profile .community-profile-setup");
               if (panel) panel.open = true;
             }}>{networkText.profileFirst} →</a>}
             {network !== "connected" && network !== "partial" && <a href="#feed-connect">{t.connect} ↑</a>}
-          </div><div className="community-composer-meta"><label><span>{t.kind}</span><select value={composer.kind} onChange={(event) => setComposer((current) => ({ ...current, kind: event.target.value as SocialKind }))}>{(Object.keys(t.kinds) as SocialKind[]).map((kind) => <option key={kind} value={kind}>{t.kinds[kind]}</option>)}</select></label><label><span>{t.group}</span><input value={composer.group} maxLength={40} onChange={(event) => setComposer((current) => ({ ...current, group: event.target.value }))} /></label>{editingId && <button type="button" onClick={() => { setEditingId(""); setQuoteSource(undefined); setComposer({ title: "", body: "", kind: "workflow", group: "ByteQuant" }); }}>{actions.cancel}</button>}<button type="button" className="primary-button" disabled={!!feedback || !secret || busy || !(network === "connected" || network === "partial") || composer.title.trim().length < 3 || composer.body.trim().length < 10} onClick={() => void publishPost()}>{busy ? t.publishing : editingId ? actions.update : t.publish} ↑</button></div></div>}
+          </div><div className="community-composer-meta"><label><span>{t.kind}</span><select value={composer.kind} onChange={(event) => setComposer((current) => ({ ...current, kind: event.target.value as SocialKind }))}>{(Object.keys(t.kinds) as SocialKind[]).map((kind) => <option key={kind} value={kind}>{t.kinds[kind]}</option>)}</select></label><label><span>{t.group}</span><input value={composer.group} maxLength={40} onChange={(event) => setComposer((current) => ({ ...current, group: event.target.value }))} /></label>{editingId && <button type="button" onClick={() => { setEditingId(""); setQuoteSource(undefined); setComposer({ title: "", body: "", kind: "workflow", group: "ByteQuant" }); }}>{actions.cancel}</button>}<button type="button" className="primary-button" disabled={!!feedback || !secret || busy || !(network === "connected" || network === "partial") || composer.title.trim().length < 3 || composer.body.trim().length < 10} onClick={() => void publishPost()}>{busy ? t.publishing : editingId ? actions.update : t.publish} ↑</button></div></fieldset>}
         </section>
       <div className="community-social-left">
         <section className="community-identity-card" id="community-profile">

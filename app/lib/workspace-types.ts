@@ -26,6 +26,7 @@ export type WorkspaceEdge = {
 };
 
 export type WorkspaceDocument = {
+  savedRevision?: string;
   version: typeof WORKSPACE_VERSION;
   id: string;
   name: string;
@@ -126,8 +127,29 @@ export function updateWorkspace(document: WorkspaceDocument, patch: Partial<Omit
   return { ...document, ...patch, updatedAt: new Date().toISOString() };
 }
 
+// Invalidate the whole reachable branch once, including graphs with cycles.
+// Preserve unrelated branches and user-edited inputs.
+export function changeWorkspaceInput(document: WorkspaceDocument, nodeId: string, input: string) {
+  const affected = new Set([nodeId]);
+  for (const id of affected) {
+    for (const edge of document.edges) if (edge.from === id) affected.add(edge.to);
+  }
+  return updateWorkspace(document, {
+    nodes: document.nodes.map(node => {
+      if (!affected.has(node.id)) return node;
+      const previous = document.edges.some(edge => edge.to === node.id && affected.has(edge.from)
+        && document.nodes.find(item => item.id === edge.from)?.output === node.input);
+      const value = node.id === nodeId ? input : previous ? "" : node.input;
+      return { ...node, input: value, output: "", status: node.id === nodeId && value ? "ready" : "idle" };
+    }),
+  });
+}
+
 export function propagateWorkspaceOutput(document: WorkspaceDocument, nodeId: string, output: string): WorkspaceDocument {
   const bounded = output.slice(0, WORKSPACE_MAX_TEXT);
+  const source = document.nodes.find(node => node.id === nodeId);
+  if (!source) return document;
+  document = changeWorkspaceInput(document, nodeId, source.input);
   const downstream = new Set(document.edges.filter((edge) => edge.from === nodeId).map((edge) => edge.to));
   return updateWorkspace(document, {
     nodes: document.nodes.map((node) => node.id === nodeId

@@ -1,3 +1,4 @@
+import { RecentTools } from "./ToolUsage";
 import { PageChapters } from "./PageChapters";
 import { LineIcon } from "./LineIcon";
 import "./KnowledgeStart.css";
@@ -58,7 +59,7 @@ export function KnowledgeStart({ locale, tools, guides, children }: { children: 
       <nav className="desk-start-routes" aria-labelledby="desk-start-title">
         <h2 id="desk-start-title" className="sr-only">{l("ByteQuant bölümleri", "Explore ByteQuant", "ByteQuant erkunden", "探索 ByteQuant")}</h2>
         <ul>{starts.map(({ path, title, description }) => <li key={path}>
-          <Link href={pathFor(locale, path)}>
+          <Link prefetch={false} href={pathFor(locale, path)}>
             <svg className="desk-route-icon" width="22" height="22" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d={routeIcons[path]} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
             <span className="desk-route-copy"><strong>{title}</strong><strong className="desk-route-short">{compactTitles[path]}</strong><small>{description}</small></span><span className="home-route-go" aria-hidden="true"><Arrow /></span>
           </Link>
@@ -70,6 +71,7 @@ export function KnowledgeStart({ locale, tools, guides, children }: { children: 
         {l("Örnek CSV’yi incele, e-postaları maskele ve JSON’a dönüştür.","Inspect a sample CSV, mask emails and convert it to JSON.","Beispiel-CSV prüfen, E-Mails maskieren und in JSON umwandeln.","检查示例 CSV，遮蔽邮箱并转为 JSON。")}</span>
         <Arrow />
       </a>
+      <RecentTools tools={tools} locale={locale} />
       <PageChapters locale={locale} page="home" />
     </div>
 
@@ -77,7 +79,7 @@ export function KnowledgeStart({ locale, tools, guides, children }: { children: 
       <section className="knowledge-participation home-feed" aria-labelledby="knowledge-participation-title">
         <div className="home-section-heading">
           <div><p className="home-eyebrow">{l("Bilim ve teknoloji · Arşivden", "Science & technology · From the archive", "Wissenschaft & Technik · Aus dem Archiv", "科技 · 档案精选")}</p><h2 id="knowledge-participation-title">{l("Kaynağından gündem", "Updates from the source", "Meldungen aus erster Hand", "官方动态")}</h2></div>
-          <Link className="home-text-link" href={pathFor(locale, "news")}>{l("Tüm gündem", "All updates", "Alle Meldungen", "全部动态")} →</Link>
+          <Link prefetch={false} className="home-text-link" href={pathFor(locale, "news")}>{l("Tüm gündem", "All updates", "Alle Meldungen", "全部动态")} →</Link>
         </div>
         <ul className="desk-home-digest">{digest.map(({item,note,date}) => <li key={item.id}><article>
           <p className="home-byline">{item.source} <span aria-hidden="true">·</span> <time dateTime={item.date}>{date}</time></p>
@@ -90,17 +92,17 @@ export function KnowledgeStart({ locale, tools, guides, children }: { children: 
             "Dates refer to the original announcements. “Why it matters” is ByteQuant’s analysis.",
             "Die Daten beziehen sich auf die Originalmeldungen. „Warum ist das wichtig?“ enthält die Einordnung von ByteQuant.",
             "日期来自原始公告。“为什么重要？”为 ByteQuant 的解读。")}{" "}
-          <Link href={pathFor(locale, "standards")}>{l("Yayın ilkeleri", "Editorial standards", "Redaktionsrichtlinien", "编辑准则")}</Link>
+          <Link prefetch={false} href={pathFor(locale, "standards")}>{l("Yayın ilkeleri", "Editorial standards", "Redaktionsrichtlinien", "编辑准则")}</Link>
         </p>
       </section>
       <section className="knowledge-readings home-reading" aria-labelledby="knowledge-readings-title">
         <div className="home-section-heading">
           <div><p className="home-eyebrow">{l("Editörün seçimi", "Editor’s picks", "Aus der Redaktion", "编辑精选")}</p><h2 id="knowledge-readings-title">{l("Okuyarak öğren", "Learn with guides", "Mit Ratgebern lernen", "阅读指南")}</h2></div>
-          <Link className="home-text-link" href={pathFor(locale, "blog")}>{l("Tüm rehberler", "All guides", "Alle Ratgeber", "全部指南")} →</Link>
+          <Link prefetch={false} className="home-text-link" href={pathFor(locale, "blog")}>{l("Tüm rehberler", "All guides", "Alle Ratgeber", "全部指南")} →</Link>
         </div>
         <ul>{[...learningGuides].reverse().map(guide => {
           const c = guide.copy[locale];
-          return <li key={guide.slug}><article><p className="home-byline">{c.category} <span aria-hidden="true">·</span> {c.readTime}</p><h3><Link href={postPath(locale, guide.slug)}>{c.title}</Link></h3><p>{c.excerpt}</p></article></li>;
+          return <li key={guide.slug}><article><p className="home-byline">{c.category} <span aria-hidden="true">·</span> {c.readTime}</p><h3><Link prefetch={false} href={postPath(locale, guide.slug)}>{c.title}</Link></h3><p>{c.excerpt}</p></article></li>;
         })}</ul>
       </section>
     </section>
@@ -117,7 +119,7 @@ export function KnowledgeStart({ locale, tools, guides, children }: { children: 
       <h2 id="home-next-title">{l("Buradan devam et", "Continue exploring", "Weiter entdecken", "继续探索")}</h2>
       <div className="home-next-links">
         <a href={pathFor(locale,"community").replace(/\/?$/, "/")+"#question-draft"}><LineIcon name="chat" /><strong>{l("Toplulukta soru hazırla","Draft a community question","Community-Frage entwerfen","起草社区问题")} <Arrow /></strong><span>{l("Örneğini ekle, paylaşmadan önce gözden geçir.", "Add an example and review it before sharing.", "Beispiel ergänzen und vor dem Teilen prüfen.", "添加示例，分享前先检查。")}</span></a>
-        <Link href={pathFor(locale,"workstation")}><LineIcon name="flow" /><strong>{l("Görsel akış oluştur","Build a visual flow","Visuellen Ablauf bauen","创建可视化工作流")} <Arrow /></strong><span>{l("Hazır akışları ara veya bu cihazdaki son işine dön.", "Search templates or resume work on this device.", "Vorlagen suchen oder lokal weiterarbeiten.", "搜索模板或继续本设备上的工作。")}</span></Link>
+        <Link prefetch={false} href={pathFor(locale,"workstation")}><LineIcon name="flow" /><strong>{l("Görsel akış oluştur","Build a visual flow","Visuellen Ablauf bauen","创建可视化工作流")} <Arrow /></strong><span>{l("Hazır akışları ara veya bu cihazdaki son işine dön.", "Search templates or resume work on this device.", "Vorlagen suchen oder lokal weiterarbeiten.", "搜索模板或继续本设备上的工作。")}</span></Link>
       </div>
     </section>
   </div>;

@@ -77,9 +77,13 @@ async function getDeviceKey(database: IDBDatabase) {
   if (existing?.key) return existing.key;
   const key = await crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
   const write = database.transaction(KEY_STORE, "readwrite");
-  write.objectStore(KEY_STORE).put({ id: DEVICE_KEY_ID, key });
+  // Another tab may have initialized the store during generateKey.
+  // Check and insert in a single serialized readwrite transaction.
+  const store = write.objectStore(KEY_STORE);
+  const winner = await requestResult(store.get(DEVICE_KEY_ID));
+  if (!winner) store.add({ id: DEVICE_KEY_ID, key });
   await transactionDone(write);
-  return key;
+  return (winner?.key ?? key) as CryptoKey;
 }
 
 export function assertWorkspaceQuota(estimate: { quota?: number; usage?: number } | undefined, nextBytes: number) {
@@ -91,15 +95,35 @@ async function checkQuota(nextBytes: number) {
   assertWorkspaceQuota(await navigator.storage?.estimate?.(), nextBytes);
 }
 
-export async function saveWorkspace(document: WorkspaceDocument) {
+// The record IV changes on each write. It also identifies the version read
+// by this editor, without changing the database format of existing projects.
+export class WorkspaceConflict extends Error {}
+const revisions = new Map<string, string>();
+export function workspaceSnapshot(document: WorkspaceDocument) {
+  return JSON.stringify({...document, savedRevision: revisions.get(document.id) ?? document.savedRevision});
+}
+
+let writes = Promise.resolve();
+export function saveWorkspace(document: WorkspaceDocument) {
+  const next = writes.then(() => commitWorkspace(document));
+  writes = next.catch(() => {});
+  return next;
+}
+
+async function commitWorkspace(document: WorkspaceDocument) {
   const database = await openDatabase();
   try {
     const key = await getDeviceKey(database);
     const record = await encryptWorkspace(document, key);
     await checkQuota(record.ciphertext.length);
     const transaction = database.transaction(PROJECT_STORE, "readwrite");
-    transaction.objectStore(PROJECT_STORE).put(record);
+    const store = transaction.objectStore(PROJECT_STORE);
+    const previous = await requestResult(store.get(document.id)) as EncryptedWorkspaceRecord | undefined;
+    const expected = revisions.get(document.id) ?? document.savedRevision;
+    if (previous?.iv !== expected) throw new WorkspaceConflict();
+    store.put(record);
     await transactionDone(transaction);
+    revisions.set(document.id, record.iv);
   } finally { database.close(); }
 }
 
@@ -111,7 +135,9 @@ export async function loadWorkspace(id: string) {
     const record = await requestResult(transaction.objectStore(PROJECT_STORE).get(id)) as EncryptedWorkspaceRecord | undefined;
     await transactionDone(transaction);
     if (!record) throw new Error("workspace-missing");
-    return decryptWorkspace(record, key);
+    const decoded = await decryptWorkspace(record, key);
+    revisions.set(id, record.iv);
+    return decoded;
   } finally { database.close(); }
 }
 

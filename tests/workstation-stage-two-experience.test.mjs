@@ -1,3 +1,4 @@
+import { pageStyles } from "../scripts/read-page-styles.mjs";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
@@ -6,7 +7,7 @@ const client = readFileSync(new URL("../app/components/WorkstationClient.tsx", i
 const page = readFileSync(new URL("../app/components/WorkstationPage.tsx", import.meta.url), "utf8");
 const experience = readFileSync(new URL("../app/components/ToolExperience.tsx", import.meta.url), "utf8");
 const handoff = readFileSync(new URL("../app/lib/workspace-handoff.ts", import.meta.url), "utf8");
-const css = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
+const css = pageStyles("Workstation");
 
 test("Workstation defaults to a focused next-action experience in four languages", () => {
   for (const text of ["Şimdi ne yapmalıyım?", "What should I do now?", "Was ist jetzt zu tun?", "现在该做什么？"]) assert.match(client, new RegExp(text.replace(/[?？]/g, "\\$&")));

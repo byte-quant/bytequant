@@ -1,0 +1,72 @@
+/* The installed window uses one persistent navigation landmark. */
+.app-rail,.app-options {color:var(--text);background:var(--surface);font-size:1rem}
+.app-rail {position:fixed;z-index:50;display:flex;gap:5px;padding:12px;box-sizing:border-box}
+.app-rail :is(a,button), .app-options :is(nav a,button,summary) {
+  display:flex;align-items:center;gap:12px;border:0;border-radius:13px;padding:10px 12px;
+  min-height:46px;min-width:0;line-height:1.35;font-size:.94rem;text-align:start;
+  font-weight:600;color:var(--text);background:none;cursor:pointer;overflow-wrap:anywhere;
+}
+.app-rail svg,.app-options svg {flex:none}
+.app-rail :is(a,button):hover, .app-options :is(nav a,button,summary):hover {background:var(--surface-soft)}
+.app-rail a[aria-current],.app-options a[aria-current] {background:#d6f4ee;color:#064e49;font-weight:750}
+.app-rail :focus-visible,.app-options :focus-visible {outline:3px solid #1a9996;outline-offset:1px}
+body:has(.app-rail) .site-header :is(.main-nav,.mobile-menu),body:has(.app-rail) .footer-install>.install-trigger,
+body:has(.app-rail) .app-install-card,body:has(.app-rail) .desk-start-routes {display:none!important}
+body:has(.app-rail) .site-header .header-inner {justify-content:space-between}
+body:has(.app-rail) .site-header .header-actions {margin-inline-start:auto}
+body:has(.app-rail) .desk .site-header {padding-top:env(safe-area-inset-top)}
+@media(min-width:1000px) {
+  body:has(.app-rail) {--rail-size:210px;padding-inline-start:var(--rail-size)}
+  body:has(.app-rail[data-compact=true]) {--rail-size:76px}
+  .app-rail {inset:0 auto 0 0;flex-direction:column;width:var(--rail-size);overflow-y:auto;border-inline-end:1px solid var(--line)}
+  .app-rail .rail-size {font-size:.88rem;color:var(--muted);margin-bottom:18px}
+  .app-rail[data-compact=true] span {display:none}
+  .app-rail[data-compact=true] :is(button,a) {justify-content:center}
+  .app-rail button:last-child {margin-top:auto}
+  body:has(.app-rail) .container {max-width:calc(100% - 32px)}
+}
+@media(max-width:999px) {
+  html:has(.app-rail) {--dock:calc(70px + env(safe-area-inset-bottom));scroll-padding-bottom:var(--dock)}
+  body:has(.app-rail) {padding-bottom:var(--dock)}
+  .app-rail {inset:auto 0 0;box-shadow:0 -8px 24px #0b263710;border-top:1px solid var(--line);padding:5px max(4px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-left));gap:2px}
+  .app-rail :is(a,button){flex:1;flex-direction:column;justify-content:center;font-size:clamp(.68rem,3vw,.8rem);gap:4px;min-height:54px;padding:5px 0;text-align:center}
+  .app-rail [data-secondary],.app-rail button.rail-size {display:none}
+  body:has(.consent-banner,dialog[open],input:focus,textarea:focus,[contenteditable=true]:focus) .app-rail {visibility:hidden}
+  /* Reserve the dock in the conversation frame. Moving the relative composer
+     itself obscures the greeting and the last response on small screens. */
+  body:has(.app-rail) .desk #local-agent .agent-workspace {
+    --frame:clamp(420px,calc(100dvh - 65px - var(--dock)),820px);
+  }
+  body:has(.app-rail) .desk #local-agent .agent-composer {scroll-margin-bottom:var(--dock)}
+}
+.desk .footer-install {display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.desk .site-footer .app-status-trigger {display:inline-flex;gap:8px;align-items:center;min-height:44px;background:none;color:#bff6f3;border:1px solid #567681;border-radius:12px;padding:8px 12px;font-weight:600}
+.desk .site-footer .app-status-trigger[data-offline=true]{color:#f6d48c}
+.app-options {position:fixed;inset:0;margin:auto;padding:0;width:min(94vw,440px);max-height:88dvh;border-radius:22px;border:1px solid var(--line);box-shadow:0 20px 64px #04152e3b;overflow-y:auto;overscroll-behavior:contain}
+.app-options::backdrop {background:#07172999}
+.app-options>div {padding:20px}
+.app-options header {display:flex;align-items:center;justify-content:space-between;gap:8px}
+.app-options h2 {font-size:1.15rem;line-height:1.35;margin:0;color:inherit}
+.app-options header button {font-size:1.4rem;width:46px;justify-content:center}
+.app-options nav {display:grid;gap:5px;margin-block:12px}
+.app-options section,.app-options nav a {background:var(--surface-soft);padding:14px;border-radius:14px}
+.app-options p {line-height:1.55;font-size:.94rem;margin:8px 0;color:var(--muted)}
+.app-options details {margin-top:10px}
+.app-options :is(section,details) button {background:#076660;color:white}
+body:has(.app-options[open]){overflow:hidden}
+.desk .recent-tools {display:flex;align-items:center;gap:4px 12px;flex-wrap:wrap;margin:12px 0;font-size:.9rem}
+.desk .recent-tools strong {color:var(--muted)}
+.desk .recent-tools a,.desk #local-agent .agent-jump {
+  display:inline-flex;align-items:center;justify-content:center;min-height:44px;line-height:1.4;
+  border-radius:14px;background:var(--surface-soft);color:var(--text);padding:8px 14px;overflow-wrap:anywhere;
+}
+.desk #local-agent .agent-jump {order:2;align-self:center;justify-self:center;margin:4px auto;font-weight:650;border:1px solid var(--line);font-size:.88rem}
+.desk :is(a,button,summary,input,select,textarea,[tabindex]):focus-visible {outline:3px solid #148987;outline-offset:3px;scroll-margin-block:84px}
+.desk :is(button,input,select,textarea):disabled {cursor:not-allowed}
+.desk :is(pre,table) {max-inline-size:100%;overscroll-behavior-inline:contain}
+.desk :is(input,textarea,select) {min-inline-size:0}
+.desk :is(.news-empty,.workspace-notice,[role=alert]) {overflow-wrap:anywhere}
+@media (pointer:coarse) {
+  .desk :is(input:not([type=checkbox],[type=radio],[type=range]),select,textarea) {font-size:max(16px,1rem)}
+  .desk :is(summary,.news-reset,.guide-filters button,.agent-utilities button) {min-height:44px}
+}

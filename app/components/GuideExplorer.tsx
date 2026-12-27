@@ -2,10 +2,11 @@
 
 import "./GuideExplorer.css";
 import { fold } from "../lib/search-text";
+import { useListPosition } from "./useListPosition";
 import { useReadingList } from "./useReadingList";
 import Link from "next/link";
 import { LineIcon } from "./LineIcon";
-import { useRef, useMemo, useState, useSyncExternalStore } from "react";
+import { useCallback, useRef, useMemo, useState, useSyncExternalStore } from "react";
 
 const subscribe = () => () => {};
 
@@ -111,6 +112,11 @@ export function GuideExplorer({ items, locale, initialVisible = 6 }: { items: Gu
   const [scope, setScope] = useState<"all" | GuideKind>("all");
   const [visibleCount, setVisibleCount] = useState(initialVisible);
   const categories = useMemo(() => [...new Set(items.flatMap((item) => item.topics))].sort((a, b) => a.localeCompare(b, localeTags[locale])), [items, locale]);
+  const restorePosition = useCallback((facet: string, depth: number) => {
+    setCategory(categories.find(name => name === facet) ?? "all");
+    setVisibleCount(Math.max(initialVisible,Math.min(depth,items.length)));
+  }, [initialVisible, categories,items.length]);
+  useListPosition(category, visibleCount, restorePosition);
   const hasLanguageScopes = items.some((item) => item.kind === "english") && items.some((item) => item.kind === "localized");
   const normalizedQuery = fold(query.trim().toLocaleLowerCase(localeTags[locale]));
   const terms = useMemo(() => normalizedQuery.split(/\s+/u), [normalizedQuery]);
@@ -195,9 +201,9 @@ export function GuideExplorer({ items, locale, initialVisible = 6 }: { items: Gu
                   {item.formattedDate ? <> · <time dateTime={item.date}>{item.formattedDate}</time></> : null}
                   {item.languageLabel ? <> · <b className="guide-language-badge">{item.languageLabel}</b></> : null}
                 </span>
-                <h2 id={`guide-${item.slug}`} lang={item.hrefLang}><Link href={item.href} hrefLang={item.hrefLang}>{item.title}</Link></h2>
+                <h2 id={`guide-${item.slug}`} lang={item.hrefLang}><Link prefetch={false} href={item.href} hrefLang={item.hrefLang}>{item.title}</Link></h2>
                 <p lang={item.hrefLang}>{item.excerpt}</p>
-                <Link className="text-link" href={item.href} hrefLang={item.hrefLang}>{text.read} →</Link>
+                <Link prefetch={false} className="text-link" href={item.href} hrefLang={item.hrefLang}>{text.read} →</Link>
                 <button className="desk-save" aria-describedby={`guide-${item.slug}`} type="button" aria-pressed={ready && stored.includes(item.href)} onClick={() => toggle(item.href)}><LineIcon name="save" /> {ready && stored.includes(item.href) ? ({tr:"Listemde",en:"Saved",de:"Gespeichert",zh:"已收藏"})[locale] : ({tr:"Sonra oku",en:"Read later",de:"Später lesen",zh:"稍后阅读"})[locale]}</button>
               </div>
             </article>

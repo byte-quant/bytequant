@@ -9,7 +9,7 @@ interface InstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: "accepted" | "dismissed"; platform: string }>;
 }
 
-type InstallState = "checking" | "ready" | "installed" | "manual" | "error";
+type InstallState = "accepted" | "checking" | "ready" | "installed" | "manual" | "error";
 type Platform = "ios" | "android" | "desktop";
 
 const copy = {
@@ -101,13 +101,13 @@ export function PwaProvider({ children }: { children: ReactNode }) {
   }, [guideLocale]);
 
   async function install(locale: Locale) {
-    if (state === "installed" || pending.current) return;
+    if (state === "installed" || state === "accepted" || pending.current) return;
     if (!prompt) { setGuideLocale(locale); return; }
     try {
       pending.current = true;
       await prompt.prompt();
       const choice = await prompt.userChoice;
-      setState(current => current === "installed" || choice.outcome === "accepted" ? "installed" : "manual");
+      setState(current => current === "installed" ? current : choice.outcome === "accepted" ? "accepted" : "manual");
     } catch {
       setState("error");
       setGuideLocale(locale);
@@ -144,13 +144,14 @@ export function PwaInstall({ locale, compact = false }: { locale: Locale; compac
   const labels = copy[locale];
   const { state, install } = usePwa();
   const installed = state === "installed";
-  const actionLabel = installed ? labels.installed : state === "ready" ? labels.install : labels.options;
-  if (compact) return <button type="button" className="install-trigger" data-pwa-state={state} aria-label={actionLabel} title={actionLabel} onClick={() => void install(locale)} disabled={installed}><span aria-hidden="true">{installed ? "✓" : "⇩"}</span><b>{actionLabel}</b></button>;
+  const accepted = state === "accepted";
+  const actionLabel = accepted ? ({tr:"Kurulum isteği kabul edildi",en:"Install request accepted",de:"Installation angefordert",zh:"已接受安装请求"})[locale] : installed ? labels.installed : state === "ready" ? labels.install : labels.options;
+  if (compact) return <button type="button" className="install-trigger" data-pwa-state={state} aria-label={actionLabel} title={actionLabel} onClick={() => void install(locale)} disabled={installed || accepted}><span aria-hidden="true">{installed ? "✓" : "⇩"}</span><b>{actionLabel}</b></button>;
   const status = state === "checking" ? labels.checking : state === "ready" ? labels.ready : state === "error" ? labels.failed : state === "installed" ? labels.installed : labels.manualStatus;
   return <section className="app-install-card" aria-labelledby={"install-" + locale} data-pwa-state={state} data-pwa-install-mode={state === "ready" ? "native" : "guide"}>
     <div><span aria-hidden="true">BQ</span><h3 id={"install-" + locale}>{installed ? labels.installed : labels.title}</h3></div>
     <p>{labels.body}</p>
-    <span id={"install-status-" + locale} role="status" className="sr-only">{status}</span>
-    {!installed && <button type="button" onClick={() => void install(locale)} aria-describedby={"install-status-" + locale}>{actionLabel} <span aria-hidden="true">↓</span></button>}
+    <span id={"install-status-" + locale} role="status" className="sr-only">{accepted ? actionLabel : status}</span>
+    {!installed && <button type="button" onClick={() => void install(locale)} disabled={accepted} aria-describedby={"install-status-" + locale}>{actionLabel} <span aria-hidden="true">↓</span></button>}
   </section>;
 }

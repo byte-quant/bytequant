@@ -1,3 +1,4 @@
+import { pageStyles } from "./read-page-styles.mjs";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
@@ -25,7 +26,7 @@ const [adsTxt, layout, pwa, manifest, serviceWorker, agent, bridge, workstation,
   read("app/components/CommunityNetwork.tsx"),
   read("app/components/NewsFeedClient.tsx"),
   read("scripts/sync-news.mjs"),
-  read("app/globals.css"),
+  pageStyles("Agent", "Workstation"),
   read("app/components/GitHubActivity.tsx"),
 ]);
 

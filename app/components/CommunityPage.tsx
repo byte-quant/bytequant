@@ -1,3 +1,4 @@
+import "./CommunitySurface.css";
 import { PageChapters } from "./PageChapters";
 import { practice } from "../lib/community-practice";
 import { CommunityArt } from "./CommunityArt";

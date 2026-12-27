@@ -5,7 +5,7 @@ import { WORKSPACE_AGENT_INPUT_KEY, WORKSPACE_TOOL_START_KEY, readWorkspaceAgent
 import { COLLABORATION_SIGNAL_LIFETIME_MS, createCollaborationSafetyCode, decodeCollaborationSignal, encodeCollaborationSignal } from "../app/lib/workspace-p2p.ts";
 import { createWorkspaceRecipe, decodeWorkspaceRecipe, encodeWorkspaceRecipe } from "../app/lib/workspace-recipe.ts";
 import { assertWorkspaceQuota, decryptWorkspace, encryptWorkspace } from "../app/lib/workspace-storage.ts";
-import { WORKSPACE_MAX_NODES, createWorkspace, documentFromRecipe, layoutWorkspaceGraph, propagateWorkspaceOutput, validateWorkspaceDocument, workspaceGraphSummary } from "../app/lib/workspace-types.ts";
+import { WORKSPACE_MAX_NODES, changeWorkspaceInput, createWorkspace, documentFromRecipe, layoutWorkspaceGraph, propagateWorkspaceOutput, validateWorkspaceDocument, workspaceGraphSummary } from "../app/lib/workspace-types.ts";
 
 function sampleWorkspace() {
   const document = createWorkspace("en", "Private workflow");
@@ -125,4 +125,24 @@ test("workstation keeps Agent input, guided navigation, localized loading, and l
   assert.ok(loader.includes("ByteQuant Workstation is loading on your device…"));
   assert.ok(loader.includes("ByteQuant Workstation wird auf Ihrem Gerät geladen…"));
   assert.ok(loader.includes("ByteQuant 工作站正在您的设备上加载…"));
+});
+
+test("changing an upstream input invalidates every derived result, including cycles, and leaves other branches alone", () => {
+  const flow = sampleWorkspace();
+  flow.nodes.push({...flow.nodes[1],id:"last"}, {...flow.nodes[0],id:"independent"});
+  flow.edges.push({id:"next",from:"node-csv",to:"last"});
+  let completed = propagateWorkspaceOutput(flow, "node-json", "derived");
+  completed = propagateWorkspaceOutput(completed, "node-csv", "last input");
+  completed = propagateWorkspaceOutput(completed, "last", "last result");
+  completed.edges.push({id:"cycle",from:"last",to:"node-json"});
+  const revised = changeWorkspaceInput(completed, "node-json", "changed");
+  assert.deepEqual(revised.nodes.slice(0,3).map(n=>[n.input,n.output,n.status]),
+    [["changed","","ready"],["","","idle"],["","","idle"]]);
+  assert.equal(revised.nodes[3], completed.nodes[3]);
+  assert.equal(completed.nodes[2].output, "last result");
+  completed.nodes[2].input = "manual";
+  const rerun = propagateWorkspaceOutput(completed, "node-json", "revised");
+  assert.equal(rerun.nodes[1].input, "revised");
+  assert.equal(rerun.nodes[2].input, "manual");
+  assert.equal(rerun.nodes[2].output, "");
 });

@@ -1,3 +1,4 @@
+import { pageStyles } from "../scripts/read-page-styles.mjs";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
@@ -7,7 +8,7 @@ const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
 test("guided Workstation keeps outcome switching available after a flow starts", async () => {
   const [client, styles] = await Promise.all([
     read("app/components/WorkstationClient.tsx"),
-    read("app/globals.css"),
+    pageStyles("Workstation"),
   ]);
 
   for (const label of ["Başka bir akış seç", "Choose another flow", "Anderen Ablauf wählen", "选择其他流程"]) {
@@ -24,7 +25,7 @@ test("guided Workstation keeps outcome switching available after a flow starts",
 test("community is feed-first on small screens and exposes familiar social destinations", async () => {
   const [network, styles] = await Promise.all([
     read("app/components/CommunityNetwork.tsx"),
-    read("app/globals.css"),
+    pageStyles("Community"),
   ]);
 
   assert.match(network, /community-mobile-tabs/);
