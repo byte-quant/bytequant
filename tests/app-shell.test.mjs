@@ -61,3 +61,9 @@ test("the installed dock reserves conversation space without shifting the relati
   assert.match(css,/\.agent-workspace\s*\{\s*--frame:[^}]*var\(--dock\)/);
   assert.doesNotMatch(css,/\.agent-composer[^{]*\{\s*bottom:/);
 });
+
+test("the install action stays in the menu scroll flow even on short screens", async () => {
+  const css = await readFile("app/globals.css","utf8");
+  assert.match(css,/\.mobile-menu-panel > \* \{flex:none\}/);
+  assert.doesNotMatch(css,/\.mobile-install-row\s*\{[^}]*(?:position:sticky|overflow:hidden)/);
+});
