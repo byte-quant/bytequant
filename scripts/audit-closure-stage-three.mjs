@@ -111,7 +111,7 @@ for (const locale of locales) {
 
 const report = `# AdSense closure plan — Stage 3 report
 
-Generated: 2026-12-12
+Generated: 2026-12-28
 
 ## Scope closed
 

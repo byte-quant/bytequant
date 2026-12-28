@@ -324,3 +324,153 @@
   .desk main #how-to .task-study {gap:8px}
   .desk main #how-to .example-comparison {grid-template-columns:minmax(0,1fr)}
 }
+
+/* Keep the example readable next to the method, even with long filenames. */
+.desk main #how-to .method-proof {
+  margin:20px 0 0;
+  padding:4px 0 4px 18px;
+  border-inline-start:3px solid var(--teal);
+  color:var(--text);
+}
+.desk main #how-to .method-proof h4 { margin:0; font-size:1.03rem; letter-spacing:-.01em }
+.desk main #how-to .method-proof p { margin:.55rem 0 0; line-height:1.72; font-size:1rem; max-width:68ch }
+.desk main #how-to .run-changes {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr));
+  gap:14px; margin:20px 0 8px;
+}
+.desk main #how-to .run-changes>div {
+  background:var(--surface-soft); border:1px solid var(--line);
+  border-radius:14px; min-width:0; padding:14px 16px;
+}
+.desk main #how-to .run-changes dt {
+  font-weight:620; line-height:1.5; font-size:.95rem; color:var(--text); margin-bottom:.55rem;
+}
+.desk main #how-to .run-changes dd {margin:0;display:grid;gap:6px}
+.desk main #how-to .run-changes dd>span {
+  display:grid; grid-template-columns:1.6rem minmax(0,1fr); gap:10px; align-items:baseline;
+}
+.desk main #how-to .run-changes b {
+  font:650 .86rem/1.6rem var(--font-mono); color:var(--teal-dark);
+  background:var(--surface); text-align:center; border-radius:7px;
+}
+.desk main #how-to .run-changes code {
+  font-size:.92rem; overflow-wrap:anywhere; white-space:pre-wrap; padding:0; line-height:1.55;
+  background:transparent; color:var(--text);
+}
+.desk main #compare-tasks {max-width:70rem; margin-block:clamp(30px,6vw,70px); scroll-margin-top:90px}
+.desk main #compare-tasks header {
+  display:flex; align-items:baseline; flex-wrap:wrap; justify-content:space-between;
+  gap:4px 16px; padding-bottom:14px; border-bottom:1px solid var(--line);
+}
+.desk main #compare-tasks header h2 {margin:0;line-height:1.3;letter-spacing:-.025em}
+.desk main #compare-tasks details {padding:0;border:0;border-bottom:1px solid var(--line); margin:0; border-radius:0; background:none}
+.desk main #compare-tasks summary {
+  align-items:start; min-height:56px; padding:19px 4px; gap:.4rem 1.2rem; line-height:1.55; font-size:1.05rem
+}
+.desk main #compare-tasks summary:after {
+  display:grid; place-items:center; width:32px; height:32px; line-height:1;
+  border:1px solid var(--line); border-radius:50%; background:var(--surface);
+}
+.desk main #compare-tasks summary span {max-width:74ch;font-size:1rem}
+.desk main #compare-tasks details[open] summary strong {color:var(--teal-dark)}
+.desk main #compare-tasks .comparison-trial {
+  display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);
+  gap:18px 36px; max-width:none; padding:clamp(16px,3vw,28px);
+  margin-bottom:20px; background:var(--surface); border:1px solid var(--line); border-radius:18px;
+}
+.desk main #compare-tasks .comparison-trial :is(h3,figcaption,.trial-check) {
+  display:block; font-size:1rem; font-weight:650; line-height:1.4; margin:0; color:var(--text)
+}
+.desk main #compare-tasks .comparison-trial .trial-check {margin:1.2rem 0 .55rem}
+.desk main #compare-tasks .comparison-trial p {color:var(--muted); line-height:1.75; font-size:1rem; margin:.6rem 0 0}
+.desk main #compare-tasks figure {min-width:0; padding:16px; margin:0; border-radius:14px; background:var(--surface-soft)}
+.desk main #compare-tasks code {
+  background:var(--surface); margin:.7rem 0 0; font-size:.93rem; line-height:1.65;
+  padding:10px 12px; color:var(--text); word-break:normal; overflow-wrap:anywhere;
+}
+.desk main #compare-tasks .comparison-trial a {grid-column:1/-1;margin:0;min-height:44px;align-content:center}
+@media(max-width:760px){.desk main #compare-tasks .comparison-trial {grid-template-columns:minmax(0,1fr)}}
+
+
+/* A question opens onto a reading column. Long answers separate the example
+   and its takeaway, and short answers need no extra heading. */
+.desk main #how-to #tool-faq > details {
+  padding:0; margin:12px 0; border-radius:16px; background:var(--surface);
+  border:1px solid var(--line); color:var(--text); overflow-wrap:anywhere;
+}
+.desk main #how-to #tool-faq > details[open] {padding:0;border-color:var(--teal)}
+.desk main #how-to #tool-faq > details > summary {
+  display:flex; align-items:center; justify-content:space-between; gap:18px;
+  padding:18px clamp(16px,2.5vw,28px); font-weight:625; font-size:1.05rem;
+  line-height:1.5; color:var(--text); list-style:none; text-wrap:pretty;
+}
+.desk main #how-to #tool-faq > details > summary::-webkit-details-marker {display:none}
+.desk main #how-to #tool-faq > details > summary:after {
+  content:"+"; font-size:20px; font-weight:450; flex:none; border:0; border-radius:50%;
+  display:grid; place-items:center; width:30px; height:30px; transform:none;
+  background:var(--surface-soft); color:var(--teal-dark);
+}
+.desk main #how-to #tool-faq > details[open] > summary:after {content:"−"; color:white; background:#096963}
+.desk main #how-to #tool-faq > details[open] > summary {color:var(--teal-dark)}
+.desk main #how-to #tool-faq .answer-reading {margin:0 clamp(16px,2.5vw,28px) 24px; padding:18px 0 0; border-top:1px solid var(--line)}
+.desk main #how-to #tool-faq .answer-reading p {max-width:67ch; line-height:1.8; margin:0; font-size:1.025rem; text-wrap:pretty}
+.desk main #how-to #tool-faq .answer-reading p+p {
+  margin-top:18px; padding:15px 18px; line-height:1.7; background:var(--surface-soft);
+  border-inline-start:3px solid var(--teal); border-radius:0 12px 12px 0;
+}
+.desk main #how-to #tool-faq .answer-reading code {
+  display:inline; white-space:pre-wrap; word-break:normal; overflow-wrap:anywhere; font-size:.93em;
+  font-weight:570; padding:2px 5px; background:var(--surface-soft); color:var(--teal-dark); border-radius:5px;
+}
+.desk #tool-workbench .term-picks {
+  grid-column:1/-1; display:flex; flex-wrap:wrap; gap:8px;
+}
+.desk #tool-workbench .term-picks button {
+  flex:auto; color:var(--text); background:var(--surface); border:1px solid var(--line);
+  font-size:.95rem; padding:9px 12px; min-height:44px; border-radius:12px; cursor:pointer;
+}
+.desk #tool-workbench .term-picks [aria-pressed=true] {color:white;background:#096963}
+.desk #tool-workbench :is(.grade-scale,.loan-cost,.identity-parts>div) {
+  margin:10px 0; padding:18px; background:var(--surface-soft); color:var(--text);
+  border-radius:16px; font-variant-numeric:tabular-nums; min-width:0; overflow-wrap:anywhere
+}
+.desk #tool-workbench .grade-scale { display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; font-size:1.16rem; }
+.desk #tool-workbench :is(.grade-scale,.file-queue) meter { width:100%; display:block; min-width:0; height:16px; accent-color:var(--teal) }
+.desk #tool-workbench .loan-cost figcaption {font-size:1rem;font-weight:650}
+.desk #tool-workbench .loan-cost>div {display:flex; overflow:hidden; height:16px; margin:14px 0; border-radius:12px}
+.desk #tool-workbench .loan-cost dl {display:grid; gap:8px; margin:0; font-size:.98rem}
+.loan-cost dl>div {display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap}
+.loan-cost dd {margin:0; font-weight:650}
+.loan-cost dt:before {content:"";display:inline-block;width:10px;height:10px;margin-inline-end:10px;border-radius:3px}
+.loan-cost i:first-child,.loan-cost dl>div:first-child dt:before {background:#0a9088}
+.loan-cost i:nth-child(2),.loan-cost dl>div:nth-child(2) dt:before {background:#8272d6}
+.loan-cost i:last-child,.loan-cost dl>div:last-child dt:before {background:#df9128}
+.desk #tool-workbench .identity-entry textarea {min-height:6rem; font:1.12rem/1.6 var(--font-mono); letter-spacing:.025em}
+.desk #tool-workbench .identity-parts {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:12px}
+.desk #tool-workbench .identity-parts>div {margin:0;line-height:1.65}
+.desk #tool-workbench .identity-parts code {display:block;font:600 1.1rem/1.5 var(--font-mono);padding:6px 0 0;overflow-wrap:anywhere;background:none;color:var(--text)}
+.desk #tool-workbench .identity-parts>div:first-child code {color:var(--teal-dark)}
+.desk #tool-workbench .file-queue li>span {flex:1;min-width:0;overflow-wrap:anywhere}
+.desk #tool-workbench .file-queue button {min-height:44px;min-width:44px}
+.desk #tool-workbench .converter-summary dd {overflow-wrap:anywhere}
+
+/* Keep each month's principal, interest and balance in a single row. */
+.desk #tool-workbench .loan-cost + .structured-tool-output {min-width:0;max-width:100%;margin-top:16px}
+.desk #tool-workbench .loan-cost + .structured-tool-output .structured-output-notes {
+  font:inherit; font-size:.94rem; line-height:1.65; white-space:pre-wrap; overflow-wrap:anywhere;
+}
+.desk #tool-workbench .loan-cost + .structured-tool-output .structured-output-intro {
+  color:var(--text); font-size:1rem; line-height:1.9; font-weight:620; font-variant-numeric:tabular-nums;
+}
+.desk #tool-workbench .loan-cost + .structured-tool-output table {
+  width:100%; min-width:max-content; font-variant-numeric:tabular-nums; font-size:.91rem;
+}
+.desk #tool-workbench .loan-cost + .structured-tool-output :is(td,th) {
+  text-align:end; white-space:nowrap; padding:11px 10px;
+}
+.desk #tool-workbench .loan-cost + .structured-tool-output :is(td,th):first-child {
+  text-align:center; position:sticky; inset-inline-start:0; background:var(--surface-soft); font-weight:660;
+}
+@media (max-width:359px) {
+  .desk main #how-to #tool-faq .answer-reading code {font-size:.82em;}
+}

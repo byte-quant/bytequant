@@ -3,6 +3,7 @@
 /* Dynamic QR data URLs and local blob previews cannot use Next image optimization. */
 /* eslint-disable @next/next/no-img-element */
 
+import { escapeHtml, inlineMarkdown } from "../lib/markdown-inline";
 import QRCode from "qrcode";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import type { Locale } from "../lib/site";
@@ -103,20 +104,6 @@ function DiffWorkbench({ locale }: { locale: Locale }) {
       <div className="rich-result-panel"><div className="result-header"><span>{({ tr: "Renkli fark", en: "Colored diff", de: "Farbig markierte Unterschiede", zh: "高亮显示差异" })[locale]}</span><div className="output-actions"><button type="button" onClick={copyDiff} disabled={!diff.parts.length || Boolean(diff.error)}>{({ tr: "Kopyala", en: "Copy", de: "Kopieren", zh: "复制" })[locale]}</button><button type="button" onClick={() => downloadText(plainDiff, "bytequant-diff.txt")} disabled={!diff.parts.length || Boolean(diff.error)}>{({ tr: "İndir", en: "Download", de: "Herunterladen", zh: "下载" })[locale]}</button></div></div>{diff.error ? <ToolNotice locale={locale} notice={{ kind: "error", text: ({ tr: "Karşılaştırma sınırı aşıldı. Daha küçük bir bölüm seçin (en fazla 1.400 parça).", en: "The comparison limit was exceeded. Use a smaller section (up to 1,400 segments).", de: "Der Vergleich ist zu groß. Wählen Sie einen kürzeren Abschnitt mit höchstens 1.400 Segmenten.", zh: "比较内容过长。请选择较短的片段，最多 1,400 个单元。" })[locale] }} /> : <pre data-agent-output data-ready={diff.parts.length ? "true" : "false"} className={`diff-output diff-${mode}`}>{diff.parts.length ? diff.parts.map((part, index) => <span className={`diff-${part.type}`} key={`${part.type}-${index}`}>{part.value}</span>) : (({ tr: "Fark burada görünecek.", en: "The diff will appear here.", de: "Hier erscheinen die Unterschiede.", zh: "差异将显示在这里。" })[locale])}</pre>}<ToolNotice notice={notice} locale={locale} /></div>
     </WorkbenchFrame>
   );
-}
-
-function escapeHtml(value: string) {
-  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
-}
-
-function inlineMarkdown(value: string) {
-  return escapeHtml(value)
-    .replace(/`([^`]+)`/g, "<code>$1</code>")
-    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
-    .replace(/__([^_]+)__/g, "<strong>$1</strong>")
-    .replace(/\*([^*]+)\*/g, "<em>$1</em>")
-    .replace(/_([^_]+)_/g, "<em>$1</em>")
-    .replace(/\[([^\]]+)]\(((?:https?:\/\/|mailto:)[^)]+)\)/g, '<a href="$2" rel="noopener noreferrer">$1</a>');
 }
 
 function markdownToHtml(markdown: string) {

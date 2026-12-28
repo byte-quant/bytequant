@@ -34,7 +34,13 @@ const pathForUrl = (url) => {
   const pathname = new URL(url).pathname.replace(/^\/+|\/+$/g, "");
   return pathname ? join(out, pathname, "index.html") : join(out, "index.html");
 };
-const visibleText = (html) => normalize(html.replace(/<script\b[\s\S]*?<\/script>/gi, " ").replace(/<style\b[\s\S]*?<\/style>/gi, " ").replace(/<[^>]+>/g, " "));
+// Inline code shares its surrounding text flow. Inserting spaces around it
+// corrupts punctuation, filenames and Chinese text in schema comparisons.
+const visibleText = (html) => normalize(html
+  .replace(/<script\b[\s\S]*?<\/script>/gi, " ")
+  .replace(/<style\b[\s\S]*?<\/style>/gi, " ")
+  .replace(/<\/?code\b[^>]*>/gi, "")
+  .replace(/<[^>]+>/g, " "));
 const flattenSchema = (value, items = []) => {
   if (Array.isArray(value)) for (const item of value) flattenSchema(item, items);
   else if (value && typeof value === "object") {
@@ -154,7 +160,16 @@ for (const [url, alternates] of sitemapEntries) {
       const types = Array.isArray(item["@type"]) ? item["@type"] : [item["@type"]];
       for (const type of types.filter(Boolean)) schemaTypes.add(type);
       if (types.includes("Organization")) organizationPages += 1;
+      if (types.includes("BlogPosting")) for (const section of item.hasPart ?? []) {
+        const anchor = new URL(section.url, url);
+        assert.ok(anchor.href.startsWith(url + "#") && anchor.hash && html.includes('id="' + anchor.hash.slice(1) + '"'), `Missing chapter target on ${url}`);
+        assert.ok(text.includes(section.name.replace(/\s+/g, " ").trim()), `Missing chapter heading on ${url}`);
+      }
       if (types.includes("FAQPage")) for (const question of item.mainEntity ?? []) {
+        if (question.url) {
+          const anchor = new URL(question.url, url);
+          assert.ok(anchor.href.startsWith(url + "#") && anchor.hash && html.includes('id="' + anchor.hash.slice(1) + '"'), "Missing FAQ target on " + url);
+        }
         // JSON-LD is already decoded. Literal HTML entities are part of some coding exercises.
         assert.ok(text.includes(question.acceptedAnswer.text.replace(/\s+/g, " ").trim()), `FAQ answer is not visibly represented: ${url}`);
         assert.ok(text.includes(question.name.replace(/\s+/g, " ").trim()), `FAQ schema is not visibly represented: ${url}`);
@@ -200,7 +215,7 @@ assert.match(workflow, /pnpm audit:stage4/);
 assert.match(workflow, /actions\/upload-pages-artifact@[\w]+[\s\S]*include-hidden-files:\s*true/, "Pages upload must include the audited .well-known and .nojekyll files.");
 const report = `# AdSense remediation — Stage 4 final acceptance report
 
-Generated: 2026-12-27
+Generated: 2026-12-28
 
 ## Final repository gate
 

@@ -673,13 +673,17 @@ test("exports instant search, live demo, and opt-in global community sharing", a
   assert.match(styles, /\.community-security-strip/);
 });
 
-test("retains the exact Auto Ads tag on publisher pages and excludes all four chat pages", async () => {
+test("retains the exact Auto Ads tag on editorial pages and excludes private and dynamic surfaces", async () => {
   const [home, tool, guide, agent, workstation, community] = await Promise.all([
     read("en/index.html"), read("en/tools/json-bicimlendirici/index.html"), read("en/blog/index.html"),
     read("en/agent/index.html"), read("en/workstation/index.html"), read("en/community/index.html"),
   ]);
   const chatPages=[agent, ...await Promise.all(["ajan","de/agent","zh/agent"].map(path=>read(path+"/index.html")))];
-  const publisherPages=[home,tool,guide,workstation,community];
+  const publisherPages=[home,tool,guide];
+  const excluded=[workstation,community,...await Promise.all(["topluluk","de/community","zh/community",
+    "is-istasyonu","de/workstation","zh/workstation","guncel","en/updates","de/updates","zh/updates","workspace"]
+    .map(path=>read(path+"/index.html")))];
+  for(const page of excluded) assert.doesNotMatch(page, /<(?:link|script)\b[^>]*(?:src|href)="[^"]*adsbygoogle\.js/);
   for (const page of [...publisherPages,...chatPages]) {
     assert.doesNotMatch(page, /data-ad-status="auto-ads-eligible"|class="[^"]*\bad-slot\b/);
     assert.match(page, /google-adsense-account/);

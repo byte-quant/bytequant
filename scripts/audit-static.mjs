@@ -72,6 +72,9 @@ for (const file of htmlFiles) {
     }
     indexedPages.set(url, {
       canonical, alternates, links, descriptionText,
+      languageLinks: languages(head),
+      locale: expectedLang.slice(0,2),
+      preview: /<meta name="googlebot" content="[^"]*max-image-preview:large/iu.test(head),
       title: /<title>(.*?)<\/title>/.exec(head)?.[1],
       blocked: /<meta name="(?:robots|googlebot)" content="[^"]*\b(?:noindex|none)\b/i.test(head),
       manifest: /<link rel="manifest" href="([^"]+)"/.exec(head)?.[1],
@@ -85,6 +88,30 @@ for (const file of htmlFiles) {
 
 const sitemap = readFileSync(path.join(root, "sitemap.xml"), "utf8");
 const sitemapUrls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => match[1]);
+// A self-reference and a return link alone cannot catch swapped language
+// codes. Verify the language and x-default for each URL in HTML AND XML.
+function languages(markup) {
+  const matched = [...markup.matchAll(/<(?:xhtml:)?link\b[^>]*\bhreflang="([^"]+)"[^>]*>/giu)];
+  const pairs = matched.map(([tag,lang])=>[lang.toLowerCase(),tag.match(/\bhref="([^"]+)"/iu)?.[1]]);
+  const result = new Map(pairs);
+  assert.equal(result.size,pairs.length,"Repeated language codes in "+pairs[0]?.[1]);
+  return result;
+}
+let languageCount = 0;
+for (const [entry,url] of sitemap.matchAll(/<url>\s*<loc>([^<]+)<\/loc>[\s\S]*?<\/url>/gu)) {
+  const {languageLinks,locale,preview}=indexedPages.get(url)??{};
+  assert.ok(languageLinks, "Missing indexed HTML for "+url);
+  assert.deepEqual(languages(entry),languageLinks, "Sitemap and page disagree for "+url);
+  assert.equal(languageLinks.get(locale),url,"Wrong locale at "+url);
+  assert.ok(languageLinks.has("x-default"), "Missing fallback "+url);
+  if (/\/(?:araclar|tools|blog)\/[^/]+\/$/u.test(url)) assert.ok(preview,"Missing image preview on "+url);
+  for (const [lang,target] of languageLinks) {
+    if(lang!=="x-default") assert.equal(indexedPages.get(target)?.locale,lang.split("-")[0], "Wrong target language at "+url+" for "+lang);
+    languageCount++;
+  }
+}
+assert.ok(languageCount >= sitemapUrls.length*5, "Incomplete multilingual sitemap");
+console.log("Language links checked in sitemap and HTML:", languageCount);
 const mapped = new Set(sitemapUrls);
 const titles = new Map();
 const descriptions = new Map();

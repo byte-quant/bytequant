@@ -1,8 +1,10 @@
+import diagnosticNotes from "./tool-diagnostics.json" with {type:"json"};
 import { practiceQuestions } from "./practice-questions";
 import type { Locale } from "./site";
 import { problems } from "./reasoning-problems";
 
 type Pair = [string,string];
+const diagnoses:Record<string,Partial<Record<Locale,string[]>>> = diagnosticNotes;
 const questions:Record<string,Record<Locale,Pair>>={
   "prompt-kalite-denetimi": {
     "tr": [
@@ -323,5 +325,9 @@ export function toolQuestions(slug:string,locale:Locale):Pair[]{
   const display=(value:string)=>value==="✓"?yes:value==="✗"?no:value;
   const check:Pair=[practiceQuestions[slug][locale]+" "+prompt, display(right)+" · "+proof];
   const custom=questions[slug]?.[locale];
-  return custom?[custom,check]:[check];
+  const diagnosis=diagnoses[slug]?.[locale];
+  const entries:Pair[]=[];
+  if(diagnosis) entries.push([diagnosis[0],diagnosis.slice(1).join("\n\n")]);
+  if(custom) entries.push(custom);
+  return [...entries,check];
 }

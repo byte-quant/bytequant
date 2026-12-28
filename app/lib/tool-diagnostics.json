@@ -1,0 +1,1125 @@
+{
+  "ulid-uretici-inceleyici": {
+    "tr": [
+      "İki farklı ULID nasıl aynı zamanı gösterebilir?",
+      "`01ARZ3NDEKTSV4RRFFQ69G5FAV` değerini incele. İlk on karakter 1469922850259 milisaniyeye karşılık gelir. UTC olarak 30 Temmuz 2016 saat 23.54.10,259 görürsün. Şimdi yalnızca en sondaki V harfini W yap. Ortaya farklı bir kimlik çıkar, ancak zaman değişmez. Bir etkinlik listesinde bu iki kaydı sırf aynı saati gösterdikleri için birleştirirsen ayrı işlemleri kaybedebilirsin.",
+      "İlk değere geri dön ve onuncu karakter olan K harfini M ile değiştir. Yeni zaman 1469922850260 olur. Aradaki bir milisaniyeyi yalnızca saniye gösteren raporda göremezsin. Sıra denetimi için iki kaydın tam zaman değerlerini ve uygulamanın işlem sırasını birlikte incele. Kimliği dışarıda paylaşırken de bu zamanın okunabildiğini hesaba kat. Bir fotoğraf arşivinde örneğin bu değer aktarım anını gösterebilir. Çekim tarihini doğrulamak için orijinal dosyanın tarih bilgisini ve saatin ayarlandığı bölgeyi ayrıca incele."
+    ],
+    "de": [
+      "Können zwei ULIDs denselben Zeitstempel tragen?",
+      "Lies die Kennung `01ARZ3NDEKTSV4RRFFQ69G5FAV` aus. Ihre ersten zehn Zeichen ergeben 1469922850259 Millisekunden seit dem Unix-Zeitursprung. Das entspricht dem 30. Juli 2016 um 23.54 Uhr und 10,259 Sekunden UTC. Ersetze nur das letzte V durch ein W und wiederhole die Prüfung. Du siehst zwei verschiedene Kennungen mit demselben Zeitwert. Wer eine Ereignisliste allein nach diesem Wert zusammenfasst, könnte einen eigenen Vorgang verlieren.",
+      "Nimm für einen zweiten Versuch wieder die ursprüngliche Kennung und ändere das K an der zehnten Stelle in ein M. Nun erhältst du 1469922850260 Millisekunden. In einer Anzeige mit ganzen Sekunden verschwindet der Unterschied. Vergleiche im Protokoll deshalb auch die volle Genauigkeit und die Reihenfolge, in der die Anwendung die Ereignisse gespeichert hat. Den ablesbaren Zeitanteil solltest du bei der Weitergabe von Beispielkennungen berücksichtigen."
+    ],
+    "en": [
+      "Can two different ULIDs have the same timestamp?",
+      "Inspect `01ARZ3NDEKTSV4RRFFQ69G5FAV`. Its first ten characters encode 1469922850259 milliseconds since the Unix epoch. Change just the final V to W. You now have two identifiers with the same timestamp, so grouping by time alone could discard a real event.",
+      "Restore the original and replace K in position ten with M. The timestamp advances by one millisecond. A report showing only seconds will conceal that difference. Keep the full value when comparing logs."
+    ],
+    "zh": [
+      "两个不同的 ULID 为什么会显示相同的时间？",
+      "检查 `01ARZ3NDEKTSV4RRFFQ69G5FAV`。开头十位表示从 Unix 纪元起经过了 1469922850259 毫秒。把末尾的 V 改成 W，标识符会改变，时间却相同。若只按时间去重，可能误删一条独立记录。",
+      "恢复原值，再把第十位的 K 改成 M。时间增加一毫秒，变为 1469922850260。只显示整秒的日志看不出差别，请保留完整毫秒值，并对照应用记录的事件顺序。"
+    ]
+  },
+  "hmac-olusturucu-dogrulayici": {
+    "tr": [
+      "Aynı görünen metin neden farklı HMAC sonucu verir?",
+      "Önce uygulamanın beklediği veri biçimini kontrol et. Bir servis ham JSON gövdesini kullanıyorsa alanları yeniden sıralamak, girinti eklemek veya sona satır sonu koymak işlenen baytları değiştirir. Anlamı aynı kalan iki JSON belgesi bu yüzden farklı doğrulama değerleri verebilir.",
+      "Denemeyi yalnızca uydurma bir anahtar ve kısa bir örnekle yap. Aynı metni tek satırda iki kez denediğinde değerler eşleşmeli. Gerçek anahtarı destek kaydına ekleme. Ekip arkadaşına kullandığın karakter kodlamasını ve satır sonu türünü iletmen genellikle sorunu yeniden üretmesine yeter."
+    ],
+    "de": [
+      "Warum passt der Prüfwert nach dem Kopieren einer Nachricht nicht mehr?",
+      "Ein Dienst kann die ursprünglichen Bytes einer Nachricht einschließlich der letzten Leerzeile verarbeiten. Ein Texteditor ergänzt beim Speichern manchmal einen Zeilenumbruch. Auch eine neu formatierte JSON-Datei kann andere Bytes enthalten, obwohl alle sichtbaren Werte übereinstimmen.",
+      "Kläre anhand der Dokumentation, ob der Absender den ursprünglichen Nachrichtentext oder eine festgelegte Darstellung verwendet. Vergleiche bei einem erfundenen Testfall Zeichencodierung, Zeilenenden und das angeforderte Ausgabeformat. Verwende ausschließlich einen eigens erzeugten Testschlüssel. Für eine Rückfrage reichen gewöhnlich die Beschreibung des Beispiels und die Formatangaben. Geheime Produktionswerte gehören weder in den Fehlerbericht noch in einen Bildschirmabzug."
+    ]
+  },
+  "noktalama-tirnak-normalizasyonu": {
+    "tr": [
+      "Bir ürün yazısında tırnak işaretlerini düzeltirken kodu nasıl korurum?",
+      "Yazının içinde ayar dosyasından alınmış bir örnek olsun. Metindeki düz tırnakları tipografik tırnaklarla değiştirmek okumayı kolaylaştırabilir. Aynı değişiklik JSON örneğindeki anahtarları geçersiz hale getirebilir. Kod bölümünü önce ayrı tut ve yalnızca açıklama paragraflarını düzenle. Ardından örneği olduğu gibi geri koyup bir JSON okuyucuda aç. Eksi işareti ile uzun çizgiyi de gözden geçir.",
+      "Örneğin bir sıcaklık tablosunda eksi beş sayısının başındaki karakter biçim değiştirirse hücre metin olarak okunabilir. Yayımlamadan önce özellikle kopyalanacak değerlerle kısa bir deneme yap. Özellikle komut satırı seçeneklerindeki iki kısa çizginin tek uzun çizgiye dönüşmediğinden emin ol."
+    ],
+    "de": [
+      "Wie behalte ich gültige Anführungszeichen im Code?",
+      "Normalisiere nur den Fließtext. Setze das unveränderte JSON-Beispiel anschließend wieder ein und öffne es in einem Parser. Typografische Anführungszeichen um einen Feldnamen machen das Beispiel unbrauchbar."
+    ],
+    "en": [
+      "Should I normalize quotation marks in code examples?",
+      "Keep code blocks separate from prose. A smart quote may look right in an article but break a JSON field name. Paste the finished example into a JSON reader before publishing."
+    ]
+  },
+  "satir-siralayici-tekillestirici": {
+    "tr": [
+      "Tekrar eden satırları ne zaman silmemeliyim?",
+      "Bir vardiya listesinde aynı kişi sabah ve akşam iki kez görev almış olabilir. Yalnızca adları kopyalayıp tekilleştirirsen vardiya sayısını artık hesaplayamazsın. Katılımcı sayısı için kişi kimliğini, görev sayısı için kimlik ve saat bilgisini birlikte değerlendir.",
+      "Küçük bir deneme için Ada, Ada ve Ece adlarını ayrı satırlara yaz. Tekilleştirmeden sonra iki kişi kalması beklenir. İlk listenin üç görev içerdiğini ayrıca kaydet. Sıralamayı değiştirmen gerekiyorsa önce her görevin tarihini sakla. Alfabetik bir listeden günün ilk görevini kimin üstlendiği çıkarılamaz. Gece yarısını aşan görevlerde vardiya başlangıcının gününü de ekle."
+    ],
+    "de": [
+      "Wann sollten doppelte Namen stehen bleiben?",
+      "Bei einer Schichtliste kann derselbe Name zwei Einsätze bezeichnen. Zähle Personen und Einsätze getrennt und bewahre die Uhrzeiten auf."
+    ],
+    "en": [
+      "Does a repeated name mean a duplicate assignment?",
+      "A morning shift and an evening shift may belong to the same person. Keep the time alongside the name if you need to count shifts. Removing repeated names is appropriate for a list of people attending, but it would undercount the work performed."
+    ]
+  },
+  "ip-cidr-alt-ag-hesaplayici": {
+    "tr": [
+      "Adres sayısı ile cihaz sayısı neden aynı çıkmıyor?",
+      "Bir adres planında örneğin `192.0.2.0/29` bloğuna sekiz IPv4 adresi düşer. Geleneksel bir yerel ağda ilk adres ağı, son adres yayını temsil eder. Aradaki altı adresin birini ağ geçidine ayırırsan diğer cihazlar için beş adres kalır. Sabit yazıcı gibi ayrıca ayırdığın her adres dağıtım havuzunu bir tane daha küçültür.",
+      "Hesabı küçük bir tabloyla kontrol et. Toplamı, ayrılan adresleri ve dağıtılabilir adresleri ayrı sütunlara kaydet. Bu hesabı iki uçlu bağlantılarda kullanılan /31 gibi özel durumlara doğrudan taşıma. Kullanılabilir adres kuralı bağlantı türüne göre değişebilir."
+    ],
+    "en": [
+      "Why are there fewer device slots than addresses?",
+      "In a conventional IPv4 LAN, `192.0.2.0/29` covers eight addresses. Setting aside the network and broadcast addresses leaves six. Reserving one for a gateway leaves five for other devices.",
+      "Apply the rules for the actual link type before using this estimate. A point-to-point link can follow different conventions."
+    ]
+  },
+  "jwt-claim-politikasi-denetleyici": {
+    "tr": [
+      "Bir JWT neden bir uygulamada kabul edilip diğerinde reddedilir?",
+      "Aynı kimlik sağlayıcı birden çok uygulamaya hizmet verebilir. Örneğin deneme kaydında hedef kitle alanı yalnızca takvim uygulamasını gösteriyorsa belge uygulamasının bu kaydı kabul etmesini bekleme. Her iki uygulamanın da aynı kullanıcıyı tanıması yeterli olmaz.",
+      "Beklenen yayıncı ve hedef kitle değerlerini uygulamanın kendi yapılandırmasından al. Süre kontrolünde saniye ile milisaniyeyi karıştırmadığını doğrula. Deneme için hayalî alanlar kullan. Bir alanın beklentinle eşleşmesi imzanın geçerli olduğunu kanıtlamaz. Gerçek erişim kararı sunucudaki doğrulama ve yetkilendirme adımlarından sonra verilmelidir. Deneme sonuçlarında gerçek kullanıcı kimliklerini saklama."
+    ],
+    "de": [
+      "Warum genügt ein passender Benutzername im Token nicht?",
+      "Zwei Dienste können denselben Aussteller und dieselben Benutzer verwenden. Ist eine Beispielberechtigung nur für den Kalender bestimmt, darf die Dokumentenablage sie nicht allein wegen des Benutzernamens übernehmen. Vergleiche den erwarteten Empfänger mit dem Feld `aud` und den fest vereinbarten Aussteller mit `iss`.",
+      "Prüfe außerdem die Einheit der Zeitangaben. Ein passender Feldinhalt ersetzt weder die Signaturprüfung noch die Entscheidung des zuständigen Dienstes über den Zugriff. Verwende für eine Demonstration nur erfundene Werte."
+    ],
+    "en": [
+      "Does a matching audience prove I have access?",
+      "A matching audience identifies the intended recipient. The service still has to validate the token and check your permission for the requested action. Keep real credentials out of your examples."
+    ]
+  },
+  "prompt-enjeksiyon-on-taramasi": {
+    "tr": [
+      "Bir eğitim belgesi uyarı verirse metni silmeli miyim?",
+      "Önce işaretlenen satırın görevini belirle. Bir güvenlik eğitiminde örnek olarak alıntılanan bir cümle ile belgenin sonunda okuyucudan veri isteyen bir not aynı şekilde görünebilir. Satırın öncesindeki açıklamayı ve belgenin kimden geldiğini kontrol et.",
+      "Özet isteyen bir kullanıcı için doğru çıktı, belgedeki talebi anlatan kısa bir cümle olabilir. Herhangi bir ileti göndermek veya dosyaya erişmek ayrı bir yetki gerektirir. Uyarı çıkmadığında da bu sınırı koru. Otomatik tarama bağlamı bütünüyle değerlendiremez."
+    ],
+    "de": [
+      "Soll ich eine markierte Passage aus dem Schulungsmaterial entfernen?",
+      "Prüfe zuerst, wer dort spricht. In einem Leitfaden kann eine problematische Anweisung als Zitat stehen, gefolgt von einer Erklärung ihrer Risiken. Entfernst du nur das Zitat, verliert die Erklärung ihren Bezug.",
+      "Markiere stattdessen die Herkunft und überprüfe, welche Aufgabe der Nutzer tatsächlich erteilt hat. Eine Zusammenfassung darf eine im Text erwähnte Handlung beschreiben. Ob diese Handlung ausgeführt werden darf, entscheidet die Anwendung gesondert. Auch ein Text ohne Warnmeldung bleibt eine fremde Quelle und erhält dadurch keine zusätzlichen Rechte."
+    ],
+    "en": [
+      "Can an example trigger a warning?",
+      "Yes. Read the quotation in context and keep execution permissions separate from the document."
+    ]
+  },
+  "base32-kodlayici": {
+    "tr": [
+      "Bir karakteri kodladığımda neden sekiz konum görüyorum?",
+      "Standart dolgulu Base32 gösteriminde tek baytlık f harfinin karşılığı `MY======` olur. İlk iki konum bilgiyi taşır. Sondaki altı eşittir işareti grubu tamamlar. Çözdüğünde yeniden tek bir harf elde etmelisin.",
+      "Bir sisteme değer taşırken o sistemin hangi alfabeyi kullandığını kontrol et. Benzer ad taşıyan Base32 çeşitleri aynı simgelere farklı değerler verebilir. Ayrıca metni bir dosyadan alıyorsan sonunda satır sonu bulunup bulunmadığını kontrol et. Görünen harf aynı kalsa da eklenen satır sonu kodlanan bayt sayısını değiştirir. Bu durumda çıktının uzunluğu da değişebilir."
+    ],
+    "de": [
+      "Wofür stehen die Gleichheitszeichen am Ende?",
+      "Bei der Standarddarstellung mit Auffüllung ergibt der einzelne Buchstabe f den Wert `MY======`. Die sechs Gleichheitszeichen vervollständigen die Gruppe. Nach dem Dekodieren bleibt ein Buchstabe. Vergleiche vor dem Austausch außerdem das erwartete Alphabet.",
+      "Manche Systeme verwenden eine andere Base32-Variante oder lassen die Auffüllung weg. Ein zusätzlicher Zeilenumbruch im Original verändert ebenfalls das Ergebnis."
+    ],
+    "en": [
+      "What is the padded form of f?",
+      "Standard Base32 encodes the single byte as `MY======`. Decoding it yields f."
+    ]
+  },
+  "kaynakca-atif-formatlayici": {
+    "tr": [
+      "Bir sayfanın tarihi yoksa erişim tarihini yayın tarihi olarak yazabilir miyim?",
+      "Erişim tarihi metni hangi gün gördüğünü gösterir. Yazarın o gün yayımladığı sonucunu çıkaramazsın. Tarihi belirsiz kaydı seçtiğin atıf biçimine göre işaretle. Güncellenebilen bir kaynaksa erişim tarihini ayrıca sakla ve mümkünse sürüm bağlantısını kullan."
+    ],
+    "de": [
+      "Welches Datum gehört zu einer laufend aktualisierten Tabelle?",
+      "Eine Statistik kann im März veröffentlicht, im Juni korrigiert und im August abgerufen worden sein. Zitiere die tatsächlich verwendete Fassung. Vermerke neben dem Titel den Tabellenstand oder die Versionsnummer und ergänze bei veränderlichen Inhalten das Abrufdatum nach den Vorgaben deines Zitierstils.",
+      "Falls eine dauerhafte Adresse für die Juni-Fassung existiert, verwende sie anstelle der Startseite. Eine andere Person sollte die Zahl anhand der Tabellenbezeichnung und des ausgewählten Zeitraums im ursprünglichen Zusammenhang wiederfinden können."
+    ]
+  },
+  "dosya-risk-on-taramasi": {
+    "tr": [
+      "Bir arşivin türü doğru görünüyorsa içeriği de güvenli midir?",
+      "Dosya türü arşivin dış yapısını anlatır. İçindeki her belgenin davranışı hakkında bilgi vermez. Beklemediğin bir ek geldiyse dosyayı açmadan önce göndericiyi daha önce kullandığın iletişim kanalından doğrula. Dosya adının bütün uzantılarını görünür tut."
+    ],
+    "de": [
+      "Was sagt ein unauffälliger Dateiname über einen Anhang aus?",
+      "Eine plausible Bezeichnung kann zu vielen verschiedenen Inhalten gehören. Auch eine zum Dateityp passende Endung bestätigt die Herkunft des Dokuments nicht. Wenn ein Vertrag unerwartet als Archiv statt als PDF eintrifft, kläre vor dem Öffnen den Grund für den Formatwechsel.",
+      "Vergleiche die angekündigte Anzahl der Dokumente und den vorgesehenen Übertragungsweg mit den Angaben des Absenders. Für vertrauliche Dateien gilt der vereinbarte Prüfprozess der Organisation. Leite sie nicht ohne vorherige Freigabe an öffentliche Prüfdienste weiter."
+    ]
+  },
+  "json-ornek-veri-uretici": {
+    "tr": [
+      "Örnek JSON ile formun eksik alanları doğru işlediğini nasıl anlarım?",
+      "Bir teslimat adresinde ikinci satır isteğe bağlı olsun. Aynı örnek kaydın üç kopyasını hazırla. İlkinde ikinci satırı tamamen kaldır. İkincisinde alanı bırakıp değerini boş metin yap. Üçüncüsüne `null` yaz.",
+      "Formu dolduran uygulamada üç kaydı ayrı ayrı aç. Ekranda hepsi boş görünebilir. Kaydettiğinde üretilen JSON değerlerini yeniden karşılaştır. Bir değer siliniyor, diğeri eski kaydı koruyor olabilir. Hangi davranışın doğru olduğunu formun veri sözleşmesi belirler. Gerçek bir kullanıcı adresini kopyalamadan bu farkı örnek kayıtta gösterebilirsin."
+    ],
+    "de": [
+      "Wie prüfe ich ein optionales Feld?",
+      "Erstelle für eine erfundene Lieferadresse drei Varianten. Entferne das Feld für die zweite Adresszeile einmal ganz. Verwende danach einen leeren Text und schließlich `null`.",
+      "Vergleiche die gespeicherten Objekte nach dem Öffnen und Speichern im Formular. Eine leere Anzeige kann ganz unterschiedliche Werte verbergen. Die erwartete Bedeutung ergibt sich aus dem vereinbarten Datenformat."
+    ],
+    "en": [
+      "Is an omitted JSON field the same as null?",
+      "The receiving application decides how to handle each case. Test both."
+    ]
+  },
+  "baslik-hiyerarsisi-denetleyici": {
+    "tr": [
+      "Kalın yazılar neden başlık listesinde yok?",
+      "Markdown içinde iki yıldızla çevrilen metin vurgudur. Bir belge bölümü oluşturmak için satır başına uygun sayıda kare işareti ve bir boşluk koy.",
+      "Belge başlığı birinci düzeydeyse ana bölümler ikinci, alt bölümler üçüncü düzeyde olmalı. Önizleme sırasında içindekiler listesini tekrar aç."
+    ],
+    "de": [
+      "Warum fehlt der Abschnitt im Inhaltsverzeichnis?",
+      "Fett gesetzter Text kann wie eine Überschrift aussehen, ohne eine zu sein. Prüfe im Markdown, ob vor der Zeile die passenden Rautezeichen mit einem Leerzeichen stehen.",
+      "Nimm als Beispiel einen Bericht mit dem Titel „Jahreszahlen“. Umsatz und Kosten sind zwei gleichrangige Kapitel. Der Abschnitt „Miete“ gehört unter Kosten. Wenn Miete in der Gliederung auf derselben Ebene wie Umsatz erscheint, ändere die Überschriftenebene und überprüfe die Reihenfolge erneut. Die Schriftgröße kannst du unabhängig davon gestalten."
+    ]
+  },
+  "gpa-cevirici": {
+    "tr": [
+      "Aynı ortalama neden iki üniversitede farklı puanlara çevriliyor?",
+      "Bir kurum yüzlük notu dörtle çarpıp yüze bölerek doğrusal karşılık kullanabilir. Bu varsayımda 80 puan 3,20 olur. Başka bir kurumun yayımladığı dönüşüm tablosunda aynı not farklı bir aralığa girebilir.",
+      "Resmî bir başvuru yapacaksan başvurduğun kurumun dönüşüm yönergesini esas al. Yuvarlama basamağını da sonucu göndermeden önce kontrol et. Önce yuvarlama yapmak sınırdaki bir başvuruyu etkileyebilir."
+    ],
+    "de": [
+      "Kann ich den Näherungswert für eine Bewerbung übernehmen?",
+      "Bei einer rein proportionalen Umrechnung von 80 aus 100 auf eine Viererskala ergeben sich `3,2` Punkte. Eine Hochschule kann stattdessen feste Notenbereiche vorgeben oder eine Mindestnote für das Bestehen berücksichtigen.",
+      "Lies zuerst die Vorgaben der empfangenden Hochschule. Vergleiche den Wert für dieselbe Ausgangsnote in der offiziellen Umrechnungstabelle und beachte die vorgeschriebene Rundung. Verlangt das Formular die Originalnote, trage die ursprüngliche Skala mit ein. Bewahre die Berechnung getrennt von der Bescheinigung auf."
+    ]
+  },
+  "xml-bicimlendirici-dogrulayici": {
+    "tr": [
+      "Girinti eklemek XML belgesindeki metni değiştirebilir mi?",
+      "Metin ve etiketler aynı satırda yan yana yer alıyorsa aradaki boşlukların bir anlamı olabilir. Bir ürün adında yalnızca model numarasının vurgulandığını düşün. Etiketlerin çevresine eklenen satır sonları, bütün metni birleştiren uygulamada ürün adının ortasına fazladan boşluklar koyabilir.",
+      "Biçimlendirilmiş kopyayı hedef uygulamada aç. Ürün adını ve açıklama alanını özgün kayıtla karakter karakter karşılaştır. İmzalı bir belgenin yerini düzenlenmiş kopyayla değiştirmeden önce belgenin geçerliliğini onu kabul edecek sistem üzerinden doğrula."
+    ],
+    "de": [
+      "Warum enthält der Text nach dem Einrücken zusätzliche Leerzeichen?",
+      "In einem Absatz können Wörter und Auszeichnung nebeneinander stehen. Eine neue Zeile vor einem hervorgehobenen Produktnamen wird mitunter als Teil des Textes gelesen.",
+      "Vergleiche den ausgelesenen Absatz vor und nach dem Formatieren in der empfangenden Anwendung. Besonders bei gemischtem Inhalt reicht eine fehlerfreie Prüfung der XML-Struktur für diesen Vergleich allein nicht aus."
+    ],
+    "en": [
+      "Can indentation affect XML text?",
+      "Extra whitespace can become part of mixed content. Check the text read by the destination."
+    ]
+  },
+  "csv-tekil-satir-ayiklayici": {
+    "tr": [
+      "Aynı sipariş numarasını taşıyan iki satırdan birini silmeli miyim?",
+      "Sipariş iki ürün içeriyorsa her ürünün satırı gerekli olabilir. Sipariş numarasıyla birlikte ürün kodunu ve satır numarasını kontrol et. Ayıklamanın ardından toplam tutar düşüyorsa silinen kayıtlarda ayrı bir ücret olup olmadığına bak."
+    ],
+    "de": [
+      "Wann sind zwei Bestellzeilen wirklich doppelt?",
+      "Ein Auftrag enthält drei Becher für insgesamt zwölf Euro und eine Kanne für zwanzig Euro. Beide Zeilen haben dieselbe Auftragsnummer. Würde nur diese Nummer über die Auswahl entscheiden, ginge eine Position verloren.",
+      "Vergleiche zusätzlich die Positionsnummer und den Artikel. Ermittle vor der Bereinigung die Summe je Auftrag. Für diese Bestellung müssen nach der Bereinigung weiterhin zwei verschiedene Positionen und insgesamt 32 Euro übrig bleiben. Prüfe aussortierte Zeilen vor dem endgültigen Löschen."
+    ]
+  },
+  "veri-siniflandirma-etiketleyici": {
+    "tr": [
+      "İki sıradan alan birleşince kayıt neden hassaslaşır?",
+      "Küçük bir ekipte görev adı ve izin tarihi birlikte tek bir kişiyi gösterebilir. Etiket verirken sütunları ayrı ayrı incelemenin yanında dağıtacağın dosyadaki alan birleşimlerini de kontrol et. Gereksiz ayrıntıları dışa aktarmadan önce kaldır."
+    ],
+    "de": [
+      "Reicht es, die Namensspalte zu entfernen?",
+      "In einem kleinen Büro können die Angaben „einzige Nachtschicht am Freitag“ und „Standort West“ bereits eine Person erkennen lassen. Betrachte die Kombination der Felder aus Sicht der Menschen, die den Bericht erhalten.",
+      "Für eine Auswertung der Auslastung reichen oft aggregierte Stunden je Woche. Vergleiche das Ergebnis mit der feineren Tabelle. Wenn die geplante Entscheidung gleich bleibt, gib nur die weniger detaillierte Fassung weiter und dokumentiere den vorgesehenen Empfängerkreis."
+    ]
+  },
+  "rastgele-secici-takim-karistirici": {
+    "tr": [
+      "Takımlar eşit sayıda kişiden oluşmuyorsa seçim hatalı mı?",
+      "On bir katılımcıyı üç takıma ayırınca herkesi yerleştirebilmek için iki takımda dört, bir takımda üç kişi gerekir. En kalabalık ve en küçük takım arasındaki fark birdir.",
+      "Kura öncesinde aynı adı taşıyan kişilere farklı kısa kodlar ver. Listeyi sonuçla karşılaştırırken her kodun yalnızca bir takımda geçtiğini doğrula. Rastgele dağıtım deneyim seviyelerini kendiliğinden dengelemez. Deneyim dengesi zorunluysa dağıtım kuralını çekilişten önce katılımcılarla paylaş. Böylece sonradan yapılan değişiklikleri açıklamak kolaylaşır."
+    ],
+    "en": [
+      "Can eleven players form three equal teams?",
+      "The closest split is four, four and three. Check that each player appears once. Random selection alone cannot guarantee a balance of skill levels."
+    ],
+    "zh": [
+      "十一人分成三队，人数不同是错误吗？",
+      "最均衡的分配是两队四人、一队三人。给同名队员分配不同编号，检查每人是否只出现一次。随机分组不能保证各队经验相同。"
+    ]
+  },
+  "toml-json-donusturucu": {
+    "tr": [
+      "TOML içindeki sürüm numarasını JSON’a taşırken tırnaklar neden önemli?",
+      "Bir sürüm etiketi olan `1.10` metin olarak tutulduğunda son sıfırı korur. Sayı olarak kaydedildiğindeyse 1.1 ile aynı sayısal değeri temsil eder. Sürüm etiketlerinde bu iki yazım farklı sürümleri anlatabilir.",
+      "Dönüşümden sonra JSON içindeki alanın türünü kontrol et. Sürümü tırnak içinde, örneğin bağlantı sayısını ise sayı olarak bekle. Dosyayı uygulamaya vermeden önce eski ve yeni ayarlardan okunan iki değeri karşılaştır. Özellikle eski sürüm etiketlerini karşılaştırmaya dahil et."
+    ],
+    "de": [
+      "Warum verschwindet die Null in einer Versionsangabe?",
+      "Als Zahl kann `1.10` genauso wie 1.1 ausgegeben werden. Soll die Schreibweise eine bestimmte Version kennzeichnen, speichere sie als Zeichenkette und prüfe nach der Konvertierung den Datentyp."
+    ]
+  },
+  "adr-karar-kaydi-olusturucu": {
+    "tr": [
+      "Reddedilen seçeneği karar kaydında neden tutmalıyım?",
+      "Ekip çevrimdışı çalışabilmek için yerel depolamayı tercih etmiş olabilir. Uzak depolamayı hangi bağlantı koşulu yüzünden ertelediğini yazarsan ileride bağlantı gereksinimi değiştiğinde kararın hangi bölümünü yeniden değerlendireceğin anlaşılır.",
+      "Yeniden değerlendirme için örneğin ikinci cihaz talebini bir tetikleyici olarak kaydet."
+    ],
+    "de": [
+      "Wann sollte eine frühere Architekturentscheidung wieder geöffnet werden?",
+      "Ein Team speichert Entwürfe zunächst auf einem Gerät, weil der Einsatzort keine stabile Verbindung bietet. Später müssen zwei Personen dieselben Entwürfe von verschiedenen Geräten aus bearbeiten.",
+      "Halte diese neue Anforderung zusammen mit der damaligen Annahme fest. Verlinke den früheren Eintrag und dokumentiere die Folgen für Synchronisierung, Konflikte und Datenschutz. Wer den älteren Beschluss später liest, kann damit nachvollziehen, weshalb er damals sinnvoll war und welche Bedingung sich geändert hat."
+    ]
+  },
+  "sql-parametre-listesi-olusturucu": {
+    "tr": [
+      "Kaç parametre gerektiğini nasıl kontrol ederim?",
+      "Üç ürün koduyla çalışan bir sorguda her kod için ayrı yer tutucu kullandığını düşün. Ürün listesinden önce bir de mağaza alanı varsa toplam dört değer bağlanır. Sıra numaralarını sorgunun tamamına göre kontrol et.",
+      "Boş liste için uygulamanın ne yapacağına ayrıca karar ver. Kullanıcı hiçbir ürün seçmediyse filtreyi kaldırmak beklenmedik biçimde bütün ürünleri döndürebilir. Değerleri sürücünün parametre bağlama yöntemiyle ilet ve boş seçim davranışını test et."
+    ],
+    "de": [
+      "Zählt ein zusätzlicher Filter mit?",
+      "Ja. Bei einem Standort und drei einzeln gebundenen Artikelnummern brauchst du insgesamt vier Werte. Prüfe ihre Reihenfolge in der vollständigen Abfrage."
+    ],
+    "en": [
+      "Does an empty selection mean all items?",
+      "Define that case explicitly before building the list."
+    ]
+  },
+  "prompt-test-vaka-matrisi": {
+    "tr": [
+      "Bir test satırına kaç hata koymalıyım?",
+      "Önce yalnızca teslim tarihini çıkarıp asistanın o bilgiyi sormasını bekle. Sonra tarihi geri koyup adresi sil. İkisini birlikte denediğinde hangi eksikliğin davranışı değiştirdiğini bu iki kayıtla ayırabilirsin."
+    ],
+    "de": [
+      "Was gehört in die Spalte für das erwartete Verhalten?",
+      "Formuliere eine beobachtbare Entscheidung. Bei einer Anfrage ohne Lieferdatum könnte die erwartete Antwort genau eine Rückfrage zum Datum enthalten. Die Vorgabe „hilfreich antworten“ lässt sich dagegen kaum einheitlich bewerten.",
+      "Lege daneben einen vollständigen Auftrag mit festem Datum an. Wenn das System auch hier nachfragt, wurde die Regel zu breit formuliert. Bewahre beide Fälle auf, um spätere Änderungen mit denselben Erwartungen zu vergleichen."
+    ]
+  },
+  "unicode-normalizasyon-inceleyici": {
+    "tr": [
+      "Aynı yazılan iki isim aramada neden eşleşmez?",
+      "Bir dosyada é harfi tek karakterle, diğerinde e ve onu izleyen birleşen aksanla yazılmış olabilir. Ekranda aynı görünseler de bu iki dizi doğrudan karşılaştırıldığında farklı çıkabilir. Her iki kopyayı `NFC` biçiminde karşılaştırıp sonucu yeniden dene.",
+      "İsim hâlâ bulunamıyorsa görünmeyen boşluklara ve kullanılan alfabeye bak. Normalizasyon benzer görünen bütün harfleri birleştirmez. Özgün yazımı kayıt üzerinde saklayıp aramayı ayrı kopyada yapmak sonradan kontrolü kolaylaştırır."
+    ],
+    "de": [
+      "Verändert NFC die Großschreibung?",
+      "Eine Normalisierung kann ein e mit folgendem Akzent zusammenführen. Für die Unterscheidung von Großbuchstaben gilt eine eigene Suchregel."
+    ]
+  },
+  "kredi-odeme-hesaplayici": {
+    "tr": [
+      "Masraf taksite ekleniyor mu?",
+      "Tek seferlik masraf toplam geri ödemeye eklenir. Aylık taksit anapara ve dönem faizinden hesaplanır."
+    ],
+    "de": [
+      "Weshalb unterscheiden sich Gesamtkosten und Monatsrate?",
+      "Bei einem zinsfreien Kredit über 1200 Euro und zwölf Monaten beträgt jede Rate 100 Euro. Weitere 30 Euro einmalige Gebühren erhöhen die gesamte Zahlung auf 1230 Euro. Die Monatsrate bleibt unverändert.",
+      "Vergleiche zwei Angebote daher anhand der Gesamtsumme bei gleicher Laufzeit. Prüfe zusätzlich, ob im Vertrag eine Gebühr sofort fällig wird oder mitfinanziert ist. Im zweiten Fall kann sich auch der Zinsbetrag ändern."
+    ]
+  },
+  "prompt-tutarlilik-senaryo-testi": {
+    "tr": [
+      "İki yanıtta farklı kelimeler kullanılması tutarsızlık mıdır?",
+      "Aynı başvuruya iki metin de onay veriyorsa ifade farkını karar farkından ayrı kaydet."
+    ],
+    "de": [
+      "Muss bei jeder Wiederholung derselbe Satz entstehen?",
+      "Für eine Terminbestätigung zählt, ob Datum, Uhrzeit und Ort übereinstimmen. „Dienstag um neun“ und „Dienstag um 09.00 Uhr“ können denselben Termin beschreiben. Eine andere Zeitzone kann die Bedeutung dagegen verändern.",
+      "Schreibe vor dem Vergleich auf, welche Angaben unveränderlich sind und bei welchen Formulierungen Spielraum besteht. Bewerte danach zuerst die sachlichen Abweichungen und erst anschließend den Stil."
+    ]
+  },
+  "literatur-eleme-karar-gunlugu": {
+    "tr": [
+      "Özete bakarak karar veremiyorsam ne yazmalıyım?",
+      "Eksik bilgiyi belirtip tam metin incelemesini bekleyen kayıtlar arasına al."
+    ],
+    "de": [
+      "Soll ich einen unklaren Abstract gleich ausschließen?",
+      "Wenn die Zielgruppe im Abstract fehlt, bleibt offen, ob die Studie zu deiner Auswahl passt. Notiere das fehlende Merkmal und plane die Prüfung des vollständigen Textes. Halte diesen Fall getrennt von einer Arbeit, die ausdrücklich eine andere Altersgruppe untersucht.",
+      "So lässt sich später erklären, wie viele Entscheidungen auf fehlenden Angaben beruhten und welche Arbeiten ein Kriterium nachweislich verfehlten."
+    ]
+  },
+  "html-varlik-kodlayici": {
+    "tr": [
+      "Tarayıcıda neden &amp; yerine &amp;amp; görüyorum?",
+      "İlk kodlama gerçek bir ve işaretini HTML içinde gösterilebilen bir metne çevirir. Sonucu yeniden kodladığında bu kez ifadenin başındaki ve işareti de dönüşür.",
+      "Kaynak dosyadaki değerle ekranda görmek istediğin metni ayrı ayrı yaz. Bir eğitim sayfasında kodun kendisini göstermek istiyorsan ikinci dönüşüm bilinçli olabilir. Normal yazıda ise veriyi hangi aşamanın kodladığını bul ve gereksiz ikinci işlemi kaldır."
+    ],
+    "de": [
+      "Wann ist eine doppelte Kodierung sinnvoll?",
+      "Ein Lehrtext soll manchmal die Zeichenfolge `&amp;` selbst anzeigen. Prüfe, ob der Leser das einzelne Zeichen oder seine HTML-Schreibweise sehen soll."
+    ]
+  },
+  "hex-metin-donusturucu": {
+    "tr": [
+      "Bir harf neden iki çift onaltılık rakam kaplıyor?",
+      "`UTF-8` gösteriminde A tek bayt olduğu için `41` olarak yazılır. Türkçe büyük Ç harfi ise `C3 87` biçiminde iki bayt kullanır. Aradaki boşluk yalnızca çiftleri ayırır.",
+      "Dosya uzunluğunu hesaplarken görünen harfleri saymak yerine her iki onaltılık basamağı bir bayt kabul et. Bir çiftin yarısında kesilen veri eksiktir. Eksik basamağı tahmin etmek yerine kaynaktan tekrar alıp sonra metne dönüştür."
+    ],
+    "de": [
+      "Warum hat Ç vier Hexadezimalstellen?",
+      "`UTF-8` verwendet für das Zeichen die zwei Bytes C3 und 87. Ein A benötigt dagegen nur das Byte `41`. Zähle zum Prüfen der Länge die vollständigen Bytepaare und lass die Trennzeichen außen vor. Ein einzelnes Hexzeichen ist noch kein vollständiges Byte."
+    ]
+  },
+  "meta-prompt-olusturucu": {
+    "tr": [
+      "Üretilen talimat neden hep aynı konuyla ilgili yanıt veriyor?",
+      "Örnek metninde kullandığın bisiklet gezisi konusu sabit talimatın parçası olarak kalmış olabilir. Değişecek konuyu ayrı bir alana taşı ve sabit bölümde yalnızca biçim ile hedef okuyucuyu tarif et.",
+      "Yeni talimatı bu kez bir sergi duyurusuyla dene. Yanıtta rota uzunluğu veya kask gibi eski konuya ait alanlar çıkıyorsa örnek hâlâ gereksiz bir kısıt getiriyor."
+    ],
+    "de": [
+      "Wie erkenne ich eine zu enge Vorlage?",
+      "Probiere den erstellten Auftrag mit einem Konzert und einem Onlinekurs aus. Verlangt er für den Onlinekurs zwingend eine Sitzplatznummer, ist ein Detail des ersten Beispiels in die allgemeinen Regeln geraten. Ersetze dann die Sitzplatznummer durch ein optionales Feld."
+    ]
+  },
+  "asiri-kesinlik-dil-tarayicisi": {
+    "tr": [
+      "Kesinlik belirten her kelimeyi çıkarmak gerekir mi?",
+      "“Başvuru her zaman ücretsizdir” ifadesi dönemsel bir kampanyadan çıkarılmışsa tarih eklemek gerekir. Buna karşılık “Bu raporda tüm tutarlar avro cinsindendir” cümlesi tablolar gerçekten kontrol edildiyse yerinde olabilir.",
+      "Önce iddianın hangi kayıtları kapsadığını bul. Belirsiz bir kelime eklemek yerine doğruladığın dönemi ve kapsamı açıkça yaz. Ölçümün dışındaki dönemleri ayrı bırak."
+    ],
+    "de": [
+      "Ist „alle“ immer ein Warnzeichen?",
+      "„Alle zwölf geprüften Dateien ließen sich öffnen“ beschreibt eine konkrete Stichprobe. „Alle Dateien lassen sich öffnen“ erweitert die Aussage auf unbekannte Fälle. Behalte die Zahl und den geprüften Dateityp bei, wenn die Beobachtung nachprüfbar ist.",
+      "Bei einer Empfehlung kann zusätzlich die getestete Programmversion entscheidend sein. Der markierte Ausdruck ist ein Anlass zum Nachlesen. Entscheidend bleibt die Reichweite des Belegs."
+    ]
+  },
+  "sade-dil-kontrolu": {
+    "tr": [
+      "Kısa sözcükleri seçmek yeterli mi?",
+      "Okuyucunun kime, hangi belgeyi, ne zamana kadar vereceğini açıkça yaz."
+    ],
+    "de": [
+      "Wie ersetze ich ein Fachwort ohne Bedeutungsverlust?",
+      "In einer Einladung kann aus „Legitimationsnachweis erforderlich“ der konkrete Satz „Bringen Sie Ihren Ausweis mit“ werden, wenn ein Ausweis tatsächlich ausreicht. Sind mehrere Dokumente zulässig, nenne die Alternativen.",
+      "Bitte danach eine Person, nur anhand des neuen Textes ihre Unterlagen zusammenzustellen. So erkennst du fehlende Bedingungen, die ein Lesbarkeitswert allein kaum zeigen kann."
+    ]
+  },
+  "sri-butunluk-hash-uretici": {
+    "tr": [
+      "Sürüm numarası aynıyken bütünlük kaydı neden değişir?",
+      "Dağıtılan dosyanın içindeki tek bir açıklama satırı bile farklı olabilir. Yayın paketindeki gerçek dosyayı ve kaynağını doğruladıktan sonra kaydı o dosyaya göre güncelle. Beklenmeyen farkı incelemeden onaylama."
+    ],
+    "de": [
+      "Welche Datei gehört zur Integritätsangabe?",
+      "Verwende genau die veröffentlichte Variante der Ressource. Eine lesbare Entwicklungsfassung und eine verkleinerte Produktionsfassung können denselben Programmablauf haben, aber unterschiedliche Bytes enthalten.",
+      "Prüfe vor der Freigabe den vorgesehenen Versionspfad und vergleiche die ausgelieferte Datei mit dem genehmigten Paket. Bei einer unerwarteten Abweichung sollte zunächst die Herkunft geklärt werden. Halte die betroffene Version im Freigabevermerk fest."
+    ]
+  },
+  "csp-nonce-uretici": {
+    "tr": [
+      "Ürettiğim değeri kalıcı olarak HTML şablonuna ekleyebilir miyim?",
+      "Bir CSP nonce değeri her yanıt için yeniden üretilir. Başlık ile izin verilen betik etiketindeki değer aynı yanıtta eşleşmelidir. Statik örneği canlı yapılandırmaya sabitleme."
+    ],
+    "de": [
+      "Weshalb funktioniert der Beispielwert nur für eine Antwort?",
+      "Der Server erzeugt für jede neue Antwort einen frischen Wert. Im selben Dokument muss dieser sowohl zur Sicherheitsrichtlinie als auch zum vorgesehenen Skriptelement passen. Ein unverändert ausgeliefertes HTML-Muster kann diesen Wechsel nicht leisten.",
+      "Kläre bei einer statisch veröffentlichten Seite zuerst, welche Sicherheitsrichtlinie deine Hosting-Plattform tatsächlich unterstützt und wer die Antwort erzeugt."
+    ]
+  },
+  "prompt-degisken-tip-denetleyici": {
+    "tr": [
+      "Posta kodunu sayı olarak tanımlamalı mıyım?",
+      "06100 bir miktar olmadığı için metin alanı daha uygundur. Sayıya çevirdiğinde baştaki sıfır kaybolur. Aynı formda paket adedi ile posta kodunu farklı türlerde tanımla.",
+      "Örnek çıktıda adresin beş karakter kaldığını, adedin ise toplanabildiğini denetle. Özellikle ilk karakteri ayrıca incele."
+    ],
+    "de": [
+      "Welche Felder dürfen führende Nullen verlieren?",
+      "Eine Stückzahl wie 003 bezeichnet meist drei Einheiten. Bei der Postleitzahl 01067 gehört die erste Null dagegen zur Kennung. Definiere das Adressfeld als Text und die Stückzahl als Zahl.",
+      "Vergleiche nach dem Einsetzen der Beispiele die fertige Anweisung mit beiden Originalwerten. Eine reine Längenprüfung erkennt den Bedeutungsunterschied nicht. Achte auch auf die Darstellung im Zielsystem."
+    ]
+  },
+  "uuid-uretici": {
+    "tr": [
+      "Aynı formu yeniden gönderirken yeni bir UUID gerekir mi?",
+      "Bu, uygulamanın kimliği hangi nesneye verdiğine bağlıdır. Bir taslağı düzenliyorsan eski kayıt kimliği korunabilir. Yeni bir başvuru oluşturuyorsan ayrı bir kimlik gerekir.",
+      "Bağlantı kesildikten sonra aynı işlemi tekrarlıyorsan önce sunucunun tekrar gönderim kuralını kontrol et. Her denemede yeni kimlik üretmek aynı siparişin iki kez kaydedilmesine yol açabilir."
+    ],
+    "de": [
+      "Darf ich eine UUID als Zugangsberechtigung verwenden?",
+      "Eine Kennung hilft, einen Datensatz wiederzufinden. Ob eine Person ihn lesen oder ändern darf, entscheidet die Anwendung bei jedem Zugriff gesondert. Bei einem freigegebenen Dokument muss sich die Berechtigung auch entziehen lassen, ohne die Identität des Dokuments zu ändern.",
+      "Behandle Kennungen deshalb getrennt von der Rechteverwaltung. Auch ein öffentlicher Bezeichner kann zu einem privaten Objekt gehören."
+    ]
+  },
+  "kelime-sikligi-ngram-analizi": {
+    "tr": [
+      "Üç kelimelik bir satırdan kaç ikili grup çıkar?",
+      "“Kırmızı elma suyu” ifadesinde yan yana gelen iki grup “kırmızı elma” ve “elma suyu” olur. Ortadaki kelime iki gruba katılır. Bu yüzden ikili grupların sayısını tek tek kelimelerin toplamı gibi yorumlama. Noktalama ve satır sınırlarını ayrıca kontrol et."
+    ],
+    "de": [
+      "Warum kommt ein Wort in zwei Wortpaaren vor?",
+      "Aus „heute frisch geliefert“ entstehen „heute frisch“ und „frisch geliefert“. Das mittlere Wort verbindet beide Paare. Für drei aufeinanderfolgende Wörter gibt es also zwei Zweiergruppen.",
+      "Prüfe bei mehreren Sätzen, ob eine Wortfolge über die Satzgrenze hinweg für deine Fragestellung überhaupt sinnvoll ist. Ein Punkt kann zwei unabhängige Aussagen trennen."
+    ]
+  },
+  "http-guvenlik-basliklari-denetleyici": {
+    "tr": [
+      "Aynı sitedeki iki sayfanın başlıkları neden farklı olabilir?",
+      "Ana sayfa ile indirme sayfası farklı sunuculardan veya önbellek kurallarından geçebilir. İncelemek istediğin son yanıtın adresini, durum kodunu ve zamanını birlikte kaydet. Yönlendirme sırasında görülen başlıkları son sayfaya aitmiş gibi değerlendirme.",
+      "Gizlilik için örnek yanıttan çerez değerlerini çıkar. Bulguyu kendi dağıtım yapılandırmanla karşılaştır. Denetim tarihini de sonucun yanında sakla."
+    ],
+    "de": [
+      "Welcher Antwortkopf gehört zum Dokument?",
+      "Prüfe nach einer Weiterleitung die endgültige Dokumentantwort und halte ihren Status getrennt vom vorherigen Sprung fest."
+    ]
+  },
+  "kira-paylasim-hesaplayici": {
+    "tr": [
+      "Oda farkını ortak giderlere de uygulamalı mıyım?",
+      "Kira ile eşit paylaşılacak faturaları ayrı hesapla. Son payları topladığında kira ve fatura toplamı çıkmalı."
+    ],
+    "de": [
+      "Wie verrechne ich eine gemeinsam bezahlte Rechnung?",
+      "Bei 900 Euro Miete und vereinbarten Anteilen von 60 und 40 Prozent entfallen 540 und 360 Euro auf die Zimmer. Eine Stromrechnung über 80 Euro wird dagegen je zur Hälfte bezahlt.",
+      "Damit ergeben sich 580 und 400 Euro. Die beiden Beträge müssen zusammen genau 980 Euro ergeben."
+    ]
+  },
+  "kisaltma-sozluk-cikarici": {
+    "tr": [
+      "Bir kısaltmanın iki açılımı varsa hangisini seçerim?",
+      "İlk geçtiği cümlenin bölüm başlığına ve konusuna bak. Farklı bölümlerde farklı kavramları anlatıyorsa her iki anlamı da bağlamıyla kaydet. Örneğin ilk anlamı sayfa numarasıyla belirt."
+    ],
+    "de": [
+      "Was mache ich mit einer mehrdeutigen Abkürzung?",
+      "„AG“ kann in einer Firmenbezeichnung für Aktiengesellschaft stehen, im Stundenplan dagegen für Arbeitsgemeinschaft. Ordne jedem Eintrag eine Fundstelle und den jeweiligen Fachbereich zu.",
+      "Ersetze die Abkürzung im gesamten Dokument erst dann einheitlich, wenn alle Verwendungen tatsächlich denselben Begriff meinen. Bei mehreren Fachgebieten helfen getrennte Glossare für die einzelnen Kapitel."
+    ]
+  },
+  "data-uri-donusturucu": {
+    "tr": [
+      "Küçük bir görseli sayfaya gömmek dosya boyutunu neden artırır?",
+      "Base64 gösteriminde üç bayt dört karakterle yazılır. Örneğin 300 baytlık görsel verisi 400 karaktere çıkar. Başına dosya türünü belirten bölüm de eklenir.",
+      "Görsel birçok sayfada kullanılıyorsa ayrı bir dosya olarak saklamanın önbellek avantajını da hesaba kat. Son kararı aktarım boyutlarını karşılaştırarak ver. Bunu özellikle sık tekrarlanan simgelerde dene."
+    ],
+    "de": [
+      "Wann lohnt sich eine separate Bilddatei?",
+      "Wird dasselbe Symbol auf vielen Seiten verwendet, kann der Browser eine eigene Datei wiederverwenden. Ein eingebetteter Datenwert wird dagegen mit jedem Dokument erneut übertragen. Vergleiche den ersten Aufruf und den Folgebesuch."
+    ]
+  },
+  "yaml-json-donusturucu": {
+    "tr": [
+      "YAML içindeki 0012 neden JSON çıktısında farklı görünüyor?",
+      "Kullandığın okuyucu değeri sayı olarak yorumlamış olabilir. Bir ürün kodu saklıyorsan kaynakta değeri tırnak içine al ve dönüşümden sonra dört karakterin de durduğunu denetle.",
+      "Sayısal stok miktarı ayrı bir alanda kalmalı. Yeni dosyayı okuyacak yazılımda iki alanın türlerini ayrıca kontrol et. Örneğin stok değerini toplayabildiğini doğrula."
+    ],
+    "de": [
+      "Bleiben Kommentare erhalten?",
+      "JSON besitzt keine allgemeine Kommentarsyntax. Bewahre Erklärungen aus der YAML-Datei separat auf und vergleiche die tatsächlich benötigten Werte nach dem erneuten Einlesen."
+    ]
+  },
+  "graphql-islem-envanteri": {
+    "tr": [
+      "Bir GraphQL belgesinde üç işlem olması üç ağ isteği yapıldığını gösterir mi?",
+      "Belge kullanılabilecek işlemleri tanımlar. Uygulama o anda yalnızca seçilen işlemi gönderebilir. İstek sayısı için tarayıcının ağ kaydını kontrol et.",
+      "Aynı isimli işlemin farklı değişkenlerle tekrar çağrılabileceğini hesaba kat. Paylaşılan alan gruplarını bağımsız istek olarak sayma. İşlem adıyla çağrı sayısını ayrı kaydet."
+    ],
+    "de": [
+      "Ist ein Fragment eine eigene Anfrage?",
+      "Ein Fragment beschreibt gemeinsam verwendete Felder. Mehrere Operationen können darauf verweisen, ohne dass für das Fragment eine eigene Anfrage gesendet wird."
+    ]
+  },
+  "redaksiyon-tutarlilik-denetleyici": {
+    "tr": [
+      "Aynı kişi iki adla görünüyorsa ne yaparım?",
+      "Bağlamdan eşleşmeyi doğrula. İsim benzerliği tek başına iki kişiyi birleştirmek için yeterli olmaz."
+    ],
+    "de": [
+      "Wie prüfe ich einen Personenwechsel im Protokoll?",
+      "Weise den zwei Sprechern unterschiedliche Ersatznamen zu und lies die Antworten anschließend der Reihe nach. Bleibt eine Frage scheinbar vom selben Sprecher beantwortet, vergleiche die Zuordnung mit der geschützten Originalfassung.",
+      "Prüfe auch die Bildunterschriften und Anmerkungen am Rand. Dort bleiben alte Bezeichnungen leicht stehen."
+    ]
+  },
+  "etag-karsilastirici": {
+    "tr": [
+      "ETag değişirse metin değişmiş midir?",
+      "Sunucu farklı sıkıştırma biçimleri için farklı etiketler verebilir. Aynı temsilin iki sürümünü karşılaştır."
+    ],
+    "de": [
+      "Warum wechselt der ETag bei derselben Adresse?",
+      "Ein Server kann für verschiedene Sprachfassungen oder komprimierte Darstellungen unterschiedliche Kennungen liefern. Vergleiche deshalb die tatsächlich angeforderte Sprache und Kodierung.",
+      "Beachte auch die Angaben im `Vary`-Feld. Erst unter vergleichbaren Bedingungen lässt sich eine Änderung der ausgewählten Darstellung sinnvoll beurteilen."
+    ]
+  },
+  "veri-alani-sozlugu-olusturucu": {
+    "tr": [
+      "Boş alanı nasıl tarif ederim?",
+      "“Bilinmiyor” ile “uygulanamaz” durumlarını ayır ve her birine örnek bir kayıt ver."
+    ],
+    "de": [
+      "Welche Einheit gehört zu einem Geldbetrag?",
+      "Schreibe bei einem Feld wie preis ausdrücklich dazu, ob die Zahl in Euro oder Cent gespeichert wird. Ergänze ein Beispiel mit dem erwarteten Anzeigewert.",
+      "Der gespeicherte Wert 1250 kann je nach Konvention 12,50 Euro oder 1250 Euro bedeuten. Ergänze bei mehreren Währungen den jeweiligen Währungscode."
+    ]
+  },
+  "paket-adi-benzerlik-tarayicisi": {
+    "tr": [
+      "Benzer paket adları aynı geliştiriciye mi ait?",
+      "İsim yakınlığı sahiplik göstermez. Resmî proje sayfasındaki tam paket adını, yayıncıyı ve belgelenen kurulum yolunu karşılaştır."
+    ],
+    "de": [
+      "Wie bewerte ich zwei beinahe gleich geschriebene Namen?",
+      "Vergleiche zuerst den vollständigen Namensraum mit der offiziellen Projektdokumentation. Zwei Bibliotheken können absichtlich ähnlich heißen und verschiedene Plattformen bedienen.",
+      "Kläre vor einer Freigabe auch, welche Organisation die Veröffentlichung betreut und welches Paket das Projekt wirklich benötigt. Dokumentiere den geprüften Stand der Abhängigkeit."
+    ]
+  },
+  "iddia-kanit-boslugu-inceleyici": {
+    "tr": [
+      "Bir kaynak paragrafın yalnızca yarısını destekliyorsa ne yapmalıyım?",
+      "“Satışlar yüzde on arttı ve bunun nedeni yeni ambalajdı” cümlesini iki iddiaya ayır. Satış tablosu artışı gösterebilir. Ambalajın etkisini göstermek için diğer değişkenleri de inceleyen ayrı bir kanıt gerekir.",
+      "İkinci iddiayı kanıtlanmış bir neden gibi sunma. Gerekirse iki bulguyu farklı cümlelerde ver."
+    ],
+    "de": [
+      "Weshalb genügt die Umsatzkurve nicht als Beleg?",
+      "Sie kann einen Anstieg zeigen. Ob eine neue Verpackung diesen verursacht hat, verlangt eine eigene Untersuchung. Ordne den Zahlenwert und die vermutete Ursache getrennten Belegen zu."
+    ]
+  },
+  "calisma-ucreti-esdegerlik-hesaplayici": {
+    "de": [
+      "Wie berücksichtige ich unbezahlte Vorbereitungszeit?",
+      "Ein Auftrag bringt 180 Euro für drei Stunden vor Ort. Kommen zwei Stunden Vorbereitung und eine Stunde Fahrt hinzu, verteilen sich die 180 Euro auf sechs Stunden.",
+      "Das ergibt 30 Euro je Stunde vor weiteren Kosten. Vergleiche nur Angebote mit demselben Zeitumfang."
+    ]
+  },
+  "e-posta-listesi-temizleyici": {
+    "tr": [
+      "Artı işareti taşıyan e-posta adresleri birleştirilmeli mi?",
+      "Bazı sağlayıcılar artıdan sonraki bölümü posta yönlendirmesinde kullanır. Bir abonelik listesinde bu bölüm başvuru kanalını gösterebilir.",
+      "Sağlayıcının kuralını ve kayıt sahibinin tercihini doğrulamadan farklı yazımları tek adrese indirgeme. Temizlenmiş bir liste gönderim izni oluşturmaz."
+    ],
+    "de": [
+      "Kann ich den Teil hinter einem Pluszeichen entfernen?",
+      "Verschiedene Anbieter behandeln solche Adressen unterschiedlich. Auch bei Zustellung an dasselbe Postfach kann der Zusatz die Zuordnung zu einer Bestellung steuern.",
+      "Bewahre ihn ohne bestätigte Regel auf. Eine bereinigte Liste ersetzt keine Einwilligung zum Versand. Beachte auch frühere Abmeldungen."
+    ]
+  },
+  "kaynak-guncellik-takipcisi": {
+    "tr": [
+      "Sayfanın güncellenme tarihi verinin tarihini gösterir mi?",
+      "Bir kurum bugün yayımladığı raporda geçen yılın rakamlarını kullanabilir. Tablo başlığındaki ölçüm dönemini, yayın tarihini ve varsa düzeltme tarihini ayrı kaydet. Karşılaştırmayı aynı dönemlerle yap."
+    ],
+    "de": [
+      "Welches Datum gilt bei einer korrigierten Statistik?",
+      "Notiere neben dem Veröffentlichungsdatum den Zeitraum der Messung und den Stand der Berichtigung. Eine im Juni angepasste Aprilzahl bleibt ein Wert für April.",
+      "Verweise auf die korrigierte Tabelle, damit die Berechnung nachvollziehbar bleibt. Notiere bei Bedarf die verwendete Tabellenzeile."
+    ]
+  },
+  "yerel-metin-ozetleyici": {
+    "tr": [
+      "Özette bir istisna kaybolursa ne yapmalıyım?",
+      "“Hariç” ve “yalnızca” içeren cümleleri asıl belgeyle karşılaştırıp gerekli koşulu yeniden ekle."
+    ],
+    "de": [
+      "Wie erkenne ich eine verlorene Einschränkung?",
+      "Im Original steht „kostenlos für Kinder unter sechs Jahren“. Bleibt in der Zusammenfassung nur „kostenlos“, fehlt die entscheidende Bedingung.",
+      "Gleiche Altersgrenzen, Ausnahmen und Fristen einzeln mit dem Original ab, bevor du die Kurzfassung weitergibst. Behalte die maßgebliche Altersgrenze im Auszug bei."
+    ]
+  },
+  "mors-kodu-donusturucu": {
+    "tr": [
+      "Mors yazısında boşluk neden önemlidir?",
+      "Tek bir nokta E, iki nokta art arda I harfini temsil eder. İki ayrı E göndermek istiyorsan araya harf ayırıcı koymalısın. Örneği tekrar metne çevirerek iki harfin ayrı kaldığını doğrula. Kopyalarken boşlukları birleştiren uygulamalara dikkat et."
+    ],
+    "de": [
+      "Wie unterscheiden sich E und I?",
+      "Ein Punkt steht für E. Zwei Punkte ohne Buchstabenabstand ergeben I."
+    ]
+  },
+  "liste-tutarlilik-denetleyici": {
+    "tr": [
+      "Aynı alışveriş listesinde iki süt kaydı varsa biri gereksiz mi?",
+      "Miktar ve birim alanlarını kontrol et. Bir litre süt ile yarım litre süt iki ayrı ihtiyacı gösterebilir. İkisini tek satırda toplamadan önce ürün türünü ve kimin için alındığını da karşılaştır."
+    ],
+    "en": [
+      "Are two milk entries duplicates?",
+      "Compare volume, product type and the person who requested each item first."
+    ]
+  },
+  "sistem-promptu-persona-sablonu": {
+    "tr": [
+      "Uzman rolü tanımlamak neden bazen yanıtı zorlaştırıyor?",
+      "“Deneyimli muhasebeci” rolü hedef okuyucunun da uzman olduğu anlamına gelmez. İlk faturasını hazırlayan biri için teknik terimleri ilk kullanımda açıklama koşulu ekle.",
+      "Örnek yanıtta okuyucunun hangi alanı dolduracağını yardım almadan anlayıp anlayamadığına bak."
+    ],
+    "de": [
+      "Wie trenne ich Rolle und Zielgruppe?",
+      "Eine Fachperson kann für Einsteiger schreiben. Lege unabhängig von der Rolle fest, welches Vorwissen der Leser tatsächlich mitbringt."
+    ]
+  },
+  "ai-yanit-degerlendirme-rubrigi": {
+    "tr": [
+      "Bir yanlış bilgi yüksek ortalamayı geçersiz kılabilir mi?",
+      "Kritik doğruluk şartını puanlamadan önce ayrı bir kabul koşulu olarak belirle."
+    ],
+    "de": [
+      "Kann eine gut formulierte Antwort trotzdem durchfallen?",
+      "Lege eine zwingende Bedingung fest, beispielsweise den korrekten Abgabetermin. Verfehlt eine Antwort diese Bedingung, halte den Fehler getrennt von den Punkten für Lesbarkeit fest.",
+      "Ein guter Stil verschiebt keine Frist. Bei Fristen gehört auch die Zeitzone dazu."
+    ]
+  },
+  "grapheme-guvenli-metin-ters-cevirici": {
+    "tr": [
+      "Ters çevrilen emojinin parçaları neden ayrılmamalı?",
+      "Aile emojisi ekranda tek bir simge gibi görünse de birden fazla kod noktasından oluşabilir. Önüne A, sonuna B yazıp ters çevir. Harfler yer değiştirmeli, aradaki aile simgesi birlikte kalmalı. Aynı denemeyi aksanlı bir harfle tekrarla."
+    ]
+  },
+  "csv-sutun-yeniden-adlandirici": {
+    "tr": [
+      "Sütun adını değiştirince eski rapor neden boş kaldı?",
+      "Rapor önceki başlığı kullanıyor olabilir. Örneğin şehir sütununu il olarak değiştirdiysen bu alanı okuyan sorguyu da güncelle. İlk satırın ve toplam kayıt sayısının değişmediğini kontrol et."
+    ],
+    "de": [
+      "Warum fehlt nach dem Umbenennen eine Spalte im Bericht?",
+      "Ein gespeicherter Import kann noch nach dem alten Spaltennamen suchen. Vergleiche die Zuordnung im Bericht mit der neuen Kopfzeile. Prüfe danach anhand einer bekannten Zeile, ob der Betrag im richtigen Feld erscheint."
+    ]
+  },
+  "checksum-karsilastirici": {
+    "tr": [
+      "Sağlama toplamını nereden almalıyım?",
+      "Yayıncının doğrulanmış sürüm sayfasındaki değeri kullan. Aynı isimle sunulan farklı platform dosyalarının birbirinden farklı olabileceğini unutma."
+    ],
+    "de": [
+      "Was muss vor dem Vergleich übereinstimmen?",
+      "Ordne die Prüfsumme der richtigen Version, Plattform und Dateivariante zu. Für ein komplettes Archiv gilt ein anderer Wert als für eine einzelne daraus entpackte Datei. Verwende die Angabe des bestätigten Herausgebers."
+    ]
+  },
+  "not-ortalamasi-hesaplayici": {
+    "tr": [
+      "Eksik sınav notunu sıfır yazmalı mıyım?",
+      "Açıklanmamış notu sıfır saymak güncel ortalamayı düşürür. Kurumun eksik not kuralını kontrol et."
+    ],
+    "de": [
+      "Warum ergibt der Mittelwert eine andere Note?",
+      "Eine Prüfung mit 80 Punkten und doppeltem Gewicht sowie eine Aufgabe mit 50 Punkten ergeben zusammen 210 gewichtete Punkte. Geteilt durch drei Gewichtseinheiten sind das 70 statt 65 Punkte."
+    ]
+  },
+  "json-nesne-birlestirme-stratejisi": {
+    "tr": [
+      "İç içe bir alanı güncellerken diğer alan neden kayboldu?",
+      "Üst nesneyi değiştiren işlem alt alanları da değiştirebilir. Önce küçük bir kopyada dene."
+    ],
+    "de": [
+      "Was passiert mit einer vorhandenen Adresse?",
+      "Enthält das zweite Objekt nur eine neue Postleitzahl, prüfe nach der Zusammenführung auch Straße und Ort. Beim Ersetzen des gesamten Adressobjekts können diese unveränderten Felder verschwinden. Sichere vor dem Zusammenführen eine Kopie der Ausgangsdaten."
+    ]
+  },
+  "url-sorgu-parametresi-analizoru": {
+    "tr": [
+      "Bir parametreye iki değer vermek hata mı?",
+      "Bir alışveriş filtresinde aynı renk anahtarı hem mavi hem yeşil için kullanılabilir. Sunucunun tüm değerleri mi yoksa yalnızca sonuncuyu mu okuduğunu kontrol et. Tekilleştirme seçimlerden birini kaldırabilir."
+    ],
+    "de": [
+      "Warum erscheint derselbe Schlüssel zweimal?",
+      "Ein Filter kann mehrere Farben auswählen. Prüfe, ob die Anwendung alle Werte oder nur einen übernimmt."
+    ]
+  },
+  "hreflang-etiket-olusturucu": {
+    "tr": [
+      "Çeviri sayfası henüz hazır değilse ne yapmalıyım?",
+      "Var olmayan bir çeviri adresini dil listesine ekleme. Yeni sayfa yayımlandığında iki dildeki bağlantıları birlikte güncelle ve her sayfanın kendi kanonik adresini gösterdiğini doğrula."
+    ],
+    "de": [
+      "Braucht die deutsche Seite einen Verweis auf sich selbst?",
+      "Ja. Nimm die deutsche Adresse ebenso wie die anderen Sprachfassungen auf. Prüfe anschließend, ob die verlinkten Übersetzungen auf dieselbe deutsche URL zurückverweisen. Ein Sprachwechsel sollte ohne Umweg beim Artikel landen."
+    ]
+  },
+  "csv-markdown-donusturucu": {
+    "tr": [
+      "Bir hücrede dikey çizgi varsa tablo neden kayıyor?",
+      "Markdown bu işareti sütun ayırıcı olarak okuyabilir. Çıktıyı kullanacağın düzenleyicide önizle ve örnek satırın başlıktaki sütun sayısıyla eşleştiğini doğrula. Gerekirse hücredeki çizgiyi kaçış karakteriyle koru."
+    ]
+  },
+  "metin-ascii-tablo-donusturucu": {
+    "tr": [
+      "Tablo mesajlaşma uygulamasında neden hizasız görünüyor?",
+      "Harflerin genişliği kullanılan yazı tipine göre değişebilir. Tabloyu sabit genişlikli bir kod bloğunda göster. Uzun satırlar telefonda bölünüyorsa önce açıklama sütununu kısalt veya ayrı bir satıra taşı."
+    ]
+  },
+  "http-link-basligi-ayristirici": {
+    "de": [
+      "Wann fehlt die nächste Seite?",
+      "Prüfe die Relation des Links. Ein Verweis mit dem Wert last nennt die letzte Seite. Zum schrittweisen Weiterlesen dient next. Fehlt diese Angabe, hilft ein Blick in die Dokumentation der Schnittstelle."
+    ]
+  },
+  "tsv-csv-donusturucu": {
+    "tr": [
+      "Sekmeyle ayrılmış metinde virgül varsa ne olur?",
+      "Bir fiyat 12,50 biçimindeyse CSV’ye aktarılırken tek hücre olarak korunmalıdır. Çıktıyı yeniden açıp fiyatın iki sütuna bölünmediğini ve boş hücrelerin kaymadığını doğrula. Satır sonundaki boş alanları da say."
+    ]
+  },
+  "json-flatten-unflatten": {
+    "tr": [
+      "Düzleştirilmiş JSON’u geri açınca alan neden değişti?",
+      "Anahtar adındaki nokta bir yol ayırıcı gibi okunmuş olabilir. İçinde nokta bulunan tek anahtarla gerçekten iç içe geçmiş iki alanı ayrı örneklerde sınayıp özgün yapıları karşılaştır."
+    ],
+    "de": [
+      "Warum ist ein Punkt im Feldnamen wichtig?",
+      "Er kann mit dem Trennzeichen eines verschachtelten Pfads verwechselt werden."
+    ]
+  },
+  "few-shot-ornek-olusturucu": {
+    "tr": [
+      "Kaç örnek vermeliyim?",
+      "Önce beklenen iki farklı kararı gösteren birer örnek seç. Üçüncü denemeyi sınırdaki bir kayıtla yap. Yanlış sınıflandırılırsa benzer örnekleri çoğaltmak yerine ayrımı açıklayan bir örnek ekle."
+    ]
+  },
+  "rag-parcalama-butcesi-planlayici": {
+    "tr": [
+      "Parça sınırı tabloyu ikiye bölerse ne yapmalıyım?",
+      "Sütun adlarını sonraki parçaya da ekle. Aynı satır örtüşme nedeniyle iki kez geçiyorsa toplama yaparken satır kimliğine göre yalnızca bir kez hesaba kat."
+    ]
+  },
+  "buyuk-kucuk-harf-donusturucu": {
+    "tr": [
+      "İstanbul neden farklı büyük harfe dönüşebilir?",
+      "Türkçede küçük i harfinin büyük biçimi noktalı İ olur. Dönüşüm dilini metne göre seç. Özellikle kişi adlarında I ve İ harflerini ayrı ayrı kontrol et."
+    ],
+    "de": [
+      "Welche Sprache bestimmt die Umwandlung?",
+      "Beim türkischen i gehört der Punkt auch zum Großbuchstaben İ. Prüfe die gewählte Sprache."
+    ]
+  },
+  "konusma-disa-aktarma-formatlayici": {
+    "de": [
+      "Was sollte ich vor dem Weitergeben eines Gesprächs entfernen?",
+      "Kontrolliere auch zitierte Nachrichten, Dateipfade und Namen im Kontext. Ersetze persönliche Angaben durch konsistente Rollen, damit die Reihenfolge der Antworten verständlich bleibt."
+    ]
+  },
+  "kdv-indirim-hesaplayici": {
+    "de": [
+      "Warum entspricht der Steueranteil nicht zwanzig Prozent des Endpreises?",
+      "Bei 120 Euro inklusive 20 Prozent Steuer beträgt die Bemessungsgrundlage 100 Euro. Die enthaltene Steuer beträgt folglich 20 Euro."
+    ]
+  },
+  "beyaz-alan-gorunurlestirici": {
+    "tr": [
+      "Aynı görünen iki boşluk farklı davranabilir mi?",
+      "Bölünemez boşluk satır kaymasını önleyebilir. Bir fiyatla para birimi arasındaki karakteri değiştirmeden önce bu davranışı kontrol et."
+    ],
+    "de": [
+      "Warum bricht die Zeile an dieser Stelle nicht um?",
+      "Ein geschütztes Leerzeichen hält benachbarte Wörter zusammen. Bei einem Zahlenwert und seiner Einheit kann diese Wirkung beabsichtigt sein."
+    ]
+  },
+  "metin-temizleyici": {
+    "tr": [
+      "Boşlukları temizlemeden önce neyi ayırmalıyım?",
+      "Kod blokları ve sütunları boşlukla hizalanmış tabloları ayrı tut. Girintinin anlam taşıdığı bölümlerde sonucu satır satır karşılaştır."
+    ],
+    "de": [
+      "Kann ich Einrückungen in einem Gedicht entfernen?",
+      "Zeilenabstände und Einzüge können Teil der Gestaltung sein. Vergleiche eine Strophe mit der Vorlage, bevor du den gesamten Text übernimmst."
+    ]
+  },
+  "csv-sql-insert-olusturucu": {
+    "tr": [
+      "Boş hücre ile NULL aynı anlama mı gelir?",
+      "Bir alanın bilerek boş bırakılmasıyla değerinin bilinmemesi farklı durumlardır. Hedef tablonun kuralını kontrol edip aktarım öncesinde her iki durumdan birer kayıt dene."
+    ]
+  },
+  "doi-toplu-dogrulayici": {
+    "de": [
+      "Bestätigt eine gültige DOI die Aussage eines Artikels?",
+      "Die Kennung verweist auf ein Werk. Vergleiche Autor, Titel und Version und lies die Passage, auf die sich die Aussage stützt."
+    ]
+  },
+  "yatirim-getiri-simulatoru": {
+    "tr": [
+      "Enflasyon sonucu değiştirir mi?",
+      "Alım gücünü değerlendirmek için getiriyi aynı dönemin enflasyonuyla karşılaştır."
+    ],
+    "de": [
+      "Wie unterscheide ich reale und nominale Rendite?",
+      "Bei zehn Prozent Wachstum und fünf Prozent Inflation entspricht der reale Zuwachs ungefähr 4,76 Prozent. Teile dafür 1,10 durch 1,05 und ziehe eins ab."
+    ]
+  },
+  "robots-txt-olusturucu-denetleyici": {
+    "tr": [
+      "robots.txt özel belgeleri korur mu?",
+      "Tarama kuralları erişim yetkisi sağlamaz. Özel belgeler için yetkilendirme kullan. Bir adresi taramaya kapatmak onun arama sonuçlarından hemen çıkmasını da sağlamaz."
+    ],
+    "de": [
+      "Warum bleibt eine gesperrte Adresse sichtbar?",
+      "Suchmaschinen können eine URL über andere Seiten kennen. Eine Crawling-Regel allein entfernt den Eintrag nicht zuverlässig."
+    ]
+  },
+  "kapsayici-dil-inceleyici": {
+    "de": [
+      "Wann ist eine direkte Anrede hilfreicher?",
+      "Aus „Die Antragsteller müssen unterschreiben“ wird in einem persönlichen Schreiben „Bitte unterschreiben Sie das Formular“. Die Aufgabe bleibt erhalten und die angesprochene Person ist klar."
+    ]
+  },
+  "uuid-toplu-dogrulayici": {
+    "tr": [
+      "Tekrar eden UUID kayıtlarını silmeli miyim?",
+      "Aynı siparişin olay günlüğünde tek kimliğin birden çok kez geçmesi beklenebilir. Önce satırın neyi temsil ettiğini belirle."
+    ],
+    "de": [
+      "Weshalb taucht dieselbe UUID mehrfach auf?",
+      "Eine Lieferung kann mehrere Statusmeldungen mit derselben Auftragskennung erzeugen. Vergleiche zuerst den Ereignistyp und den Zeitpunkt, bevor du eine Zeile entfernst."
+    ]
+  },
+  "properties-json-donusturucu": {
+    "tr": [
+      "Anahtardaki nokta her zaman alt nesne mi gösterir?",
+      "Bazı uygulamalar noktalı adı tek bir ayar anahtarı olarak kullanır. JSON’a çevirdikten sonra ayarı okuyacak uygulamanın beklediği yapıyla karşılaştır."
+    ]
+  },
+  "arac-zinciri-pipeline": {
+    "de": [
+      "An welcher Stelle sollte ich die Daten prüfen?",
+      "Kontrolliere die Spalten direkt nach dem Einlesen und die entfernten Angaben unmittelbar nach der Maskierung. So lässt sich ein Fehler dem verursachenden Schritt zuordnen."
+    ]
+  },
+  "sure-mesai-hesaplayici": {
+    "tr": [
+      "Gece yarısını geçen vardiya kaç saat sürer?",
+      "Gece 22.00 ile ertesi sabah 06.00 arasında sekiz saat vardır. Yarım saat ücretsiz mola düşüldüğünde çalışma süresi yedi buçuk saat kalır."
+    ]
+  },
+  "hatirlanabilir-parola-uretici": {
+    "tr": [
+      "Üretilen ifadeyi birden fazla hesapta kullanabilir miyim?",
+      "Her hesap için farklı bir ifade oluştur ve güvenilir bir parola yöneticisinde sakla. Örnek olarak yayımlanmış parolaları gerçek hesaplarında kullanma."
+    ]
+  },
+  "json-yol-degeri-cikarici": {
+    "tr": [
+      "Bulduğum değer neden boş?",
+      "Alanın eksik olmasıyla değerin boş olması farklıdır. Önce anahtar adını kontrol et."
+    ],
+    "de": [
+      "Warum liefert ein Pfad den falschen Ort?",
+      "Prüfe, ob du die Rechnungsadresse oder die Lieferadresse ausgewählt hast. Beide Objekte können denselben Feldnamen für den Ort enthalten."
+    ]
+  },
+  "json-dizi-sayfalama-planlayici": {
+    "de": [
+      "Wie viele Elemente enthält die letzte Seite?",
+      "Bei 53 Einträgen und einer Seitengröße von 20 bleiben nach zwei vollen Seiten noch 13 Elemente für die dritte Seite übrig."
+    ]
+  },
+  "cerez-envanteri-risk-siniflandirici": {
+    "de": [
+      "Ist ein kurzlebiges Cookie automatisch erforderlich?",
+      "Die Speicherdauer sagt wenig über den Zweck aus. Dokumentiere die auslösende Funktion und prüfe, ob der ausdrücklich gewünschte Dienst das Cookie benötigt."
+    ]
+  },
+  "csp-olusturucu-denetleyici": {
+    "de": [
+      "Warum werden Bilder nach einer Richtlinienänderung nicht geladen?",
+      "Vergleiche bei eigenen Seiten die tatsächlich verwendeten Bildquellen mit den freigegebenen Ursprüngen. Prüfe die Änderung zuerst in einer Testumgebung."
+    ]
+  },
+  "utm-kampanya-url-olusturucu": {
+    "tr": [
+      "Kampanya adlarında büyük harf kullanımı önemli mi?",
+      "Bazı raporlar Bahar ve bahar adlarını ayrı satırlara böler. Bağlantıları dağıtmadan önce ekipçe tek bir adlandırma biçimi seç."
+    ]
+  },
+  "prompt-sinirlandirici-ayirici": {
+    "tr": [
+      "Ayırıcı metnin içinde zaten geçiyorsa ne olur?",
+      "İçeriğin nerede bittiği belirsizleşebilir. Metinde bulunmayan bir sınır seç ve uygulama izinlerini ayrıca kısıtla."
+    ],
+    "de": [
+      "Reicht ein Trennzeichen für eine sichere Verarbeitung?",
+      "Es kennzeichnet die Abschnitte eines Auftrags. Die erlaubten Aktionen muss die Anwendung unabhängig vom eingelesenen Text begrenzen."
+    ]
+  },
+  "faq-json-ld-olusturucu": {
+    "tr": [
+      "Sayfada görünmeyen bir cevabı işaretleyebilir miyim?",
+      "Yalnızca kullanıcının sayfada okuyabildiği soru ve yanıtları ekle. Açılır bir bölümü kullanıyorsan cevabın gerçekten açıldığını kontrol et."
+    ],
+    "de": [
+      "Garantiert gültiges Markup eine besondere Suchdarstellung?",
+      "Die Suchmaschine entscheidet, ob und wie die Seite dargestellt wird."
+    ]
+  },
+  "toplanti-notu-yapilandirici": {
+    "de": [
+      "Was mache ich mit einem offenen Termin?",
+      "Vermerke, wer den Termin klärt, und lasse das Datum bis zur Bestätigung offen. Eine Vermutung kann später wie eine Zusage wirken."
+    ]
+  },
+  "json-schema-olusturucu": {
+    "tr": [
+      "Örnekte bulunan her alan zorunlu mudur?",
+      "Tek kayıttan zorunluluk çıkarılamaz. Eksik alan içeren geçerli bir örnek daha dene ve veri sözleşmesine bak."
+    ],
+    "de": [
+      "Belegt ein Beispiel eine Pflichtangabe?",
+      "Prüfe die Vorgabe im Datenvertrag."
+    ]
+  },
+  "cumle-paragraf-bolucu": {
+    "tr": [
+      "Bir kısaltmanın sonu cümle sonu sayılır mı?",
+      "Dr. gibi kısaltmalarda noktadan sonra isim devam edebilir. Özellikle unvanlarla başlayan satırları gözden geçir."
+    ]
+  },
+  "ton-tutarliligi-inceleyici": {
+    "de": [
+      "Ist der Wechsel von „wir“ zu „Sie“ ein Fehler?",
+      "In einem Anschreiben kann die erste Form den Absender und die zweite den Empfänger bezeichnen."
+    ]
+  },
+  "satir-sonu-donusturucu": {
+    "tr": [
+      "Satır sayısı aynıyken dosya boyutu neden değişti?",
+      "CRLF, her satır sonunda LF’ye göre bir bayt fazla kullanır."
+    ],
+    "de": [
+      "Ändert ein abschließender Zeilenumbruch die Datei?",
+      "Ja. Viele Editoren ergänzen ihn automatisch. Prüfe das Dateiende nach dem Speichern erneut."
+    ]
+  },
+  "etkinlik-kontrol-listesi-olusturucu": {
+    "tr": [
+      "Göreve kimin adını yazmalıyım?",
+      "Görevi üstlenen kişiyi yaz. Onay verecek kişiyi ayrıca belirt."
+    ],
+    "de": [
+      "Was gehört zur Raumübergabe?",
+      "Halte die Rückgabezeit, den Schlüssel und die zuständige Person in einem eigenen Punkt fest."
+    ]
+  },
+  "pem-blok-inceleyici": {
+    "tr": [
+      "Özel anahtarımı yapıştırmalı mıyım?",
+      "İnceleme için herkese açık örnek sertifika kullan. Gizli anahtarları paylaşma."
+    ]
+  },
+  "fatura-sablonu-olusturucu": {
+    "de": [
+      "Welches Datum gehört zur Leistung?",
+      "Verwende den tatsächlichen Leistungszeitraum. Das Ausstellungsdatum kann davon abweichen."
+    ]
+  },
+  "oran-arastirmasi-orneklem-planlayici": {
+    "de": [
+      "Gleicht eine größere Stichprobe eine einseitige Auswahl aus?",
+      "Ein fehlender Bevölkerungsteil bleibt auch bei mehr Antworten derselben Gruppe unterrepräsentiert."
+    ]
+  },
+  "halusinasyon-risk-kontrol-listesi": {
+    "de": [
+      "Wie prüfe ich eine genannte Seitenzahl?",
+      "Öffne dieselbe Ausgabe und vergleiche die zitierte Aussage im Absatz davor und danach."
+    ]
+  },
+  "gizlilik-risk-kaydi-olusturucu": {
+    "de": [
+      "Wann bewerte ich ein Risiko neu?",
+      "Ein zusätzlicher Empfängerkreis oder eine längere Speicherdauer kann die bisherige Bewertung verändern."
+    ]
+  },
+  "kod-guvenligi-on-taramasi": {
+    "tr": [
+      "Uyarı çıkmaması yeterli mi?",
+      "Değişikliği ayrıca kod incelemesinden geçir ve beklenen davranışı otomatik testle doğrula."
+    ]
+  },
+  "cok-degerli-sorgu-json-donusturucu": {
+    "tr": [
+      "İki renk seçimini nasıl korurum?",
+      "Aynı anahtara gelen değerleri tek metin yerine bir dizide sakla."
+    ]
+  },
+  "nakit-pisti-hesaplayici": {
+    "de": [
+      "Wie wirkt eine einmalige Ausgabe?",
+      "Ziehe sie vom verfügbaren Guthaben ab, bevor du die verbleibenden Monate schätzt."
+    ]
+  },
+  "dosya-hash-karsilastirici": {
+    "de": [
+      "Bestätigt ein gleicher Prüfwert den Herausgeber?",
+      "Prüfe die Herkunft der Referenzdatei zusätzlich über einen verlässlichen Kanal."
+    ]
+  },
+  "gizlilik-bildirimi-bosluk-tarayicisi": {
+    "de": [
+      "Ist eine Löschfrist verständlich?",
+      "Leser sollten erkennen, wann die Frist beginnt und welche Daten anschließend gelöscht werden."
+    ]
+  },
+  "json-diff-karsilastirma": {
+    "tr": [
+      "Sırası değişen dizi aynı veri midir?",
+      "Bir oynatma listesinde sıra önemlidir. Etiket kümesinde ise aynı üyeler yeterli olabilir."
+    ],
+    "de": [
+      "Ist die Reihenfolge wichtig?",
+      "Bei einer Warteliste verändert das Vertauschen zweier Einträge die Priorität."
+    ]
+  },
+  "markdown-tablo-olusturucu": {
+    "tr": [
+      "Tablo başlığına kaç hücre koymalıyım?",
+      "Başlık ve ayırıcı satırındaki sütun sayısı veri satırlarıyla eşleşmeli."
+    ]
+  },
+  "json-merge-patch-laboratuvari": {
+    "de": [
+      "Was bedeutet null im Merge Patch?",
+      "Bei einer Objekteigenschaft weist `null` nach RFC 7396 auf deren Entfernung hin."
+    ]
+  },
+  "takma-adlandirma-haritasi": {
+    "de": [
+      "Wo bleibt die Zuordnungsliste?",
+      "Bewahre sie getrennt vom weitergegebenen Datensatz auf und begrenze den Zugriff."
+    ]
+  },
+  "json-yol-listeleyici": {
+    "de": [
+      "Welcher Pfad bezeichnet das erste Element?",
+      "In einer nullbasierten Liste steht der Index 0 für den ersten Eintrag."
+    ]
+  },
+  "ini-json-donusturucu": {
+    "tr": [
+      "Aynı anahtar iki bölümde varsa çakışır mı?",
+      "Bölüm adlarını korursan iki ayarın yolları ayrı kalabilir."
+    ]
+  },
+  "prompt-negatif-kisit-denetleyici": {
+    "tr": [
+      "Olumsuz bir kısıtı nasıl netleştiririm?",
+      "“Uzun yazma” yerine beklediğin en fazla cümle sayısını belirt."
+    ]
+  },
+  "ical-etkinlik-olusturucu": {
+    "de": [
+      "Warum erscheint der Termin eine Stunde später?",
+      "Vergleiche die Zeitzone des Kalenders mit der des Termins am Veranstaltungstag."
+    ]
+  },
+  "unix-izin-hesaplayici": {
+    "tr": [
+      "Bir klasörde çalıştırma izni ne anlama gelir?",
+      "İzin verilen öğelere yol üzerinden erişebilmek için dizinden geçiş sağlar."
+    ]
+  },
+  "sayi-tabani-donusturucu": {
+    "tr": [
+      "İkilik gösterimde baştaki sıfırlar önemli mi?",
+      "Sayısal değer değişmez. Sabit genişlikli veri alanlarında sıfırları koru."
+    ]
+  },
+  "tekrar-eden-ifade-bulucu": {
+    "tr": [
+      "Tekrar eden her kelimeyi değiştirmeli miyim?",
+      "Teknik terimler için tutarlı tekrar, anlamı belirsiz bir eş anlamlıdan daha anlaşılır olabilir."
+    ]
+  },
+  "punycode-domain-inceleyici": {
+    "tr": [
+      "Dönüşen alan adı güvenli midir?",
+      "Gösterim değişikliği site sahibini doğrulamaz. Adresi bilinen resmî kayıtla karşılaştır."
+    ],
+    "de": [
+      "Bestätigt Punycode die Identität einer Website?",
+      "Die Umwandlung zeigt eine Schreibweise. Vergleiche die Adresse mit einer bestätigten Quelle."
+    ]
+  },
+  "arac-cagrisi-json-dogrulayici": {
+    "tr": [
+      "Geçerli JSON işlem yetkisi verir mi?",
+      "Biçimi doğru bir istek için de kullanıcının o işlem üzerindeki izni ayrıca doğrulanmalıdır."
+    ]
+  }
+}

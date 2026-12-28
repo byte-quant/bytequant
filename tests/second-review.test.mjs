@@ -1,3 +1,4 @@
+import additions from "../app/lib/guide-field-notes.json" with { type: "json" };
 import exercises from "../app/lib/tool-exercises.json" with { type: "json" };
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
@@ -7,7 +8,7 @@ import {guideResults, guideRuns} from "../app/lib/guide-results.ts";
 import {walkthroughs} from "../app/lib/guide-walkthroughs.ts";
 import {toolPath,postPath} from "../app/lib/site.ts";
 import {guideModified} from "../app/lib/guide-cases.ts";
-import {toolPageDate} from "../app/lib/editorial-release.ts";
+import {toolExampleReviewDate} from "../app/lib/editorial-release.ts";
 const read=path=>readFileSync("out/"+path.split('/').filter(Boolean).join('/')+"/index.html","utf8").split("</main>")[0];
 const escape=value=>value.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#x27;");
 for(const locale of ["tr","en","de","zh"]){
@@ -19,7 +20,7 @@ for(const locale of ["tr","en","de","zh"]){
       const page=read(toolPath(locale,slug));
       assert.ok(page.includes('id="how-to-step-3"'),slug);
       const revised = Object.hasOwn(exercises,slug) || ["paket-manifestosu-denetleyici","csv-ayirac-tespit-araci","yuzde-dagilim-dengeleyici"].includes(slug);
-      assert.equal(toolPageDate(slug), revised ? "2026-12-21" : "2026-12-20");
+      assert.equal(toolExampleReviewDate(slug), revised ? "2026-12-21" : "2026-12-20");
       const [run,verify]=tool.steps[locale].slice(1);
       for(const item of [run,verify,row[locale]]){
         assert.ok(item && !seen.has(item) && item!==tool.description[locale],slug);
@@ -32,7 +33,7 @@ for(const locale of ["tr","en","de","zh"]){
     assert.equal(Object.keys(walkthroughs).length,5);
     for (const [slug,entry] of Object.entries(walkthroughs)){
       const page=read(postPath(locale,slug));
-      assert.equal(guideModified(slug,locale,"2026-12-12"),"2026-12-20");
+      assert.equal(guideModified(slug,locale,"2026-12-12"),additions[slug]?.[locale] ? "2026-12-28" : "2026-12-20");
       const example=page.match(/<article class="case-reading guide-trial">([\s\S]*?)<\/article>/u)?.[1];
       for(const item of entry[locale]) assert.ok(example?.includes(escape(item)),slug);
     }

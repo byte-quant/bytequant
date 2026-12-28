@@ -1,5 +1,7 @@
 "use client";
 
+import { loanCost } from "../lib/loan-cost";
+
 /* Blob URLs from the local Canvas pipeline must be rendered directly. */
 /* eslint-disable @next/next/no-img-element */
 
@@ -127,8 +129,55 @@ function FileHashWorkbench({ locale }: { locale: Locale }) {
 
 function LoanWorkbench({ locale }: { locale: Locale }) {
   const [principal, setPrincipal] = useState(250000); const [rate, setRate] = useState(3.2); const [months, setMonths] = useState(36); const [fees, setFees] = useState(0); const [output, setOutput] = useState(""); const [notice, setNotice] = useState<ToolNoticeData | null>(null);
-  function run() { if (!(principal > 0) || rate < 0 || !(months > 0) || months > 600 || fees < 0) { setNotice({ kind: "error", text: t(locale, { tr: "Tutar, oran, vade ve masraf değerlerini kontrol edin.", en: "Check principal, rate, term, and fee values.", de: "Prüfen Sie Betrag, Zinssatz, Laufzeit und Gebühren.", zh: "请检查本金、利率、期限和费用。" }) }); return; } const monthlyRate = rate / 100; const payment = monthlyRate === 0 ? principal / months : principal * monthlyRate * Math.pow(1 + monthlyRate, months) / (Math.pow(1 + monthlyRate, months) - 1); const total = payment * months + fees; let balance = principal; const rows = Array.from({ length: Math.min(months, 12) }, (_, index) => { const interest = balance * monthlyRate; const paidPrincipal = payment - interest; balance = Math.max(0, balance - paidPrincipal); return `${String(index + 1).padStart(2, "0")} | ${payment.toFixed(2)} | ${paidPrincipal.toFixed(2)} | ${interest.toFixed(2)} | ${balance.toFixed(2)}`; }); setOutput(`${t(locale, { tr: "AYLIK TAKSİT", en: "MONTHLY PAYMENT", de: "MONATSRATE", zh: "每月还款" })}: ${payment.toFixed(2)}\n${t(locale, { tr: "Toplam geri ödeme", en: "Total repayment", de: "Gesamtrückzahlung", zh: "总还款" })}: ${total.toFixed(2)}\n${t(locale, { tr: "Toplam faiz + masraf", en: "Total interest + fees", de: "Zinsen + Gebühren", zh: "总利息 + 费用" })}: ${(total - principal).toFixed(2)}\n\n# | ${t(locale, { tr: "Taksit | Anapara | Faiz | Kalan", en: "Payment | Principal | Interest | Balance", de: "Rate | Tilgung | Zins | Rest", zh: "还款 | 本金 | 利息 | 余额" })}\n${rows.join("\n")}\n\n${t(locale, { tr: "İlk 12 dönem gösterilir. Kurumun vergi, sigorta, günlük faiz ve yuvarlama kuralları dahil değildir.", en: "The first 12 periods are shown. Lender taxes, insurance, daily interest, and rounding rules are excluded.", de: "Gezeigt werden die ersten 12 Perioden. Steuern, Versicherungen, Tageszinsen und Rundungsregeln des Kreditgebers fehlen.", zh: "仅显示前 12 期，不含机构税费、保险、按日计息和舍入规则。" })}`); setNotice({ kind: "info", text: t(locale, { tr: "Bu matematiksel senaryodur; kredi teklifi veya finansal tavsiye değildir.", en: "This is a mathematical scenario, not a loan offer or financial advice.", de: "Dies ist ein Rechenszenario, kein Kreditangebot und keine Finanzberatung.", zh: "这是数学情景，不是贷款报价或财务建议。" }) }); }
-  return <Frame locale={locale} onDemo={() => { setPrincipal(250000); setRate(3.2); setMonths(36); setFees(2500); setOutput(""); setNotice(null); }} onClear={() => { setPrincipal(0); setRate(0); setMonths(12); setFees(0); setOutput(""); setNotice(null); }}><div className="workbench-grid"><div className="workbench-inputs advanced-form-grid"><label className="field-label"><span>{t(locale, { tr: "Kredi tutarı", en: "Principal", de: "Kreditbetrag", zh: "贷款本金" })}</span><input type="number" min="0" value={principal} onChange={(event) => setPrincipal(Number(event.target.value))} /></label><label className="field-label"><span>{t(locale, { tr: "Aylık faiz (%)", en: "Monthly interest (%)", de: "Monatszins (%)", zh: "月利率 (%)" })}</span><input type="number" min="0" step="0.01" value={rate} onChange={(event) => setRate(Number(event.target.value))} /></label><label className="field-label"><span>{t(locale, { tr: "Vade (ay)", en: "Term (months)", de: "Laufzeit (Monate)", zh: "期限（月）" })}</span><input type="number" min="1" max="600" value={months} onChange={(event) => setMonths(Number(event.target.value))} /></label><label className="field-label"><span>{t(locale, { tr: "Tek seferlik masraf", en: "One-time fees", de: "Einmalige Gebühren", zh: "一次性费用" })}</span><input type="number" min="0" value={fees} onChange={(event) => setFees(Number(event.target.value))} /></label><button className="primary-button run-button" type="button" onClick={run}>{t(locale, { tr: "Ödeme planını hesapla", en: "Calculate repayment", de: "Rückzahlung berechnen", zh: "计算还款计划" })}</button></div><Output locale={locale} value={output} filename="bytequant-loan-scenario.txt" notice={notice} /></div></Frame>;
+  const plan=loanCost(principal,rate,months,fees);
+  function resetResult() { setOutput(""); setNotice(null); }
+  const money=new Intl.NumberFormat(locale,{minimumFractionDigits:2,maximumFractionDigits:2});
+  const unit=(n:number)=>money.format(n);
+  function run() {
+    if (!plan) { setNotice({ kind: "error", text: t(locale, { tr: "Tutar, oran, vade ve masraf değerlerini kontrol edin.", en: "Check principal, rate, term, and fee values.", de: "Prüfen Sie Betrag, Zinssatz, Laufzeit und Gebühren.", zh: "请检查本金、利率、期限和费用。" }) }); return; }
+    const {monthlyRate,payment,total}=plan;
+    let balance=principal;
+    const rows=Array.from({length:Math.min(months,12)},(_,index)=>{
+      const interest=balance*monthlyRate;
+      const paidPrincipal=payment-interest;
+      balance=index+1===months?0:Math.max(0,balance-paidPrincipal);
+      return "| "+[index+1,unit(paidPrincipal),unit(interest),unit(balance)].join(" | ")+" |";
+    });
+    const columns=t(locale,{
+      tr:"Ay | Anapara | Faiz | Kalan",en:"Month | Principal | Interest | Balance",
+      de:"Monat | Tilgung | Zinsen | Restschuld",zh:"月份 | 本金 | 利息 | 余额"
+    });
+    const limit=t(locale,{tr:"İlk 12 ay gösteriliyor.",en:"Showing the first 12 months.",de:"Anzeige der ersten 12 Monate.",zh:"仅显示前 12 个月。"});
+    const scope=t(locale,{
+      tr:"Vergi, sigorta, günlük faiz ve kurumun yuvarlama kuralları hariçtir.",
+      en:"Excludes taxes, insurance, daily interest and lender rounding rules.",
+      de:"Ohne Steuern, Versicherungen, Tageszinsen und Rundungsregeln der Bank.",
+      zh:"不含税费、保险、按日计息和机构舍入规则。"
+    });
+    setOutput([
+      t(locale,{tr:"Aylık taksit",en:"Monthly payment",de:"Monatsrate",zh:"每月还款"})+" · "+unit(payment),
+      t(locale,{tr:"Toplam geri ödeme",en:"Total repayment",de:"Gesamtrückzahlung",zh:"总还款"})+" · "+unit(total),
+      t(locale,{tr:"Faiz ve masraf",en:"Interest and fees",de:"Zinsen und Gebühren",zh:"利息和费用"})+" · "+unit(total-principal),
+      "", "| "+columns+" |", "| --- | ---: | ---: | ---: |", ...rows, "",
+      (months>12 ? limit+" " : "")+scope
+    ].join("\n"));
+    setNotice({ kind: "info", text: t(locale, { tr: "Bu matematiksel senaryodur; kredi teklifi veya finansal tavsiye değildir.", en: "This is a mathematical scenario, not a loan offer or financial advice.", de: "Dies ist ein Rechenszenario, kein Kreditangebot und keine Finanzberatung.", zh: "这是数学情景，不是贷款报价或财务建议。" }) });
+  }
+  const cost=t(locale,{tr:"Ödemelerin dağılımı",en:"Repayment breakdown",de:"Kostenaufteilung",zh:"还款构成"});
+  const legend=[
+    t(locale,{tr:"Anapara",en:"Principal",de:"Kreditbetrag",zh:"本金"}),
+    t(locale,{tr:"Faiz",en:"Interest",de:"Zinsen",zh:"利息"}),
+    t(locale,{tr:"Masraf",en:"Fees",de:"Gebühren",zh:"费用"})
+  ];
+  return <Frame locale={locale} onDemo={() => { setPrincipal(250000); setRate(3.2); setMonths(36); setFees(2500); setOutput(""); setNotice(null); }} onClear={() => { setPrincipal(NaN); setRate(0); setMonths(12); setFees(0); setOutput(""); setNotice(null); }}><div className="workbench-grid"><div className="workbench-inputs advanced-form-grid"><label className="field-label"><span>{t(locale, { tr: "Kredi tutarı", en: "Principal", de: "Kreditbetrag", zh: "贷款本金" })}</span><input type="number" min="0" value={Number.isFinite(principal)?principal:""} onChange={event=>{resetResult();setPrincipal(event.target.valueAsNumber);}} /></label><label className="field-label"><span>{t(locale, { tr: "Aylık faiz (%)", en: "Monthly interest (%)", de: "Monatszins (%)", zh: "月利率 (%)" })}</span><input type="number" min="0" step="0.01" value={Number.isFinite(rate)?rate:""} onChange={event=>{resetResult();setRate(event.target.valueAsNumber);}} /></label><label className="field-label"><span>{t(locale, { tr: "Vade (ay)", en: "Term (months)", de: "Laufzeit (Monate)", zh: "期限（月）" })}</span><input type="number" min="1" step="1" max="600" value={Number.isFinite(months)?months:""} onChange={event=>{resetResult();setMonths(event.target.valueAsNumber);}} /></label><label className="field-label"><span>{t(locale, { tr: "Tek seferlik masraf", en: "One-time fees", de: "Einmalige Gebühren", zh: "一次性费用" })}</span><input type="number" min="0" value={Number.isFinite(fees)?fees:""} onChange={event=>{resetResult();setFees(event.target.valueAsNumber);}} /></label><div className="term-picks">{[12,24,36,60].map(n=><button type="button" key={n}
+    aria-pressed={months===n} onClick={()=>{resetResult();setMonths(n);}}>{n} {t(locale,{tr:"ay",en:"mo",de:"Mon.",zh:"个月"})}</button>)}</div>
+    <button className="primary-button run-button" type="button" onClick={run}>{t(locale, { tr: "Ödeme planını hesapla", en: "Calculate repayment", de: "Rückzahlung berechnen", zh: "计算还款计划" })}</button></div><Output key={output} locale={locale} value={output} filename="bytequant-loan-scenario.txt" notice={notice}>
+      {output && plan && <figure className="loan-cost">
+        <figcaption>{cost}</figcaption>
+        <div aria-hidden="true">{[principal,plan.interest,fees].map((v,i)=><i key={i} style={{width:(v/plan.total*100)+"%"}}/>)}</div>
+        <dl>{[principal,plan.interest,fees].map((v,i)=><div key={i}><dt>{legend[i]}</dt><dd>{unit(v)}</dd></div>)}</dl>
+      </figure>}
+    </Output></div></Frame>;
 }
 
 function parseUtcDate(value: string) { const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value); if (!match) return null; const date = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]))); return date.getUTCFullYear() === Number(match[1]) && date.getUTCMonth() === Number(match[2]) - 1 && date.getUTCDate() === Number(match[3]) ? date : null; }
