@@ -9,6 +9,8 @@ import { designBrief } from "../lib/design-brief";
 import { personalizedDesign, changeDesign, palettes, recolorDesign, commit, constrain, ink, layer, MAX_LAYERS, MAX_PROJECT, moveLayer, nextId, readProject,
   resizeDesign, scaleFromCorner, shapes, startHistory, templates, travel, type Design, type Kind, type Layer } from "../lib/design-studio";
 import { exportDesign, importPhoto, verifyImages, type Output } from "../lib/design-files";
+import { StudioAssistant } from "./StudioAssistant";
+import { LineIcon } from "./LineIcon";
 import { Artwork } from "./DesignArtwork";
 import { Action, Icon, Inspector, Paint } from "./DesignControls";
 import "./DesignStudio.css";
@@ -16,7 +18,7 @@ import "./DesignStudio.css";
 type Props=StudioLaunch & { startWithTools:boolean;
   Tools:ComponentType<{locale:Locale;initialCommand?:string;initialFile?:File|null;onInsert:(blob:Blob)=>void}> };
 const tabs=["templates","text","shapes","photos","layers","canvas"] as const;
-type Tab=typeof tabs[number]|"properties";
+type Tab=typeof tabs[number]|"properties"|"assistant";
 const sizes=[[1080,1080],[1080,1350],[1080,1920],[1920,1080],[1200,630]];
 type Gesture = {type:"move"|"resize"|"rotate";pointer:number;start:Design;a:Layer;x:number;y:number;scale:number;rotation:number};
 const patchLayer=(doc:Design,item:Layer)=>({...doc,layers:doc.layers.map(a=>a.id===item.id?item:a)});
@@ -26,7 +28,8 @@ export function DesignStudio({locale,startWithTools,onClose,session,revision,Too
   const choices=useMemo(()=>templates(locale),[locale]);
   const [history,setHistory]=useState(()=>{
     const base=session?.history??startHistory(choices[0]);
-    if(revision&&session)return commit(base,changeDesign(base.present,revision));
+    if(revision)return session?commit(base,changeDesign(base.present,revision)):
+      startHistory(personalizedDesign(choices[0],revision));
     if(!startWithTools&&initialCommand){
       const brief=designBrief(initialCommand);
       const design=personalizedDesign(choices[brief.template],brief);
@@ -43,11 +46,12 @@ export function DesignStudio({locale,startWithTools,onClose,session,revision,Too
   const [showTools,setShowTools]=useState(startWithTools);
   const [zoom,setZoom]=useState(1);
   const [active,setActive]=useState(false);
-  const [notice,message]=useState("");
+  const [notice,message]=useState(revision&&session&&history.present===session.history.present?c.blocked:"");
   const [busy,setBusy]=useState(false);
   const [view,setView]=useState({w:400,h:400});
   const [folded,setFolded]=useState(false);
   const saved=useRef(session?.saved??choices[0]);
+  const textLayers=doc.layers.filter(a=>a.kind==="text"&&!a.hidden).map(a=>a.text).join("\n").trim();
   const dialog=useRef<HTMLDialogElement>(null);
   const viewport=useRef<HTMLDivElement>(null);
   const artwork=useRef<SVGSVGElement>(null);
@@ -252,6 +256,9 @@ export function DesignStudio({locale,startWithTools,onClose,session,revision,Too
     return c.shapesList[shapes.indexOf(a.kind)];
   }
   function pane(){
+    if(tab==="assistant")return <StudioAssistant doc={doc} choices={choices} locale={locale} apply={next=>{
+      change(next);select(null);setZoom(1);
+    }}/>;
     if(tab==="properties"&&editable) return <Inspector c={c} item={editable} doc={doc} patch={patch} replace={()=>pickImage(true)}/>;
     if(tab==="templates")return <>
       <button type="button" className="ds-secondary" onClick={()=>replaceDesign({...doc,name:c.blank,paper:"#ffffff",layers:[]})}><Icon name="plus"/>{c.blank}</button>
@@ -338,6 +345,9 @@ export function DesignStudio({locale,startWithTools,onClose,session,revision,Too
             <button type="button" key={format} onClick={()=>void download(format)}>{format.toUpperCase()}<Icon name="download"/></button>)}</div>}
           <button type="button" onClick={()=>void download("bqdesign")}><Icon name="download"/>{c.save}</button>
           {menu==="project"&&<button type="button" onClick={()=>{setMenu(null);project.current?.click();}}><Icon name="project"/>{c.load}</button>}
+          {menu==="project"&&textLayers&&<button type="button" onClick={()=>{
+            onClose({history,saved:saved.current,preview:<Artwork doc={doc}/>},textLayers);
+          }}><LineIcon name="spark"/>{c.sendText}</button>}
           <p>{c.local}</p>
         </div>
       </>}
@@ -347,7 +357,11 @@ export function DesignStudio({locale,startWithTools,onClose,session,revision,Too
             <Icon name={t}/><span>{c[t]}</span></button>)}
         </nav>
         <aside className="ds-panel" hidden={folded}>
-          <div className="ds-panel-heading"><h2>{c[current]}</h2><Action name="close" label={c.close} run={()=>setFolded(true)}/></div>
+          <div className="ds-panel-heading"><h2>{c[current]}</h2>
+            {current!=="assistant"?<button type="button" className="ds-talk" onClick={()=>choose("assistant")}>
+              <LineIcon name="spark"/>{c.assistant}</button>:
+              <button type="button" className="ds-talk" onClick={()=>choose("templates")}><Icon name="back"/>{c.templates}</button>}
+            <Action name="close" label={c.close} run={()=>setFolded(true)}/></div>
           <div className="ds-fields" key={current}>{pane()}</div>
         </aside>
         <section className="ds-stage" aria-label={c.canvas}>

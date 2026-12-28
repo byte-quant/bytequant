@@ -111,8 +111,13 @@
   text-wrap: balance;
 }
 .desk main #how-to .tool-editorial-review {
-  padding: clamp(1rem, 3vw, 2.25rem);
-  border: 1px solid var(--line);
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  width:min(calc(100% - 32px),70rem);
+  margin-block:clamp(34px,5vw,72px) 28px;
+  padding:clamp(20px,3.5vw,44px);
+  gap:clamp(22px,3vw,36px);
+  border:1px solid var(--line);
   box-shadow: none;
   border-radius: 20px;
   overflow-wrap: anywhere;
@@ -124,7 +129,7 @@
 }
 .desk main #how-to ol li::marker { color: var(--teal-dark); font-weight: 700; }
 .desk main #how-to .case-reading {
-  margin-block: 1.4rem;
+  margin-block: 0;
   border: 0;
   border-inline-start: .2rem solid var(--teal-dark);
   border-radius: 0;
@@ -164,7 +169,7 @@
 .desk main #how-to .tool-comparison {
   grid-column: 1 / -1;
   min-width: 0;
-  margin: 1.25rem 0;
+  margin: 0;
   padding: clamp(.9rem, 2.5vw, 1.5rem);
   border-radius: 1rem;
   background: var(--surface-soft);
@@ -241,4 +246,81 @@
 .desk .workspace-bridge-actions :is(button,a) {min-height:44px; height:auto; white-space:normal; overflow-wrap:anywhere; line-height:1.35}
 @media(max-width:640px) {
   .desk .workspace-tool-bridge .workspace-bridge-actions {display:grid; grid-template-columns:minmax(0,1fr)}
+}
+
+/* Keep the method readable without expanding an exercise or leaving the page. */
+.desk main #how-to .tool-editorial-review > * {min-width:0;grid-column:1/-1}
+.desk main #how-to .tool-editorial-heading {padding:0;margin:0;border:0;display:block}
+.desk main #how-to .tool-editorial-heading h2 {text-wrap:pretty;max-width:42ch;letter-spacing:-.035em}
+.desk main #how-to .tool-editorial-review > p {
+  margin:-.25rem 0 0;max-width:70ch;font-size:1.04rem;line-height:1.75;color:var(--muted)
+}
+.desk main #how-to .tool-method-layout {
+  display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);align-items:start;
+  gap:clamp(26px,4vw,58px);padding-top:clamp(22px,3vw,34px);border-top:1px solid var(--line)
+}
+.desk main #how-to .tool-method-layout>* {grid-column:auto;min-width:0;margin:0}
+.desk main #how-to .tool-method-layout .tool-editorial-grid {display:block;padding:0;background:none;border:none}
+.desk main #how-to .tool-method-layout :is(h3,figcaption) {
+  font-weight:680;margin:0;letter-spacing:-.02em;line-height:1.42;color:var(--text);font-size:1.13rem
+}
+.desk main #how-to .tool-editorial-grid ol {
+  display:grid;gap:20px;list-style:none;counter-reset:step;padding:0;margin:22px 0 0
+}
+.desk main #how-to .tool-editorial-grid ol li {
+  display:grid;grid-template-columns:32px minmax(0,1fr);align-items:start;gap:13px;counter-increment:step;
+  background:none;padding:0;margin:0;line-height:1.7;font-size:1rem;overflow-wrap:anywhere
+}
+.desk main #how-to .tool-editorial-grid ol li::before {
+  content:counter(step);display:grid;place-items:center;width:32px;height:32px;
+  background:var(--teal-soft);color:var(--teal-dark);font-size:.91rem;font-weight:700;border-radius:50%
+}
+.desk main #how-to .tool-comparison {background:color-mix(in srgb,var(--teal) 5%,var(--surface));padding:clamp(16px,2.2vw,26px)}
+.desk main #how-to .comparison-values {grid-template-columns:minmax(0,1fr);gap:10px;margin:18px 0}
+.desk main #how-to .comparison-values code {line-height:1.6;font-size:.95rem}
+.desk main #how-to .tool-comparison a {margin-top:10px;font-size:.95rem}
+.desk main #how-to .task-limit {
+  display:block;padding:18px 22px;margin:0;font-size:1rem;background:var(--surface-soft);
+  color:var(--text);line-height:1.75;border-radius:14px;max-width:none
+}
+.desk main #how-to .task-limit strong {margin-bottom:.45rem;color:var(--teal-dark)}
+.desk main #how-to :is(.case-reading,.task-story,.decision-case,.tool-worked-example,.tool-questions,.editorial-example) {
+  margin-block:0;min-width:0;line-height:1.75;scroll-margin-top:100px
+}
+.desk main #how-to :is(.case-reading,.task-story,.decision-case,.tool-worked-example,.tool-questions,.editorial-example) h3 {
+  font-size:clamp(1.12rem,1.7vw,1.38rem);line-height:1.4;letter-spacing:-.02em;
+  margin:.2rem 0 .8rem;text-wrap:pretty
+}
+.desk main #how-to :is(.case-reading,.task-story,.decision-case,.tool-questions,.editorial-example) p {
+  font-size:1rem;line-height:1.75;max-width:72ch;margin:.75rem 0 0
+}
+.desk main #how-to :is(.tool-questions,.editorial-example,.tool-worked-example) {
+  border:0;border-top:1px solid var(--line);padding:clamp(24px,3vw,38px) 0 0;background:none
+}
+.desk main #how-to .editorial-example .kicker {display:block;margin:0 0 10px}
+.desk main #how-to .editorial-example .example-comparison {gap:18px;margin:22px 0}
+.desk main #how-to .editorial-example h4 {font-size:1rem;margin-block:22px 10px}
+.desk main #how-to :is(details,figure,article,section,summary,pre,code) {min-width:0;overflow-wrap:anywhere}
+.desk main #how-to :is(details,figure[id]) {scroll-margin-top:100px}
+.desk main #how-to details summary {cursor:pointer;min-height:48px;line-height:1.55;font-size:1rem}
+.desk main #how-to .tool-questions>details {
+  margin:0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:12px 0
+}
+.desk main #how-to .tool-questions>details[open] {padding-bottom:22px}
+.desk main #how-to .task-study {display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:22px;align-items:start;margin:22px 0 0}
+.desk main #how-to .task-study .task-check {margin:0;font-size:1rem;line-height:1.7}
+.desk main #how-to .task-study .study-practice {margin:0;padding:10px 2px}
+.desk main #how-to .task-check code {white-space:pre-wrap}
+.desk main #how-to .tool-worked-example-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+@media(max-width:860px){
+  .desk main #how-to :is(.tool-method-layout,.task-study,.tool-worked-example-grid) {grid-template-columns:minmax(0,1fr);gap:22px}
+}
+@media(max-width:600px){
+  .desk main #how-to .tool-editorial-review {
+    width:100%;padding:26px max(18px,5vw);border-inline:0;border-radius:0;gap:24px
+  }
+  .desk main #how-to .tool-editorial-grid ol li {gap:10px;grid-template-columns:28px minmax(0,1fr)}
+  .desk main #how-to .tool-editorial-grid ol li::before {width:28px;height:28px}
+  .desk main #how-to .task-study {gap:8px}
+  .desk main #how-to .example-comparison {grid-template-columns:minmax(0,1fr)}
 }

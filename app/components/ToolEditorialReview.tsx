@@ -56,11 +56,13 @@ export function ToolEditorialReview({ tool, locale, faq }: { tool: Tool; locale:
 
       </div>
       {!tool.description[locale].startsWith(tool.short[locale]) && <p>{tool.description[locale]}</p>}
+      <div className="tool-method-layout">
       <div className="tool-editorial-scenarios tool-editorial-grid" data-tool-acceptance="three-scenario">
         <h3>{({ tr: "Uygulama adımları", en: "Practical steps", de: "Praktische Schritte", zh: "实际操作步骤" })[locale]}</h3>
         <ol>{tool.steps[locale].map((step, index) => <li id={`how-to-step-${index + 1}`} key={index}>{step}</li>)}</ol>
       </div>
       <ToolComparison slug={tool.slug} locale={locale} />
+      </div>
       {!tool.steps[locale].some(step=>step.includes(guidance.boundary[locale])) && <aside className="task-limit"><strong>{t.boundary}</strong>{guidance.boundary[locale]}</aside>}
       {exportNotes[tool.slug] && <aside className="case-reading"><p>{exportNotes[tool.slug][locale]}</p></aside>}
       {lesson && <article className="case-reading"><h3>{lesson[0]}</h3>{lesson.slice(1).map(text=><p key={text}>{text}</p>)}</article>}
@@ -78,6 +80,16 @@ export function ToolEditorialReview({ tool, locale, faq }: { tool: Tool; locale:
         <p>{{tr:"Telefon fotoğrafında 1 MB sınırını ve formun kabul ettiği dosya türünü seçin. 1 MB burada tam 1.000.000 bayttır. Ekranda 1,0 MB görünen 1.018.000 baytlık bir dosya yine de reddedilebilir. Karşılaştırmada parantez içindeki gerçek boyuta bakın.",en:"Choose the 1 MB cap and a file format the form accepts. Here 1 MB means exactly 1,000,000 bytes. A 1,018,000-byte image might display as 1.0 MB yet fail the upload. Read the exact byte count in parentheses.",de:"Wähle 1 MB und ein erlaubtes Dateiformat. Die Grenze liegt bei 1.000.000 Bytes. Auch 1.018.000 Bytes können gerundet als 1,0 MB erscheinen. Entscheidend ist die Bytezahl in Klammern.",zh:"请选择表单允许的格式并将上限设为 1 MB，即 1,000,000 字节。1,018,000 字节的图片可能显示为 1.0 MB，上传仍会失败。请查看括号内的准确字节数。"}[locale]}</p>
         <p>{{tr:"Belgede küçük yazı varsa indirilen kopyayı gerçek boyutta açın. Noktalar ve rakamlar birbirine giriyorsa daha yüksek kaliteyle deneyin. Boyut hedefi çözünürlüğü de düşürebilir. Form sabit piksel ölçüsü istiyorsa sonucu yüklemeden önce ölçüyü denetleyin.",en:"Open the downloaded copy at actual size. If digits or punctuation blur together, try a higher quality setting. Meeting the cap can also reduce resolution, so check dimensions when a form specifies an exact pixel size.",de:"Prüfe den Download in Originalgröße. Verschwimmen Zahlen, erhöhe die Qualität. Das Größenlimit kann auch die Auflösung senken. Kontrolliere deshalb feste Pixelvorgaben vor dem Hochladen.",zh:"按原尺寸打开下载文件。若数字和标点模糊，请提高质量。为达到大小上限，工具还可能降低分辨率。若表单规定像素尺寸，请上传前核实。"}[locale]}</p></article>}
       {notes.length>0 && <article className="task-story"><h3>{{tr:"Günlük hayattan bir örnek",en:"An everyday example",de:"Ein Beispiel aus dem Alltag",zh:"生活中的例子"}[locale]}</h3>{notes.map(note=><p key={note}>{note}</p>)}</article>}
+      {example ? <EditorialExample example={example} locale={locale} /> : null}
+      {deepDive ? <section className="tool-worked-example" id="worked-example" aria-labelledby={`worked-${tool.slug}`}>
+        <div className="tool-worked-example-heading"><span aria-hidden="true">→</span><h3 id={`worked-${tool.slug}`}>{t.worked}</h3></div>
+        <div className="tool-worked-example-grid">
+          <article><strong>{t.situation}</strong><p>{deepDive.situation[locale]}</p></article>
+          <article><strong>{t.fixture}</strong><p>{deepDive.fixture[locale]}</p></article>
+          <article><strong>{t.evidence}</strong><p>{deepDive.evidence[locale]}</p></article>
+          <article><strong>{t.failure}</strong><p>{deepDive.failure[locale]}</p></article>
+        </div>
+      </section> : null}
       <section id="tool-faq" className="tool-questions">
         <h3>{{tr:"Sorular ve çözümler",en:"Questions and solutions",de:"Fragen und Lösungen",zh:"问题与解答"}[locale]}</h3>
         {faq.slice(0,-1).map(([question,answer], index)=><details key={question} id={"answer-" + (index+1)}><summary>{question}</summary><p>{answer}</p></details>)}
@@ -92,16 +104,6 @@ export function ToolEditorialReview({ tool, locale, faq }: { tool: Tool; locale:
           </details>
         </div>
       </section>
-      {example ? <EditorialExample example={example} locale={locale} /> : null}
-      {deepDive ? <section className="tool-worked-example" id="worked-example" aria-labelledby={`worked-${tool.slug}`}>
-        <div className="tool-worked-example-heading"><span aria-hidden="true">→</span><h3 id={`worked-${tool.slug}`}>{t.worked}</h3></div>
-        <div className="tool-worked-example-grid">
-          <article><strong>{t.situation}</strong><p>{deepDive.situation[locale]}</p></article>
-          <article><strong>{t.fixture}</strong><p>{deepDive.fixture[locale]}</p></article>
-          <article><strong>{t.evidence}</strong><p>{deepDive.evidence[locale]}</p></article>
-          <article><strong>{t.failure}</strong><p>{deepDive.failure[locale]}</p></article>
-        </div>
-      </section> : null}
     </section>
   );
 }

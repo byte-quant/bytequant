@@ -43,3 +43,12 @@ Official references:
 - https://support.google.com/publisherpolicies/answer/11190248
 - https://support.google.com/adsense/answer/13554116
 - https://developers.google.com/search/docs/fundamentals/creating-helpful-content
+
+## If AdSense reports “Not found”
+
+1. Run `npm run audit:ads-live` against the deployed site. It verifies HTTP, HTTPS, both hostnames, redirects, compressed GET responses, the exact authorized seller record, crawler rules and the home account tag. These requests simulate user agents. They cannot verify traffic originating from Google.
+2. For the account owner, open **Sites → bytequant.org → Check for updates** in AdSense. This refreshes the ads.txt status. It is separate from a site review. Compare the seller ID with the one supplied in this account.
+3. If the alert persists, compare its last crawl time with deployment time. Check CDN events for actual blocked or challenged requests to `/ads.txt` and `/robots.txt`. Investigate the specific rule before changing access. Avoid blanket exceptions based on a user agent alone.
+4. Google says status updates may take several days or up to a month for sites with few ad requests. Keep the working seller record stable during recrawls.
+
+[Google ads.txt guide](https://support.google.com/adsense/answer/7532444) · [Troubleshooting](https://support.google.com/adsense/answer/12171244) · [Ad placement policies](https://support.google.com/adsense/answer/1346295)

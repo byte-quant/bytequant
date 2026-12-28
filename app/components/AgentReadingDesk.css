@@ -481,3 +481,16 @@ body:has(.app-rail) #local-agent .ai-site-links {display:none}
   .desk #local-agent .agent-chat-v76 .agent-conversation-welcome:has(.ai-design-start) {grid-template-columns:repeat(2,minmax(0,1fr))}
   .desk #local-agent .agent-conversation-welcome:has(.ai-design-start) button {flex-direction:row;font-size:.83rem}
 }
+
+.desk #local-agent .agent-message.assistant pre.agent-tool-result {
+  display:block;max-height:min(34dvh,22rem);max-width:100%;overflow:auto;overscroll-behavior:contain;
+  white-space:pre-wrap;overflow-wrap:anywhere;padding:15px 18px;margin:8px 0 12px;
+  background:var(--surface-soft);color:var(--text);border:1px solid var(--line);
+  border-radius:16px;font: .96rem/1.6 var(--font-mono);tab-size:2
+}
+.desk #local-agent .agent-result-next {display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.desk #local-agent .agent-result-next button {
+  padding:8px 14px;min-height:44px;border:1px solid var(--line);border-radius:20px;color:var(--agent-accent);
+  font-size:.9rem;background:var(--agent-tint);font-weight:560
+}
+.desk #local-agent .agent-result-next button:hover {border-color:var(--agent-accent)}

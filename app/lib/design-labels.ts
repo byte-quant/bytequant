@@ -4,6 +4,9 @@ export function designLabels(locale:Locale){
   const l=(tr:string,en:string,de:string,zh:string)=>({tr,en,de,zh})[locale];
   return {
     title:l("Görsel Stüdyo","Design Studio","Bildstudio","视觉工作室"),
+    assistant:l("Ajan","Assistant","Assistent","助手"),
+    sendText:l("Görünür metni Ajan’a ekle","Attach visible text to chat","Sichtbaren Text an Chat senden","将可见文字附加到对话"),
+    blocked:l("Önce başlık katmanını ekle veya kilidini aç.","Add or unlock the title first.","Titel hinzufügen oder entsperren.","请先添加标题或解锁标题。"),
     chat:l("Ajan’a dön","Back to chat","Zum Chat","返回对话"),
     palettes:l("Renk uyumları","Color palettes","Farbpaletten","配色方案"),
     paletteNames:{

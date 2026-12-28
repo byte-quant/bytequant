@@ -31,7 +31,7 @@ export type StudioLaunch = {
   initialFile?: File | null;
   session: StudioSession | null;
   revision?: DesignRevision;
-  onClose: (session:StudioDraft | null)=>void;
+  onClose: (session:StudioDraft | null,text?:string)=>void;
 };
 
 export function AgentVisualStudioLoader({openOnMount,onUnavailable,...props}:StudioLaunch & {

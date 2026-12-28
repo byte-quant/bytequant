@@ -124,6 +124,7 @@ export type LocalAIConversationTurn = {
   siteDestination?: AgentSiteDestination;
   web?: Findings;
   transient?: boolean;
+  toolOutput?: string;
   lookup?: string;
 };
 

@@ -1,0 +1,36 @@
+
+/* The hand-off lives separately from the tool output and the reading guide. */
+.desk :is(#tool-workbench,#local-agent,.workstation-app) .bq-continue,.desk #tool-workbench .bq-incoming {
+  display:block;min-width:0;width:100%;margin:14px 0;padding:0;color:var(--text);
+  background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:none;
+}
+.desk :is(#tool-workbench,#local-agent,.workstation-app) .bq-continue>summary {
+  display:flex;align-items:center;gap:10px;min-height:54px;cursor:pointer;padding:12px 18px;
+  font-size:1rem;font-weight:640;color:var(--teal-dark);line-height:1.45;list-style:none
+}
+.bq-continue>summary::-webkit-details-marker {display:none}
+.bq-continue>summary:after {content:"";width:8px;height:8px;flex:none;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin-inline-start:auto}
+.bq-continue[open]>summary:after {transform:rotate(225deg)}
+.desk :is(#tool-workbench,#local-agent,.workstation-app) .bq-continue-body,.desk #tool-workbench .bq-incoming {
+  padding:clamp(14px,2vw,22px);border-top:1px solid var(--line);display:grid;gap:16px;grid-template-columns:minmax(0,1fr)
+}
+.desk .bq-continue .bq-continue-pick {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:16px}
+.desk .bq-continue .bq-continue-pick label {display:grid;gap:8px;min-width:0;font-size:.9rem;line-height:1.4;font-weight:620;color:var(--text)}
+.desk .bq-continue .bq-continue-pick :is(input,select) {
+  width:100%;min-width:0;min-height:46px;padding:10px 12px;font-weight:400;line-height:1.4;
+  font-family:inherit;font-size:1rem;color:var(--text);background:var(--surface);border:1px solid var(--line-strong);border-radius:12px
+}
+.desk :is(#tool-workbench,#local-agent,.workstation-app) .bq-continue-body p {max-width:68ch;font-size:.95rem;line-height:1.6;margin:0;color:var(--muted)}
+.desk .bq-continue-actions {display:flex;flex-wrap:wrap;gap:10px}
+.desk :is(#tool-workbench,#local-agent,.workstation-app) .bq-continue-actions :is(button,a){
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:46px;margin:0;
+  padding:10px 16px;color:var(--text);font:inherit;font-size:.94rem;font-weight:600;line-height:1.4;
+  background:var(--surface-soft);border-radius:12px;border:1px solid var(--line);text-decoration:none;cursor:pointer
+}
+.desk :is(#tool-workbench,#local-agent,.workstation-app) .bq-continue-actions .carry-primary {color:white;background:#096963;border-color:#096963}
+.desk :is(#tool-workbench,#local-agent,.workstation-app) .bq-continue-actions :is(a,button):hover {border-color:var(--teal-dark)}
+.desk #tool-workbench .bq-incoming pre {overflow:auto;max-height:12rem;padding:14px;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--surface-soft);color:var(--text);margin:0;border-radius:12px}
+@media(max-width:600px){
+  .desk :is(#tool-workbench,#local-agent,.workstation-app) .bq-continue-actions>* {flex:1 1 100%}
+  .desk :is(#tool-workbench,#local-agent,.workstation-app) .bq-continue>summary {padding-inline:12px;font-size:.94rem}
+}
