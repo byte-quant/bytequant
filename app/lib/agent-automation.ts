@@ -89,7 +89,7 @@ function keyValueToJson(input: string, sections: boolean, locale: Locale) {
   return JSON.stringify(root, null, 2);
 }
 
-function runStep(step: AgentPlan["steps"][number], input: string, locale: Locale): { output: string; validated: boolean } {
+export function runAgentStep(step: Pick<AgentPlan["steps"][number],"toolSlug"|"operation">, input: string, locale: Locale): { output: string; validated: boolean } {
   switch (step.toolSlug) {
     case "csv-inceleyici": {
       const rows = parseCsv(input, locale);
@@ -131,7 +131,7 @@ export function runAgentAutomation(plan: AgentPlan, input: string, locale: Local
   const steps: AgentAutomationStep[] = [];
   for (const step of plan.steps) {
     try {
-      const result = runStep(step, output, locale);
+      const result = runAgentStep(step, output, locale);
       output = result.output;
       steps.push({ toolSlug: step.toolSlug, title: step.title, status: "completed", note: result.validated ? messages[locale].validated : messages[locale].transformed, outputLength: output.length });
     } catch (error) {

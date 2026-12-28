@@ -5,7 +5,7 @@ import { designLabels } from "../app/lib/design-labels.ts";
 
 for(const lang of ["tr","de","en","zh"])test(lang+" templates round-trip and stay editable",()=>{
   const entries=templates(lang);
-  assert.equal(new Set(entries.map(d=>d.name)).size,4);
+  assert.equal(new Set(entries.map(d=>d.name)).size,6);
   assert.ok(designLabels(lang).save);
   for(const doc of entries){
     assert.deepEqual(readProject(serializeProject(doc)),doc);

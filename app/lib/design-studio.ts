@@ -1,3 +1,4 @@
+import type { DesignRevision } from "./design-brief";
 import type { Locale } from "./site";
 
 export const shapes = ["box", "disc", "arch", "diamond", "star", "spark", "ring", "wave", "record", "sun", "hills", "flower"] as const;
@@ -65,6 +66,24 @@ export function templates(locale: Locale) {
       layer(4,"spark",422,518,236,236,"#fff9ee"),
       layer(5,"text",110,1045,860,430,"#80263c",{...title(t("Yeni\ntatlar","Fresh\nflavors","Frisch\nserviert","新鲜\n滋味")),font:1,align:"center"}),
       layer(6,"text",85,1715,910,83,"#80263c",{...title(t("YAZ MENÜSÜ","SUMMER MENU","SOMMERKARTE","夏日菜单")),align:"center",font:2}),
+    ]),
+    project(t("Yeni sergi","Gallery opening","Vernissage","新展开幕"),1080,1350,"#f2e9ff",[
+      layer(1,"arch",94,468,546,760,"#462fa3"),
+      layer(2,"disc",454,428,510,510,"#ff653c"),
+      layer(3,"ring",518,604,490,490,"#ffd85e"),
+      layer(4,"spark",202,704,294,294,"#e5d8ff"),
+      layer(5,"text",70,68,940,64,"#462fa3",{...title(t("GALERİ   /   04","GALLERY   /   04","GALERIE   /   04","画廊   /   04")),font:2}),
+      layer(6,"text",65,143,945,211,ink,{...title(t("Renk ve form","Color & form","Farbe & Form","色彩与形态")),font:1}),
+      layer(7,"text",676,1132,340,83,ink,{...title(t("Giriş serbest","Free entry","Eintritt frei","免费入场")),align:"center"})
+    ]),
+    project(t("Sezon fırsatı","Seasonal sale","Saisonaktion","限时优惠"),1080,1080,"#123d41",[
+      layer(1,"ring",-180,-250,710,710,"#3c8883"),
+      layer(2,"star",776,34,247,247,"#dbff7c",{angle:14}),
+      layer(3,"disc",834,782,401,401,"#3c8883"),
+      layer(4,"wave",-90,650,1280,138,"#dbff7c",{angle:-9}),
+      layer(5,"text",94,154,657,80,"#dbff7c",title(t("HAFTA SONU","THIS WEEKEND","WOCHENENDE","周末精选"))),
+      layer(6,"text",56,296,968,248,"#ffffff",{...title(t("%20 indirim","20% off","20% Rabatt","八折优惠")),align:"center"}),
+      layer(7,"text",102,874,650,77,"#ffffff",{...title(t("Seçili ürünlerde","Selected items","Ausgewählte Artikel","部分商品")),bold:false})
     ])
   ];
 }
@@ -151,7 +170,7 @@ export function readProject(source:string):Design {
 }
 
 export type StudioSession={history:History; saved:Design};
-export type DesignChanges={paper?:string; headline?:string; size?:number[]};
+export type DesignChanges=DesignRevision;
 
 export const palettes = [
   {name:"lagoon",colors:["#dcf6ee","#103f46","#42b9a5","#ff9c55"]},
@@ -182,15 +201,23 @@ export function headlineLayer(doc:Design){
   return doc.layers.filter(a=>a.kind==="text"&&!a.hidden).sort((a,b)=>b.h-a.h)[0];
 }
 export function changeDesign(doc:Design,changes:DesignChanges) {
-  const title=headlineLayer(doc);
-  const {headline,paper,size}=changes;
-  const next={...doc,paper:paper??doc.paper,name:headline&&title&&!title.locked?headline:doc.name,layers:doc.layers.map(a=>{
+  const {headline,paper,size,align,titleColor,emphasis}=changes;
+  const layers=[...doc.layers];
+  let title=headlineLayer(doc);
+  if(!title&&headline&&layers.length<MAX_LAYERS){
+    title=layer(nextId(doc),"text",doc.width*.08,doc.height*.09,doc.width*.84,doc.height*.18,
+      brightness(paper??doc.paper)>145?ink:"#ffffff",{align:"center"});
+    layers.push(title);
+  }
+  if((headline||align||titleColor||emphasis)&&(!title||title.locked))return doc;
+  const next={...doc,paper:paper??doc.paper,name:headline||doc.name,layers:layers.map(a=>{
     if(a.locked||a.hidden||a.kind!=="text")return a;
-    const text=a===title&&headline?headline:a.text;
-    // Preserve text set on badges and illustrations, including reverse captions.
-    const adapt=paper && a.color!==doc.paper && Math.abs(brightness(paper)-brightness(a.color))<112;
+    const adapt=paper&&a.color!==doc.paper&&Math.abs(brightness(paper)-brightness(a.color))<112;
     const color=adapt&&paper?(brightness(paper)>145?ink:"#ffffff"):a.color;
-    return {...a,text,color};
+    if(a!==title)return color===a.color?a:{...a,color};
+    return {...a,text:headline??a.text,color:titleColor??color,
+      align:align??a.align,
+      bold:emphasis?emphasis==="bold":a.bold,italic:emphasis?emphasis==="italic":a.italic};
   })};
   return size?resizeDesign(next,size[0],size[1]):next;
 }

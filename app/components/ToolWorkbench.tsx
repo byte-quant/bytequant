@@ -1,7 +1,7 @@
 "use client";
 
 import { workspaceResults } from "./workspace-results";
-import { words } from "../lib/text-words";
+import { words, convertCase, characterCount } from "../lib/text-words";
 
 import { useMemo, useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
@@ -197,24 +197,6 @@ function tokenEstimate(text: string, locale: Locale) {
   const estimate = Math.max(1, Math.ceil(hanLike * 1.05 + remaining.length / denominator + punctuation * 0.18));
   return { estimate, low: Math.max(1, Math.floor(estimate * 0.82)), high: Math.ceil(estimate * 1.2), hanLike };
 }
-
-function convertCase(input: string, mode: string, locale: Locale) {
-  const tag = localeTags[locale];
-  const protectedParts = input.split(/((?:https?:\/\/|www\.)\S+|[\p{L}\p{N}.+_-]+@[\p{L}\p{N}.-]+\.[\p{L}]{2,})/giu);
-  return protectedParts.map((part, index) => {
-    if (index % 2 === 1) return part;
-    if (mode === "upper") return part.toLocaleUpperCase(tag);
-    if (mode === "lower") return part.toLocaleLowerCase(tag);
-    const lowered = part.toLocaleLowerCase(tag);
-    if (mode === "sentence") return lowered.replace(/(^|[.!?。！？]\s*)(\p{L})/gu, (_, start, char: string) => start + char.toLocaleUpperCase(tag));
-    return lowered.replace(/\p{L}[\p{L}\p{M}]*/gu, (word, offset) => {
-      const original = part.slice(offset, offset + word.length);
-      if (original.length <= 6 && original.length >= 2 && original === original.toLocaleUpperCase(tag)) return original;
-      return word[0].toLocaleUpperCase(tag) + word.slice(1);
-    });
-  }).join("");
-}
-
 
 function frequency(text: string, locale: Locale) {
   const map = new Map<string, number>();
@@ -605,10 +587,7 @@ function GenericToolWorkbench({ slug, locale }: { slug: string; locale: Locale }
         case "kelime-sayaci": {
           const paragraphs = input.trim().split(/\n\s*\n/).filter(Boolean).length;
           const readMinutes = Math.ceil(list.length / 200);
-          let characters = 0;
-          if (typeof Intl.Segmenter==="function") {
-            for (const part of new Intl.Segmenter(locale,{ granularity:"grapheme" }).segment(input)) if (part.segment) characters++;
-          } else characters = Array.from(input).length;
+          const characters = characterCount(input,locale);
           setResult(ui(locale, { tr: `Tahmini okuma süresi ${readMinutes} dakika. Uzunluk tek başına kalite göstergesi değildir; içeriğin amacı ve okuyucunun ihtiyacıyla birlikte değerlendirin.`, en: `Estimated reading time is ${readMinutes} minute${readMinutes === 1 ? "" : "s"}. Length alone does not indicate quality; evaluate it against purpose and reader needs.`, de: `Geschätzte Lesezeit: ${readMinutes} Minute${readMinutes === 1 ? "" : "n"}. Länge allein ist kein Qualitätsmerkmal; berücksichtigen Sie Zweck und Bedarf der Lesenden.`, zh: `预计阅读时间为 ${readMinutes} 分钟。篇幅本身不代表质量，请结合内容目的和读者需求判断。` }), [{ label: ui(locale, { tr: "Kelime", en: "Words", de: "Wörter", zh: "词/分段" }), value: list.length }, { label: ui(locale, { tr: "Karakter", en: "Characters", de: "Zeichen", zh: "字符" }), value: characters }, { label: ui(locale, { tr: "Satır", en: "Lines", de: "Zeilen", zh: "行" }), value: input.split(/\r\n?|\n/).length }, { label: ui(locale, { tr: "Cümle", en: "Sentences", de: "Sätze", zh: "句子" }), value: sentenceCount(input) }, { label: ui(locale, { tr: "Paragraf", en: "Paragraphs", de: "Absätze", zh: "段落" }), value: paragraphs }]);
           break;
         }

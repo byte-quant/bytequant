@@ -21,6 +21,10 @@ import { contextSuggestions, resolveFastAnswer } from "../lib/agent-direct";
 import { names } from "../lib/quick-work";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ContinueTools } from "./ContinueTools";
+import { takeTransfer } from "../lib/tool-transfer";
+import { ToolFollowup } from "./ToolFollowup";
+import { inlineTool, requestedTool } from "../lib/agent-tool-commands";
 import { canAutomatePlan, runAgentAutomation, type AgentAutomationResult } from "../lib/agent-automation";
 import { AGENT_SESSION_KEY, createAgentPlan, prepareAgentInput, readAgentSession, semanticToolSearch, translateAgentError, type AgentPlan } from "../lib/agent-core";
 import { AGENT_AUTO_PREPARE_KEY, AGENT_VERSION } from "../lib/agent-session";
@@ -168,6 +172,16 @@ export function AgentConversation({ locale }: { locale: Locale }) {
   const openStudio=useCallback(()=>setVisualRequest({id:Date.now(),command:"",file:null}),[]);
   useEffect(()=>{
     function fromLink(){
+      const transfer=takeTransfer("agent","studio");
+      if(transfer){
+        if(transfer.to==="studio"&&transfer.value.length<=80){
+          setVisualRequest({id:Date.now(),file:null,command:"",revision:{headline:transfer.value}});
+        }else if(transfer.to==="agent"&&transfer.value.length<=18000){
+          setAttachment({name:transfer.from+".txt",text:transfer.value,truncated:false});
+          setGoal("");
+        }
+        return;
+      }
       if(window.location.hash!=="#agent-visual")return;
       window.history.replaceState(window.history.state,"",window.location.pathname+window.location.search);
       openStudio();
@@ -516,6 +530,31 @@ export function AgentConversation({ locale }: { locale: Locale }) {
     const file = attachment ?? (!providedLease && !visualFile ? previousFile : null);
     const fileResult = file ? documentAnswer(text, locale, file) : undefined;
     const locked=!!(file || attachment || visualFile || providedLease);
+    // Tool data must not become a search query or a persistent chat message.
+    if((!locked||attachment)&&!sensitive){
+      const tool=attachment?undefined:requestedTool(text,locale,tools);
+      const execution=tool?undefined:attachment?
+        (!attachment.truncated&&!/[:：\n]/u.test(text)&&!containsCredentials(attachment.text)?inlineTool(text+": "+attachment.text,locale):undefined):
+        inlineTool(text,locale,turns.at(-1)?.toolOutput);
+      if(tool==="studio"){
+        setGoal("");openStudio();return;
+      }
+      if(tool||execution){
+        const result=tool??tools.find(item=>item.slug===execution?.toolSlug);
+        if(result){
+          revealReplyRef.current=true;
+          setTurns(compactLocalAIConversationHistory([...turns,{
+            locale,goal:text,answer:execution?.answer??result.short[locale],tools:[result.slug],
+            toolOutput:execution?.output,transient:true,usedContext:execution?.usedContext,
+            mode:"fast",intent:"conversation",time:submittedAt
+          }]));
+          setGoal("");setAttachment(null);setPreviousFile(null);setPlan(null);setPreparedInput("");setData("");setShowWorkflowPlan(false);
+          setAutomation(null);setAutomationError("");
+          try{sessionStorage.removeItem(AGENT_SESSION_KEY);}catch{/* optional */}
+          return;
+        }
+      }
+    }
     const visualIntent=detectVisualIntent(text,Boolean(visualFile));
     const designChange=design&&!locked&&!sensitive?reviseDesign(text):undefined;
     if(!fileResult&&!attachment&&!providedLease&&(designChange || visualIntent.kind!=="none")){
@@ -896,13 +935,14 @@ export function AgentConversation({ locale }: { locale: Locale }) {
         const action=latest?conversationMove(turn.goal,locale):undefined;
         const related = turn.intent === "conversation" && turn.mode === "fast" ? tools.find(tool => tool.slug === turn.tools[0]) : undefined;
         const siteDestination = locale === "tr" && turn.mode === "fast" && turn.intent === "conversation" ? turn.siteDestination : undefined;
-        const suggestions = !turn.web && !turn.lookup && latest && turn.intent === "conversation" && !siteDestination && !attachment && !visualFile && !busy
+        const suggestions = !turn.toolOutput && !turn.web && !turn.lookup && latest && turn.intent === "conversation" && !siteDestination && !attachment && !visualFile && !busy
           ? previousFile ? documentPrompts[locale].filter(item=>!turn.goal.startsWith(item+"\n")) :
             prompts.length ? prompts : []
           : [];
         return <div className="agent-turn" tabIndex={-1} key={turn.time}><article className="agent-message user"><div><p>{turn.goal}</p></div></article><article className="agent-message assistant"><span className="agent-avatar" aria-hidden="true"><AgentIcon name="sparkle"/></span><div>{turn.web?<ResearchBrief result={turn.web} locale={locale}
           retry={latest && searchMode!=="off" && !busy && !readingFile && !attachment && !visualFile && !goal.trim()?()=>runLookup(turn):undefined}
-          interpret={latest && !busy && aiStatus==="ready"?interpretResults:undefined} />:<><small className={`agent-response-mode ${turn.mode === "ai" ? "local" : "instant"}`}><i />{turn.mode === "ai" ? modeText.local : modeText.instant}{turn.usedContext && <span className="agent-context-mark" title={t.previous} aria-label={t.previous}>↳</span>}</small><AgentText text={turn.answer} locale={locale} fast={turn.mode!=="ai"}/></>}
+          interpret={latest && !busy && aiStatus==="ready"?interpretResults:undefined} />:<><small className={`agent-response-mode ${turn.mode === "ai" ? "local" : "instant"}`}><i />{turn.mode === "ai" ? modeText.local : modeText.instant}{turn.usedContext && <span className="agent-context-mark" title={t.previous} aria-label={t.previous}>↳</span>}</small>{turn.toolOutput?<pre className="agent-tool-result" dir="auto" tabIndex={0}>{turn.toolOutput}</pre>:
+            <AgentText text={turn.answer} locale={locale} fast={turn.mode!=="ai"}/>}</>}
           {turn.lookup && latest && searchMode!=="off" && !busy && !attachment && !visualFile && !goal.trim() && <div className="search-offer">
             <p>{l("Arama konusu ve IP adresi Wikipedia, Wikidata, Crossref ve ilgili dizine gider. Dosya ve geçmiş eklenmez.",
               "The topic and IP go to Wikipedia, Wikidata, Crossref and a relevant index. No files or history.",
@@ -910,14 +950,18 @@ export function AgentConversation({ locale }: { locale: Locale }) {
               "主题及 IP 地址会发送到维基百科、Wikidata、Crossref 和相关目录，不附加文件或历史。")}</p>
             <button type="button" onClick={()=>runLookup(turn)}>{l("Bir kez ara","Search once","Einmal suchen","仅搜索一次")}</button>
             <button type="button" onClick={()=>runLookup(turn,true)}>{l("Ara ve bu sekmede otomatik aç","Search and enable Auto in this tab","Suchen und Auto im Tab aktivieren","搜索并在本标签页启用自动检索")}</button>
-          </div>}{related && <Link className="text-link" href={toolPath(locale, related.slug)}>{related.title[locale]} →</Link>}{siteDestination && <Link className="text-link" href={pathFor(locale, siteDestination)}>{siteDestination === "community" ? "Topluluk sayfasını aç" : "Gündem sayfasını aç"} →</Link>}{suggestions.length > 0 && <div className="agent-context-actions" aria-label={assist.reply}>{suggestions.map((suggestion) => <button type="button" key={suggestion} disabled={!!goal.trim()} onClick={() => { revisionRef.current++; setGoal(suggestion); inputRef.current?.focus(); }}>{suggestion}</button>)}</div>}<nav className="agent-message-actions" aria-label={assist.next}>
-          {!goal && !busy && !turn.goal.includes("📎") && !turn.goal.includes("🖼") && !turn.goal.endsWith("…") &&
+          </div>}{related && <Link className="text-link" href={toolPath(locale, related.slug)}>{related.title[locale]} →</Link>}{latest && turn.toolOutput && !busy && !goal && !previousFile && !attachment && !visualFile &&
+            <>
+              <ToolFollowup locale={locale} slug={turn.tools[0]} output={turn.toolOutput} submit={submit}/>
+              <ContinueTools locale={locale} from="agent" value={turn.toolOutput}/>
+            </>}{siteDestination && <Link className="text-link" href={pathFor(locale, siteDestination)}>{siteDestination === "community" ? "Topluluk sayfasını aç" : "Gündem sayfasını aç"} →</Link>}{suggestions.length > 0 && <div className="agent-context-actions" aria-label={assist.reply}>{suggestions.map((suggestion) => <button type="button" key={suggestion} disabled={!!goal.trim()} onClick={() => { revisionRef.current++; setGoal(suggestion); inputRef.current?.focus(); }}>{suggestion}</button>)}</div>}<nav className="agent-message-actions" aria-label={assist.next}>
+          {!goal && !busy && !turn.goal.includes("📎") && !turn.toolOutput && !turn.goal.includes("🖼") && !turn.goal.endsWith("…") &&
             <button type="button" aria-label={editLabel} title={editLabel} onClick={()=>{
               revisionRef.current++; setGoal(turn.goal); inputRef.current?.focus();
             }}><AgentIcon name="new"/></button>}
           <button type="button" aria-label={copiedTurn===turn.time?message.copied:message.copy} title={message.copy} onClick={async()=>{
             try {
-              await navigator.clipboard.writeText(turn.web?copyBrief(turn.web,locale):turn.answer);
+              await navigator.clipboard.writeText(turn.web?copyBrief(turn.web,locale):turn.toolOutput??turn.answer);
               setCopiedTurn(turn.time);
               window.setTimeout(()=>setCopiedTurn(current=>current===turn.time?null:current),1600);
             } catch { /* clipboard permission is optional */ }
@@ -1143,6 +1187,13 @@ export function AgentConversation({ locale }: { locale: Locale }) {
           "工作室未打开。请检查网络连接后重试。"));
         inputRef.current?.focus();
       }}
-      onClose={snapshot=>{setDesign(snapshot);setVisualRequest(null);setAttachmentError("");}}/>}
+      onClose={(snapshot,text)=>{
+        setDesign(snapshot);setVisualRequest(null);setAttachmentError("");
+        if(text){
+          setPreviousFile(null);setVisualFile(null);
+          setAttachment({name:"studio.txt",text:text.slice(0,18000),truncated:text.length>18000});
+          requestAnimationFrame(()=>inputRef.current?.focus());
+        }
+      }}/>}
   </>;
 }
