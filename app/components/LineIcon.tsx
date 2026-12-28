@@ -5,6 +5,7 @@ const paths = {
   book: "M3 5q5-2 9 1 4-3 9-1v14q-5-2-9 1-4-3-9-1zM12 6v14",
   news: "M3 4h18v16H3zM7 8h4v4H7zM15 8h2M15 12h2M7 16h10",
   chat: "M4 4h16v13H9l-5 4zM8 9h8M8 13h4",
+  studio:"M3 5h18v15H3zM3 16l5-5 5 5 3-3 5 5M14 9a1 1 0 1 0 2 0 1 1 0 0 0-2 0",
   tools: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z",
   spark: "M12 3q1 8 9 9-8 1-9 9-1-8-9-9 8-1 9-9zM19 3v4M17 5h4",
   flow: "M3 3h7v6H3zM14 15h7v6h-7zM10 6h7v5M14 18H7v-5",

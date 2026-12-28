@@ -4,7 +4,6 @@ import "./AgentReadingDesk.css";
 import { ModelSources } from "./ModelSources";
 import { absoluteUrl, languageTag, organizationId, pathFor, siteUrl, websiteId, type Locale } from "../lib/site";
 import { AgentConversation } from "./AgentConversation";
-import { AgentVisualStudioLoader } from "./AgentVisualStudioLoader";
 import { SchemaScript } from "./SchemaScript";
 import { SiteShell } from "./SiteShell";
 
@@ -132,11 +131,10 @@ export function AgentPage({ locale }: { locale: Locale }) {
   ];
   return <SiteShell locale={locale} alternateHref={pathFor(locale === "tr" ? "en" : "tr", "agent")} languageHrefs={{ tr: pathFor("tr", "agent"), en: pathFor("en", "agent"), de: pathFor("de", "agent"), zh: pathFor("zh", "agent") }}>
     <SchemaScript data={schemas} />
-    <div className="ai-studio">
+    <div className="ai-studio" id="agent-visual">
     <section id="local-agent" className="section agent-console-section"><div className="container"><AgentConversation locale={locale} /></div></section>
     </div>
     <div className="agent-library">
-    <section id="agent-visual" className="section agent-visual-section"><div className="container"><AgentVisualStudioLoader locale={locale} /></div></section>
     <section id="agent-manual" className="agent-manual" aria-labelledby="manual-title">
       <h2 id="manual-title">{guide[0]}</h2>
       <div className="manual-items">

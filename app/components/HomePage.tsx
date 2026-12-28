@@ -136,7 +136,7 @@ export function HomePage({ locale }: { locale: Locale }) {
     <SiteShell locale={locale} alternateHref={alternateHref} languageHrefs={{ tr: "/", en: "/en", de: "/de", zh: "/zh" }} includeGlobalSchema>
       <SchemaScript data={schema} />
       <div className="home-redesign">
-      <KnowledgeStart locale={locale} tools={homeToolIndex} guides={guides}>
+      <KnowledgeStart studioHref={pathFor(locale,"agent").replace(/\/?$/, "/")+"#agent-visual"} locale={locale} tools={homeToolIndex} guides={guides}>
       <section className="home-library" aria-labelledby="workshop-title">
       <div className="workshop-intro">
         <h2 id="workshop-title">{localized("Kendin dene", "Try it yourself", "Selbst ausprobieren", "动手试一试")}</h2>
@@ -173,7 +173,7 @@ export function HomePage({ locale }: { locale: Locale }) {
         <div className="section-heading"><span className="kicker">{localized("ÖĞRENDİĞİNİZİ DENEYİN", "PUT LEARNING INTO PRACTICE", "GELERNTES AUSPROBIEREN", "把所学付诸实践")}</span><h2 id="support-title">{localized("İhtiyaç duyduğunuzda yardımcı araçlar", "Supporting tools when you need them", "Hilfreiche Werkzeuge bei Bedarf", "按需使用辅助工具")}</h2><p>{localized("Rehberdeki küçük örneği çalıştırın, çıktıyı karşılaştırın ve yöntemin sınırlarını görün. Temel araç işlemleri tarayıcınızda çalışır.", "Run a guide's small example, compare the output, and examine the method's limits. Core tool operations run in your browser.", "Das kleine Beispiel ausprobieren, Ausgaben vergleichen und Grenzen prüfen. Kernfunktionen laufen im Browser.", "运行指南中的小型示例，对照输出并了解方法的边界。核心工具操作在浏览器中完成。")}</p></div>
 
         <div className="knowledge-actions"><Link prefetch={false} className="secondary-button" href={pathFor(locale, "tools")}>{localized("Araç kütüphanesi", "Tool library", "Werkzeugbibliothek", "工具库")}</Link><Link prefetch={false} className="text-link" href={pathFor(locale, "agent")}>{AGENT_VERSION} →</Link><Link prefetch={false} className="text-link" href={pathFor(locale, "workstation")}>{localized("Görsel akışlar", "Visual flows", "Visuelle Abläufe", "可视化工作流")} →</Link></div>
-        <p className="knowledge-policy">{localized("Uzak AI servisi yok: AI sohbeti cihazda çalışır; isteğe bağlı model indirmesi ayrıca onay ister.", "No remote AI service: AI chat runs on-device; optional model downloads require a separate choice.", "Kein entfernter KI-Dienst: Gespräche bleiben lokal; optionale Modelldownloads erfordern eine eigene Auswahl.", "无需远程 AI 服务：对话在设备端处理；可选模型下载需要单独选择。")} <Link prefetch={false} href={`${pathFor(locale, "agent")}#agent-visual`}>{localized("Görsel stüdyo", "Visual studio", "Bildstudio", "视觉工作室")} →</Link></p>
+        <p className="knowledge-policy">{localized("Uzak AI servisi yok: AI sohbeti cihazda çalışır; isteğe bağlı model indirmesi ayrıca onay ister.", "No remote AI service: AI chat runs on-device; optional model downloads require a separate choice.", "Kein entfernter KI-Dienst: Gespräche bleiben lokal; optionale Modelldownloads erfordern eine eigene Auswahl.", "无需远程 AI 服务：对话在设备端处理；可选模型下载需要单独选择。")}</p>
       </div></section>
       <PersonalToolsHub locale={locale} tools={homeToolIndex} />
       </details>

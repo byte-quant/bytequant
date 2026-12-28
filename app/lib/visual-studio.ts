@@ -39,14 +39,17 @@ const normalizeRotation = (value: number): VisualSettings["rotation"] => {
   return (normalized === 90 || normalized === 180 || normalized === 270 ? normalized : 0);
 };
 
-const visualNouns = /(?:görsel|resim|foto(?:ğraf)?|logo|afiş|kapa(?:k|ğ)|image|picture|photo|poster|cover|graphic|bild|foto|grafik|plakat|封面|图片|图像|照片|海报|徽标)/iu;
-const createVerbs = /(?:oluştur|üret|tasarla|çiz|hazırla|create|generate|design|draw|make|erstell|generier|gestalt|entwirf|zeichne|创建|生成|设计|绘制|制作)/iu;
+const visualNouns = /(?:görsel|resim|foto(?:ğraf)?|logo|afiş|kapa(?:k|ğ)|\b(?:image|picture|photo|poster|cover|graphic|bild|foto|grafik|plakat|titelbild)|封面|图片|图像|照片|海报|徽标)/iu;
+const createVerbs = /(?:oluştur|üret|tasarla|çiz|hazırla|\byap\b|\b(?:create|generate|design|draw|make)\b|erstell|generier|gestalt|entwirf|zeichne|创建|生成|设计|绘制|制作)/iu;
 const editVerbs = /(?:düzenle|boyutlandır|küçült|büyüt|döndür|çevir|aydınlat|karart|parlak|kontrast|doygun|bulan|siyah.?beyaz|edit|resize|rotate|flip|brighten|darken|brightness|contrast|saturat|blur|grayscale|bearbeit|skalier|dreh|spiegel|heller|dunkler|hellig|kontrast|sättig|unschär|graustuf|编辑|调整大小|缩放|旋转|翻转|亮度|对比度|饱和度|模糊|灰度)/iu;
 
 /** Detects only explicit visual work requests; ordinary uses of "show" or "create" stay in chat. */
 export function detectVisualIntent(instruction: string, hasImage = false): VisualIntent {
   const text = instruction.replace(/\s+/g, " ").trim();
   if (!text) return hasImage ? { kind: "edit", confidence: "high" } : { kind: "none", confidence: "none" };
+  if (!hasImage && /(?:cover letter|\b(?:discover|recover)\b|^how (?:to|do|can)|nasıl (?:tasarla|oluştur|çiz|hazırla)|^wie (?:kann|erstelle)|^(?:如何|怎样))/iu.test(text)) {
+    return {kind:"none",confidence:"none"};
+  }
   const mentionsVisual = visualNouns.test(text);
   // File-format conversion is a tool workflow, not an image-editing command.
   // Without this boundary, phrases such as “turn this image into a PDF” could
@@ -55,6 +58,7 @@ export function detectVisualIntent(instruction: string, hasImage = false): Visua
     return { kind: "none", confidence: "none" };
   }
   if (hasImage && (mentionsVisual || editVerbs.test(text) || createVerbs.test(text))) return { kind: "edit", confidence: "high" };
+  if (/\b(?:poster|afiş|plakat)|海报/iu.test(text) && createVerbs.test(text) && !hasImage) return {kind:"create",confidence:"high"};
   if (mentionsVisual && editVerbs.test(text)) return { kind: "edit", confidence: "high" };
   if (mentionsVisual && createVerbs.test(text)) return { kind: "create", confidence: "high" };
   if (hasImage) return { kind: "edit", confidence: "medium" };

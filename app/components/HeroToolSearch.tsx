@@ -7,6 +7,8 @@ import { pathFor, toolPath, type Locale } from "../lib/site";
 import { ToolIcon } from "./ToolIcon";
 
 import { fold, taskForQuery, relevance, searchTerms } from "../lib/search-text";
+import { agentShortcut } from "../lib/agent-shortcuts";
+import { LineIcon } from "./LineIcon";
 import { homeTask, homeTasks } from "../lib/home-search";
 import { useRouter } from "next/navigation";
 
@@ -68,10 +70,11 @@ export function HeroToolSearch({ locale, tools, placeholder, guides, home = fals
 
   const suggest = home && !query.trim();
   const active = expanded && (suggest || query.trim().length > 0);
-  const count = suggest ? homeTasks.length : results.length + readings.length;
+  const shortcut = agentShortcut(query,locale);
+  const count = suggest ? homeTasks.length : results.length + readings.length + (shortcut?1:0);
   const prompt = {tr:"Ne yapmak istiyorsun?", en:"What do you need to do?", de:"Was möchtest du tun?", zh:"你想做什么？"}[locale];
   const suggestion = home && task ? homeTasks.find(item => item.slug === task) : undefined;
-  const firstHref = results.length ? toolPath(locale, results[0].tool.slug) : readings[0]?.href;
+  const firstHref = shortcut?.href ?? (results.length ? toolPath(locale, results[0].tool.slug) : readings[0]?.href);
   useEffect(() => {
     if (!active) return;
     const dismissOutside = (event: MouseEvent) => {
@@ -122,7 +125,8 @@ export function HeroToolSearch({ locale, tools, placeholder, guides, home = fals
         setExpanded(true);
         return;
       }
-      router.push(firstHref);
+      if(shortcut?.id==="design-studio") window.location.assign(firstHref);
+      else router.push(firstHref);
     }}>
     <label>
       <svg width="19" height="19" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="8.5" cy="8.5" r="4.5" stroke="currentColor" strokeWidth="1.7" fill="none"/><path d="m12 12 4 4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"/></svg>
@@ -131,7 +135,7 @@ export function HeroToolSearch({ locale, tools, placeholder, guides, home = fals
         placeholder={placeholder ?? t.placeholder} autoComplete="off" maxLength={160} aria-controls={active ? resultsId : undefined} aria-describedby={helpId} />
     </label>
     {home && query && <button className="home-search-clear" type="button" aria-label={ui.clear} onClick={() => { update(""); inputRef.current?.focus(); }}>×</button>}
-    {home && <button type="submit" className="home-search-submit" aria-label={firstHref ? (results[0]?.tool.title ?? readings[0]?.title) : t.label}>
+    {home && <button type="submit" className="home-search-submit" aria-label={firstHref ? (shortcut?.title ?? results[0]?.tool.title ?? readings[0]?.title) : t.label}>
       <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
     </button>}
     <small id={helpId}>{home ? ui.hint : t.hint}</small>
@@ -142,6 +146,8 @@ export function HeroToolSearch({ locale, tools, placeholder, guides, home = fals
         {homeTasks.map(({ slug, question }) => <button type="button" className="home-example" key={slug}
           onClick={() => { update(question[locale]); inputRef.current?.focus(); }}>{question[locale]}</button>)}
       </> : count ? <>
+        {shortcut && <a href={shortcut.href}><LineIcon name={shortcut.id==="design-studio"?"studio":"spark"}/>
+          <span><strong>{shortcut.title}</strong><small>{shortcut.detail}</small></span></a>}
         {home && results.length > 0 && <p className="home-search-group">{ui.tools}</p>}
         {results.map(({ tool }) => <Link prefetch={false} key={tool.slug} href={toolPath(locale, tool.slug)}><ToolIcon tool={tool} size="sm" /><span><strong>{tool.title}</strong><small>{suggestion?.slug === tool.slug ? suggestion.tip[locale] : tool.short}</small></span><b aria-hidden="true">→</b></Link>)}
         {home && readings.length > 0 && <p className="home-search-group">{ui.guides}</p>}

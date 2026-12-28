@@ -149,3 +149,55 @@ export function readProject(source:string):Design {
   });
   return {name:data.name,paper:data.paper,width:data.width,height:data.height,layers};
 }
+
+export type StudioSession={history:History; saved:Design};
+export type DesignChanges={paper?:string; headline?:string; size?:number[]};
+
+export const palettes = [
+  {name:"lagoon",colors:["#dcf6ee","#103f46","#42b9a5","#ff9c55"]},
+  {name:"dusk",colors:["#211c48","#fff1da","#8561e8","#ff91ba"]},
+  {name:"citrus",colors:["#fff5cc","#392448","#ffb730","#ee5c34"]},
+  {name:"rose",colors:["#ffe5f1","#4b1e43","#f28ba4","#8066d9"]},
+] as const;
+
+export function recolorDesign(doc:Design,palette:typeof palettes[number]){
+  const [paper,foreground,accent,detail]=palette.colors;
+  let hill=0;
+  return {...doc,paper,layers:doc.layers.map(a=>{
+    if(a.hidden||a.locked||a.kind==="image")return a;
+    const color=a.kind==="text" ? (a.color===doc.paper?paper:foreground)
+      : a.kind==="hills" ? [detail,accent,foreground][hill++%3]
+      : a.kind==="disc"||a.kind==="arch"||a.kind==="box"?accent
+      : a.kind==="spark"||a.kind==="wave"?paper
+      : a.kind==="record"?foreground:detail;
+    return {...a,color};
+  })};
+}
+
+function brightness(hex:string){
+  const [r,g,b]=[1,3,5].map(start=>parseInt(hex.slice(start,start+2),16));
+  return (r*299+g*587+b*114)/1000;
+}
+export function headlineLayer(doc:Design){
+  return doc.layers.filter(a=>a.kind==="text"&&!a.hidden).sort((a,b)=>b.h-a.h)[0];
+}
+export function changeDesign(doc:Design,changes:DesignChanges) {
+  const title=headlineLayer(doc);
+  const {headline,paper,size}=changes;
+  const next={...doc,paper:paper??doc.paper,name:headline&&title&&!title.locked?headline:doc.name,layers:doc.layers.map(a=>{
+    if(a.locked||a.hidden||a.kind!=="text")return a;
+    const text=a===title&&headline?headline:a.text;
+    // Preserve text set on badges and illustrations, including reverse captions.
+    const adapt=paper && a.color!==doc.paper && Math.abs(brightness(paper)-brightness(a.color))<112;
+    const color=adapt&&paper?(brightness(paper)>145?ink:"#ffffff"):a.color;
+    return {...a,text,color};
+  })};
+  return size?resizeDesign(next,size[0],size[1]):next;
+}
+
+// Omit sample dates and captions when the author supplies a real title.
+export function personalizedDesign(start:Design,changes:DesignChanges){
+  const title=headlineLayer(start);
+  const layers=changes.headline?start.layers.filter(a=>a===title || (a.kind!=="text" && a.kind!=="box")):start.layers;
+  return changeDesign({...start,layers},changes);
+}

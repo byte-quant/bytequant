@@ -4,15 +4,16 @@ import { useEffect, useMemo, useRef, useState, type PointerEvent as DragEvent, t
 import { createPortal } from "react-dom";
 import { type Locale } from "../lib/site";
 import { designLabels } from "../lib/design-labels";
-import { commit, constrain, ink, layer, MAX_LAYERS, MAX_PROJECT, moveLayer, nextId, readProject,
+import type { StudioLaunch } from "./AgentVisualStudioLoader";
+import { designBrief } from "../lib/design-brief";
+import { personalizedDesign, changeDesign, palettes, recolorDesign, commit, constrain, ink, layer, MAX_LAYERS, MAX_PROJECT, moveLayer, nextId, readProject,
   resizeDesign, scaleFromCorner, shapes, startHistory, templates, travel, type Design, type Kind, type Layer } from "../lib/design-studio";
 import { exportDesign, importPhoto, verifyImages, type Output } from "../lib/design-files";
 import { Artwork } from "./DesignArtwork";
 import { Action, Icon, Inspector, Paint } from "./DesignControls";
 import "./DesignStudio.css";
 
-type Props={ locale:Locale; startWithTools:boolean; close:()=>void;
-  initialCommand?:string; initialFile?:File|null;
+type Props=StudioLaunch & { startWithTools:boolean;
   Tools:ComponentType<{locale:Locale;initialCommand?:string;initialFile?:File|null;onInsert:(blob:Blob)=>void}> };
 const tabs=["templates","text","shapes","photos","layers","canvas"] as const;
 type Tab=typeof tabs[number]|"properties";
@@ -20,10 +21,19 @@ const sizes=[[1080,1080],[1080,1350],[1080,1920],[1920,1080],[1200,630]];
 type Gesture = {type:"move"|"resize"|"rotate";pointer:number;start:Design;a:Layer;x:number;y:number;scale:number;rotation:number};
 const patchLayer=(doc:Design,item:Layer)=>({...doc,layers:doc.layers.map(a=>a.id===item.id?item:a)});
 
-export function DesignStudio({locale,startWithTools,close,Tools,initialCommand,initialFile}:Props) {
+export function DesignStudio({locale,startWithTools,onClose,session,revision,Tools,initialCommand,initialFile}:Props) {
   const c=designLabels(locale);
   const choices=useMemo(()=>templates(locale),[locale]);
-  const [history,setHistory]=useState(()=>startHistory(choices[0]));
+  const [history,setHistory]=useState(()=>{
+    const base=session?.history??startHistory(choices[0]);
+    if(revision&&session)return commit(base,changeDesign(base.present,revision));
+    if(!startWithTools&&initialCommand){
+      const brief=designBrief(initialCommand);
+      const design=personalizedDesign(choices[brief.template],brief);
+      return session?commit(base,design):startHistory(design);
+    }
+    return base;
+  });
   const doc=history.present;
   const [selection,select]=useState<number|null>(null);
   const item=doc.layers.find(a=>a.id===selection);
@@ -37,7 +47,7 @@ export function DesignStudio({locale,startWithTools,close,Tools,initialCommand,i
   const [busy,setBusy]=useState(false);
   const [view,setView]=useState({w:400,h:400});
   const [folded,setFolded]=useState(false);
-  const saved=useRef(doc);
+  const saved=useRef(session?.saved??choices[0]);
   const dialog=useRef<HTMLDialogElement>(null);
   const viewport=useRef<HTMLDivElement>(null);
   const artwork=useRef<SVGSVGElement>(null);
@@ -78,7 +88,7 @@ export function DesignStudio({locale,startWithTools,close,Tools,initialCommand,i
     if(busy)return;
     if(menu){setMenu(null);return;}
     if(showTools&&!startWithTools){setShowTools(false);return;}
-    if(doc===saved.current || window.confirm(c.discard))close();
+    onClose(session||doc!==choices[0]||history.future.length?{history,saved:saved.current,preview:<Artwork doc={doc}/>}:null);
   }
   function change(next:Design,key="") {
     const merge=key!==""&&key===group.current;
@@ -134,6 +144,13 @@ export function DesignStudio({locale,startWithTools,close,Tools,initialCommand,i
     setBusy(true);message("");
     try {
       const img=await importPhoto(file,internal);
+      if(internal&&startWithTools&&!session&&doc===choices[0]){
+        const width=Math.max(64,img.width),height=Math.max(64,img.height);
+        const a=layer(1,"image",0,0,width,height,ink,{src:img.src,fit:"contain"});
+        const next={width,height,paper:"#ffffff",name:c.photos,layers:[a]};
+        await verifyImages(next);
+        change(next);setShowTools(false);inspect(a);return;
+      }
       const ratio=Math.min(.75*doc.width/img.width,.75*doc.height/img.height);
       const w=img.width*ratio,h=img.height*ratio;
       const a=layer(nextId(doc),"image",(doc.width-w)/2,(doc.height-h)/2,w,h,ink,{src:img.src});
@@ -238,12 +255,18 @@ export function DesignStudio({locale,startWithTools,close,Tools,initialCommand,i
     if(tab==="properties"&&editable) return <Inspector c={c} item={editable} doc={doc} patch={patch} replace={()=>pickImage(true)}/>;
     if(tab==="templates")return <>
       <button type="button" className="ds-secondary" onClick={()=>replaceDesign({...doc,name:c.blank,paper:"#ffffff",layers:[]})}><Icon name="plus"/>{c.blank}</button>
+      <section className="ds-palettes" aria-label={c.palettes}>
+        <h3>{c.palettes}</h3>
+        <div>{palettes.map(p=><button key={p.name} type="button" aria-label={c.paletteNames[p.name]}
+          title={c.paletteNames[p.name]} onClick={()=>change(recolorDesign(doc,p))}>
+          {p.colors.map(color=><i key={color} style={{background:color}}/>)}
+        </button>)}</div>
+      </section>
       <h3>{c.designs}</h3>
       <div className="ds-templates">{choices.map(choice=><button type="button" key={choice.name} onClick={()=>replaceDesign(choice)}>
         <span><Artwork doc={choice}/></span><b>{choice.name}</b><small>{choice.width} × {choice.height}</small>
       </button>)}</div>
       <p>{c.templateHint}</p>
-      <button type="button" className="ds-secondary" onClick={()=>project.current?.click()}><Icon name="project"/>{c.load}</button>
     </>;
     if(tab==="text")return <div className="ds-type">{[c.headline,c.subtitle,c.body].map((v,i)=>
       <button type="button" key={i} onClick={()=>add("text",v,[.18,.12,.075][i])}>{v}</button>)}</div>;
@@ -302,7 +325,10 @@ export function DesignStudio({locale,startWithTools,close,Tools,initialCommand,i
             <Icon name="download"/><span>{c.download}</span></button>
         </>}
         {showTools&&<button type="button" className="ds-back" onClick={back}><Icon name="back"/>{c.back}</button>}
-        <Action name="close" label={c.close} run={exit}/>
+        {showTools?<Action name="close" label={c.close} run={exit}/>:
+          <button type="button" className="ds-to-chat" aria-label={c.chat} title={c.chat} onClick={exit}>
+            <Icon name="back"/><span>{c.chat}</span>
+          </button>}
       </header>
       {menu&&<>
         <div className="ds-overlay" onClick={()=>setMenu(null)}/>
@@ -335,7 +361,7 @@ export function DesignStudio({locale,startWithTools,close,Tools,initialCommand,i
               <Action name="remove" label={c.remove} run={remove}/>
             </>:<>
               <button type="button" onClick={()=>choose("canvas")}><i style={{background:doc.paper}}/>{doc.width} × {doc.height}</button>
-              <button type="button" onClick={()=>setShowTools(true)}><Icon name="effects"/>{c.effects}</button>
+              {(current!=="photos"||folded)&&<button type="button" onClick={()=>setShowTools(true)}><Icon name="effects"/>{c.effects}</button>}
             </>}
           </div>
           <div className="ds-viewport" ref={viewport} onPointerDown={()=>{select(null);if(tab==="properties")setTab("layers");}}
