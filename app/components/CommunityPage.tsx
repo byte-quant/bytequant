@@ -120,10 +120,14 @@ export function CommunityPage({ locale }: { locale: Locale }) {
         <nav className="community-entry-actions" aria-label={title}>
           <a href="#community-feed">{hero.read}</a>
           <a href="#question-draft"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"><path d="M15 5l4 4M4 16 17 3a2.8 2.8 0 0 1 4 4L8 20l-5 1z"/></svg>{draft}</a>
-          <a href="#community-compose">{publish}</a>
-          <a href="#feed-connect">{connect}</a>
         </nav>
-        <PageChapters locale={locale} page="community" />
+        <details className="community-options">
+          <summary>{{tr:"Bağlantı ve diğer seçenekler", en:"Connection and more", de:"Verbindung und weitere Optionen", zh:"连接与更多选项"}[locale]}</summary>
+          <PageChapters locale={locale} page="community">
+            <a href="#feed-connect">{connect}</a>
+            <a href="#community-compose">{publish}</a>
+          </PageChapters>
+        </details>
       </div>
       <CommunityArt />
     </section>

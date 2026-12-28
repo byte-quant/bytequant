@@ -151,3 +151,15 @@ test("stalled software WebGPU reports a timeout and has a usable local creative 
   assert.equal(createFastConversationResponse("de","Gib mir einen Namen für einen Wanderverein"),"Frühe Schritte");
   assert.equal(createFastConversationResponse("zh","为科学俱乐部取名"),"好奇站台");
 });
+
+test("time-of-day greetings stay local without swallowing requests containing a greeting",()=>{
+  for (const [locale,morning,evening] of [
+    ["tr","Günaydın","İyi akşamlar"], ["en","Good morning","Good evening"],
+    ["de","Guten Morgen","Guten Abend"], ["zh","早上好","晚上好"]
+  ]) {
+    for (const greeting of [morning,evening]) {
+      assert.ok(dialogueAnswer(greeting+"!",locale,[])?.answer.startsWith(greeting));
+      assert.equal(dialogueAnswer(greeting+", 3 × 7?",locale,[]),undefined);
+    }
+  }
+});

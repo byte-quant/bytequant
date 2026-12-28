@@ -116,6 +116,12 @@ export function AgentPage({ locale }: { locale: Locale }) {
     de:["Agentenhilfe","Schritt für Schritt","Antwortmodi und Grenzen","Beispielfragen","Datenschutz und Modelllizenzen"],
     zh:["助手指南","分步示例","回答模式与限制","提问示例","隐私和模型许可"]
   }[locale];
+  const guideHints = {
+    tr:["Yüzde hesabını ikinci mesajla değiştir","Hızlı yanıt, web araştırması ve cihazdaki model","İsteğe girdi ve beklenen sonucu ekle","Cihazda kalan veriler ve dış bağlantılar"],
+    en:["Revise a percentage in a follow-up","Fast replies, web research and the on-device model","Specify the input and the result you want","Local data and external connections"],
+    de:["Prozentrechnung mit einer Rückfrage ändern","Schnelle Antworten, Websuche und lokales Modell","Eingabe und gewünschtes Ergebnis angeben","Lokale Daten und externe Verbindungen"],
+    zh:["用追问修改百分比计算","快速回答、网络研究与本地模型","说明输入内容及预期结果","本地数据与对外连接"]
+  }[locale];
   const pageUrl = absoluteUrl(pathFor(locale, "agent"));
   const agentName = AGENT_VERSION;
   const schemas = [
@@ -135,19 +141,19 @@ export function AgentPage({ locale }: { locale: Locale }) {
       <h2 id="manual-title">{guide[0]}</h2>
       <div className="manual-items">
         <details name="agent-guide">
-          <summary><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M4 5h16v14H4z M8 9l3 3-3 3m5 0h3"/></svg>{guide[1]}</summary>
+          <summary><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M4 5h16v14H4z M8 9l3 3-3 3m5 0h3"/></svg><span>{guide[1]}<small>{guideHints[0]}</small></span></summary>
           <AgentWorkedGuide locale={locale} />
         </details>
         <details name="agent-guide">
-          <summary><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M3 7h4m4 0h10M3 17h10m4 0h4M7 5h4v4H7zM13 15h4v4h-4z"/></svg>{guide[2]}</summary>
+          <summary><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M3 7h4m4 0h10M3 17h10m4 0h4M7 5h4v4H7zM13 15h4v4h-4z"/></svg><span>{guide[2]}<small>{guideHints[1]}</small></span></summary>
           <section className="section agent-how" id="agent-capabilities"><div className="container"><div className="section-heading split-heading"><div><span className="kicker">{{tr:"YANIT MODLARI",en:"RESPONSE MODES",de:"ANTWORTMODI",zh:"回答模式"}[locale]}</span><h2>{c.howTitle}</h2></div><p>{c.howIntro}</p></div><div className="agent-how-grid">{c.cards.map(([number, title, text]) => <article key={number}><span>{number}</span><h3>{title}</h3><p>{text}</p></article>)}</div></div></section>
         </details>
         <details name="agent-guide">
-          <summary><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M4 4h16v13H9l-5 4zM8 9h8M8 13h4"/></svg>{guide[3]}</summary>
+          <summary><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M4 4h16v13H9l-5 4zM8 9h8M8 13h4"/></svg><span>{guide[3]}<small>{guideHints[2]}</small></span></summary>
           <section className="section agent-scenarios" id="agent-use-cases"><div className="container"><div className="section-heading split-heading"><div><span className="kicker">{scenarios.kicker}</span><h2>{scenarios.title}</h2></div><p>{scenarios.intro}</p></div><div className="agent-cases">{scenarios.items.map(([label, prompt, result]) => <details key={label}><summary><small>{label}</small><strong>{prompt}</strong></summary><p>{result}</p></details>)}</div></div></section>
         </details>
         <details name="agent-guide">
-          <summary><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg>{guide[4]}</summary>
+          <summary><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg><span>{guide[4]}<small>{guideHints[3]}</small></span></summary>
           <section id="agent-privacy" className="section agent-privacy"><div className="container agent-privacy-grid"><div><span className="kicker">{{tr:"GİZLİLİK",en:"PRIVACY",de:"DATENSCHUTZ",zh:"隐私"}[locale]}</span><h2>{c.privacyTitle}</h2><p>{siteUrl.replace("https://", "")} · HTTPS · {agentName}</p></div><ul>{c.privacy.map((item) => <li key={item}><span>✓</span><p>{item}</p></li>)}</ul></div></section>
           <ModelSources locale={locale} />
         </details>

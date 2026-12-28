@@ -9,10 +9,10 @@ export const homeTitles = {
 };
 
 export const homeIntro = {
-  tr: "ByteQuant ile PDF’leri birleştir, fotoğrafları sıkıştır ve tabloları tarayıcında incele. Rehberlerle öğren, teknoloji gündemini kaynağından oku.",
-  en: "Use ByteQuant to merge PDFs, compress photos and inspect tables in your browser. Learn with guides and follow technology news at the source.",
-  de: "Mit ByteQuant kannst du PDFs verbinden, Fotos verkleinern und Tabellen im Browser prüfen. Entdecke Ratgeber und Technikmeldungen aus erster Hand.",
-  zh: "使用 ByteQuant 在浏览器中合并 PDF、压缩照片、检查表格。阅读实用指南，从原始来源了解科技动态。",
+  tr: "PDF’leri birleştir, görselleri sıkıştır ve tabloları tarayıcında incele. Dosyaların cihazında kalır.",
+  en: "Merge PDFs, compress images and inspect tables in your browser. Your files stay on your device.",
+  de: "PDFs verbinden, Fotos verkleinern und Tabellen im Browser prüfen. Deine Dateien bleiben auf deinem Gerät.",
+  zh: "直接在浏览器中合并 PDF、压缩图片或检查表格。文件始终留在你的设备上。",
 };
 
 export function homeDigest(locale: Locale) {
