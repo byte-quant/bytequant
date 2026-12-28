@@ -152,7 +152,7 @@ dialog.ds {
   .ds-panel-heading {padding:2px 12px}
   .ds-panel-heading h2 {font-size:1rem}
   .ds-fields {padding:4px 12px 16px;gap:12px}
-  .ds-fields:has(.ds-templates) {display:grid;grid-template-columns:1fr 1fr;align-items:start}
+  .ds-fields:has(.ds-templates) {display:grid;grid-template-columns:minmax(98px,1fr) minmax(0,1.7fr);align-items:start;gap:9px}
   .ds-fields:has(.ds-templates)>h3 {display:none}
   .ds-templates,.ds-fields:has(.ds-templates)>p {grid-column:1/-1}
   .ds-templates {grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
@@ -178,4 +178,24 @@ dialog.ds {
   .ds-panel {height:auto}
   .ds-zoom {display:none}
   .ds .ds-bar button {min-height:34px;padding-inline:2px}
+}
+
+.ds .ds-head .ds-to-chat {border:1px solid #ffffff52;padding-inline:12px;margin-inline-start:4px}
+.ds-palettes>div {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.ds .ds-palettes button {padding:5px 0;min-height:44px;gap:0}
+.ds .ds-palettes button:hover {outline:2px solid var(--brand);outline-offset:2px}
+.ds-palettes i {flex:1;height:32px}
+.ds-palettes i:first-child {border-radius:9px 0 0 9px}
+.ds-palettes i:last-child {border-radius:0 9px 9px 0}
+.ds .ds-palettes h3 {margin:0 0 4px}
+.ds-templates button:hover span {outline:2px solid var(--brand);outline-offset:2px}
+@media(max-width:920px) {
+  .ds-to-chat span {display:none}
+}
+@media(max-width:740px) {
+  .ds-palettes {grid-column:2;grid-row:1}
+  .ds-palettes h3 {display:none}
+  .ds-palettes>div {gap:5px}
+  .ds-palettes i {height:28px}
+  .ds .ds-head .ds-to-chat {padding-inline:0;margin:0}
 }

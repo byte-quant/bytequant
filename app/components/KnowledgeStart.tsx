@@ -21,12 +21,12 @@ function Arrow() {
   return <svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><polyline points="5,15 15,5 5,5"/><line x1="15" y1="5" x2="15" y2="15"/></svg>;
 }
 
-export function KnowledgeStart({ locale, tools, guides, children }: { children: React.ReactNode; locale: Locale; tools: HomeToolSummary[]; guides: GuideHit[] }) {
+export function KnowledgeStart({ locale, tools, guides, children, studioHref }: { studioHref: string; children: React.ReactNode; locale: Locale; tools: HomeToolSummary[]; guides: GuideHit[] }) {
   const l = (tr: string, en: string, de: string, zh: string) => ({ tr, en, de, zh })[locale];
   const formatter = new Intl.DateTimeFormat(languageTag(locale), {day:"numeric", month:"short", year:"numeric", timeZone:"UTC"});
   const digest = homeDigest(locale).map(entry => ({ ...entry, date: formatter.format(new Date(entry.item.date)) }));
   const starts = [
-    { path: "agent", title: "ByteQuant AI", description: l("Ne yapmak istediğini anlat.", "Describe your task.", "Beschreibe dein Vorhaben.", "描述你想完成的任务。") },
+    { path: "agent", title: "ByteQuant AI", description: l("Sor, araştır veya tasarla.", "Ask, research or design.", "Fragen, recherchieren, gestalten.", "提问、研究或设计。") },
     { path: "tools", title: l("Araçlar", "Tools", "Werkzeuge", "工具"), description: l("Dönüştür, karşılaştır, hesapla.", "Convert, compare, calculate.", "Umwandeln, vergleichen, rechnen.", "转换、比较与计算。") },
     { path: "news", title: l("Gündem", "Updates", "Aktuell", "动态"), description: l("Kaynağından oku.", "Read updates at the source.", "Meldungen aus erster Hand.", "从原始来源了解动态。") },
     { path: "community", title: l("Topluluk", "Community", "Community", "社区"), description: l("Sorunu örnekle, tartışmaya aç.", "Frame and discuss a question.", "Eine Frage vorbereiten und diskutieren.", "整理问题，参与讨论。") },
@@ -116,6 +116,11 @@ export function KnowledgeStart({ locale, tools, guides, children }: { children: 
       <h2 id="home-next-title">{l("Buradan devam et", "Continue exploring", "Weiter entdecken", "继续探索")}</h2>
       <div className="home-next-links">
         <a href={pathFor(locale,"community").replace(/\/?$/, "/")+"#question-draft"}><LineIcon name="chat" /><strong>{l("Toplulukta soru hazırla","Draft a community question","Community-Frage entwerfen","起草社区问题")} <Arrow /></strong><span>{l("Örneğini ekle, paylaşmadan önce gözden geçir.", "Add an example and review it before sharing.", "Beispiel ergänzen und vor dem Teilen prüfen.", "添加示例，分享前先检查。")}</span></a>
+        <a href={studioHref}>
+          <LineIcon name="studio" />
+          <strong>{l("Görsel Stüdyo","Design Studio","Bildstudio","视觉工作室")} <Arrow /></strong>
+          <span>{l("Bir afiş seç, başlığı değiştir ve indir.", "Pick a poster, edit the title and download it.", "Plakat wählen, Titel ändern und herunterladen.", "选择海报，更改标题并下载。")}</span>
+        </a>
         <a className="home-flow-entry" href={pathFor(locale,"workstation") + "/#workstation-app"}>
           <LineIcon name="flow" />
           <strong>{l("Görsel iş akışları","Visual workflows","Visuelle Abläufe","可视化工作流")} <Arrow /></strong>

@@ -3,10 +3,11 @@
 /* eslint-disable @next/next/no-img-element -- previews use ephemeral local blob URLs that next/image cannot optimize */
 
 import Link from "next/link";
+import type { StudioLaunch } from "./AgentVisualStudioLoader";
 import { DesignStudio } from "./DesignStudio";
 import { designLabels } from "../lib/design-labels";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { pathFor, toolPath, type Locale } from "../lib/site";
+import { pathFor, toolPath } from "../lib/site";
 import { createVisualDraftSvg, DEFAULT_VISUAL_SETTINGS, detectVisualIntent, parseVisualInstruction, sanitizeVisualSettings, VISUAL_MAX_FILE_BYTES, type VisualOutputMime, type VisualSettings } from "../lib/visual-studio";
 import { WORKSPACE_TOOL_START_KEY } from "../lib/workspace-handoff";
 
@@ -30,17 +31,13 @@ const copy = {
 
 const formatSize = (bytes: number) => bytes < 1024 * 1024 ? `${(bytes / 1024).toFixed(1)} KiB` : `${(bytes / 1024 / 1024).toFixed(2)} MiB`;
 
-type AgentVisualStudioProps = {
-  locale: Locale;
-  initialCommand?: string;
-  initialFile?: File | null;
-  embedded?: boolean;
-  onClose?: () => void;
-};
+type AgentVisualStudioProps = Pick<StudioLaunch,"locale"|"initialCommand"|"initialFile">;
 
-export function AgentVisualStudio(props: AgentVisualStudioProps) {
-  return <DesignStudio locale={props.locale} startWithTools={Boolean(props.initialCommand || props.initialFile)}
-    close={()=>props.onClose?.()} initialCommand={props.initialCommand} initialFile={props.initialFile} Tools={PhotoLab}/>;
+export function AgentVisualStudio(props:StudioLaunch) {
+  const {initialCommand="",initialFile}=props;
+  const edit=detectVisualIntent(initialCommand,!!initialFile).kind==="edit";
+  const svg=/\bsvg\b/iu.test(initialCommand);
+  return <DesignStudio {...props} startWithTools={!props.revision && (edit||svg)} Tools={PhotoLab}/>;
 }
 
 function PhotoLab({locale, initialCommand="", initialFile=null, onInsert}:AgentVisualStudioProps & {onInsert:(blob:Blob)=>void}) {

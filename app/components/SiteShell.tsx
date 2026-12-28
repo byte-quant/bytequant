@@ -1,3 +1,4 @@
+import { agentShortcuts } from "../lib/agent-shortcuts";
 import { AppChrome } from "./AppChrome";
 import { AnswerTarget } from "./AnswerTarget";
 import { SiteHeader } from "./SiteHeader";
@@ -26,6 +27,7 @@ export function SiteShell({ children, locale, alternateHref, languageHrefs, incl
   };
   const current = (key: Parameters<typeof pathFor>[1]) =>
     languageHrefs?.[locale]?.replace(/\/$/, "") === pathFor(locale, key).replace(/\/$/, "") ? "page" : undefined;
+  const {href:studioHref,title:studioTitle}=agentShortcuts(locale).studio;
   const globalSchema = {
     "@context": "https://schema.org",
     "@graph": [
@@ -54,7 +56,7 @@ export function SiteShell({ children, locale, alternateHref, languageHrefs, incl
       {includeGlobalSchema ? <SchemaScript data={globalSchema} /> : null}
       <a className="skip-link" href="#main-content">{localized("İçeriğe geç", "Skip to content", "Zum Inhalt", "跳到内容")}</a>
       <AnswerTarget />
-      <SiteHeader>
+      {!current("agent") && <SiteHeader>
         <div className="container header-inner">
           <Link prefetch={false} className="brand" href={pathFor(locale, "home")} aria-current={current("home")} aria-label={`${t.brand} ${t.nav.home}`}>
             <BrandLogo />
@@ -65,9 +67,9 @@ export function SiteShell({ children, locale, alternateHref, languageHrefs, incl
             <Link prefetch={false} className="nav-product-link" href={pathFor(locale, "news")} aria-current={current("news")}><b>{localized("Gündem", "Updates", "Aktuell", "动态")}</b></Link>
             <Link prefetch={false} className="nav-product-link" href={pathFor(locale, "community")} aria-current={current("community")}><b>{localized("Topluluk", "Community", "Community", "社区")}</b></Link>
             <Link prefetch={false} className="nav-product-link" href={pathFor(locale, "tools")} aria-current={current("tools")}><b>{t.nav.tools}</b></Link>
-            <Link prefetch={false} className="nav-product-link" href={pathFor(locale, "agent")} aria-current={current("agent")}><b>AI</b></Link>
+            <Link prefetch={false} className="nav-product-link" href={pathFor(locale, "agent")} aria-current={current("agent")}><b className="nav-ai-mark"><LineIcon name="spark"/>{localized("Ajan","AI","KI","AI")}</b></Link>
             <Link prefetch={false} className="nav-product-link" href={pathFor(locale, "workstation")} aria-current={current("workstation")}><b>{localized("Akışlar", "Flows", "Abläufe", "工作流")}</b></Link>
-            <details className="nav-more-menu" name="site-menu"><summary>{localized("Diğer", "More", "Mehr", "更多")}</summary><div><LazyCommandPalette locale={locale} /><PwaInstall locale={locale} compact /><Link prefetch={false} href={pathFor(locale, "about")}><span><i aria-hidden="true" className="link-arrow" /></span><b>{t.nav.about}</b></Link><Link prefetch={false} href={pathFor(locale, "standards")}><span>✓</span><b>{localized("Yayın ilkeleri", "Publishing standards", "Publikationsstandards", "发布标准")}</b></Link><Link prefetch={false} href={pathFor(locale, "faq")}><span>?</span><b>{t.nav.faq}</b></Link></div></details>
+            <details className="nav-more-menu" name="site-menu"><summary>{localized("Diğer", "More", "Mehr", "更多")}</summary><div><a href={studioHref}><span><LineIcon name="studio"/></span><b>{studioTitle}</b></a><LazyCommandPalette locale={locale} /><PwaInstall locale={locale} compact /><Link prefetch={false} href={pathFor(locale, "about")}><span><i aria-hidden="true" className="link-arrow" /></span><b>{t.nav.about}</b></Link><Link prefetch={false} href={pathFor(locale, "standards")}><span>✓</span><b>{localized("Yayın ilkeleri", "Publishing standards", "Publikationsstandards", "发布标准")}</b></Link><Link prefetch={false} href={pathFor(locale, "faq")}><span>?</span><b>{t.nav.faq}</b></Link></div></details>
           </nav>
           <div className="header-actions">
 
@@ -76,8 +78,9 @@ export function SiteShell({ children, locale, alternateHref, languageHrefs, incl
             <details className="mobile-menu" name="site-menu">
               <summary aria-label={localized("Mobil menü", "Mobile menu", "Mobiles Menü", "移动菜单")}><span className="mobile-menu-open-icon" aria-hidden="true">☰</span><span className="mobile-menu-close-icon" aria-hidden="true">×</span></summary>
               <div className="mobile-menu-panel">
-                <div className="mobile-menu-heading"><strong>{localized("Nereden başlamak istersiniz?", "Where would you like to start?", "Wo möchten Sie beginnen?", "您想从哪里开始？")}</strong><span>{localized("Rehber okuyun, gündemi inceleyin veya bir soruyu tartışın.", "Read a guide, explore updates, or discuss a question.", "Ratgeber lesen, Meldungen einordnen oder Fragen diskutieren.", "阅读指南、探索动态或讨论问题。")}</span></div>
+                <div className="mobile-menu-heading"><strong>{localized("Nereden başlamak istersiniz?", "Where would you like to start?", "Wo möchten Sie beginnen?", "您想从哪里开始？")}</strong><span>{localized("Bir bölüm seçin veya Ajan’a sorun.", "Read a guide, explore updates, or discuss a question.", "Ratgeber lesen, Meldungen einordnen oder Fragen diskutieren.", "阅读指南、探索动态或讨论问题。")}</span></div>
                 <div className="mobile-menu-product-grid">
+                  <Link prefetch={false} className="agent-nav-link" href={pathFor(locale,"agent")}><b><LineIcon name="spark"/></b><span><strong>ByteQuant AI</strong><small>{localized("Sor, araştır veya tasarla","Ask, research or design","Fragen, recherchieren, gestalten","提问、研究或设计")}</small></span></Link>
                   <Link prefetch={false} className="mobile-menu-primary" href={pathFor(locale, "blog")} aria-current={current("blog")}><b><LineIcon name="book" /></b><span><strong>{t.nav.blog}</strong><small>{localized("Örneklerle öğrenin", "Learn with examples", "An Beispielen lernen", "通过实例学习")}</small></span></Link>
                   <Link prefetch={false} href={pathFor(locale, "news")} aria-current={current("news")}><b><LineIcon name="news" /></b><span><strong>{localized("Gündem", "Updates", "Aktuell", "动态")}</strong><small>{localized("Asıl kaynağı keşfedin", "Explore original sources", "Originalquellen entdecken", "探索原始来源")}</small></span></Link>
                   <Link prefetch={false} href={pathFor(locale, "community")} aria-current={current("community")}><b><LineIcon name="chat" /></b><span><strong>{localized("Topluluk", "Community", "Community", "社区")}</strong><small>{localized("Sorun, tartışın, öğrenin", "Ask, discuss, learn", "Fragen, diskutieren, lernen", "提问、讨论、学习")}</small></span></Link>
@@ -85,7 +88,7 @@ export function SiteShell({ children, locale, alternateHref, languageHrefs, incl
                 <div className="mobile-menu-section"><strong>{localized("Yardımcı araçlar", "Supporting tools", "Hilfreiche Werkzeuge", "辅助工具")}</strong></div>
                 <div className="mobile-menu-product-grid">
                   <Link prefetch={false} href={pathFor(locale, "tools")} aria-current={current("tools")}><b><LineIcon name="tools" /></b><span><strong>{t.nav.tools}</strong><small>{tools.length} · {localized("hemen kullan", "use now", "sofort nutzen", "立即使用")}</small></span></Link>
-                  <Link prefetch={false} className="agent-nav-link" href={pathFor(locale, "agent")} aria-current={current("agent")}><b><LineIcon name="spark" /></b><span><strong>ByteQuant AI</strong><small>{localized("Hedefi plana çevir", "Turn a goal into a plan", "Ziel in Plan umwandeln", "把目标变成计划")}</small></span></Link>
+                  <a href={studioHref}><b><LineIcon name="studio"/></b><span><strong>{studioTitle}</strong><small>{localized("Afiş, hikâye ve kapak","Posters, stories and covers","Plakate, Storys und Titelbilder","海报、故事和封面")}</small></span></a>
                   <Link prefetch={false} className="workstation-nav-link" href={pathFor(locale, "workstation")} aria-current={current("workstation")}><b><LineIcon name="flow" /></b><span><strong>{localized("Görsel akışlar", "Visual flows", "Visuelle Abläufe", "可视化工作流")}</strong><small>{localized("Birden fazla aracı sırayla kullan", "Run several tools in order", "Mehrere Werkzeuge nacheinander nutzen", "按顺序使用多个工具")}</small></span></Link>
                 </div>
                 <div className="mobile-menu-section"><strong>{localized("Keşfet", "Explore", "Entdecken", "探索")}</strong><div><Link prefetch={false} href={pathFor(locale, "about")}>{t.nav.about}</Link><Link prefetch={false} href={pathFor(locale, "standards")}>✓ {localized("Yayın ilkeleri", "Publishing standards", "Publikationsstandards", "发布标准")}</Link><Link prefetch={false} href={pathFor(locale, "faq")}>? {t.nav.faq}</Link><Link prefetch={false} href={pathFor(locale, "contact")}>@ {t.nav.contact}</Link></div></div>
@@ -95,7 +98,7 @@ export function SiteShell({ children, locale, alternateHref, languageHrefs, incl
             </details>
           </div>
         </div>
-      </SiteHeader>
+      </SiteHeader>}
       <main id="main-content" tabIndex={-1}><AmbientScene />{children}</main>
       <footer className="site-footer">
         <div className="container footer-grid">

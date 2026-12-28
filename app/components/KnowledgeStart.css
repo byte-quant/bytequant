@@ -170,7 +170,7 @@
 .home-reading h3 a:hover { color:var(--home-accent); text-decoration:underline; text-underline-offset:4px; }
 .home-next {
   position:relative; isolation:isolate; overflow:hidden; display:grid; align-items:center;
-  grid-template-columns:minmax(0,.6fr) minmax(0,2fr); gap:24px;
+  grid-template-columns:minmax(0,1fr); gap:18px;
   padding:clamp(16px,2vw,26px); border-radius:var(--home-radius);
   background:linear-gradient(112deg,var(--teal-soft),color-mix(in srgb,var(--purple) 11%,var(--surface)));
 }
@@ -179,7 +179,7 @@
   mask-image:linear-gradient(90deg,black,transparent);
 }
 .home-redesign .home-next h2 { color:var(--text); max-width:18ch; font-size:clamp(1.15rem,1.7vw,1.45rem); line-height:1.18; }
-.home-next-links { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.home-next-links { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
 .home-next-links a {
   display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:4px 14px; padding:18px;
   color:var(--text); border:1px solid transparent; background:color-mix(in srgb,var(--surface) 78%,transparent); border-radius:18px;
@@ -507,3 +507,9 @@
 .home-library .app-install-card p {font-size:.94rem; line-height:1.55; margin:12px 0; color:var(--muted)}
 .home-library .app-install-card button {min-height:44px; display:flex; justify-content:space-between; width:100%; align-items:center; padding:10px 16px; border-radius:12px; background:#076660; color:white; font-weight:650; gap:10px}
 .home-library .app-install-card button:hover {background:#064f4d}
+
+@container home (min-width:651px) and (max-width:960px) {
+  .home-next-links a { grid-template-columns:1fr; align-content:start; gap:9px; padding:16px; }
+  .home-next-links a>svg { grid-row:auto; }
+  .home-next-links strong { font-size:1rem; align-items:start; }
+}

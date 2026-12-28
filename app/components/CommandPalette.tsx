@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { agentShortcuts } from "../lib/agent-shortcuts";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { referenceCopy, referencePath, references } from "../lib/references";
@@ -26,14 +27,7 @@ export function CommandPalette({ locale, showTrigger = true, initialOpen = false
   const previousFocusRef = useRef<HTMLElement | null>(null);
   const entries = useMemo(() => [
     { id: "page-home", href: pathFor(locale, "home"), title: { tr: "Ana sayfa", en: "Home", de: "Startseite", zh: "首页" }[locale], detail: { tr: "Kategoriler ve öne çıkan araçlar", en: "Categories and featured tools", de: "Kategorien und empfohlene Werkzeuge", zh: "类别与精选工具" }[locale], mark: "⌂", search: "home ana sayfa startseite 首页 categories kategoriler" },
-    {
-      id: "local-agent",
-      href: pathFor(locale, "agent"),
-      title: { tr: "Yerel Ajan", en: "Local Agent", de: "Lokaler Agent", zh: "本地助手" }[locale],
-      detail: { tr: "Semantik arama ve akış planlama", en: "Semantic search and workflow planning", de: "Semantische Suche und Ablaufplanung", zh: "语义搜索与工作流规划" }[locale],
-      mark: "BQ",
-      search: "agent ajan ai semantic semantik workflow akış plan planner error hata voice ses local lokal 本地助手 语义 工作流",
-    },
+    ...Object.values(agentShortcuts(locale)),
     {
       id: "workstation",
       href: pathFor(locale, "workstation"),

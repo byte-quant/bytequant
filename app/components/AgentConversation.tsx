@@ -30,7 +30,9 @@ import { pathFor, toolPath, type Locale } from "../lib/site";
 import { publicTools as tools } from "../lib/tools";
 import { detectVisualIntent, VISUAL_MAX_FILE_BYTES } from "../lib/visual-studio";
 import { WORKSPACE_AGENT_GOAL_KEY, WORKSPACE_AGENT_INPUT_KEY, WORKSPACE_AGENT_PLAN_KEY } from "../lib/workspace-handoff";
-import { AgentVisualStudioLoader } from "./AgentVisualStudioLoader";
+import { AgentAppBar } from "./AgentAppBar";
+import { reviseDesign, type DesignRevision } from "../lib/design-brief";
+import { AgentVisualStudioLoader, type StudioDraft } from "./AgentVisualStudioLoader";
 
 type Turn = LocalAIConversationTurn;
 type VoiceState = "idle" | "listening" | "unavailable";
@@ -98,10 +100,10 @@ const aiCopy = {
 } as const;
 
 const visualCopy = {
-  tr: { defaultEdit: "Bu görseli düzenle", readyEdit: "Görselinizi ve talimatınızı anladım. Düzenleme stüdyosunu konuşmanın içinde hazırladım; ayarları kontrol edip işlemi başlatabilirsiniz.", readyCreate: "İsteminizi anladım. Düzenlenebilir yerel SVG taslağını hazırlamak için görsel stüdyoyu konuşmanın içinde açtım.", imageTooLarge: "Görsel 25 MB sınırını aşıyor. Daha küçük bir PNG, JPG veya WebP seçin." },
-  en: { defaultEdit: "Edit this image", readyEdit: "I understood the image and instruction. Visual Studio is ready inside the conversation; review the controls and start processing.", readyCreate: "I understood the prompt. Visual Studio is open inside the conversation to create an editable local SVG draft.", imageTooLarge: "The image exceeds the 25 MB limit. Choose a smaller PNG, JPG, or WebP." },
-  de: { defaultEdit: "Dieses Bild bearbeiten", readyEdit: "Bild und Anweisung wurden erkannt. Das Bildstudio ist direkt im Gespräch bereit; prüfen Sie die Regler und starten Sie die Verarbeitung.", readyCreate: "Der Prompt wurde erkannt. Das Bildstudio ist im Gespräch geöffnet und erstellt einen lokal bearbeitbaren SVG-Entwurf.", imageTooLarge: "Das Bild überschreitet 25 MB. Wählen Sie eine kleinere PNG-, JPG- oder WebP-Datei." },
-  zh: { defaultEdit: "编辑这张图片", readyEdit: "我已识别图片和要求。视觉工作室已在对话中准备好；请检查设置后开始处理。", readyCreate: "我已理解提示词。视觉工作室已在对话中打开，可创建本地可编辑的 SVG 草稿。", imageTooLarge: "图片超过 25 MB 限制。请选择更小的 PNG、JPG 或 WebP。" },
+  tr: { defaultEdit: "Bu görseli düzenle", readyEdit: "Fotoğraf araçlarında ayarları gözden geçirip sonucu tasarımına ekleyebilirsin.", readyCreate: "Stüdyoda başlığı, renkleri ve ölçüleri düzenleyebilirsin.", imageTooLarge: "Görsel 25 MB sınırını aşıyor. Daha küçük bir PNG, JPG veya WebP seçin." },
+  en: { defaultEdit: "Edit this image", readyEdit: "Review the photo settings, then add the result to your design.", readyCreate: "Edit the title, colors and dimensions in the studio.", imageTooLarge: "The image exceeds the 25 MB limit. Choose a smaller PNG, JPG, or WebP." },
+  de: { defaultEdit: "Dieses Bild bearbeiten", readyEdit: "Prüfe die Bildeinstellungen und füge das Ergebnis ins Design ein.", readyCreate: "Titel, Farben und Größe lassen sich im Studio anpassen.", imageTooLarge: "Das Bild überschreitet 25 MB. Wählen Sie eine kleinere PNG-, JPG- oder WebP-Datei." },
+  zh: { defaultEdit: "编辑这张图片", readyEdit: "检查图片设置后，可将结果添加到设计。", readyCreate: "可在工作室中修改标题、颜色和尺寸。", imageTooLarge: "图片超过 25 MB 限制。请选择更小的 PNG、JPG 或 WebP。" },
 } as const;
 
 // Stamp the message once at submission, including retries. Completion order
@@ -160,7 +162,26 @@ export function AgentConversation({ locale }: { locale: Locale }) {
   const [attachment, setAttachment] = useState<LocalAIAttachment | null>(null);
   const [previousFile, setPreviousFile] = useState<LocalAIAttachment | null>(null);
   const [visualFile, setVisualFile] = useState<File | null>(null);
-  const [visualRequest, setVisualRequest] = useState<{ id: number; command: string; file: File | null } | null>(null);
+  const [visualRequest, setVisualRequest] = useState<{ id: number; command: string; file: File | null; revision?:DesignRevision } | null>(null);
+  const [design,setDesign]=useState<StudioDraft|null>(null);
+  const studioTitle=l("Görsel Stüdyo","Design Studio","Bildstudio","视觉工作室");
+  const openStudio=useCallback(()=>setVisualRequest({id:Date.now(),command:"",file:null}),[]);
+  useEffect(()=>{
+    function fromLink(){
+      if(window.location.hash!=="#agent-visual")return;
+      window.history.replaceState(window.history.state,"",window.location.pathname+window.location.search);
+      openStudio();
+    }
+    const frame=requestAnimationFrame(fromLink);
+    window.addEventListener("hashchange",fromLink);
+    return ()=>{cancelAnimationFrame(frame);window.removeEventListener("hashchange",fromLink);};
+  },[openStudio]);
+  useEffect(()=>{
+    if(!design || visualRequest || design.saved===design.history.present)return;
+    const protect=(e:BeforeUnloadEvent)=>{e.preventDefault();e.returnValue=true;};
+    window.addEventListener("beforeunload",protect);
+    return ()=>window.removeEventListener("beforeunload",protect);
+  },[design,visualRequest]);
   const [attachmentError, setAttachmentError] = useState("");
   const [showWorkflowPlan, setShowWorkflowPlan] = useState(true);
   const [visibleTurnCount, setVisibleTurnCount] = useState(8);
@@ -181,7 +202,7 @@ export function AgentConversation({ locale }: { locale: Locale }) {
   const fileReadRef = useRef(0);
   const [readingFile,setReadingFile] = useState(false);
   const panelRef=useRef<HTMLDialogElement>(null);
-  const [panel,setPanel]=useState<"examples"|"settings"|"tools"|"nav">("nav");
+  const [panel,setPanel]=useState<"examples"|"settings"|"tools">("examples");
   function openPanel(name:typeof panel){
     setPanel(name);
     const el=panelRef.current;
@@ -495,6 +516,20 @@ export function AgentConversation({ locale }: { locale: Locale }) {
     const file = attachment ?? (!providedLease && !visualFile ? previousFile : null);
     const fileResult = file ? documentAnswer(text, locale, file) : undefined;
     const locked=!!(file || attachment || visualFile || providedLease);
+    const visualIntent=detectVisualIntent(text,Boolean(visualFile));
+    const designChange=design&&!locked&&!sensitive?reviseDesign(text):undefined;
+    if(!fileResult&&!attachment&&!providedLease&&(designChange || visualIntent.kind!=="none")){
+      const answer=designChange?l("Düzenlemeyi stüdyoda kontrol edebilir, gerekirse geri alabilirsin.","Review the change in the studio. You can undo it.","Prüfe die Änderung im Studio. Du kannst sie rückgängig machen.","可在工作室检查或撤销更改。"):
+        visualIntent.kind==="create"?visualCopy[locale].readyCreate:visualCopy[locale].readyEdit;
+      const displayGoal=visualFile?text+"\n🖼 "+visualFile.name:text;
+      // A design brief (including a title or filename) stays in this tab's memory.
+      const nextTurns=compactLocalAIConversationHistory([...turns,{locale,goal:displayGoal,answer,tools:["visual-studio"],time:submittedAt,mode:"fast",intent:"workflow",usedContext:!!designChange,transient:true}]);
+      setTurns(nextTurns);setPlan(null);setShowWorkflowPlan(false);setPreviousFile(null);
+      setVisualRequest({id:submittedAt,command:text,file:visualFile,revision:designChange});
+      setVisualFile(null);setGoal("");setAutomation(null);setAutomationError("");
+      try{sessionStorage.removeItem(AGENT_SESSION_KEY);} catch { /* storage disabled */ }
+      return;
+    }
     const explicit=decideSearch(text,false,locked);
     // Keep the user's message intact for history, file operations and tools.
     // Only the local Q&A and public-topic parsers use spelling suggestions.
@@ -533,15 +568,6 @@ export function AgentConversation({ locale }: { locale: Locale }) {
     const resolved=useModel || translation?undefined:candidate;
     setPreviousFile(fileResult ? file : null);
     const direct = resolved?.answer;
-    const visualIntent = detectVisualIntent(text, Boolean(visualFile));
-    if (!attachment && !direct && !move && visualIntent.kind !== "none") {
-      const answer = visualIntent.kind === "create" ? visualCopy[locale].readyCreate : visualCopy[locale].readyEdit;
-      const displayGoal = visualFile ? `${text}\n🖼 ${visualFile.name}` : text;
-      const nextTurns = compactLocalAIConversationHistory([...turns, { locale, goal: displayGoal, answer, tools: ["visual-studio"], time: submittedAt, mode: "fast", intent: "workflow", usedContext: false, transient: sensitive || !!visualFile }]);
-      setTurns(nextTurns); setPlan(null); setShowWorkflowPlan(false); setVisualRequest({ id: submittedAt, command: text, file: visualFile }); setVisualFile(null); setAttachment(null); setGoal(""); setAutomation(null); setAutomationError("");
-      try { sessionStorage.setItem(historyKey(locale), JSON.stringify(nextTurns.filter(t=>!t.web && !t.lookup && !t.transient))); sessionStorage.removeItem(AGENT_SESSION_KEY); } catch { /* continue without optional memory */ }
-      return;
-    }
     const submittedAttachment = fileResult ? file : attachment;
     const displayGoal = submittedAttachment ? `${text}\n📎 ${submittedAttachment.name}` : text;
     if (direct && resolved) {
@@ -825,14 +851,14 @@ export function AgentConversation({ locale }: { locale: Locale }) {
   const panelTitles={
     examples:l("Örnek istekler","Prompt library","Beispielfragen","提示示例"),
     settings:l("Model ayarları","Model settings","Modelleinstellungen","模型设置"),
-    tools:l("Araçlar","Tools","Werkzeuge","工具"),
+    tools:l("Dosya, görsel ve 342 araç","Files, images and 342 tools","Dateien, Bilder und 342 Werkzeuge","文件、图片与 342 个工具"),
     nav:l("Menü","Menu","Menü","菜单")
   };
   const rail=<nav aria-label={panelTitles.nav} className="agent-rail">
     <button type="button" className="rail-new" onClick={()=>{panelRef.current?.close();reset();inputRef.current?.focus();}}><AgentIcon name="new"/>{t.newChat}</button>
     <button type="button" onClick={()=>openPanel("examples")}><AgentIcon name="examples"/>{panelTitles.examples}</button>
-    <button type="button" onClick={()=>openPanel("tools")}><AgentIcon name="tools"/>{panelTitles.tools}</button>
-    <a href="#agent-visual" onClick={()=>panelRef.current?.close()}><AgentIcon name="image"/>{l("Görsel stüdyosu","Image studio","Bildstudio","图像工作室")}</a>
+    <button type="button" onClick={()=>openPanel("tools")}><AgentIcon name="tools"/>{l("Araç bul","Find a tool","Werkzeug suchen","查找工具")}</button>
+    {(!design||previousFile)&&turns.length>0&&<button type="button" onClick={openStudio}><AgentIcon name="image"/>{studioTitle}</button>}
     {turns.length>0 && <div className="rail-turns">
       <small>{l("Bu sohbette","In this chat","In diesem Chat","当前对话")}</small>
       {turns.slice(-6).reverse().map((turn,i)=><button type="button" key={turn.time+"-"+i} onClick={()=>{
@@ -843,22 +869,17 @@ export function AgentConversation({ locale }: { locale: Locale }) {
       }}>{turn.goal.split("\n")[0]}</button>)}
     </div>}
     <div className="rail-help">
-      <button type="button" onClick={()=>openPanel("settings")}><AgentIcon name="model"/>{panelTitles.settings}</button>
       <a href="#agent-manual" onClick={()=>panelRef.current?.close()}><AgentIcon name="guide"/>{l("Ajan rehberi","Agent guide","Agenten-Leitfaden","智能助手指南")}</a>
       <a href="#agent-privacy" onClick={()=>panelRef.current?.close()}><AgentIcon name="privacy"/>{l("Gizlilik","Privacy","Datenschutz","隐私")}</a>
     </div>
   </nav>;
-  return <div className="agent-workspace">
+  return <>
+    <AgentAppBar locale={locale} rail={rail} newLabel={t.newChat}
+      settingsLabel={panelTitles.settings} settings={()=>openPanel("settings")} newChat={()=>{reset();inputRef.current?.focus();}}
+      model={aiStatus==="ready"?activeModelLabel:aiStatus==="loading"?ai.loading:l("Hızlı mod","Fast mode","Schnellmodus","快速模式")}/>
+    <div className="agent-workspace">
     <aside className="agent-side">{rail}</aside>
     <div className="agent-main">
-      <header className="studio-bar">
-        <button type="button" className="compact-control" onClick={()=>openPanel("nav")} aria-label={panelTitles.nav}><AgentIcon name="menu"/></button>
-        <h1>ByteQuant AI <span className="agent-version">{AGENT_VERSION.split(" ").at(-1)}</span></h1>
-        <button type="button" onClick={()=>openPanel("settings")} className="model-shortcut">
-          {aiStatus==="ready"?activeModelLabel:aiStatus==="loading"?ai.loading:l("Hızlı mod","Fast mode","Schnellmodus","快速模式")}<AgentIcon name="down"/>
-        </button>
-        <button type="button" className="compact-control" onClick={reset} aria-label={t.newChat}><AgentIcon name="new"/></button>
-      </header>
     {offline && <div className="agent-connection" role="status">{l("Çevrimdışısın. Hesaplar ve kayıtlı modeller cihazında çalışır.","Offline. Calculations and saved models run on this device.","Offline. Berechnungen und gespeicherte Modelle laufen lokal.","当前离线。计算和已缓存的模型可在本机运行。")}</div>}
     <section className={`agent-chat-app agent-chat-v74 agent-chat-v75 agent-chat-v76 ${turns.length ? "has-turns" : "is-empty"}`} aria-label={t.hello}>
     {!turns.length && !busy && <div className="studio-greeting"><AgentOrbit/><p>{l("Bugün neyi birlikte çözelim?","What shall we work on today?","Was lösen wir heute zusammen?","今天想一起解决什么问题？")}</p></div>}
@@ -927,7 +948,6 @@ export function AgentConversation({ locale }: { locale: Locale }) {
         {automatable ? <details className="agent-inline-run" open={Boolean(automation || automationError)}><summary><span>▶</span><strong>{t.dataRun}</strong><b>+</b></summary><div><p>{t.dataIntro}</p><textarea aria-label={t.dataRun} value={data} onChange={(event) => { setData(event.target.value); setPreparedInput(event.target.value); setAutomation(null); setAutomationError(""); setInputInherited(false); }} placeholder={t.dataPlaceholder} rows={7} maxLength={200_000} /><button type="button" className="primary-button" disabled={!data.trim() || automationBusy} onClick={runHere}>{automationBusy ? t.running : t.run}</button>{automationError && <p className="error-block" role="alert">{automationError}</p>}{automation && <section className="agent-automation-result"><header><strong>{t.output}</strong><button type="button" onClick={async () => { try { await navigator.clipboard.writeText(automation.output); setCopied(true); window.setTimeout(() => setCopied(false), 2_000); } catch { setCopied(false); } }}>{copied ? t.copied : t.copy}</button></header><ol>{automation.steps.map((step) => <li className={step.status} key={step.toolSlug}><span>{step.status === "completed" ? "✓" : "!"}</span><div><strong>{step.title}</strong><small>{step.note} · {step.outputLength}</small></div></li>)}</ol><pre>{automation.output}</pre></section>}</div></details> : <small className="agent-automation-boundary">ⓘ {t.unavailable}</small>}
         <details className="agent-answer-details"><summary>{t.details}<span>+</span></summary><div className="agent-detail-grid"><article><strong>{t.confidence}</strong><p>{Math.round(plan.confidence * 100)}% · {plan.matchQuality}</p></article><article><strong>{t.experts}</strong><p>{t.expertText}</p></article><article><strong>{t.why}</strong><p>{plan.signals.slice(0, 3).join(" · ")}</p></article><article><strong>{t.network}</strong><p>{plan.goalFrame.safety}</p></article></div><ul>{plan.limitations.map((item) => <li key={item}>{item}</li>)}</ul></details>
       </article>}
-      {visualRequest && <section className="agent-inline-visual" aria-label={visualRequest.command}><AgentVisualStudioLoader key={visualRequest.id} locale={locale} initialCommand={visualRequest.command} initialFile={visualRequest.file} openOnMount embedded onClose={() => setVisualRequest(null)} /></section>}
     </div>
 
     {showLatest && (turns.length > 0 || busy) && <button className="agent-jump" type="button" onClick={() => {
@@ -939,7 +959,19 @@ export function AgentConversation({ locale }: { locale: Locale }) {
       }
       setShowLatest(false);
     }}>↓ {l("Son mesaja git","Latest message","Letzte Nachricht","跳到最新消息")}</button>}
-    <div className="agent-composer"><label className="sr-only" htmlFor={`bytequant-ai-prompt-${locale}`}>{t.promptLabel}</label><textarea id={`bytequant-ai-prompt-${locale}`} aria-label={t.promptLabel} ref={inputRef} value={goal} readOnly={busy} onChange={(event) => { revisionRef.current++; setGoal(event.target.value); }} onKeyDown={(event) => { if (!event.nativeEvent.isComposing && event.key === "Enter" && !event.shiftKey) { event.preventDefault(); void submit(); } }} placeholder={l("Soru sor, iki konuyu karşılaştır veya bir metin ekle…","Ask a question, compare two topics or paste some text…","Stell eine Frage, vergleiche zwei Themen oder füge Text ein…","提问、比较两个主题，或粘贴一段文字…")} rows={turns.length?1:2} maxLength={20_000} />
+    <div className="agent-composer"><label className="sr-only" htmlFor={`bytequant-ai-prompt-${locale}`}>{t.promptLabel}</label><textarea id={`bytequant-ai-prompt-${locale}`} aria-label={t.promptLabel} ref={inputRef} value={goal} readOnly={busy} onChange={(event) => { revisionRef.current++; setGoal(event.target.value); }} onKeyDown={(event) => { if (!event.nativeEvent.isComposing && event.key === "Enter" && !event.shiftKey) { event.preventDefault(); void submit(); } }} placeholder={design&&!attachment&&!visualFile&&!previousFile
+        ?l("Soru sor veya “Arka planı yeşil yap” yaz…","Ask a question or try “Make the background green”…","Frag etwas oder schreib „Mach den Hintergrund grün“…","提问或尝试输入「把背景改成绿色」…")
+        :l("Soru sor, iki konuyu karşılaştır veya bir metin ekle…","Ask a question, compare two topics or paste some text…","Stell eine Frage, vergleiche zwei Themen oder füge Text ein…","提问、比较两个主题，或粘贴一段文字…")} rows={turns.length?1:2} maxLength={20_000} />
+      {design && !attachment && !visualFile && !previousFile && <div className="ai-design-draft">
+        <button type="button" onClick={openStudio} title={studioTitle}>
+          <i>{design.preview}</i>
+          <span>{design.history.present.name||studioTitle}</span>
+          <strong>{l("Düzenle","Edit","Bearbeiten","编辑")}</strong>
+        </button>
+        <button type="button" aria-label={l("Tasarımı sohbetten kaldır","Remove design from chat","Design aus Chat entfernen","从聊天移除设计")} onClick={()=>{
+          if(design.saved===design.history.present||window.confirm(l("Bu taslağı sohbetten kaldırmak istiyor musun? Kaydedilmeyen değişiklikler silinir.","Remove this draft? Unsaved edits will be lost.","Entwurf entfernen? Ungespeicherte Änderungen gehen verloren.","移除草稿？未保存的更改将丢失。")))setDesign(null);
+        }}><AgentIcon name="close"/></button>
+      </div>}
       {previousFile && !attachment && !visualFile && !busy && <div className="agent-attachment prior-file">
         <span>{l("Etkin dosya", "Active file", "Aktive Datei", "当前文件")} · {previousFile.name}</span>
         <button type="button" onClick={() => {setPreviousFile(null); inputRef.current?.focus();}}
@@ -976,6 +1008,9 @@ export function AgentConversation({ locale }: { locale: Locale }) {
       }}>{item}</button>)}
     </div>}
     {!busy && !turns.length && !attachment && !visualFile && <div className="agent-conversation-welcome">
+      {!design && <button type="button" className="ai-design-start" title={studioTitle} aria-label={studioTitle} onClick={openStudio}>
+        <AgentIcon name="image"/>{l("Tasarla","Design","Gestalten","设计")}
+      </button>}
       {(["search","math","files"] as const).map((tab,i)=><button type="button" key={tab} onClick={()=>{setSampleTab(tab);openPanel("examples");}}>
         <AgentIcon name={tab==="search"?"research":tab}/>{[l("Araştır","Research","Recherche","研究"),l("Hesapla","Calculate","Rechnen","计算"),l("Metin ve veri","Text & data","Text & Daten","文本与数据")][i]}
       </button>)}
@@ -988,7 +1023,6 @@ export function AgentConversation({ locale }: { locale: Locale }) {
       <div className="panel-title"><h2 id="agent-panel-title">{panelTitles[panel]}</h2>
         <button type="button" onClick={()=>panelRef.current?.close()} aria-label={l("Kapat","Close","Schließen","关闭")}><AgentIcon name="close"/></button>
       </div>
-      {panel==="nav" && rail}
       <div hidden={panel!=="examples"} className="prompt-browser">
         <p>{goal.trim() || attachment || visualFile?l("Örnek seçmek için önce taslağını tamamla.","Finish your draft before choosing a prompt.","Schließe zuerst deinen Entwurf ab.","请先完成当前草稿。"):
           l("Bir istek seçip göndermeden önce düzenleyebilirsin.","Choose a prompt and edit it before sending.","Wähle eine Frage aus und passe sie vor dem Senden an.","选择示例，编辑后再发送。")}</p>
@@ -1086,10 +1120,29 @@ export function AgentConversation({ locale }: { locale: Locale }) {
       </div></details>}
     </section></details></div>
     <div hidden={panel!=="tools"}>
-      <p>{l("Dosya, görsel ve 342 araç","Files, images and 342 tools","Dateien, Bilder und 342 Werkzeuge","文件、图片与 342 个工具")}</p>
-    <details className="agent-utilities"><summary><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" strokeWidth="1.7" fill="none"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>{t.utilities}<span>+</span></summary><div><section><label><span>{t.find}</span><input value={utilityQuery} onChange={(event) => setUtilityQuery(event.target.value)} placeholder={t.findPlaceholder} /></label>{utilityResults.map((result) => <Link href={toolPath(locale, result.tool.slug)} key={result.tool.slug}><strong>{result.tool.title[locale]}</strong><small>{result.tool.short[locale]}</small><span>→</span></Link>)}</section><section><label><span>{t.error}</span><textarea value={errorQuery} onChange={(event) => setErrorQuery(event.target.value)} placeholder={t.errorPlaceholder} rows={4} maxLength={30_000} /></label>{errorResult && <div className="agent-mini-error"><strong>{errorResult.title}</strong><p>{errorResult.explanation}</p><ol>{errorResult.actions.slice(0, 3).map((action) => <li key={action}>{action}</li>)}</ol></div>}</section></div></details>
+      <button className="ai-panel-design" type="button" onClick={()=>{panelRef.current?.close();openStudio();}}>
+        <AgentIcon name="image"/>{studioTitle}
+      </button>
+    <details open className="agent-utilities"><summary><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" strokeWidth="1.7" fill="none"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>{t.utilities}<span>+</span></summary><div><section><label><span>{t.find}</span><input value={utilityQuery} onChange={(event) => setUtilityQuery(event.target.value)} placeholder={t.findPlaceholder} /></label>{utilityResults.map((result) => <Link href={toolPath(locale, result.tool.slug)} key={result.tool.slug}><strong>{result.tool.title[locale]}</strong><small>{result.tool.short[locale]}</small><span>→</span></Link>)}</section><section><label><span>{t.error}</span><textarea value={errorQuery} onChange={(event) => setErrorQuery(event.target.value)} placeholder={t.errorPlaceholder} rows={4} maxLength={30_000} /></label>{errorResult && <div className="agent-mini-error"><strong>{errorResult.title}</strong><p>{errorResult.explanation}</p><ol>{errorResult.actions.slice(0, 3).map((action) => <li key={action}>{action}</li>)}</ol></div>}</section></div></details>
     </div></dialog>
     </section>
     </div>
-  </div>;
+    </div>
+    {visualRequest && <AgentVisualStudioLoader key={visualRequest.id} locale={locale} initialCommand={visualRequest.command}
+      initialFile={visualRequest.file} openOnMount session={design} revision={visualRequest.revision}
+      onUnavailable={()=>{
+        if(visualRequest.command){
+          setGoal(visualRequest.command);
+          setVisualFile(visualRequest.file);
+          setTurns(previous=>previous.filter(turn=>turn.time!==visualRequest.id));
+        }
+        setVisualRequest(null);
+        setAttachmentError(l("Stüdyo açılmadı. İnternet bağlantını kontrol edip tekrar deneyebilirsin.",
+          "Studio did not open. Check your connection and try again.",
+          "Das Studio wurde nicht geöffnet. Prüfe die Verbindung und versuche es erneut.",
+          "工作室未打开。请检查网络连接后重试。"));
+        inputRef.current?.focus();
+      }}
+      onClose={snapshot=>{setDesign(snapshot);setVisualRequest(null);setAttachmentError("");}}/>}
+  </>;
 }

@@ -4,6 +4,14 @@ export function designLabels(locale:Locale){
   const l=(tr:string,en:string,de:string,zh:string)=>({tr,en,de,zh})[locale];
   return {
     title:l("Görsel Stüdyo","Design Studio","Bildstudio","视觉工作室"),
+    chat:l("Ajan’a dön","Back to chat","Zum Chat","返回对话"),
+    palettes:l("Renk uyumları","Color palettes","Farbpaletten","配色方案"),
+    paletteNames:{
+      lagoon:l("Lagün","Lagoon","Lagune","潟湖"),
+      dusk:l("Alacakaranlık","Dusk","Dämmerung","暮色"),
+      citrus:l("Narenciye","Citrus","Zitrus","柑橘"),
+      rose:l("Gül","Rose","Rose","玫瑰"),
+    },
     name:l("Proje adı","Project name","Projektname","项目名称"),
     templates:l("Tasarımlar","Designs","Designs","设计"),
     text:l("Metin","Text","Text","文字"),
@@ -19,10 +27,9 @@ export function designLabels(locale:Locale){
     project:l("Proje","Project","Projekt","项目"),
     save:l("Projeyi kaydet","Save project","Projekt speichern","保存项目"),
     load:l("Proje aç","Open project","Projekt öffnen","打开项目"),
-    local:l("Dosyalar cihazında kalır. Daha sonra düzenlemek için projeyi .bqdesign olarak kaydet.","Files stay on your device. Save a .bqdesign project to keep editing later.","Dateien bleiben lokal. Zum Weiterbearbeiten als .bqdesign speichern.","文件保留在本机。保存为 .bqdesign 以便下次继续编辑。"),
+    local:l("Tasarım sohbete döndüğünde bu sekmede kalır. Daha sonra düzenlemek için .bqdesign dosyasını cihazına kaydet.","The design stays in this tab when you return to chat. Save a .bqdesign file on your device to edit it later.","Beim Wechsel zum Chat bleibt das Design in diesem Tab. Speichere es für später als .bqdesign auf deinem Gerät.","返回对话时，设计会保留在此标签页。保存 .bqdesign 文件至本机，以便日后继续编辑。"),
     download:l("İndir","Download","Download","下载"),
     close:l("Kapat","Close","Schließen","关闭"),
-    discard:l("Kaydedilmemiş değişikliklerin silinecek. Stüdyoyu kapatmak istiyor musun?","Unsaved changes will be lost. Close the studio?","Ungespeicherte Änderungen gehen verloren. Studio schließen?","未保存的更改将丢失。关闭工作室吗？"),
     undo:l("Geri al","Undo","Rückgängig","撤销"),redo:l("Yinele","Redo","Wiederholen","重做"),
     duplicate:l("Çoğalt","Duplicate","Duplizieren","复制"),
     remove:l("Sil","Delete","Löschen","删除"),

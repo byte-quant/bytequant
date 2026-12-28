@@ -2948,3 +2948,11 @@ body:has(dialog.pwa-guide-overlay[open]) {overflow:hidden}
 .desk .info-section-nav details[open]>summary::after {content:"−"}
 .desk .info-section-nav details>div {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr)); gap:8px; margin-top:10px}
 .desk .info-section-nav details a {display:flex; align-items:center; min-width:0; min-height:46px; padding:10px 12px; font-size:.94rem; line-height:1.45; overflow-wrap:anywhere; white-space:normal}
+
+.desk .main-nav .nav-ai-mark {
+  display:inline-flex;align-items:center;gap:5px;padding:7px 11px;border-radius:999px;
+  color:#4147ba;background:#eeefff;font-weight:700;white-space:nowrap
+}
+[data-theme="dark"] .desk .main-nav .nav-ai-mark {color:#d1d4ff;background:#303363}
+.desk .main-nav .nav-ai-mark svg {width:17px;height:17px}
+.desk .main-nav .nav-product-link:hover .nav-ai-mark {color:white;background:#4847bb}
