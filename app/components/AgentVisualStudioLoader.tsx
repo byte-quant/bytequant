@@ -6,10 +6,10 @@ import type { Locale } from "../lib/site";
 const AgentVisualStudio = lazy(() => import("./AgentVisualStudio").then((module) => ({ default: module.AgentVisualStudio })));
 
 const copy = {
-  tr: { title: "Görseli düzenleyin veya yeni bir taslak oluşturun", text: "Bir görsel yükleyip ne istediğinizi yazın ya da istemden özgün bir vektör taslak üretin. İşlem yalnız bu sekmede başlar.", open: "Görsel stüdyoyu aç", loading: "Görsel stüdyo hazırlanıyor…" },
-  en: { title: "Edit an image or create a new visual draft", text: "Upload an image and describe the edit, or create an original vector draft from a prompt. Work starts only in this tab.", open: "Open Visual Studio", loading: "Preparing Visual Studio…" },
-  de: { title: "Bild bearbeiten oder neuen Entwurf erstellen", text: "Laden Sie ein Bild hoch und beschreiben Sie die Änderung oder erstellen Sie aus einem Prompt einen eigenen Vektorentwurf. Die Verarbeitung startet nur in diesem Tab.", open: "Bildstudio öffnen", loading: "Bildstudio wird vorbereitet…" },
-  zh: { title: "编辑图片或创建全新视觉草稿", text: "上传图片并描述修改要求，或根据提示词创建原创矢量草稿。所有处理仅在当前标签页开始。", open: "打开视觉工作室", loading: "正在准备视觉工作室…" },
+  tr: { title: "Afiş, hikâye ve kapak tasarla", text: "Boş bir tuvalle veya hazır tasarımla başla. Fotoğraf, metin ve şekilleri katmanlar halinde düzenle. Dosyaların cihazında kalır.", open: "Görsel stüdyoyu aç", loading: "Görsel stüdyo hazırlanıyor…" },
+  en: { title: "Design a poster, story or cover", text: "Start from scratch or edit a template. Arrange photos, text and shapes in layers. Your files stay on your device.", open: "Open Visual Studio", loading: "Preparing Visual Studio…" },
+  de: { title: "Plakate, Storys und Titelbilder gestalten", text: "Starte mit einer leeren Leinwand oder einer Vorlage. Ordne Bilder, Texte und Formen in Ebenen an. Deine Dateien bleiben auf deinem Gerät.", open: "Bildstudio öffnen", loading: "Bildstudio wird vorbereitet…" },
+  zh: { title: "设计海报、故事或封面", text: "从空白画布或模板开始，分层编辑图片、文字和形状。文件保留在你的设备上。", open: "打开视觉工作室", loading: "正在准备视觉工作室…" },
 } as const;
 
 type Props = {
