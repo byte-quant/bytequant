@@ -1,9 +1,10 @@
+import additions from "../app/lib/guide-field-notes.json" with { type: "json" };
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { postPath, toolPath } from "../app/lib/site.ts";
 import { publicTools } from "../app/lib/tools.ts";
-import { toolPageDate } from "../app/lib/editorial-release.ts";
+import { toolExampleReviewDate } from "../app/lib/editorial-release.ts";
 import { guideModified } from "../app/lib/guide-cases.ts";
 import tools from "../app/lib/tool-exercises.json" with {type:"json"};
 import guides from "../app/lib/guide-exercises.json" with {type:"json"};
@@ -33,7 +34,7 @@ for (const lang of ["tr","en","de","zh"]) {
         assert.doesNotMatch(step,/Lokale Verarbeitung starten|Prüfen Sie danach Folgendes|运行设备端处理|验收检查：/);
         assert.ok(html.includes(step),slug+" "+step);
       }
-      assert.equal(toolPageDate(slug),"2026-12-21");
+      assert.equal(toolExampleReviewDate(slug),"2026-12-21");
     }
   });
   test("Guide sections appear in navigation and article body · " + lang, () => {
@@ -50,7 +51,7 @@ for (const lang of ["tr","en","de","zh"]) {
         assert.ok(!paragraphs.has(text) && section.includes("<p>"+text+"</p>"),slug);
         paragraphs.add(text);
       }
-      assert.equal(guideModified(slug,lang,"2026-12-10"),"2026-12-21");
+      assert.equal(guideModified(slug,lang,"2026-12-10"),additions[slug]?.[lang] ? "2026-12-28" : "2026-12-21");
       assert.equal(guideModified(slug,lang,"2027-01-01"),"2027-01-01");
     }
   });

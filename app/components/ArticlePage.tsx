@@ -57,9 +57,13 @@ export function ArticlePage({ post, locale }: { post: Post; locale: EditorialLoc
   const practiceLabel = isTr ? "Uygulama ve kontrol" : "Practice and check";
   const visibleArticleText = [guideExampleText(post.slug, locale), post.title[locale], lead, summary, ...sections.flatMap((section) => [section.heading, ...section.paragraphs, ...(section.bullets ?? [])]), guideValidationText(post.slug, post.title[locale], post.description[locale], locale, practiceTools)].join(" ");
   const wordCount = visibleArticleText.trim().split(/\s+/).length;
+  const chapters = sections.map((section,index)=>({
+    "@type":"WebPageElement", name:section.heading,
+    url:pageUrl+"#section-"+(index+1)
+  }));
   const schema = [
     {
-      "@context": "https://schema.org", "@type": "BlogPosting", "@id": `${pageUrl}#article`, headline: post.title[locale], description: post.description[locale], url: pageUrl,
+      "@context": "https://schema.org", "@type": "BlogPosting", hasPart: chapters, "@id": `${pageUrl}#article`, headline: post.title[locale], description: post.description[locale], url: pageUrl,
       datePublished: schemaDate(post.date), dateModified: schemaDate(modifiedDate), inLanguage: currentLanguage, isAccessibleForFree: true, articleSection: post.category[locale], wordCount,
       mainEntityOfPage: { "@type": "WebPage", "@id": pageUrl, url: pageUrl, breadcrumb: { "@id": pageUrl + "#breadcrumb" } }, isPartOf: { "@id": websiteId },
       about: relatedTools.map((tool) => ({ "@type": "SoftwareApplication", "@id": absoluteUrl(toolPath(locale, tool.slug)) + "#application", name: tool.title[locale], url: absoluteUrl(toolPath(locale, tool.slug)) })),

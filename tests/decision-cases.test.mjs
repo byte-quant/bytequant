@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { processTool } from "../app/components/DiscoveryWorkbenches.tsx";
-import { toolPageDate } from "../app/lib/editorial-release.ts";
+import { toolExampleReviewDate } from "../app/lib/editorial-release.ts";
 import { publicTools } from "../app/lib/tools.ts";
 import inputs from "../scripts/decision-inputs.json" with { type: "json" };
 import notes from "../app/lib/decision-notes.json" with { type: "json" };
@@ -25,7 +25,7 @@ test("every case pairs two different computed results with its own published int
   const signals = new Set(), texts = new Set(), experiments = new Set();
   const dates = new Map();
   for (const [slug,copy] of Object.entries(notes)) {
-    const date = toolPageDate(slug);
+    const date = toolExampleReviewDate(slug);
     dates.set(date, (dates.get(date) ?? 0) + 1);
     assert.ok(!signals.has(copy.signal),slug);
     signals.add(copy.signal);

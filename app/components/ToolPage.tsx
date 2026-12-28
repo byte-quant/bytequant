@@ -2,7 +2,7 @@ import "./MobileToolFlows.css";
 import "./ContinueTools.css";
 import { toolGlyph } from "./ToolIcon";
 import { PackStory } from "./PackStory";
-import { taskChoices, checkpoints } from "../lib/task-checks";
+import { taskChoices } from "../lib/task-checks";
 import { fileCheck } from "../lib/file-checks";
 import { ExperimentLab } from "./ExperimentLab";
 import { experiments } from "../lib/experiments";
@@ -28,6 +28,9 @@ import { getToolGuidanceDetails } from "../lib/tool-guidance";
 import { getToolDeepDive } from "../lib/tool-deep-dives";
 import { rankToolGuides } from "../lib/guide-relevance";
 import { readingNotes } from "../lib/reading-notes";
+import { ToolAlternatives } from "./ToolAlternatives";
+import { practiceIndex } from "../lib/related-practice";
+const choices = practiceIndex(tools);
 
 export function ToolPage({ tool, locale }: { tool: Tool; locale: Locale }) {
   const localized = (tr: string, en: string, de: string, zh: string) => ({ tr, en, de, zh })[locale];
@@ -37,7 +40,8 @@ export function ToolPage({ tool, locale }: { tool: Tool; locale: Locale }) {
   const example = getEditorialExample(tool.slug);
   const pageUrl = absoluteUrl(toolPath(locale, tool.slug));
   const alternateHref = toolPath(locale === "tr" ? "en" : "tr", tool.slug);
-  const { adjacent, reading } = taskChoices(tool, tools);
+  const { reading } = taskChoices(tool, tools);
+  const adjacent = choices.get(tool.slug) ?? [];
   const related = adjacent.length ? adjacent.slice(0,3) : getRelatedTools(tool);
   const compareOutput = (["text", "data", "converter", "security"] as const).includes(tool.category as "text" | "data" | "converter" | "security");
   const relatedReference = references.find((guide) => guide.toolSlug === tool.slug);
@@ -67,13 +71,15 @@ export function ToolPage({ tool, locale }: { tool: Tool; locale: Locale }) {
   const faq = toolQuestions(tool.slug,locale);
   const schema = [
     { "@context": "https://schema.org", "@type": "WebPage", "@id": `${pageUrl}#page`, name: tool.title[locale], description: tool.short[locale], url: pageUrl, inLanguage: currentLanguage, dateModified: schemaDate(toolPageDate(tool.slug)), isPartOf: { "@id": websiteId }, primaryImageOfPage: { "@type": "ImageObject", url: absoluteUrl("/og.png") }, isAccessibleForFree: true, publisher: { "@id": organizationId },
+      about: { "@id": pageUrl + "#application" },
+      relatedLink: guideLinks.map(guide=>absoluteUrl(postPath(locale,guide.slug))),
       hasPart: [{ "@id": pageUrl + "#how-to" }, { "@id": pageUrl + "#tool-faq" }],
       mainEntity: { "@id": `${pageUrl}#application` }, breadcrumb: { "@id": `${pageUrl}#breadcrumb` } },
     { "@context": "https://schema.org", "@type": "WebApplication", "@id": `${pageUrl}#application`, name: tool.title[locale], description: tool.description[locale], url: pageUrl, mainEntityOfPage: { "@id": `${pageUrl}#page` }, applicationCategory: "UtilitiesApplication", operatingSystem: "Any current standards-based browser", browserRequirements: "JavaScript enabled; secure context required for Web Crypto and PWA installation", inLanguage: currentLanguage, isAccessibleForFree: true, dateModified: schemaDate(toolPageDate(tool.slug)), featureList: [tool.short[locale]], isRelatedTo: adjacent.slice(0,4).map(item=>({ "@id": absoluteUrl(toolPath(locale,item.slug))+"#application" })), subjectOf: guideLinks.map(guide=>({ "@id": absoluteUrl(postPath(locale,guide.slug))+"#article" })), offers: { "@type": "Offer", price: "0", priceCurrency: "USD" }, creator: { "@id": organizationId }, isPartOf: { "@id": websiteId }, privacyPolicy: absoluteUrl(pathFor(locale, "privacy")) },
     { "@context": "https://schema.org", "@type": "BreadcrumbList", "@id": `${pageUrl}#breadcrumb`, itemListElement: [{ "@type": "ListItem", position: 1, name: localized("Ana sayfa", "Home", "Startseite", "首页"), item: absoluteUrl(pathFor(locale, "home")) }, { "@type": "ListItem", position: 2, name: localized("Araçlar", "Tools", "Werkzeuge", "工具"), item: absoluteUrl(pathFor(locale, "tools")) }, { "@type": "ListItem", position: 3, name: tool.title[locale], item: pageUrl }] },
     { "@context": "https://schema.org", "@type": "HowTo", "@id": `${pageUrl}#how-to`, name: localized(`${tool.title[locale]} nasıl kullanılır?`, `How to use ${tool.title[locale]}`, `${tool.title[locale]} verwenden`, `如何使用${tool.title[locale]}`), description: tool.short[locale], inLanguage: currentLanguage, isPartOf: { "@id": pageUrl + "#page" }, about: { "@id": pageUrl + "#application" }, tool: [{ "@type": "HowToTool", name: localized("Güncel bir web tarayıcısı", "A current web browser", "Ein aktueller Webbrowser", "现代网页浏览器") }], step: tool.steps[locale].map((text, index) => ({ "@type": "HowToStep", position: index + 1, name: localized(`${index + 1}. adım`, `Step ${index + 1}`, `Schritt ${index + 1}`, `第 ${index + 1} 步`), text, url: `${pageUrl}#how-to-step-${index + 1}` })) },
     { "@context": "https://schema.org", "@type": "FAQPage", "@id": pageUrl + "#tool-faq", url: pageUrl + "#tool-faq", isPartOf: { "@id": pageUrl + "#page" }, inLanguage: currentLanguage,
-      mainEntity: faq.map(([question, answer], index) => ({ "@type": "Question", url: pageUrl + "#answer-" + (index + 1), name: question, acceptedAnswer: { "@type": "Answer", text: answer } })) },
+      mainEntity: faq.map(([question, answer], index) => ({ "@type": "Question", url: pageUrl + "#answer-" + (index + 1), name: question, acceptedAnswer: { "@type": "Answer", text: answer.replace(/`/g,"") } })) },
   ];
   return (
     <SiteShell locale={locale} alternateHref={alternateHref} languageHrefs={{ tr: toolPath("tr", tool.slug), en: toolPath("en", tool.slug), de: toolPath("de", tool.slug), zh: toolPath("zh", tool.slug) }}>
@@ -103,18 +109,7 @@ export function ToolPage({ tool, locale }: { tool: Tool; locale: Locale }) {
         </article>)}
       </section>}
       {relatedReference && relatedReferenceCopy && <section className="container tool-reference-link"><div><span className="kicker">{localized("HIZLI BAŞVURU", "QUICK REFERENCE", "SCHNELLREFERENZ", "快速参考")}</span><h2>{relatedReferenceCopy.title}</h2><p>{relatedReferenceCopy.description}</p></div><Link className="secondary-button" href={referencePath(locale, relatedReference.slug)} hrefLang={locale}>{localized("Cheat sheet’i aç", "Open cheat sheet", "Cheat-Sheet öffnen", "打开速查表")} →</Link></section>}
-      <section className="container task-compare" id="compare-tasks">
-        <div className="section-heading split-heading">
-          <h2>{localized("Hangi aracı seçmeliyim?", "Which tool fits my task?", "Welches Werkzeug passt?", "该选哪个工具？")}</h2>
-          <Link className="text-link" href={pathFor(locale, "tools")}>{localized(`${tools.length} aracın tamamı`, `All ${tools.length} tools`, `Alle ${tools.length} Werkzeuge`, `全部 ${tools.length} 个工具`)} →</Link>
-        </div>
-        {adjacent.slice(0,4).map(item=><details key={item.slug}>
-          <summary><strong>{item.title[locale]}</strong><span>{item.short[locale]}</span></summary>
-          <div><code dir="ltr">{checkpoints[item.slug]}</code>
-          <Link className="text-link" href={toolPath(locale,item.slug)}>{item.title[locale]} →</Link></div>
-        </details>)}
-      </section>
-
+      <ToolAlternatives choices={adjacent} locale={locale} count={tools.length}/>
     </SiteShell>
   );
 }

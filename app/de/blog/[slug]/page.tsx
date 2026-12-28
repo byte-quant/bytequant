@@ -1,3 +1,4 @@
+import { publicRobots } from "../../../lib/content-quality";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { LocalizedGuidePage } from "../../../components/LocalizedGuidePage";
@@ -10,6 +11,6 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params; const guide = getLocalizedGuide(slug); if (!guide) return {};
   const copy = guide.copy.de; const title = `ByteQuant · ${copy.title}`;
   const canonicalSlug = guide.slug;
-  return { title: copy.title, description: copy.description, robots: slug === canonicalSlug ? undefined : { index: false, follow: true }, alternates: { canonical: absoluteUrl(postPath("de", canonicalSlug)), languages: fourLanguageUrls(postPath("tr", canonicalSlug), postPath("en", canonicalSlug)) }, openGraph: { type: "article", siteName: "ByteQuant", locale: "de_DE", alternateLocale: ["tr_TR", "en_US", "zh_CN"], url: absoluteUrl(postPath("de", canonicalSlug)), title, description: copy.excerpt, publishedTime: guide.date, modifiedTime: guide.updated ?? guide.date, images: [{ url: ogImageUrl, width: 1200, height: 630, alt: title }] }, twitter: { card: "summary_large_image", title, description: copy.excerpt, images: [ogImageUrl] } };
+  return { title: copy.title, description: copy.description, robots: slug === canonicalSlug ? publicRobots : { index: false, follow: true }, alternates: { canonical: absoluteUrl(postPath("de", canonicalSlug)), languages: fourLanguageUrls(postPath("tr", canonicalSlug), postPath("en", canonicalSlug)) }, openGraph: { type: "article", siteName: "ByteQuant", locale: "de_DE", alternateLocale: ["tr_TR", "en_US", "zh_CN"], url: absoluteUrl(postPath("de", canonicalSlug)), title, description: copy.excerpt, publishedTime: guide.date, modifiedTime: guide.updated ?? guide.date, images: [{ url: ogImageUrl, width: 1200, height: 630, alt: title }] }, twitter: { card: "summary_large_image", title, description: copy.excerpt, images: [ogImageUrl] } };
 }
 export default async function GermanGuide({ params }: { params: Promise<{ slug: string }> }) { const { slug } = await params; const guide = getLocalizedGuide(slug); if (!guide) notFound(); return <LocalizedGuidePage guide={guide} locale="de" />; }

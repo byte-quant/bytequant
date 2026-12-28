@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { HUB_UPDATED, toolPageDate } from "../app/lib/editorial-release.ts";
+import { HUB_UPDATED, toolExampleReviewDate } from "../app/lib/editorial-release.ts";
 
 const read = (name) => readFile(new URL("../out/" + name, import.meta.url), "utf8");
 const localized = ["", "agent/", "community/", "updates/", "tools/", "blog/", "workstation/"];
@@ -44,9 +44,9 @@ test("all 28 entry pages expose one identity, navigation and valid in-page desti
 });
 
 test("sitemap dates follow the tool revision, not the build clock", () => {
-  assert.equal(toolPageDate("zaman-dilimi-toplanti-planlayici"), "2026-12-21");
-  assert.equal(toolPageDate("http-durum-kodu-gezgini"), "2026-12-21");
-  assert.equal(toolPageDate("zaman-bloklama-plani"), "2026-12-20");
-  assert.equal(toolPageDate("is-gunu-hesaplayici"), "2026-12-20");
-  assert.equal(toolPageDate("metin-temizleyici"), "2026-12-21");
+  assert.equal(toolExampleReviewDate("zaman-dilimi-toplanti-planlayici"), "2026-12-21");
+  assert.equal(toolExampleReviewDate("http-durum-kodu-gezgini"), "2026-12-21");
+  assert.equal(toolExampleReviewDate("zaman-bloklama-plani"), "2026-12-20");
+  assert.equal(toolExampleReviewDate("is-gunu-hesaplayici"), "2026-12-20");
+  assert.equal(toolExampleReviewDate("metin-temizleyici"), "2026-12-21");
 });

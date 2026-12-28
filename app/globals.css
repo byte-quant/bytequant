@@ -1124,7 +1124,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 @keyframes agent-visual-spin{to{transform:rotate(360deg)}}
 
 /* Release 4.5: shared readability, responsive and motion quality system. */
-@view-transition{navigation:auto}
+@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
 html{scrollbar-gutter:stable}
 body{line-height:1.68}
 main{position:relative;isolation:isolate}

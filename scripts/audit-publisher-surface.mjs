@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -145,4 +145,14 @@ console.log(`Editorial review signals (not approval criteria): ${reviewSignals.l
 for (const signal of reviewSignals.slice(0, 20)) console.log(`  REVIEW: ${signal}`);
 console.log(`Blocking integrity findings: ${failures.length}`);
 for (const failure of failures.slice(0, 80)) console.log(`  - ${failure}`);
+const report = process.argv.find(arg => arg.startsWith("--report="))?.slice(9);
+if (report) {
+  const pages = records.map(({route, family, locale, units, paragraphs, substantial}) => {
+    const metrics = { units, paragraphs, substantial };
+    const flags = Object.keys(metrics).filter(k=>metrics[k]<minimums[family][k]);
+    return {route, family, locale, ...metrics, flags};
+  });
+  pages.sort((a,b)=>b.flags.length-a.flags.length || a.units-b.units || a.route.localeCompare(b.route));
+  await writeFile(report, JSON.stringify({minimums, pages, reviewSignals, failures},null,2)+"\n");
+}
 if (strict) assert.deepEqual(failures, [], "publisher surface integrity checks failed");

@@ -1,3 +1,4 @@
+import { firstChange } from "../lib/run-difference";
 import type { Locale } from "../lib/site";
 import notes from "../lib/decision-notes.json";
 import results from "../lib/decision-results.json";
@@ -23,9 +24,30 @@ export function DecisionCase({ slug, locale }: { slug: string; locale: Locale })
   const note = explanations[slug];
   if (!note) return null;
   const [compare, input, output] = labels[locale];
+  const [a,b] = comparisons[slug][locale];
+  const [what, line, missing, field] = {
+    tr: ["İlk fark", "satır", "satır yok", "alan"],
+    en: ["First difference", "line", "no line", "field"],
+    de: ["Erster Unterschied", "Zeile", "Zeile fehlt", "Feld"],
+    zh: ["首个差异", "行", "无此行", "字段"]
+  }[locale];
+  const changes = [
+    ...Array.from({ length: Math.max(a.input.length,b.input.length) }, (_, i) => ({
+      key: "in"+i, title: input+" · "+(a.input[i]?.[0] || b.input[i]?.[0] || field+" "+(i+1)),
+      change:firstChange(a.input[i]?.[1] ?? "",b.input[i]?.[1] ?? "")
+    })),
+    {key:"out",title:output,change:firstChange(a.output,b.output)}
+  ];
   return <article className="decision-case" id="decision-case" aria-labelledby="decision-signal">
     <h3 id="decision-signal" dir="ltr">{note.signal}</h3>
     <p>{note[locale]}</p>
+    <dl className="run-changes" aria-label={what}>
+      {changes.map(({key,title,change})=>change && <div key={key}>
+        <dt>{title} · {what.toLocaleLowerCase(locale)} ({line} {change.line})</dt>
+        <dd>{[change.a,change.b].map((part,i)=><span key={i}><b>{i?"B":"A"}</b>
+          {part===null?<i>{missing}</i>:<code dir="auto">{part}</code>}</span>)}</dd>
+      </div>)}
+    </dl>
     <details>
       <summary>{compare}</summary>
       <div className="decision-runs">

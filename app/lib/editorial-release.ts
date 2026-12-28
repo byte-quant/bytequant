@@ -399,8 +399,14 @@ const reviewedInDecember21 = new Set([
   "dokunma-hedefi-boyut-denetleyici",
   "icerik-guncellik-portfoyu-planlayici",
 ]);
-export function toolPageDate(slug: string) {
+export function toolExampleReviewDate(slug: string) {
   if (!slug) throw new Error("Missing tool slug");
   if (reviewedInDecember21.has(slug)) return "2026-12-21";
   return reviewedInDecember20.has(slug) ? "2026-12-20" : TOOL_PAGE_UPDATED;
+}
+
+// The comparison and result interpretation were revised across the whole catalogue.
+export function toolPageDate(slug: string) {
+  const reviewed = toolExampleReviewDate(slug);
+  return reviewed > "2026-12-28" ? reviewed : "2026-12-28";
 }

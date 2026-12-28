@@ -1,3 +1,4 @@
+import fieldNotes from "./guide-field-notes.json" with {type:"json"};
 import guideExercises from "./guide-exercises.json" with {type:"json"};
 import { walkthroughs } from "./guide-walkthroughs";
 import type { Locale } from "./site";
@@ -82,14 +83,16 @@ export const guideCases: Record<string, Partial<Record<Locale,string>>> = {
 type Section = { heading: string; paragraphs: readonly string[]; bullets?: readonly string[] };
 const exercises: Record<string, Record<Locale, string[]>> = guideExercises;
 
+const notes: Record<string, Partial<Record<Locale, string[]>>> = fieldNotes;
+
 export function guideSections(slug: string, locale: Locale, sections: readonly Section[]): readonly Section[] {
-  const chapter = exercises[slug]?.[locale];
-  if (!chapter) return sections;
-  const [heading, ...paragraphs] = chapter;
-  return [...sections, { heading, paragraphs }];
+  const additions = [exercises[slug]?.[locale], notes[slug]?.[locale]]
+    .flatMap(chapter => chapter ? [{ heading: chapter[0], paragraphs: chapter.slice(1) }] : []);
+  return additions.length ? [...sections, ...additions] : sections;
 }
 
 export function guideModified(slug:string,locale:Locale,previous:string) {
+  if (notes[slug]?.[locale] && previous < "2026-12-28") return "2026-12-28";
   if (exercises[slug]?.[locale] && previous < "2026-12-21") return "2026-12-21";
   if ((walkthroughs[slug] || slug === "liste-csv-json-cihazda-temizleme") && previous < "2026-12-20") return "2026-12-20";
   return previous < "2026-12-13" && guideCases[slug]?.[locale] ? "2026-12-13" : previous;

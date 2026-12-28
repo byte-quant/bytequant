@@ -1,6 +1,6 @@
 # ByteQuant AdSense review checklist
 
-Last verified: 2026-08-09
+Repository checks updated on 2026-12-28
 
 This document separates repository checks from account-side controls. Passing the repository checks improves readiness but cannot guarantee Google approval.
 
@@ -13,10 +13,10 @@ This document separates repository checks from account-side controls. Passing th
 
 ## Publisher-content quality
 
-- [x] All 317 distinct public tools remain indexable and are included in the sitemap.
+- [x] All 342 distinct public tools remain indexable and are included in the sitemap.
 - [x] Twelve legacy alias URLs preserve old links, point to the canonical tool, and remain `noindex` to prevent duplicate indexing.
 - [x] Every tool page discloses its method, acceptance check, limitations, local-processing behavior, and publication status.
-- [x] Community and official-source update landing pages are indexable editorial entry points; their dynamic surfaces remain listed for account-level Auto Ads exclusion.
+- [x] Community and official-source update landing pages are indexable editorial entry points; the publisher script is withheld on those routes. Confirm the matching account exclusions separately.
 - [x] About, contact, privacy, cookies, terms, FAQ, guides, and editorial ownership remain visible in navigation and the sitemap.
 - [x] A four-language Publishing & Trust Standards center makes ownership, review method, corrections, advertising independence, data boundaries, sourcing, and AI assistance directly auditable.
 - [x] No placeholder, “under construction”, scraped article body, or ad-click encouragement is published.
@@ -31,6 +31,14 @@ This document separates repository checks from account-side controls. Passing th
 - [ ] Inspect the Auto Ads preview at desktop and mobile widths; block placements that obscure navigation, tool inputs, result controls, legal notices, or download buttons.
 - [ ] Check **Policy center** and the rejection email for the exact reason before requesting another review.
 - [ ] Confirm the live `/ads.txt` response and site ownership inside AdSense.
+
+## Editorial review
+
+Run `node scripts/audit-publisher-surface.mjs --strict --report=/tmp/bytequant-pages.json` after a production build. The report lists every canonical page by language and prioritizes pages with multiple signals. Its word and paragraph counts cover the whole main section, including expandable worked comparisons. They are local triage criteria. Google does [not prescribe a word count](https://developers.google.com/search/docs/fundamentals/creating-helpful-content).
+
+For each flagged page, check that the user can complete its main task, understand a failure, verify the result and tell when a different tool is appropriate. Keep examples aligned with the current controls. Inspect collapsed and expanded states with a keyboard and on a narrow screen. Avoid repeating the same answer or adding unrelated links to reach a count.
+
+Verify the live canonical and language links against the sitemap. Use [URL Inspection](https://support.google.com/webmasters/answer/9012289) in the verified property to check Google's indexed version and selected canonical. A successful HTTP request only confirms that the URL is reachable.
 
 ## Release gate
 

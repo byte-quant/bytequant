@@ -1,3 +1,4 @@
+import additions from "../app/lib/guide-field-notes.json" with { type: "json" };
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -55,7 +56,7 @@ for (const locale of ["tr","en","de","zh"]) {
     for (const [slug,items] of Object.entries(chapters)) {
       const page=readFileSync("out"+postPath(locale,slug).replace(/\/$/,"")+"/index.html","utf8").split("</main>")[0];
       const date = slug === "liste-csv-json-cihazda-temizleme" ? "2026-12-20" : "2026-12-21";
-      assert.equal(guideModified(slug,locale,"2026-12-18"),date);
+      assert.equal(guideModified(slug,locale,"2026-12-18"),additions[slug]?.[locale] ? "2026-12-28" : date);
       assert.match(page,/id="guide-index"/);
       assert.match(page,/href="#guide-practice"/);
       assert.match(page,/id="guide-practice"/);

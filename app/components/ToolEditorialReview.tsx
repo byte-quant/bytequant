@@ -1,3 +1,4 @@
+import { guideResults, guideRuns } from "../lib/guide-results";
 import toolExercises from "../lib/tool-exercises.json";
 import { DecisionCase } from "./DecisionCase";
 import { practiceQuestions } from "../lib/practice-questions";
@@ -45,6 +46,8 @@ export function ToolEditorialReview({ tool, locale, faq }: { tool: Tool; locale:
   const guidance = getToolGuidanceDetails(tool);
   const deepDive = getToolDeepDive(tool.slug);
   const demo = results[tool.slug]?.[locale];
+  const run = guideRuns[tool.slug]?.[locale];
+  const check = run?.[1] ?? guideResults[tool.slug]?.[locale];
   const exercise = exercises[tool.slug]?.[locale];
   const lesson=fieldLessons[tool.slug]?.[locale];
   const notes = practiceNotes(tool.slug,locale);
@@ -60,6 +63,11 @@ export function ToolEditorialReview({ tool, locale, faq }: { tool: Tool; locale:
       <div className="tool-editorial-scenarios tool-editorial-grid" data-tool-acceptance="three-scenario">
         <h3>{({ tr: "Uygulama adımları", en: "Practical steps", de: "Praktische Schritte", zh: "实际操作步骤" })[locale]}</h3>
         <ol>{tool.steps[locale].map((step, index) => <li id={`how-to-step-${index + 1}`} key={index}>{step}</li>)}</ol>
+      {check && <div className="method-proof">
+        <h4>{{tr:"Sonucu nasıl sınarım?",en:"How can I check the result?",de:"Wie prüfe ich das Ergebnis?",zh:"怎样核对结果？"}[locale]}</h4>
+        {run && <p>{run[0]}</p>}
+        <p>{check}</p>
+      </div>}
       </div>
       <ToolComparison slug={tool.slug} locale={locale} />
       </div>
@@ -92,7 +100,10 @@ export function ToolEditorialReview({ tool, locale, faq }: { tool: Tool; locale:
       </section> : null}
       <section id="tool-faq" className="tool-questions">
         <h3>{{tr:"Sorular ve çözümler",en:"Questions and solutions",de:"Fragen und Lösungen",zh:"问题与解答"}[locale]}</h3>
-        {faq.slice(0,-1).map(([question,answer], index)=><details key={question} id={"answer-" + (index+1)}><summary>{question}</summary><p>{answer}</p></details>)}
+        {faq.slice(0,-1).map(([question,answer], index)=><details key={question} id={"answer-" + (index+1)}><summary>{question}</summary>
+          <div className="answer-reading">{answer.split("\n\n").map((paragraph,i)=><p key={i}>
+            {paragraph.split(/(`[^`]+`)/gu).map((text,j)=>j%2?<code dir="ltr" key={j}>{text.slice(1,-1)}</code>:text)}
+          </p>)}</div></details>)}
         <div className="task-study" id="task-study">
           <figure className="task-check">
             <figcaption>{{tr:"Kontrol örneği",en:"Check example",de:"Kontrollbeispiel",zh:"核对示例"}[locale]}</figcaption>

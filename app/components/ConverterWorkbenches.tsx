@@ -64,24 +64,59 @@ function downloadResult(result: BlobResult) {
 }
 
 function errorText(error: unknown, locale: Locale) {
-  const isTr = locale === "tr";
+  const label=(tr:string,en:string,de:string,zh:string)=>({tr,en,de,zh})[locale];
   const detail = error instanceof Error ? error.message : String(error);
-  if (/image too large/i.test(detail)) return isTr ? "Görsel 25 MB sınırını aşıyor. Daha küçük bir kaynak seçin." : "The image exceeds the 25 MB limit. Choose a smaller source.";
-  if (/dimensions|40 megapixel/i.test(detail)) return isTr ? "Görselin çözünürlüğü 40 megapiksel güvenlik sınırını aşıyor veya boyut bilgisi okunamıyor." : "The image exceeds the 40-megapixel safety limit or its dimensions cannot be read.";
-  if (/canvas unavailable|encoding failed/i.test(detail)) return isTr ? "Tarayıcı bu görsel biçimi için gerekli Canvas kodlayıcısını sunmuyor. Güncel bir tarayıcıda PNG/JPG çıktısını deneyin." : "The browser does not provide the Canvas encoder needed for this format. Try PNG/JPG output in a current browser.";
-  if (/encrypted/i.test(detail)) return isTr ? "Şifreli PDF açılamadı. ByteQuant parola istemez veya şifre korumasını aşmaz; dosyanın kilidini yetkili uygulamada kaldırıp yeniden deneyin." : "The encrypted PDF could not be opened. ByteQuant does not request passwords or bypass protection; unlock an authorized copy in its source application and try again.";
-  if (/invalid|parse|header|pdf/i.test(detail)) return isTr ? "Dosya geçerli veya desteklenen bir PDF/görsel olarak okunamadı. Dosyanın bozuk olmadığını ve doğru uzantıyı kullandığını kontrol edin." : "The file could not be read as a valid supported PDF or image. Check that it is not corrupted and uses the correct extension.";
-  return isTr ? `İşlem tamamlanamadı: ${detail}` : `The operation could not be completed: ${detail}`;
+  if (/image too large/i.test(detail)) return label("Görsel 25 MB sınırını aşıyor. Daha küçük bir kaynak seçin.", "The image exceeds the 25 MB limit. Choose a smaller source.", "Das Bild überschreitet 25 MB. Wähle eine kleinere Datei.", "图片超过 25 MB，请选择较小的文件。");
+  if (/dimensions|40 megapixel/i.test(detail)) return label("Görselin çözünürlüğü 40 megapiksel güvenlik sınırını aşıyor veya boyut bilgisi okunamıyor.", "The image exceeds the 40-megapixel safety limit or its dimensions cannot be read.", "Das Bild hat mehr als 40 Megapixel oder seine Maße sind nicht lesbar.", "图片超过 4000 万像素或无法读取尺寸。");
+  if (/canvas unavailable|encoding failed/i.test(detail)) return label("Tarayıcı bu görsel biçimi için gerekli Canvas kodlayıcısını sunmuyor. Güncel bir tarayıcıda PNG/JPG çıktısını deneyin.", "The browser does not provide the Canvas encoder needed for this format. Try PNG/JPG output in a current browser.", "Dieser Browser kann das Format nicht kodieren. Versuche PNG oder JPG in einem aktuellen Browser.", "浏览器无法编码此格式，请使用新版浏览器并尝试 PNG 或 JPG。");
+  if (/encrypted/i.test(detail)) return label("Şifreli PDF açılamadı. ByteQuant parola istemez veya şifre korumasını aşmaz; dosyanın kilidini yetkili uygulamada kaldırıp yeniden deneyin.", "The encrypted PDF could not be opened. ByteQuant does not request passwords or bypass protection; unlock an authorized copy in its source application and try again.", "Die PDF ist verschlüsselt. Öffne eine autorisierte Kopie in der ursprünglichen Anwendung und entferne dort den Schutz.", "PDF 已加密。请在原应用中打开获授权的副本并解除保护。");
+  if (/invalid|parse|header|pdf/i.test(detail)) return label("Dosya geçerli veya desteklenen bir PDF/görsel olarak okunamadı. Dosyanın bozuk olmadığını ve doğru uzantıyı kullandığını kontrol edin.", "The file could not be read as a valid supported PDF or image. Check that it is not corrupted and uses the correct extension.", "Die Datei ist nicht lesbar. Prüfe die Erweiterung und ob das Bild oder PDF beschädigt ist.", "无法读取文件。请检查扩展名以及 PDF 或图片是否损坏。");
+  return label(`İşlem tamamlanamadı: ${detail}`, `The operation could not be completed: ${detail}`, `Vorgang fehlgeschlagen. ${detail}`, `操作失败。${detail}`);
 }
 
-function FilePicker({ locale, files, accept, multiple, onFiles, hint }: { locale: Locale; files: File[]; accept: string; multiple?: boolean; onFiles: (files: File[]) => void; hint: string }) {
-  const isTr = locale === "tr";
-  return <div className="converter-picker"><label><input type="file" accept={accept} multiple={multiple} onChange={(event) => onFiles(Array.from(event.target.files ?? []))} /><span>＋</span><strong>{isTr ? "Dosya seçin" : "Choose files"}</strong><small>{hint}</small></label>{files.length > 0 && <ul className="file-queue">{files.map((file, index) => <li key={`${file.name}-${file.lastModified}-${index}`}><span><strong>{file.name}</strong><small>{sizeLabel(file.size)}</small></span><button type="button" onClick={() => onFiles(files.filter((_, fileIndex) => fileIndex !== index))} aria-label={isTr ? `${file.name} dosyasını kaldır` : `Remove ${file.name}`}>×</button></li>)}</ul>}</div>;
+function FilePicker({ locale, files, accept, multiple, onFiles, busy }: { locale: Locale; files: File[]; accept: string; multiple?: boolean; onFiles: (files: File[]) => void; busy:boolean }) {
+  const pdf=accept.includes("pdf");
+  const formats=accept.split(",").filter(x=>x.startsWith(".")).map(x=>x.slice(1).toUpperCase()).join(" · ");
+  const label=(tr:string,en:string,de:string,zh:string)=>({tr,en,de,zh})[locale];
+  const cap=pdf?MAX_PDF_BYTES:MAX_IMAGE_BYTES;
+  return <div className="converter-picker">
+    <label><input type="file" accept={accept} multiple={multiple} disabled={busy} onChange={event=>{
+      const picked=Array.from(event.target.files??[]);
+      event.target.value="";
+      if(picked.length)onFiles(picked);
+    }}/>
+      <span aria-hidden="true">＋</span>
+      <strong>{pdf?label("PDF seç","Choose PDF","PDF wählen","选择 PDF"):label("Görsel seç","Choose image","Bild wählen","选择图片")}</strong>
+      <small>{formats} · ≤ {cap/1_000_000} MB{!pdf && " · 40 MP"}</small>
+    </label>
+    {files.length>0 && <ul className="file-queue">{files.map((file,index)=>
+      <li key={index}><span><strong>{file.name}</strong>
+        <small>{sizeLabel(file.size)} · {file.size.toLocaleString(locale)} {label("bayt","bytes","Byte","字节")}</small>
+        <meter min={0} max={cap} value={file.size} aria-label={label("Dosya boyutu sınırı","File size limit","Dateigrößenlimit","文件大小上限")}/>
+      </span><button type="button" disabled={busy} onClick={()=>onFiles(files.filter((_,i)=>i!==index))}
+        aria-label={label("Kaldır","Remove","Entfernen","移除")+" "+file.name}>×</button></li>)}</ul>}
+  </div>;
 }
 
 function ResultPanel({ locale, result, children, preview }: { locale: Locale; result: BlobResult | null; children?: ReactNode; preview?: boolean }) {
-  const isTr = locale === "tr";
-  return <section className="converter-result"><div className="result-header"><span>{isTr ? "Yerel çıktı" : "Local output"}</span><div className="output-actions"><button type="button" disabled={!result} onClick={() => result && downloadResult(result)}>{isTr ? "İndir" : "Download"}</button></div></div>{result ? <>{preview && <img src={result.url} alt={isTr ? "Dönüştürülen görsel önizlemesi" : "Converted image preview"} />}<dl className="converter-summary"><div><dt>{isTr ? "Dosya" : "File"}</dt><dd>{result.filename}</dd></div><div><dt>{isTr ? "Boyut" : "Size"}</dt><dd>{sizeLabel(result.blob.size)}</dd></div></dl>{children}</> : <div className="empty-result">{isTr ? "Çıktı, işlem tamamlandığında burada görünür." : "The output appears here after processing."}</div>}</section>;
+  const l=(tr:string,en:string,de:string,zh:string)=>({tr,en,de,zh})[locale];
+  return <section className="converter-result"><div className="result-header">
+    <span>{l("Yerel çıktı","Local output","Lokales Ergebnis","本地结果")}</span>
+    <div className="output-actions"><button type="button" disabled={!result} onClick={()=>result && downloadResult(result)}>{l("İndir","Download","Herunterladen","下载")}</button></div>
+  </div>{result?<>{preview && <img src={result.url} alt={l("Çıktı önizlemesi","Output preview","Ergebnisvorschau","输出预览")}/>}
+    <dl className="converter-summary">
+      <div><dt>{l("Dosya","File","Datei","文件")}</dt><dd>{result.filename}</dd></div>
+      <div><dt>{l("Boyut","Size","Größe","大小")}</dt><dd>{sizeLabel(result.blob.size)} · {result.blob.size.toLocaleString(locale)} {l("bayt","bytes","Byte","字节")}</dd></div>
+    </dl>{children}</>:<div className="empty-result">{l("İşlem tamamlandığında çıktıyı burada kontrol edebilirsin.","Review the result here after processing.","Hier kannst du das Ergebnis nach der Verarbeitung prüfen.","处理完成后可在这里检查结果。")}</div>}</section>;
+}
+
+function fileIssue(file: File|undefined,locale:Locale,svg=false) {
+  if (!file) return;
+  if (!file.size) return {tr:"Dosya boş. İçerik içeren bir kopya seç.",en:"The file is empty. Choose a non-empty copy.",de:"Die Datei ist leer. Wähle eine andere Kopie.",zh:"文件为空，请选择非空文件。"}[locale];
+  const supported = ["image/png","image/webp","image/jpeg",...(svg ? ["image/svg+xml"] : [])];
+  if (file.type && !supported.includes(file.type) && file.type !== "application/octet-stream")
+    return {tr:"Listelenen görsel biçimlerinden birini seç.",en:"Choose one of the listed image formats.",de:"Wähle eines der angegebenen Bildformate.",zh:"请选择列出的图片格式。"}[locale];
+  if (file.size>MAX_IMAGE_BYTES) return {tr:"En fazla 25 MB boyutunda bir görsel seç.",en:"Choose an image up to 25 MB.",de:"Wähle ein Bild mit höchstens 25 MB.",zh:"请选择不超过 25 MB 的图片。"}[locale];
 }
 
 async function loadImage(file: Blob) {
@@ -193,14 +228,17 @@ function validateFiles(files: File[], maxCount: number, maxBytes: number) {
 }
 
 function ImageFormatWorkbench({ locale }: { locale: Locale }) {
-  const isTr = locale === "tr";
+  const label=(tr:string,en:string,de:string,zh:string)=>({tr,en,de,zh})[locale];
   const [files, setFiles] = useState<File[]>([]);
   const [type, setType] = useState<ImageMime>("image/webp");
   const [quality, setQuality] = useState(88);
   const [notice, setNotice] = useState<ToolNoticeData | null>(null);
   const [busy, setBusy] = useState(false);
   const { result, setResult, clearResult } = useBlobResult();
-  const updateFiles = (next: File[]) => { setFiles(next.slice(0, 1)); clearResult(); setNotice(null); };
+  const updateFiles = (next:File[])=>{
+    const issue=fileIssue(next[0],locale,true);
+    setFiles(issue?[]:next.slice(0,1));clearResult();setNotice(issue?{kind:"error",text:issue}:null);
+  };
   const run = async () => {
     const file = files[0]; if (!file) return;
     setBusy(true); setNotice(null);
@@ -208,16 +246,16 @@ function ImageFormatWorkbench({ locale }: { locale: Locale }) {
       const converted = await convertImage(file, type, quality / 100);
       const extension = type === "image/jpeg" ? "jpg" : type.split("/")[1];
       setResult(converted.blob, `${file.name.replace(/\.[^.]+$/, "")}.${extension}`);
-      setNotice({ kind: "success", text: isTr ? `${converted.width}×${converted.height} görsel bu sekmede dönüştürüldü.` : `${converted.width}×${converted.height} image converted in this tab.` });
+      setNotice({ kind: "success", text: label(`${converted.width}×${converted.height} görsel bu sekmede dönüştürüldü.`, `${converted.width}×${converted.height} image converted in this tab.`, `Bild mit ${converted.width} × ${converted.height} Pixeln in diesem Tab konvertiert.`, `已在此标签页转换 ${converted.width} × ${converted.height} 像素的图片。`) });
     } catch (error) { setNotice({ kind: "error", text: errorText(error, locale) }); }
     finally { setBusy(false); }
   };
   const clear = () => { setFiles([]); clearResult(); setNotice(null); };
-  return <Frame locale={locale} busy={busy} onDemo={async () => updateFiles([await makeDemoImage(locale)])} onClear={clear}><div className="converter-grid"><section className="converter-controls"><FilePicker locale={locale} files={files} accept=".png,.jpg,.jpeg,.webp,.svg,image/png,image/jpeg,image/webp,image/svg+xml" onFiles={updateFiles} hint={isTr ? "PNG, JPG, WebP veya SVG · en fazla 25 MB / 40 MP" : "PNG, JPG, WebP, or SVG · max 25 MB / 40 MP"} /><div className="form-pair"><label className="field-label"><span>{isTr ? "Çıktı biçimi" : "Output format"}</span><select value={type} onChange={(event) => setType(event.target.value as ImageMime)}><option value="image/webp">WebP</option><option value="image/png">PNG</option><option value="image/jpeg">JPG</option></select></label><label className="field-label"><span>{isTr ? "Kalite" : "Quality"} · {quality}%</span><input type="range" min="40" max="100" value={quality} disabled={type === "image/png"} onChange={(event) => setQuality(Number(event.target.value))} /></label></div><button className="primary-button converter-run" type="button" disabled={!files.length || busy} onClick={() => void run()}>{busy ? (isTr ? "Dönüştürülüyor…" : "Converting…") : (isTr ? "Görseli dönüştür" : "Convert image")}</button><ToolNotice notice={notice} locale={locale} /><p className="privacy-hint">{isTr ? "SVG girdisi rasterleştirilir; PNG'den SVG'ye gerçek vektörleştirme yapılmaz. JPG şeffaf alanları beyazla doldurur." : "SVG input is rasterized; this does not claim to vectorize PNG into SVG. JPG fills transparent areas with white."}</p></section><ResultPanel locale={locale} result={result} preview /></div></Frame>;
+  return <Frame locale={locale} busy={busy} onDemo={async () => updateFiles([await makeDemoImage(locale)])} onClear={clear}><div className="converter-grid"><section className="converter-controls"><FilePicker busy={busy} locale={locale} files={files} accept=".png,.jpg,.jpeg,.webp,.svg,image/png,image/jpeg,image/webp,image/svg+xml" onFiles={updateFiles} /><div className="form-pair"><label className="field-label"><span>{label("Çıktı biçimi", "Output format", "Ausgabeformat", "输出格式")}</span><select disabled={busy} value={type} onChange={(event) => {clearResult();setNotice(null);setType(event.target.value as ImageMime)}}><option value="image/webp">WebP</option><option value="image/png">PNG</option><option value="image/jpeg">JPG</option></select></label><label className="field-label"><span>{label("Kalite", "Quality", "Qualität", "质量")} · {quality}%</span><input type="range" min="40" max="100" value={quality} disabled={busy || type === "image/png"} onChange={(event) => {clearResult();setNotice(null);setQuality(Number(event.target.value))}} /></label></div><button className="primary-button converter-run" type="button" disabled={!files.length || busy} onClick={() => void run()}>{busy ? (label("Dönüştürülüyor…", "Converting…", "Konvertierung läuft…", "正在转换…")) : (label("Görseli dönüştür", "Convert image", "Bild konvertieren", "转换图片"))}</button><ToolNotice notice={notice} locale={locale} /><p className="privacy-hint">{label("SVG girdisi rasterleştirilir; PNG'den SVG'ye gerçek vektörleştirme yapılmaz. JPG şeffaf alanları beyazla doldurur.", "SVG input is rasterized; this does not claim to vectorize PNG into SVG. JPG fills transparent areas with white.", "SVG wird gerastert. JPG ersetzt transparente Bereiche durch Weiß.", "SVG 将栅格化。JPG 会将透明区域填充为白色。")}</p></section><ResultPanel locale={locale} result={result} preview /></div></Frame>;
 }
 
 function ImageCompressorWorkbench({ locale }: { locale: Locale }) {
-  const isTr = locale === "tr";
+  const label=(tr:string,en:string,de:string,zh:string)=>({tr,en,de,zh})[locale];
   const [files, setFiles] = useState<File[]>([]);
   const [type, setType] = useState<ImageMime>("image/webp");
   const [quality, setQuality] = useState(76);
@@ -226,7 +264,10 @@ function ImageCompressorWorkbench({ locale }: { locale: Locale }) {
   const [notice, setNotice] = useState<ToolNoticeData | null>(null);
   const [busy, setBusy] = useState(false);
   const { result, setResult, clearResult } = useBlobResult();
-  const updateFiles = (next: File[]) => { setFiles(next.slice(0, 1)); clearResult(); setNotice(null); };
+  const updateFiles = (next:File[])=>{
+    const issue=fileIssue(next[0],locale);
+    setFiles(issue?[]:next.slice(0,1));clearResult();setNotice(issue?{kind:"error",text:issue}:null);
+  };
   const run = async () => {
     const file = files[0]; if (!file) return;
     clearResult(); setBusy(true); setNotice(null);
@@ -235,15 +276,15 @@ function ImageCompressorWorkbench({ locale }: { locale: Locale }) {
       const extension = type === "image/jpeg" ? "jpg" : "webp";
       setResult(converted.blob, `${file.name.replace(/\.[^.]+$/, "")}-compressed.${extension}`);
       const change = Math.round((1 - converted.blob.size / file.size) * 100);
-      setNotice({ kind: change >= 0 ? "success" : "info", text: change >= 0 ? (isTr ? `Dosya boyutu %${change} azaltıldı.` : `File size reduced by ${change}%.`) : (isTr ? "Bu ayarlarda çıktı kaynaktan büyük. Kaliteyi veya boyutu azaltın." : "These settings produced a larger file. Reduce quality or dimensions.") });
+      setNotice({ kind: change >= 0 ? "success" : "info", text: change >= 0 ? (label(`Dosya boyutu %${change} azaltıldı.`, `File size reduced by ${change}%.`, `Dateigröße um ${change} % reduziert.`, `文件大小减少了 ${change}%。`)) : (label("Bu ayarlarda çıktı kaynaktan büyük. Kaliteyi veya boyutu azaltın.", "These settings produced a larger file. Reduce quality or dimensions.", "Die Datei ist größer geworden. Reduziere Qualität oder Abmessungen.", "文件变大了，请降低质量或缩小尺寸。")) });
     } catch (error) { setNotice({ kind: "error", text: errorText(error, locale) }); }
     finally { setBusy(false); }
   };
   const clear = () => { setFiles([]); clearResult(); setNotice(null); };
-  return <Frame locale={locale} busy={busy} onDemo={async () => updateFiles([await makeDemoImage(locale)])} onClear={clear}><div className="converter-grid"><section className="converter-controls"><FilePicker locale={locale} files={files} accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" onFiles={updateFiles} hint={isTr ? "PNG, JPG veya WebP · en fazla 25 MB / 40 MP" : "PNG, JPG, or WebP · max 25 MB / 40 MP"} /><label className="field-label"><span>{{tr:"Hedef dosya boyutu",en:"Target file size",de:"Zieldateigröße",zh:"目标文件大小"}[locale]}</span><select disabled={busy} value={limit} onChange={event=>{setLimit(Number(event.target.value));clearResult();setNotice(null);}}>
+  return <Frame locale={locale} busy={busy} onDemo={async () => updateFiles([await makeDemoImage(locale)])} onClear={clear}><div className="converter-grid"><section className="converter-controls"><FilePicker busy={busy} locale={locale} files={files} accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" onFiles={updateFiles} /><label className="field-label"><span>{{tr:"Hedef dosya boyutu",en:"Target file size",de:"Zieldateigröße",zh:"目标文件大小"}[locale]}</span><select disabled={busy} value={limit} onChange={event=>{setLimit(Number(event.target.value));clearResult();setNotice(null);}}>
 <option value={0}>{{tr:"Sınırsız",en:"No limit",de:"Ohne Limit",zh:"不限"}[locale]}</option>
 {[100,200,500,1000,2000,5000].map(k=><option key={k} value={k*1000}>≤ {k>=1000?k/1000+" MB":k+" KB"}</option>)}</select>
-{limit>0 && <small>{{tr:"Önce kalite, gerekirse çözünürlük düşer. 1 MB = 1.000.000 bayt.",en:"Quality drops first, then resolution if needed. 1 MB = 1,000,000 bytes.",de:"Zuerst sinkt die Qualität, dann bei Bedarf die Auflösung. 1 MB = 1.000.000 Bytes.",zh:"先降低质量，必要时再缩小尺寸。1 MB = 1,000,000 字节。"}[locale]}</small>}</label><div className="form-pair"><label className="field-label"><span>{isTr ? "Çıktı" : "Output"}</span><select disabled={busy} value={type} onChange={(event) => {clearResult();setNotice(null);setType(event.target.value as ImageMime)}}><option value="image/webp">WebP</option><option value="image/jpeg">JPG</option></select></label><label className="field-label"><span>{isTr ? "En uzun kenar" : "Longest edge"}</span><select disabled={busy} value={maxDimension} onChange={(event) => {clearResult();setNotice(null);setMaxDimension(Number(event.target.value))}}><option value="3840">3840 px</option><option value="2560">2560 px</option><option value="1920">1920 px</option><option value="1280">1280 px</option><option value="800">800 px</option></select></label></div><label className="field-label"><span>{isTr ? "Kalite" : "Quality"} · {quality}%</span><input type="range" min="35" max="95" disabled={busy} value={quality} onChange={(event) => {clearResult();setNotice(null);setQuality(Number(event.target.value))}} /></label><button className="primary-button converter-run" type="button" disabled={!files.length || busy} onClick={() => void run()}>{busy ? (isTr ? "Sıkıştırılıyor…" : "Compressing…") : (isTr ? "Görseli sıkıştır" : "Compress image")}</button><ToolNotice notice={notice} locale={locale} /></section><ResultPanel locale={locale} result={result} preview>{result && files[0] && <p className="result-comparison">{isTr ? "Önce" : "Before"}: {sizeLabel(files[0].size)} · {isTr ? "Sonra" : "After"}: {sizeLabel(result.blob.size)} ({result.blob.size} B)</p>}</ResultPanel></div></Frame>;
+{limit>0 && <small>{{tr:"Önce kalite, gerekirse çözünürlük düşer. 1 MB = 1.000.000 bayt.",en:"Quality drops first, then resolution if needed. 1 MB = 1,000,000 bytes.",de:"Zuerst sinkt die Qualität, dann bei Bedarf die Auflösung. 1 MB = 1.000.000 Bytes.",zh:"先降低质量，必要时再缩小尺寸。1 MB = 1,000,000 字节。"}[locale]}</small>}</label><div className="form-pair"><label className="field-label"><span>{label("Çıktı", "Output", "Ausgabe", "输出")}</span><select disabled={busy} value={type} onChange={(event) => {clearResult();setNotice(null);setType(event.target.value as ImageMime)}}><option value="image/webp">WebP</option><option value="image/jpeg">JPG</option></select></label><label className="field-label"><span>{label("En uzun kenar", "Longest edge", "Längste Seite", "最长边")}</span><select disabled={busy} value={maxDimension} onChange={(event) => {clearResult();setNotice(null);setMaxDimension(Number(event.target.value))}}><option value="3840">3840 px</option><option value="2560">2560 px</option><option value="1920">1920 px</option><option value="1280">1280 px</option><option value="800">800 px</option></select></label></div><label className="field-label"><span>{label("Kalite", "Quality", "Qualität", "质量")} · {quality}%</span><input type="range" min="35" max="95" disabled={busy} value={quality} onChange={(event) => {clearResult();setNotice(null);setQuality(Number(event.target.value))}} /></label><button className="primary-button converter-run" type="button" disabled={!files.length || busy} onClick={() => void run()}>{busy ? (label("Sıkıştırılıyor…", "Compressing…", "Komprimierung läuft…", "正在压缩…")) : (label("Görseli sıkıştır", "Compress image", "Bild komprimieren", "压缩图片"))}</button><ToolNotice notice={notice} locale={locale} /></section><ResultPanel locale={locale} result={result} preview>{result && files[0] && <p className="result-comparison">{label("Önce", "Before", "Vorher", "压缩前")}: {sizeLabel(files[0].size)} · {label("Sonra", "After", "Nachher", "压缩后")}: {sizeLabel(result.blob.size)} ({result.blob.size} B)</p>}</ResultPanel></div></Frame>;
 }
 
 async function imageAsPngBytes(file: File) {
@@ -472,30 +513,33 @@ function PdfSplitWorkbench({ locale }: { locale: Locale }) {
       "check": "打开 bytequant-demo-pages.pdf，检查三页上的标记是否依次为 Page 4、Page 2、Page 3。示例只有四页，输入 5 会超出范围；改正页码后再生成。原 PDF 不会被修改。"
     }
   }[locale];
-  const isTr = locale === "tr";
+  const label=(tr:string,en:string,de:string,zh:string)=>({tr,en,de,zh})[locale];
   const [files, setFiles] = useState<File[]>([]);
   const [range, setRange] = useState("");
   const [pageCount, setPageCount] = useState(0);
   const [notice, setNotice] = useState<ToolNoticeData | null>(null);
   const [busy, setBusy] = useState(false);
   const { result, setResult, clearResult } = useBlobResult();
+  const pending=useRef(0);
   const updateFiles = async (next: File[]) => {
+    const serial=++pending.current;
     const file = next[0]; setFiles(file ? [file] : []); setPageCount(0); setRange(""); clearResult(); setNotice(null); if (!file) return;
-    if (file.size > MAX_PDF_BYTES) { setFiles([]); setNotice({ kind: "error", text: isTr ? "PDF en fazla 50 MB olabilir." : "The PDF can be at most 50 MB." }); return; }
-    try { const { PDFDocument } = await loadPdfLib(); const pdf = await PDFDocument.load(await file.arrayBuffer()); setPageCount(pdf.getPageCount()); setRange(`1-${Math.min(2, pdf.getPageCount())}`); }
-    catch (error) { setFiles([]); setNotice({ kind: "error", text: errorText(error, locale) }); }
+    if(!file.size){setFiles([]);setNotice({kind:"error",text:fileIssue(file,locale)!});return;}
+    if (file.size > MAX_PDF_BYTES) { setFiles([]); setNotice({ kind: "error", text: label("PDF en fazla 50 MB olabilir.", "The PDF can be at most 50 MB.", "Die PDF darf höchstens 50 MB groß sein.", "PDF 不能超过 50 MB。") }); return; }
+    try { const { PDFDocument } = await loadPdfLib(); const pdf = await PDFDocument.load(await file.arrayBuffer()); if(serial!==pending.current)return;setPageCount(pdf.getPageCount()); setRange(`1-${Math.min(2, pdf.getPageCount())}`); }
+    catch (error) { if(serial!==pending.current)return; setFiles([]); setNotice({ kind: "error", text: errorText(error, locale) }); }
   };
   const run = async () => {
     const file = files[0]; if (!file || !pageCount) return; setBusy(true); setNotice(null);
     try {
       const indices = parsePageRanges(range, pageCount); const { PDFDocument } = await loadPdfLib(); const source = await PDFDocument.load(await file.arrayBuffer()); const output = await PDFDocument.create(); const copied = await output.copyPages(source, indices); copied.forEach((page) => output.addPage(page));
       setResult(new Blob([blobPart(await output.save())], { type: "application/pdf" }), `${file.name.replace(/\.pdf$/i, "")}-pages.pdf`);
-      setNotice({ kind: "success", text: isTr ? `${indices.length} sayfa yeni PDF'e ayrıldı.` : `${indices.length} pages extracted into a new PDF.` });
-    } catch (error) { setNotice({ kind: "error", text: /page range/i.test(String(error)) ? (isTr ? `Sayfa aralığı geçerli değil. 1-${pageCount} arasında “1-3,5” biçimini kullanın.` : `Invalid page range. Use a value such as “1-3,5” within 1-${pageCount}.`) : errorText(error, locale) }); }
+      setNotice({ kind: "success", text: label(`${indices.length} sayfa yeni PDF'e ayrıldı.`, `${indices.length} pages extracted into a new PDF.`, `${indices.length} Seiten als neue PDF gespeichert.`, `已提取 ${indices.length} 页并生成新 PDF。`) });
+    } catch (error) { setNotice({ kind: "error", text: /page range/i.test(String(error)) ? (label(`Sayfa aralığı geçerli değil. 1-${pageCount} arasında “1-3,5” biçimini kullanın.`, `Invalid page range. Use a value such as “1-3,5” within 1-${pageCount}.`, `Ungültiger Bereich. Wähle Seiten von 1 bis ${pageCount}, z. B. „1-3,5“.`, `页码范围无效。请在 1 到 ${pageCount} 之间选择，例如“1-3,5”。`)) : errorText(error, locale) }); }
     finally { setBusy(false); }
   };
-  const clear = () => { setFiles([]); setPageCount(0); setRange(""); clearResult(); setNotice(null); };
-  return <Frame locale={locale} busy={busy} onDemo={async () => void updateFiles([await makeDemoPdf(locale, 4)])} onClear={clear}><div className="converter-grid"><section className="converter-controls"><FilePicker locale={locale} files={files} accept=".pdf,application/pdf" onFiles={(next) => void updateFiles(next)} hint={isTr ? "Tek PDF · en fazla 50 MB" : "One PDF · max 50 MB"} />{pageCount > 0 && <><div className="document-facts"><span><strong>{pageCount}</strong>{isTr ? " toplam sayfa" : " total pages"}</span></div><label className="field-label"><span>{isTr ? "Ayırılacak sayfalar" : "Pages to extract"}</span><input value={range} onChange={(event) => { setRange(event.target.value); clearResult(); }} placeholder="1-3,5" /></label></>}<button className="primary-button converter-run" type="button" disabled={!pageCount || !range || busy} onClick={() => void run()}>{busy ? (isTr ? "Sayfalar ayrılıyor…" : "Extracting pages…") : (isTr ? "Yeni PDF oluştur" : "Create extracted PDF")}</button><ToolNotice notice={notice} locale={locale} /><p className="privacy-hint">{isTr ? "Bu araç seçilen sayfaları yeni bir PDF'e kopyalar. Şifre kaldırmaz; dijital imzalar ve etkileşimli form davranışı değişebilir." : "This tool copies selected pages into a new PDF. It does not remove encryption; digital signatures and interactive forms may change."}</p><section aria-labelledby="pdf-split-worked"><h3 id="pdf-split-worked">{worked.title}</h3><p>{worked.prep}</p><p>{worked.check}</p></section></section><ResultPanel locale={locale} result={result} /></div></Frame>;
+  const clear = () => { pending.current++; setFiles([]); setPageCount(0); setRange(""); clearResult(); setNotice(null); };
+  return <Frame locale={locale} busy={busy} onDemo={async () => void updateFiles([await makeDemoPdf(locale, 4)])} onClear={clear}><div className="converter-grid"><section className="converter-controls"><FilePicker busy={busy} locale={locale} files={files} accept=".pdf,application/pdf" onFiles={(next) => void updateFiles(next)} />{pageCount > 0 && <><div className="document-facts"><span><strong>{pageCount}</strong>{label(" toplam sayfa", " total pages", " Seiten insgesamt", " 页")}</span></div><label className="field-label"><span>{label("Ayırılacak sayfalar", "Pages to extract", "Zu extrahierende Seiten", "提取页码")}</span><input disabled={busy} value={range} onChange={(event) => { setNotice(null); setRange(event.target.value); clearResult(); }} placeholder="1-3,5" /></label></>}<button className="primary-button converter-run" type="button" disabled={!pageCount || !range || busy} onClick={() => void run()}>{busy ? (label("Sayfalar ayrılıyor…", "Extracting pages…", "Seiten werden extrahiert…", "正在提取…")) : (label("Yeni PDF oluştur", "Create extracted PDF", "Neue PDF erstellen", "生成新 PDF"))}</button><ToolNotice notice={notice} locale={locale} /><p className="privacy-hint">{label("Bu araç seçilen sayfaları yeni bir PDF'e kopyalar. Şifre kaldırmaz; dijital imzalar ve etkileşimli form davranışı değişebilir.", "This tool copies selected pages into a new PDF. It does not remove encryption; digital signatures and interactive forms may change.", "Die Auswahl wird in eine neue PDF kopiert. Der Verschlüsselungsschutz bleibt bestehen. Signaturen und interaktive Formulare können sich ändern.", "将选定页面复制到新 PDF，不会解除加密。数字签名和交互式表单可能发生变化。")}</p><section aria-labelledby="pdf-split-worked"><h3 id="pdf-split-worked">{worked.title}</h3><p>{worked.prep}</p><p>{worked.check}</p></section></section><ResultPanel locale={locale} result={result} /></div></Frame>;
 }
 
 export function ConverterWorkbench({ slug, locale }: { slug: string; locale: Locale }) {

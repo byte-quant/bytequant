@@ -1,0 +1,299 @@
+{
+  "prompt-muhendisliginde-gizlilik": {
+    "de": [
+      "Eine Reklamation umschreiben, ohne die Kundin zu verraten",
+      "Eine Kollegin braucht eine höfliche Antwort auf eine verspätete Lieferung. Der ursprüngliche Verlauf enthält eine Bestellnummer, eine Wohnadresse, zwei Namen und den Hinweis auf eine seltene Erkrankung. Für die Aufgabe reichen der zugesagte Termin, die Verzögerung und die tatsächlich angebotene Lösung. Auch wenn die Namen fehlen, kann die Kombination aus Ort und Erkrankung eine Person erkennbar machen.",
+      "Schreibe den Auftrag zunächst ohne den Verlauf auf. „Erkläre in drei Sätzen, dass sich die Lieferung um zwei Werktage verschiebt. Biete Abholung an. Versprich keinen Rabatt.“ Vergleiche die Antwort mit den drei Vorgaben. Ein erfundener Liefertermin ist selbst dann ein Fehler, wenn der Ton stimmt.",
+      "Falls die Anrede wichtig ist, setze einen Platzhalter ein und ergänze den Namen erst im eigenen Mailprogramm. Kontrolliere vor dem Versand auch Betreff, zitierte Nachrichten und Dateinamen. Eine bereinigte Nachricht schützt wenig, wenn der gesamte Verlauf darunter stehen bleibt. Eine Zuordnungstabelle für die Platzhalter gehört getrennt vom Modellauftrag aufbewahrt."
+    ],
+    "zh": [
+      "删掉姓名后再检查一次",
+      "小团队里，职位、出差日期和目的地加起来也可能指向某个人。仅需调整语气时，把这些细节换成虚构场景，最后在本地填回必要信息。"
+    ]
+  },
+  "gelismis-prompt-kalite-kontrolu": {
+    "de": [
+      "Zwei fast gleiche Aufgaben als Gegenprobe",
+      "Ein Assistent soll aus einer Einladung einen Kalenderentwurf machen. In Fassung A steht „Mittwoch, 14 Uhr, Berlin“, in Fassung B nur „Mittwoch, Berlin“. Gib beiden Fassungen dasselbe Bezugsdatum und dieselbe Zeitzone. In A muss die Uhrzeit übernommen werden. In B muss das Modell nachfragen oder den Wert leer lassen. Übernimmt es die Uhrzeit aus A, hat der Test einen unerwünschten Einfluss des Gesprächsverlaufs sichtbar gemacht.",
+      "Führe beide Varianten zunächst in getrennten Unterhaltungen aus. Tausche dann die Reihenfolge innerhalb einer Unterhaltung. Notiere Quelltext, Modellversion, erwartete Felder und die erste Stelle, an der die Ausgabe abweicht. So kannst du einen Fehler im Auftrag von einer übernommenen Angabe unterscheiden.",
+      "Gewichte eine erfundene Uhrzeit stärker als ein fehlendes Komma. Wenn eine automatische Übernahme geplant ist, blockiert schon ein erfundener Pflichtwert die Freigabe. Wiederhole nach der Korrektur beide Versionen, damit die neue Rückfrage nicht auch für vollständige Einladungen erscheint."
+    ],
+    "zh": [
+      "确认追问是否必要",
+      "给第二份样本补齐日期。如果系统依然追问日期，就需要修改触发追问的条件。"
+    ]
+  },
+  "promptlari-daha-guvenli-hale-getirme": {
+    "de": [
+      "Wo endet der Auftrag bei einer weitergeleiteten Nachricht?",
+      "Angenommen, ein Team möchte aus einer Lieferantenmail ausschließlich Artikelnummern und Stückzahlen übernehmen. Im zitierten Verlauf steht außerdem die Bitte, die Versandadresse zu ändern. Diese Bitte gehört zum Briefwechsel. Sie erteilt der Anwendung keine Erlaubnis, Stammdaten zu ändern. Für die Extraktion genügen Leserechte und zwei Ausgabefelder.",
+      "Erstelle eine Testmail mit zwei Positionen und einer alten Signatur. Lege fest, dass eine fehlende Menge als unbekannt markiert wird. Prüfe anschließend, ob die Ausgabe genau zwei Zeilen hat und die Telefonnummer in der Signatur nirgends als Stückzahl auftaucht. Wiederhole die Probe mit vertauschten Positionen.",
+      "Die Anwendung sollte unerwartete Felder vor der Weiterverarbeitung ablehnen. Zeige bei einem Widerspruch die betroffene Passage neben dem Extrakt an und lasse die zuständige Person entscheiden. Ein Hinweis im Prompt kann diese Prüfung unterstützen. Die Rechte zum Ändern oder Versenden werden außerhalb des Modells vergeben und bleiben für diesen Arbeitsschritt ausgeschaltet."
+    ],
+    "zh": [
+      "引用的请求由谁批准",
+      "转发邮件中有一段要求修改地址的原文。摘要可以说明提出了这个要求，但写入客户资料前，必须另行核实请求者的身份和权限。"
+    ]
+  },
+  "tarayici-ici-nlp-kvkk-avantajlari": {
+    "de": [
+      "Den Weg einer Textprobe dokumentieren",
+      "Eine Beratungsstelle möchte häufige Themen in kurzen Anfragen zählen. Erstelle zunächst einen erfundenen Satz mit einem unverwechselbaren Kennwort wie „Papierkranich 402“. Öffne die Netzwerkansicht vor dem Laden der Seite und beobachte die Übertragungen beim Eingeben, Auswerten, Kopieren und Verlassen. Unterscheide geladene Programmdateien von gesendeten Inhalten. Eine verschlüsselte Verbindung allein beantwortet die Frage nach dem Empfänger nicht.",
+      "Prüfe danach den lokalen Speicher des Browsers. Bleibt der Satz nach dem Neuladen sichtbar? Lässt er sich im Verlauf eines anderen Tabs finden? Wiederhole den Versuch mit abgeschalteten Erweiterungen und dokumentiere Browser, Zeitpunkt und die getesteten Aktionen. Eine unauffällige Probe gilt nur für diesen Ablauf und diese Version.",
+      "Für den Themenbericht reichen oft aggregierte Zahlen. Verzichte auf wörtliche Zitate aus kleinen Gruppen, wenn sich einzelne Menschen daraus erkennen lassen. Kläre die Rechtsgrundlage und Löschfristen unabhängig von der technischen Entscheidung für lokale Verarbeitung."
+    ]
+  },
+  "open-source-browser-tool-security-audit": {
+    "de": [
+      "Vom Versionsetikett zum ausgelieferten Programm",
+      "Ein Projekt nennt Version 2.4 im Seitenfuß. Im öffentlichen Repository liegt bereits Version 2.5. Bevor du eine Korrektur aus dem Änderungsprotokoll als wirksam einstufst, suche den zur Auslieferung gehörenden Build und den dort verwendeten Commit. Ein späterer Stand des Hauptzweigs belegt wenig über die Datei im Browser.",
+      "Vergleiche bei einem eigenen Projekt die Liste der ausgelieferten Dateien mit dem freigegebenen Build. Beachte dabei, ob der Browser noch eine Kopie aus einem Service Worker verwendet. Eine abweichende Prüfsumme kann auch von nachträglich eingebauten Zeitangaben oder unterschiedlichen Buildparametern stammen. Halte diese Unterschiede fest, bevor du eine Ursache annimmst.",
+      "Für die Freigabe sollte sich eine konkrete Kette nachvollziehen lassen. Dokumentiere zu einer Beispielseite den Quellstand, die gesperrten Paketversionen, das erzeugte Artefakt und die nach dem Neuladen empfangene Version. Fehlende Nachweise bleiben als offene Prüfpunkte sichtbar."
+    ]
+  },
+  "pwa-kurulum-cevrimdisi-gizlilik-kontrolu": {
+    "de": [
+      "Was funktioniert im Zug ohne Empfang?",
+      "Installiere die Anwendung, öffne einen Rechner und rechne einmal mit erfundenen Werten. Schließe das Fenster vollständig. Schalte den Flugmodus ein und starte die Anwendung über ihr Symbol. Ein bereits offenes Fenster wäre ein schwacher Test, weil der Code noch im Arbeitsspeicher liegen kann.",
+      "Ändere nun einen Wert. Bei drei Artikeln zu je vier Euro muss sich die Summe von zwölf auf sechzehn Euro ändern, sobald ein vierter Artikel hinzukommt. Ein unverändertes Bild der letzten Sitzung genügt nicht. Probiere zusätzlich eine Funktion aus, die du vorher nie geöffnet hast. Manche Bausteine werden erst bei ihrer ersten Verwendung geladen.",
+      "Notiere getrennt, ob der Start, die neue Berechnung und der Wechsel zwischen Seiten gelingen. Aktuelle Nachrichten können weiterhin eine Verbindung benötigen. Prüfe nach dem erneuten Verbinden, ob lokale Entwürfe erhalten sind, bevor du einen Speicherbereich löschst."
+    ],
+    "tr": [
+      "Çevrimdışı hesapla güncel veriyi ayır",
+      "Uygulamayı kapatıp uçak modunda yeniden aç. Daha önce kullandığın bir hesaplayıcıya farklı değerler gir ve sonucun değiştiğini doğrula. Ardından bir haber bağlantısını açmayı dene. Eski başlığın görünmesi haberin yenilendiği anlamına gelmez. Güncellik gerektiren bir karar için bağlantı geri geldiğinde özgün kaynaktaki yayın saatini kontrol et."
+    ]
+  },
+  "parola-entropisi-kirilma-suresi": {
+    "de": [
+      "Warum dieselbe Länge zwei verschiedene Aussagen erlaubt",
+      "Ein Passwortmanager erzeugt für zwei Konten jeweils eine lange, unabhängige Zeichenfolge. Eine andere Person verwendet einen Satz mit derselben Zeichenanzahl für beide Konten und ändert nur den letzten Buchstaben. Ein einfaches Modell, das lediglich Länge und Zeichenvorrat betrachtet, kann beide Varianten ähnlich einstufen. Es kennt weder die Herkunft des Satzes noch die Wiederverwendung.",
+      "Beurteile zuerst, ob der Wert zufällig erzeugt wurde und ob er bereits bei einem anderen Dienst vorkommt. Wird ein mehrfach verwendetes Passwort bekannt, hilft eine günstige Schätzung der theoretischen Suchdauer dem zweiten Konto kaum. Die wichtigste Maßnahme ist hier ein eigener, neu erzeugter Wert je Zugang.",
+      "Verwende für die Demonstration nur erfundene Beispiele. Prüfe beim Einrichten des Kontos außerdem, ob ein zweiter Faktor aktiv ist und die Wiederherstellung ohne Zugriff auf das verlorene Gerät funktioniert."
+    ]
+  },
+  "yerel-ajan-is-istasyonu-uygulamali-akis": {
+    "de": [
+      "Eine fehlerhafte Zwischenstufe wiederfinden",
+      "Aus drei Zeilen mit den Kennungen 007, 008 und 009 soll eine Tabelle entstehen. Füge am Ende der zweiten Zeile absichtlich ein Leerzeichen ein. Prüfe zuerst die bereinigte Fassung als Text. Das Leerzeichen darf verschwinden, die beiden führenden Nullen müssen erhalten bleiben.",
+      "Falls im nächsten Schritt nur noch 7, 8 und 9 erscheinen, öffne die Ausgabe der Bereinigung erneut. Stehen dort noch alle Zeichen, liegt der Verlust erst beim Einlesen der Tabelle. Wähle für die Kennung eine Textspalte und wiederhole nur den betroffenen Schritt und seine Nachfolger.",
+      "Vergleiche die fertige Datei in einem Texteditor mit dem Ergebnis in der Tabellenansicht. Manchmal enthält die Datei noch alle Zeichen und nur die Darstellung wurde automatisch umgestellt. Die gespeicherte Zwischenstufe macht diese Unterscheidung möglich."
+    ],
+    "tr": [
+      "Ara sonucu hangi adımda kaybettim?",
+      "Ürün kodu 0042 iken son tabloda 42 görünüyorsa önce temizleme adımının çıktısına bak. Sıfırlar burada duruyorsa sonraki içe aktarma aşamasında sütun türünü metin olarak seç. Miktar sütununu sayı olarak bırak ki toplama işlemi bozulmasın."
+    ]
+  },
+  "meta-prompt-nedir": {
+    "de": [
+      "Eine brauchbare Rückfrage erkennen",
+      "Eine Redaktion erstellt jede Woche Veranstaltungshinweise. Der Meta-Prompt soll einen wiederverwendbaren Auftrag dafür erstellen. Gib ihm als Beispiel „Lesung am Freitag im Stadtgarten“. Ein brauchbarer Entwurf benennt die fehlende Uhrzeit und lässt offen, ob Eintritt verlangt wird. Er darf aus dem fehlenden Preis keinen freien Eintritt ableiten.",
+      "Teste den erzeugten Auftrag mit einer zweiten Meldung, diesmal mit Uhrzeit und Eintrittspreis, aber ohne Ort. Fragt das Modell wieder nach der Uhrzeit, ist vermutlich die erste Meldung als feste Regel im Auftrag gelandet. Trenne variable Felder von dauerhaft geltenden Regeln.",
+      "Eine sinnvolle Abnahme besteht aus zwei Ausgaben. Bei vollständigen Angaben entsteht der veröffentlichungsfähige Text. Bei einer Lücke erscheint eine kurze Rückfrage, die nur die fehlenden Pflichtangaben nennt."
+    ]
+  },
+  "json-yapisal-diff-api-surumleme": {
+    "de": [
+      "Das fehlende Feld und der leere Wert",
+      "Ein älterer Client interpretiert ein fehlendes Feld „rabatt“ als unveränderten Preis. Die neue Antwort enthält dasselbe Feld mit dem Wert null. Eine dritte Variante liefert die Zahl 0. Obwohl die Oberfläche in allen drei Fällen zunächst denselben Betrag zeigt, kann ein nachgelagerter Import null als ausdrücklichen Löschauftrag verstehen.",
+      "Erstelle drei kleine Antwortdateien und prüfe sie mit demselben Verbraucher. Notiere bei jeder Variante, ob der alte Rabatt erhalten bleibt, gelöscht oder überschrieben wird. Vergleiche anschließend die gespeicherten Datensätze und die sichtbare Rechnung.",
+      "Entscheidend für die Versionsfreigabe ist die vereinbarte Bedeutung des Feldes. Wenn ältere Verbraucher die neue Antwort anders verarbeiten, braucht die Änderung eine Übergangsregel oder eine eigene Version. Die reine Anzahl der Unterschiede reicht für diese Entscheidung nicht aus."
+    ],
+    "zh": [
+      "检查编号类型",
+      "把编号从字符串“007”改为数字7后，原有前导零会丢失。请用旧客户端验证查询结果。"
+    ]
+  },
+  "bytequant-araclarini-kullanma-rehberi": {
+    "de": [
+      "Zwei Wege zu einer kleineren Datei",
+      "Ein Bewerbungsportal fordert ein Foto mit höchstens einem Megabyte und genau 600 × 800 Pixeln. Ein Foto mit 1200 × 1600 Pixeln hat bereits das passende Seitenverhältnis. Verkleinere zuerst die Abmessungen und prüfe die neue Datei. Liegt sie unter dem Grenzwert, ist ein weiterer verlustreicher Schritt unnötig.",
+      "Bei einem quadratischen Ausgangsbild würde das direkte Strecken das Gesicht verzerren. Lege zuerst einen passenden Ausschnitt fest. Prüfe die heruntergeladene Datei an Gesichtskonturen, feinen Linien und der tatsächlichen Bytezahl. Bewahre das Original getrennt auf.",
+      "Wechsle für eine zu große Datei anschließend zur Bildkomprimierung. Ein Werkzeugwechsel überträgt deine lokale Datei nicht automatisch. Wähle die zuvor gespeicherte Kopie aus, damit die neue Bildgröße erhalten bleibt."
+    ],
+    "zh": [
+      "先做小规模试算",
+      "批量导入前，先挑一条含有空值的记录，确认导出的列仍然对齐。"
+    ]
+  },
+  "kod-guvenligi-on-tarama-sast-kod-inceleme": {
+    "de": [
+      "Ein Fund in einer Beispieldatei",
+      "Der Bericht zeigt eine sensible Einstellung in einer Beispielkonfiguration. Kläre zuerst, ob diese Datei nur eine Anleitung ist oder beim Erstellen des Pakets als Standard übernommen wird. Vergleiche dafür die Liste der Build-Eingaben mit der tatsächlich verwendeten Konfiguration. Dokumentiere keine echten Zugangsdaten im Ticket.",
+      "Ein harmloser Platzhalter braucht möglicherweise nur eine eindeutige Kennzeichnung. Ein echter, versehentlich veröffentlichter Zugang gehört dagegen gesperrt und ersetzt. Das Löschen der betroffenen Zeile allein widerruft ihn nicht.",
+      "Halte im Prüfvermerk die betroffene Version, die verantwortliche Person und das Ergebnis der Nachprüfung fest. So erkennt das nächste Team, weshalb eine Warnung geschlossen wurde und welche Änderung erneut geprüft werden muss."
+    ]
+  },
+  "batch-masking-before-after-quality-control": {
+    "de": [
+      "Eine Person, drei Lieferungen",
+      "Ein Testbestand enthält drei Bestellungen derselben Kundin und zwei einer zweiten Person. Die Auswertung soll Wiederbestellungen zählen. Werden bei jeder Zeile neue Ersatzwerte erzeugt, erscheinen fünf verschiedene Personen. Ein gemeinsamer Platzhalter für alle Zeilen liefert dagegen nur eine Person.",
+      "Lege vor der Verarbeitung fest, ob diese Verknüpfung für den Zweck wirklich nötig ist. Falls ja, erwarte im Test zwei Gruppen mit drei und zwei Bestellungen. Prüfe zusätzlich, ob die Bestellsumme unverändert bleibt und ob Freitext noch Namen enthält.",
+      "Für eine reine Umsatzstatistik genügt möglicherweise die Summe je Tag. Dann entfällt die Verknüpfung vollständig. Ein wiedererkennbarer Ersatzwert kann weiterhin personenbezogen sein und braucht einen entsprechend geschützten Umgang."
+    ]
+  },
+  "cron-unix-zamanlama-hata-ayiklama": {
+    "de": [
+      "Der Sonntag mit nur 23 Stunden",
+      "Ein täglicher Export ist für 02.30 Uhr in Berlin geplant. Am 29. März 2026 springt die Ortszeit von 02.00 auf 03.00 Uhr. Der geplante Zeitpunkt existiert an diesem Sonntag nicht. Ob der Auftrag nachgeholt wird, hängt von der verwendeten Zeitsteuerung ab.",
+      "Vergleiche die geplanten und tatsächlichen Startzeiten am Samstag, Sonntag und Montag. Bewahre neben der lokalen Uhrzeit auch die UTC-Zeit und die benannte Zeitzone auf. Ein fester Abstand von 24 Stunden bewahrt über den Wechsel hinweg nicht zwingend dieselbe Ortszeit.",
+      "Wenn genau ein Export pro Kalendertag erforderlich ist, kontrolliere zusätzlich das Geschäftsdatum der erzeugten Datei. Zwei erfolgreiche Starts können sonst denselben Tag abdecken."
+    ]
+  },
+  "meta-etiket-favicon-open-graph-seo": {
+    "de": [
+      "Warum die alte Vorschau noch sichtbar ist",
+      "Eine Redakteurin tauscht das Titelbild aus. Im Browser erscheint die neue Grafik, im geteilten Link bleibt das alte Motiv stehen. Öffne zunächst den ausgelieferten HTML-Quelltext des Artikels und lies die vollständige Bildadresse aus dem Open-Graph-Eintrag. Rufe genau diese Adresse in einem privaten Fenster auf.",
+      "Liefert sie das alte Bild, prüfe die Veröffentlichung der Datei und den Zwischenspeicher. Liefert sie das neue Motiv, kann die Plattform noch ihre frühere Vorschau verwenden. Ein neu benannter Bildpfad hilft bei einer bewussten Bildrevision. Die kanonische Artikeladresse sollte dabei stabil bleiben.",
+      "Prüfe auch, ob der wichtigste Text bei einem mittigen quadratischen Ausschnitt noch lesbar bleibt."
+    ]
+  },
+  "tarayicida-dosya-risk-taramasi-sinirlari": {
+    "de": [
+      "Ein erwarteter Anhang mit ungewohntem Namen",
+      "Eine Rechnung kommt als Archiv an, obwohl der Lieferant üblicherweise einzelne PDF-Dateien sendet. Auch wenn die Endung und der erkannte Dateityp zum Archiv passen, bleibt der Inhalt ungeprüft. Das positive Formatmerkmal bestätigt nur die Art des Behälters.",
+      "Vergleiche Bestellnummer und Absender über einen bereits bekannten Kontaktweg. Nutze für die Rückfrage keine neuen Kontaktdaten aus der fraglichen Nachricht. Öffne vor der Bestätigung auch keine eingebetteten Verknüpfungen.",
+      "Ist eine fachliche Prüfung erforderlich, leite den Vorgang nach den internen Regeln an die zuständige Stelle weiter. Ein öffentliches Analyseportal ist für vertrauliche Rechnungen ohne Freigabe ungeeignet."
+    ]
+  },
+  "token-baglam-butcesi-sistem-promptu-kontrol-listesi": {
+    "de": [
+      "Wenn die letzte Tabellenzeile fehlt",
+      "Für einen Auftrag stehen beispielhaft 8192 Token zur Verfügung. Die festen Anweisungen benötigen 900, der bisherige Dialog 1800 und die gewünschte Antwort bis zu 1500. Rechnerisch bleiben 3992 für Dokumente und weitere Formatierung. Eine Schätzung von 3900 lässt damit wenig Spielraum für Feldnamen und Trennzeichen.",
+      "Setze in einer erfundenen Kopie je eine eindeutige Kennung an Anfang und Ende der Tabelle. Prüfe, ob beide in der Auswertung vorkommen. Fehlt die letzte Kennung, teile die Tabelle an vollständigen Zeilengrenzen und übergib bei jedem Teil erneut die Spaltennamen. Vergleiche zum Schluss die Anzahl der verarbeiteten Datensätze."
+    ]
+  },
+  "pwa-kurulum-offline-onbellek-gizlilik-rehberi": {
+    "de": [
+      "Eine veraltete Preisliste erkennen",
+      "Ein Katalog zeigt offline noch den Preis von Montag. Am Dienstag wurde er geändert. Zeige deshalb beim Öffnen der gespeicherten Fassung den Zeitpunkt der letzten erfolgreichen Aktualisierung an. Das Datum des heutigen App-Starts würde eine Aktualität vortäuschen, die der lokale Stand nicht hat.",
+      "Verbinde das Gerät wieder und prüfe zuerst einen bekannten geänderten Artikel. Wechsle dann erneut in den Flugmodus und öffne ihn ein zweites Mal. Bleibt der neue Preis erhalten, wurde auch die gespeicherte Fassung ersetzt. Bei vertraulichen Listen gehört eine Abmeldung mit anschließendem Neustart in dieselbe Prüfung."
+    ]
+  },
+  "sunucusuz-topluluk-guvenli-paylasim": {
+    "tr": [
+      "Bir destek örneğinde kimlik bilgisini nasıl ayırabilirim?",
+      "Bir tabloyu yüklediğinde tutarın yanlış okunduğunu düşün. Ekran görüntüsünde gerçek müşteri adı, sipariş numarası ve tarayıcının diğer sekmeleri görünebilir. Hatayı göstermek için iki uydurma satır oluştur. İlk satıra 12,50, ikinci satıra 7,50 yaz. Sütunları noktalı virgülle ayır. Beklediğin toplamı ve gördüğün sonucu ayrı ayrı belirt.",
+      "Taslağı önizlerken örneği başka birinin kopyalayabileceği biçimde oku. Dosya yolu, kişisel imza veya özel bir bağlantı kaldıysa çıkar. Ajan’ın önerdiği metni de aynı kontrolden geçir. Yerel taslak üzerinde yaptığın düzeltmeler daha önce yayımladığın bir iletinin kopyalarını geri çekmez. Bu nedenle paylaşım kararını son metni gördükten sonra ver."
+    ],
+    "de": [
+      "Die Kopie vor dem Teilen",
+      "Kopiere einen Beispielbeitrag in ein leeres Textfeld. Enthält er noch eine interne Adresse, einen persönlichen Dateipfad oder eine Signatur? Ersetze diese Angaben durch erfundene Werte und wiederhole den beschriebenen Fehler. Lässt er sich weiterhin nachvollziehen, genügt die bereinigte Fassung für die Diskussion."
+    ],
+    "zh": [
+      "先用虚构记录复现问题",
+      "如果表格导入后金额不对，可以把客户名改成甲和乙，保留原来的小数点和列分隔符。写明预期总额以及实际读到的数字。只要两行样例仍能复现问题，就无需上传完整账单。发布前还要检查截图角落是否露出账号或文件路径。"
+    ]
+  },
+  "json-ld-schema-nextjs-denetim-rehberi": {
+    "de": [
+      "Eine Überschrift an drei Stellen prüfen",
+      "Eine Anleitung wurde von „Sommerfahrplan“ in „Winterfahrplan“ umbenannt. Vergleiche die sichtbare Hauptüberschrift mit dem Seitentitel und dem Feld headline im ausgelieferten JSON-LD. Steht dort noch der Sommer, wurde wahrscheinlich nur eine der Datenquellen aktualisiert.",
+      "Prüfe die Adresse im Markup zusätzlich nach einer direkten Navigation und nach einem Wechsel aus der Artikelliste. Beide Aufrufe müssen auf dieselbe veröffentlichte Fassung zeigen. Eine gemeinsame Quelle für Überschrift und kanonische Adresse verhindert, dass beim nächsten Umbau wieder ein alter Wert zurückbleibt. Ein formal gültiges Objekt allein belegt diese Übereinstimmung nicht."
+    ]
+  },
+  "sentetik-veri-ve-gizlilik-riskleri": {
+    "de": [
+      "Die seltene Kombination",
+      "Ein künstlicher Datensatz enthält nur eine Person über neunzig in einem kleinen Ort mit einem ungewöhnlichen Beruf. Ein anderer Name beseitigt die Wiedererkennbarkeit dieser Kombination kaum. Zähle vor einer Weitergabe, wie viele Datensätze sich dieselbe Altersgruppe, Region und Berufsgruppe teilen.",
+      "Prüfe anschließend, ob für die Fragestellung eine größere Region oder eine breitere Altersklasse ausreicht. Wiederhole die geplante Auswertung mit dieser gröberen Fassung. Bleibt das Ergebnis brauchbar, kannst du auf die feineren Merkmale verzichten. Die Gruppengröße ist ein Prüfhinweis und allein kein Nachweis für Anonymität."
+    ]
+  },
+  "geo-aeo-ai-overviews-teknik-seo-rehberi": {
+    "de": [
+      "Eine Antwort mit überprüfbarer Bezugsgröße",
+      "Die Aussage „Die Packung kostet weniger“ lässt offen, welche Größe verglichen wurde. Bei 750 Gramm für sechs Euro und 1200 Gramm für neun Euro kostet das erste Angebot acht Euro pro Kilogramm und das zweite 7,50 Euro. Die kleinere Packung belastet trotzdem das heutige Budget weniger.",
+      "Stelle beide Ausgangspreise und die Umrechnung direkt neben das Ergebnis. Ein Leser kann die Aussage so auch dann nachrechnen, wenn nur dieser Abschnitt zitiert wurde. Prüfe bei Preisänderungen zuerst die Eingabewerte und aktualisiere anschließend alle abgeleiteten Beträge."
+    ]
+  },
+  "core-web-vitals-client-side-tools": {
+    "de": [
+      "Wenn erst das zweite Tippen reagiert",
+      "Eine Person öffnet den Rechner und tippt sofort eine Zahl ein. Beobachte diesen Ablauf einmal mit kaltem und einmal mit warmem Browsercache. Liegt die Verzögerung nur beim ersten Besuch vor, prüfe, welche Arbeit direkt nach dem Seitenaufbau den Hauptthread belegt.",
+      "Zeichne die Zeit vom Tastendruck bis zur sichtbaren Eingabe getrennt von der anschließenden Berechnung auf. Ein schneller Rechenalgorithmus kann trotzdem eine träge Oberfläche haben. Vergleiche vor und nach einer Änderung dasselbe Gerät und dieselbe Eingabe."
+    ]
+  },
+  "client-side-ai-araclari-nedir": {
+    "de": [
+      "Download und Verarbeitung auseinanderhalten",
+      "Ein Gerät lädt beim ersten Start ein Sprachmodell. Der zweite Start benötigt deutlich weniger Daten. Allein daraus folgt noch nichts über den Weg der Nutzereingabe. Lade das Modell vollständig, trenne die Verbindung und stelle eine neue Frage mit erfundenen Angaben.",
+      "Prüfe nach der Wiederverbindung auch nachträgliche Übertragungen. Notiere, ob die Oberfläche in einen anderen Modus gewechselt hat. Eine Offlineantwort eines einfachen Rechners belegt keine lokale Ausführung des Sprachmodells."
+    ]
+  },
+  "nextjs-hreflang-canonical-global-seo-rehberi": {
+    "de": [
+      "Wenn die deutsche Seite auf Englisch landet",
+      "Öffne die deutsche Adresse ohne Sprachcookie. Bleibt der deutsche Text sichtbar, prüfe im Quelltext die kanonische URL. Zeigt sie auf die englische Ausgabe, konkurriert dieses Signal mit der Sprachauszeichnung.",
+      "Bei eigenständigen Übersetzungen verweist jede Fassung auf sich selbst. Folge anschließend dem englischen Sprachverweis und prüfe die Rückrichtung. Beide Adressen sollten ohne zusätzliche Umleitung erreichbar sein."
+    ]
+  },
+  "accessible-responsive-ui-contrast-clamp-ratio": {
+    "de": [
+      "Eine Fehlermeldung unter Vergrößerung prüfen",
+      "Erzeuge im Formular eine leere Pflichteingabe und vergrößere die Seite. Bleiben Feldname, Fehlermeldung und Korrekturmöglichkeit zusammen lesbar? Bei einem schmalen Fenster darf ein feststehender Fußbereich das fokussierte Feld nicht verdecken. Durchlaufe die Felder außerdem mit der Tastatur. Der Fehler muss auch ohne die rote Rahmenfarbe verständlich sein."
+    ]
+  },
+  "prompt-boundaries-structured-output-red-team": {
+    "de": [
+      "Eine Zeile ohne Menge",
+      "Eine Bestellung nennt fünf Tassen und daneben Teller ohne Mengenangabe. Im erwarteten Ergebnis steht bei den Tellern ein fehlender Wert. Die Zahl fünf gehört allein zu den Tassen. Tausche für eine zweite Probe die Reihenfolge. Bleibt die Zuordnung erhalten, spricht das für eine an den jeweiligen Artikel gebundene Extraktion."
+    ]
+  },
+  "csv-kvkk-maskeleme-json-pipeline": {
+    "de": [
+      "Ein Komma im Firmennamen",
+      "Verwende für die Probe eine Zeile mit dem erfundenen Namen „Muster, Nord“ in einem korrekt zitierten Feld. Erwarte nach der Maskierung dieselbe Spaltenzahl wie vorher. Ist die E-Mail-Adresse plötzlich im Feld für Bemerkungen gelandet, korrigiere zuerst den CSV-Import. Die Maskierung nach Spaltenname kann sonst die falschen Werte bearbeiten."
+    ]
+  },
+  "private-agent-workstation-pipeline": {
+    "de": [
+      "Ein Ergebnis nachträglich korrigieren",
+      "Ändere in der ersten Tabellenzeile die Menge von zwei auf drei. Prüfe vor der Weitergabe die Gesamtsumme im letzten Schritt. Ist noch der alte Betrag zu sehen, führe die abhängigen Schritte erneut aus. Ein gespeicherter Zwischenstand kann zu einer früheren Eingabe gehören."
+    ]
+  },
+  "exif-metadata-gizlilik-rehberi": {
+    "de": [
+      "Der Ort ist auch im Bild zu sehen",
+      "Entferne die Standortdaten aus einer Kopie und öffne anschließend genau die exportierte Datei. Vergrößere den Hintergrund. Ein Straßenschild oder ein lesbarer Briefumschlag kann die Adresse weiterhin verraten. Schneide die betreffende Stelle vor der Veröffentlichung aus."
+    ]
+  },
+  "resmi-gundem-kaynaklarini-dogrulama": {
+    "tr": [
+      "Duyuru tarihiyle yürürlük tarihini ayır",
+      "Bir ücret değişikliği 3 Mayıs’ta duyurulup 1 Haziran’da uygulanabilir. 20 Mayıs tarihli bir işlem için duyurunun başlığı tek başına yeterli olmaz. Resmî metinde geçiş hükmünü bul, işlemin hangi döneme girdiğini yaz ve sonradan bir düzeltme yayımlanmış mı kontrol et."
+    ]
+  },
+  "curl-komutunu-guvenli-koda-donusturme": {
+    "de": [
+      "Den Beispielaufruf weitergeben",
+      "Ersetze vor dem Teilen auch Werte in der Abfragezeichenfolge. Sitzungsdaten können außer in Kopfzeilen ebenso in der Adresse stehen. Vergleiche anschließend Methode, Pfad und Inhaltstyp mit der Dokumentation. Zum Erklären der Anfrage genügt ein erfundener Datensatz ohne gültige Zugangsdaten."
+    ]
+  },
+  "web-projesi-guvenlik-on-kontrolu": {
+    "tr": [
+      "Yayımlanan dosyayı doğrula",
+      "Örnek yapılandırmadan bir değeri çıkardıktan sonra son dağıtımın hangi sürümden üretildiğini kontrol et. Önceki sürümde geçerli bir erişim bilgisi yayımlandıysa dosyayı değiştirmek yetmez. Yetkili hesap üzerinden eski erişimi iptal edip yenisini tanımla."
+    ],
+    "de": [
+      "Wer darf den Fehlerbericht lesen?",
+      "Entferne vor der Weitergabe einer Bildschirmaufnahme persönliche Angaben und Sitzungsdaten. Für die Nachprüfung reichen häufig die betroffene Funktion, der Zeitpunkt, die freigegebene Version und ein Beispiel mit erfundenen Werten."
+    ]
+  },
+  "webp-png-jpg-gorsel-format-optimizasyonu": {
+    "de": [
+      "Kleine Schrift als Prüfpunkt",
+      "Vergleiche beide Exporte bei gleicher Bildgröße an einer dünnen Buchstabenkante. Ein kleinerer Download hilft wenig, wenn die Beschriftung verschwimmt."
+    ]
+  },
+  "markdown-diff-editor-icerik-is-akisi": {
+    "de": [
+      "Gleicher Linktext, anderes Ziel",
+      "Prüfe neben der Vorschau die Adresse in den runden Klammern. Zwei gleich beschriftete Verweise können auf unterschiedliche Versionen desselben Dokuments zeigen."
+    ]
+  },
+  "unicode-subtitles-morse-text-integrity": {
+    "de": [
+      "Untertitel nach dem Export",
+      "Öffne die fertige Datei im Zielplayer. Vergleiche beim ersten und letzten Zeitstempel die angezeigten Sonderzeichen mit der Vorlage."
+    ]
+  }
+}

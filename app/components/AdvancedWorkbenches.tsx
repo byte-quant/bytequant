@@ -245,24 +245,34 @@ function GpaWorkbench({ locale }: { locale: Locale }) {
   const [value, setValue] = useState(82);
   const sourceMax = scales[from];
   const targetMax = scales[to];
-  const bounded = Math.min(sourceMax, Math.max(0, value));
+  const valid = Number.isFinite(value) && value >= 0 && value <= sourceMax;
+  const bounded = value;
   const result = bounded / sourceMax * targetMax;
-  const output = lineText(
+  const output = !valid ? "" : lineText(
     bounded.toFixed(2) + " / " + sourceMax + " ≈ " + result.toFixed(3) + " / " + targetMax, "",
     msg(locale, { tr: "Yaklaşık formül", en: "Approximation", de: "Näherung", zh: "近似公式" }) + ": (" + bounded + " ÷ " + sourceMax + ") × " + targetMax, "",
     msg(locale, { tr: "Bu doğrusal tahmin resmî denklik değildir. Başvuru kurumunun resmî tablosunu kullanın.", en: "This linear estimate is not an official equivalency. Use the receiving institution's official table.", de: "Diese lineare Schätzung ist keine offizielle Äquivalenz. Verwenden Sie die Tabelle der empfangenden Institution.", zh: "该线性估算不是官方等值。请使用接收院校的正式换算表。" })
   );
   return (
-    <Frame locale={locale} onDemo={() => { setFrom("100"); setTo("4.0"); setValue(82); }} onClear={() => setValue(0)}>
+    <Frame locale={locale} onDemo={() => { setFrom("100"); setTo("4.0"); setValue(82); }} onClear={() => setValue(NaN)}>
       <div className="workbench-grid">
         <div className="workbench-inputs">
-          <NumberField label={msg(locale, { tr: "Not", en: "Grade", de: "Note", zh: "成绩" })} value={value} setValue={setValue} max={sourceMax} step={0.01} />
+          <label className="field-label"><span>{msg(locale,{tr:"Not",en:"Grade",de:"Note",zh:"成绩"})} · 0–{sourceMax}</span>
+            <input type="number" step="any" min="0" max={sourceMax} value={Number.isFinite(value)?value:""} aria-invalid={!valid} onChange={e=>setValue(e.target.valueAsNumber)} />
+          </label>
           <div className="inline-fields">
             <label className="field-label"><span>{msg(locale, { tr: "Kaynak ölçek", en: "Source scale", de: "Ausgangsskala", zh: "源量表" })}</span><select value={from} onChange={(event) => setFrom(event.target.value as keyof typeof scales)}>{Object.keys(scales).map((item) => <option key={item}>{item}</option>)}</select></label>
             <label className="field-label"><span>{msg(locale, { tr: "Hedef ölçek", en: "Target scale", de: "Zielskala", zh: "目标量表" })}</span><select value={to} onChange={(event) => setTo(event.target.value as keyof typeof scales)}>{Object.keys(scales).map((item) => <option key={item}>{item}</option>)}</select></label>
           </div>
+          <button type="button" className="ghost-button" disabled={!valid||from===to} onClick={()=>{
+            setValue(Number(result.toFixed(8)));setFrom(to);setTo(from);
+          }}>⇄ {msg(locale,{tr:"Ölçekleri ters çevir",en:"Swap scales",de:"Skalen tauschen",zh:"交换量表"})}</button>
+          {!valid && <p role="alert">{msg(locale,{tr:"Bu aralıkta bir not gir",en:"Enter a grade in this range",de:"Note im gültigen Bereich eingeben",zh:"请输入此范围内的成绩"})} · 0–{sourceMax}</p>}
         </div>
-        <Output locale={locale} value={output} filename="bytequant-gpa-estimate.txt" />
+        <Output extra={valid && <div className="grade-scale">
+          <strong>{value} / {sourceMax}</strong><span>≈</span><strong>{result.toLocaleString(locale,{maximumFractionDigits:3})} / {targetMax}</strong>
+          <meter min={0} max={sourceMax} value={value} aria-label={from+" → "+to}/>
+        </div>} locale={locale} value={output} filename="bytequant-gpa-estimate.txt" />
       </div>
     </Frame>
   );
