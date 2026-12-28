@@ -33,6 +33,26 @@ for (const lang of ["tr", "en", "de", "zh"]) {
     }
   });
 
+  test(lang + " separates primary actions from the page index and keeps every shortcut reachable", () => {
+    const home = read(root + "index.html").split("</body>")[0];
+    const community = read(root + (lang === "tr" ? "topluluk/" : "community/") + "index.html").split("</body>")[0];
+    for (const [html, group, ids] of [
+      [home, "home-contents", ["reading", "knowledge-readings-title", "home-examples", "home-library-title", "faq"]],
+      [community, "community-options", ["feed-connect", "community-compose", "community-sharing-guide", "community-private-tools"]],
+    ]) {
+      const menu = html.split('<details class="' + group + '">')[1]?.split("</details>")[0];
+      assert.ok(menu?.startsWith("<summary>"));
+      for (const id of ids) {
+        assert.ok(menu.includes('href="#' + id + '"'),id);
+        assert.ok(html.includes('id="' + id + '"'),id);
+      }
+    }
+    const primary = community.split('<nav class="community-entry-actions"')[1]?.split("</nav>")[0];
+    assert.deepEqual([...primary.matchAll(/href="([^"]+)"/g)].map(m => m[1]), ["#community-feed", "#question-draft"]);
+    assert.ok(home.indexOf('class="home-flow-entry"') > home.indexOf('class="home-next-links"'));
+    assert.equal(home.split('class="home-flow-entry"').length, 2);
+  });
+
   test(lang + " sample journey and practice anchors are available in the exported document", () => {
     const home = read(root + "index.html").split("</body>")[0];
     assert.ok(home.includes('class="home-flow-entry" href="' + flow + '#workstation-app"'));

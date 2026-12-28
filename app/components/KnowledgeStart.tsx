@@ -51,7 +51,7 @@ export function KnowledgeStart({ locale, tools, guides, children }: { children: 
           <HeroToolSearch home locale={locale} tools={tools} guides={guides} placeholder={l("Örn. PDF birleştir", "e.g. merge PDFs", "z. B. PDFs verbinden", "例如：合并 PDF")} />
           <div className="home-quicklinks">{[
             ["pdf-birlestirme", l("PDF birleştir","Merge PDFs","PDFs verbinden","合并 PDF")],
-            ["gorsel-sikistirici", l("Fotoğraf sıkıştır","Compress a photo","Foto verkleinern","压缩照片")],
+            ["gorsel-sikistirici", l("Görsel sıkıştır","Compress image","Foto verkleinern","压缩照片")],
             ["csv-inceleyici", l("CSV aç","Open CSV","CSV öffnen","打开 CSV")],
           ].map(([slug,label]) => <a key={slug} href={toolPath(locale,slug) + "/#tool-workbench"}>{label}<Arrow /></a>)}</div>
         </div>
@@ -65,14 +65,11 @@ export function KnowledgeStart({ locale, tools, guides, children }: { children: 
           </Link>
         </li>)}</ul>
       </nav>
-      <a className="home-flow-entry" href={pathFor(locale,"workstation") + "/#workstation-app"}>
-        <LineIcon name="flow" />
-        <span><strong>{l("Görsel iş akışları","Visual workflows","Visuelle Abläufe","可视化工作流")}</strong>
-        {l("Örnek CSV’yi incele, e-postaları maskele ve JSON’a dönüştür.","Inspect a sample CSV, mask emails and convert it to JSON.","Beispiel-CSV prüfen, E-Mails maskieren und in JSON umwandeln.","检查示例 CSV，遮蔽邮箱并转为 JSON。")}</span>
-        <Arrow />
-      </a>
       <RecentTools tools={tools} locale={locale} />
-      <PageChapters locale={locale} page="home" />
+      <details className="home-contents">
+        <summary>{l("Bu sayfada", "On this page", "Auf dieser Seite", "本页导航")}</summary>
+        <PageChapters locale={locale} page="home" />
+      </details>
     </div>
 
     <section id="reading" className="container home-briefs" aria-label={l("Bilim, teknoloji ve rehberler","Science, technology and guides","Wissenschaft, Technik und Ratgeber","科技动态与指南")}>
@@ -119,7 +116,11 @@ export function KnowledgeStart({ locale, tools, guides, children }: { children: 
       <h2 id="home-next-title">{l("Buradan devam et", "Continue exploring", "Weiter entdecken", "继续探索")}</h2>
       <div className="home-next-links">
         <a href={pathFor(locale,"community").replace(/\/?$/, "/")+"#question-draft"}><LineIcon name="chat" /><strong>{l("Toplulukta soru hazırla","Draft a community question","Community-Frage entwerfen","起草社区问题")} <Arrow /></strong><span>{l("Örneğini ekle, paylaşmadan önce gözden geçir.", "Add an example and review it before sharing.", "Beispiel ergänzen und vor dem Teilen prüfen.", "添加示例，分享前先检查。")}</span></a>
-        <Link prefetch={false} href={pathFor(locale,"workstation")}><LineIcon name="flow" /><strong>{l("Görsel akış oluştur","Build a visual flow","Visuellen Ablauf bauen","创建可视化工作流")} <Arrow /></strong><span>{l("Hazır akışları ara veya bu cihazdaki son işine dön.", "Search templates or resume work on this device.", "Vorlagen suchen oder lokal weiterarbeiten.", "搜索模板或继续本设备上的工作。")}</span></Link>
+        <a className="home-flow-entry" href={pathFor(locale,"workstation") + "/#workstation-app"}>
+          <LineIcon name="flow" />
+          <strong>{l("Görsel iş akışları","Visual workflows","Visuelle Abläufe","可视化工作流")} <Arrow /></strong>
+          <span>{l("Örnek CSV’yi incele, e-postaları maskele ve JSON’a dönüştür.","Inspect a sample CSV, mask emails and convert it to JSON.","Beispiel-CSV prüfen, E-Mails maskieren und in JSON umwandeln.","检查示例 CSV，遮蔽邮箱并转为 JSON。")}</span>
+        </a>
       </div>
     </section>
   </div>;

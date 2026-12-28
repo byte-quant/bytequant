@@ -111,6 +111,10 @@ export function dialogueAnswer(input:string,locale:Locale,turns:Turn[]){
   if(memory) return {answer:memory,usedContext:!!last && !identity(input).name};
   if(/^(?:tesekkur(?:ler| ederim)?[, ]*|thanks[, ]*|danke[, ]*)?(?:iyi geceler|good night|gute nacht|晚安)$/u.test(t))
     return {answer:l("İyi geceler, güzel dinlen. Yine görüşürüz!","Good night! Sleep well.","Gute Nacht, schlaf gut!","晚安，祝你好梦！")};
+  if(/^(?:gunaydin|hayirli sabahlar|good morning|guten morgen|早上好|早安)$/u.test(t))
+    return {answer:l("Günaydın! Güne nasıl başladın?","Good morning! How’s your day starting?","Guten Morgen! Wie ist dein Tag gestartet?","早上好！今天过得怎么样？")};
+  if(/^(?:iyi aksamlar|good evening|guten abend|晚上好)$/u.test(t))
+    return {answer:l("İyi akşamlar! Günün nasıl geçti?","Good evening! How was your day?","Guten Abend! Wie war dein Tag?","晚上好！今天过得怎么样？")};
   if(/^(?:merhaba|selam|hey|hello|hi|hallo|你好)[, !]*(?:nasilsin|naber|how are you|wie geht.s|你好吗)?$/u.test(t))
     return {answer:l(/nasilsin|naber/u.test(t)?"İyiyim, teşekkür ederim. Sen nasılsın, günün nasıl geçiyor?":"Merhaba! Günün nasıl geçiyor?","Hi! How’s your day going?","Hallo! Wie läuft dein Tag?","你好！今天过得怎么样？")};
   if(last && /^(?:iyiyim|fena degil|guzel|idare eder|i.m fine|pretty good|mir geht.s gut|还不错)[, !]*(?:tesekkurler|tesekkur ederim|sag ol|thanks|danke|谢谢)?$/u.test(t))
