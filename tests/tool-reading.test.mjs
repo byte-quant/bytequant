@@ -15,7 +15,14 @@ test("every localized guide ships three populated chapters and working anchors w
     assert.equal(parts.length,4,route);
     const [intro,method,examples,questions]=parts;
     assert.match(intro,/data-tool-intent="specific"/u,route);
-    assert.match(intro,/id="tool-workbench"/u,route);
+    const start = intro.indexOf('class="tool-opening"');
+    const workbench = intro.indexOf('id="tool-workbench"');
+    const reading = intro.indexOf('id="how-to"');
+    assert.ok(start >= 0 && start < workbench && workbench < reading,route);
+    const opening = intro.slice(start,workbench);
+    assert.match(opening,/href="#tool-workbench"/u,route);
+    assert.match(opening,/href="#how-to"/u,route);
+    assert.doesNotMatch(opening,/<details|class="guide-shortcuts"/u,route);
     assert.match(method,/id="how-to-step-1"/u,route);
     assert.match(method,/id="tool-comparison"/u,route);
     assert.match(examples,/<(?:p|pre|article|h3)\b/u,route);
@@ -23,7 +30,7 @@ test("every localized guide ships three populated chapters and working anchors w
     for (const part of ["method","examples","questions"]) {
       assert.ok(intro.includes('href="#guide-'+part+'"'),route);
     }
-    for (const anchor of intro.split('class="tool-opening"').at(-1).split('id="tool-workbench"')[0].matchAll(/href="#([^"]+)"/gu)) {
+    for (const anchor of opening.matchAll(/href="#([^"]+)"/gu)) {
       assert.ok(source.includes('id="'+anchor[1]+'"'),route+anchor[1]);
     }
     assert.doesNotMatch([method,examples,questions].join(""),/adsbygoogle|data-ad-slot/u,route);

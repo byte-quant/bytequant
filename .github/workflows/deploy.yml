@@ -45,6 +45,8 @@ jobs:
         run: pnpm audit:static
       - name: Audit AdSense policy surfaces
         run: pnpm audit:adsense
+      - name: Check original publisher content and ad exclusions
+        run: pnpm audit:adsense-value
       - name: Audit canonical content value
         run: pnpm audit:content
       - name: Audit original, task-specific content contracts

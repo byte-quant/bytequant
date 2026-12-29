@@ -1,11 +1,10 @@
-import { focusPlanningCopy, focusPlanningSlug, focusPlanningUpdated } from "./focus-planning-guide";
+import { legacyGuideSlugs } from "./guide-aliases";
 import { exampleGuideTools } from "./editorial-examples";
 import { learningPosts } from "./learning-guides";
 import { expansionPosts } from "./expansion-guides";
 import { essentialPosts } from "./essential-guides";
 import { precisionPosts } from "./precision-guides";
 import { frontierPosts } from "./frontier-guides";
-import { encodingPost } from "./encoding-roundtrip-guide";
 import { stageTwoPosts } from "./stage-two-guides";
 import { stageThreePosts } from "./stage-three-guides";
 import { studioPosts } from "./studio-guides";
@@ -1298,24 +1297,10 @@ posts.push(
   },
 );
 
-posts.push(...expansionPosts, ...essentialPosts, ...precisionPosts, ...frontierPosts.map(encodingPost), ...stageTwoPosts, ...stageThreePosts, ...studioPosts, ...insightPosts, ...learningPosts);
+posts.push(...expansionPosts, ...essentialPosts, ...precisionPosts, ...frontierPosts, ...stageTwoPosts, ...stageThreePosts, ...studioPosts, ...insightPosts, ...learningPosts);
 for (const post of posts) post.relatedTools = canonicalGuideToolSlugs(post.relatedTools);
 
-const focusPlanningPost = posts.find(({ slug }) => slug === focusPlanningSlug);
-if (focusPlanningPost) {
-  const { tr, en } = focusPlanningCopy;
-  focusPlanningPost.description = { tr: tr.description, en: en.description };
-  focusPlanningPost.excerpt = { tr: tr.excerpt, en: en.excerpt };
-  focusPlanningPost.sections = { tr: tr.sections, en: en.sections };
-  focusPlanningPost.readTime = { tr: tr.readTime, en: en.readTime };
-  focusPlanningPost.updated = focusPlanningUpdated;
-}
-
-export const legacyPostSlugs = {
-  "lokale-produktivitaet-prompt-text-datum-workflow": "local-prompt-text-date-workflow",
-  "json-schema-bild-hash-integritaet-workflow": "json-schema-image-hash-workflow",
-  "kredit-ai-bewertung-csp-entscheidungsworkflow": "loan-ai-rubric-csp-workflow",
-} as const;
+export const legacyPostSlugs = legacyGuideSlugs;
 
 export function getPost(slug: string) {
   const canonicalSlug = legacyPostSlugs[slug as keyof typeof legacyPostSlugs] ?? slug;

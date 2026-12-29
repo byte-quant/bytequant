@@ -63,8 +63,7 @@ export function ToolGuideNav({locale}:{locale:Locale}) {
       if(index>=0) {
         event.preventDefault();
         select(index);
-        if(!location.hash || panels.some(panel=>panel.contains(document.getElementById(location.hash.slice(1)))) || location.hash==="#how-to")
-          history.replaceState(history.state,"",a.hash);
+        history.replaceState(history.state,"",a.hash);
         if(nav.getBoundingClientRect().top<70) nav.scrollIntoView({block:"start"});
       }else if(location.hash && a.getAttribute("href")===location.hash)follow();
     }

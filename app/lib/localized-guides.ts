@@ -1,8 +1,8 @@
+import { legacyGuideSlugs } from "./guide-aliases";
 import { aiGuides } from "./localized-ai-guides";
 import { developerGuides } from "./localized-developer-guides";
 import { webGuides } from "./localized-web-guides";
 import { localizedFileGuides } from "./localized-file-guides";
-import { focusPlanningCopy, focusPlanningSlug, focusPlanningUpdated } from "./focus-planning-guide";
 import { exampleGuideTools } from "./editorial-examples";
 import { learningLocalizedGuides } from "./learning-guides";
 import type { ArticleSection } from "./posts";
@@ -10,7 +10,6 @@ import { expansionLocalizedGuides } from "./expansion-guides";
 import { essentialLocalizedGuides } from "./essential-guides";
 import { precisionLocalizedGuides } from "./precision-guides";
 import { frontierLocalizedGuides } from "./frontier-guides";
-import { encodingLocalizedGuide } from "./encoding-roundtrip-guide";
 import { stageTwoLocalizedGuides } from "./stage-two-guides";
 import { stageThreeLocalizedGuides } from "./stage-three-guides";
 import { studioLocalizedGuides } from "./studio-guides";
@@ -550,21 +549,10 @@ localizedGuides.push(
   },
 );
 
-localizedGuides.push(...learningLocalizedGuides, ...expansionLocalizedGuides, ...essentialLocalizedGuides, ...precisionLocalizedGuides, ...frontierLocalizedGuides.map(encodingLocalizedGuide), ...stageTwoLocalizedGuides, ...stageThreeLocalizedGuides, ...studioLocalizedGuides, ...insightLocalizedGuides, ...localizedFileGuides, ...aiGuides, ...developerGuides, ...webGuides);
+localizedGuides.push(...learningLocalizedGuides, ...expansionLocalizedGuides, ...essentialLocalizedGuides, ...precisionLocalizedGuides, ...frontierLocalizedGuides, ...stageTwoLocalizedGuides, ...stageThreeLocalizedGuides, ...studioLocalizedGuides, ...insightLocalizedGuides, ...localizedFileGuides, ...aiGuides, ...developerGuides, ...webGuides);
 for (const guide of localizedGuides) guide.relatedTools = canonicalGuideToolSlugs(guide.relatedTools);
 
-const focusPlanningGuide = localizedGuides.find(({ slug }) => slug === focusPlanningSlug);
-if (focusPlanningGuide) {
-  focusPlanningGuide.copy.de = { ...focusPlanningGuide.copy.de, ...focusPlanningCopy.de };
-  focusPlanningGuide.copy.zh = { ...focusPlanningGuide.copy.zh, ...focusPlanningCopy.zh };
-  focusPlanningGuide.updated = focusPlanningUpdated;
-}
-
-export const legacyLocalizedGuideSlugs = {
-  "lokale-produktivitaet-prompt-text-datum-workflow": "local-prompt-text-date-workflow",
-  "json-schema-bild-hash-integritaet-workflow": "json-schema-image-hash-workflow",
-  "kredit-ai-bewertung-csp-entscheidungsworkflow": "loan-ai-rubric-csp-workflow",
-} as const;
+export const legacyLocalizedGuideSlugs = legacyGuideSlugs;
 
 /**
  * Editorial routes use one stable, ASCII, language-neutral slug identifier in

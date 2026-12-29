@@ -1,3 +1,4 @@
+import { taskNotes } from "./task-notes";
 import { practicalSteps } from "./practical-steps";
 import { taskExamples } from "./operation-checks";
 import type { Locale } from "./site";
@@ -7,21 +8,8 @@ import type { BaseTool } from "./tool-locales";
 type L = Record<Locale, string>;
 type Spec = { slug: string; category: ToolCategory; mark: string; title: L; short: L };
 
-const categoryDetail: Record<ToolCategory, L> = {
-  prompt: { tr: "Açıklanabilir kurallarla cihazınızda çalışır; üretilen taslağı gerçek model ve test vakalarıyla doğrulayın.", en: "It runs on-device with explainable rules; validate the draft with the real model and representative tests.", de: "Die Prüfung läuft lokal mit nachvollziehbaren Regeln; validieren Sie den Entwurf am echten Modell und mit repräsentativen Tests.", zh: "工具以可解释规则在设备端运行；请结合真实模型与代表性测试验证草稿。" },
-  text: { tr: "Metin uzak bir servise gönderilmez; dil ve bağlam kararları için son insan kontrolü gerekir.", en: "Text is not sent to a remote service; final human review remains necessary for language and context.", de: "Text wird nicht an einen Remote-Dienst gesendet; Sprache und Kontext erfordern eine abschließende menschliche Prüfung.", zh: "文本不会发送到远程服务；语言与语境仍需人工最终审核。" },
-  data: { tr: "Girdiyi yerel olarak doğrular, dönüşüm varsayımlarını ve veri kaybı riskini görünür kılar.", en: "It validates input locally and exposes transformation assumptions and data-loss risks.", de: "Eingaben werden lokal validiert; Annahmen und mögliche Datenverluste bleiben sichtbar.", zh: "在本地验证输入，并明确显示转换假设与数据丢失风险。" },
-  converter: { tr: "Dönüşüm etkin sekmede yapılır, kaynak içerik değiştirilmez ve sınırlar sonuçla birlikte gösterilir.", en: "Conversion happens in the active tab, never overwrites the source, and reports its limits with the result.", de: "Die Konvertierung erfolgt im aktiven Tab, überschreibt die Quelle nicht und zeigt Grenzen mit dem Ergebnis.", zh: "转换在当前标签页完成，不覆盖源内容，并随结果说明限制。" },
-  security: { tr: "Sonuç açıklanabilir bir ön kontroldür; güvenlik, kimlik veya mevzuat uyumu garantisi değildir.", en: "The result is an explainable pre-check, not a guarantee of security, identity, or legal compliance.", de: "Das Ergebnis ist eine nachvollziehbare Vorprüfung, keine Garantie für Sicherheit, Identität oder Rechtskonformität.", zh: "结果仅为可解释的预检查，不保证安全、身份或法律合规。" },
-  calculation: { tr: "Formül ve varsayımları gösteren bir senaryo hesabıdır; profesyonel finans veya bilim tavsiyesi değildir.", en: "This is a scenario calculation with visible formulas and assumptions, not professional financial or scientific advice.", de: "Dies ist eine Szenariorechnung mit sichtbaren Formeln und Annahmen, keine professionelle Finanz- oder Wissenschaftsberatung.", zh: "这是展示公式与假设的情景计算，不构成专业财务或科学建议。" },
-  general: { tr: "Düzenlenebilir bir başlangıç çıktısı üretir; resmî belge veya uzman onayı yerine geçmez.", en: "It creates an editable starting point and does not replace an official document or expert approval.", de: "Erstellt einen bearbeitbaren Ausgangspunkt und ersetzt kein offizielles Dokument oder fachliche Freigabe.", zh: "生成可编辑的起始结果，不能替代正式文件或专家批准。" },
-  ai: { tr: "Uzak model çağırmadan AI iş akışını yapılandırır; model çıktısı üretmez veya doğrulamaz.", en: "It structures an AI workflow without calling a remote model; it neither generates nor verifies model output.", de: "Strukturiert KI-Abläufe ohne Remote-Modell; Modellantworten werden weder erzeugt noch verifiziert.", zh: "无需调用远程模型即可构建 AI 工作流；不会生成或验证模型输出。" },
-  codeSecurity: { tr: "Kod çalıştırmadan desenleri tarar; tam SAST, istismar kanıtı veya güvenlik onayı değildir.", en: "It scans patterns without executing code; it is not full SAST, proof of exploitability, or security approval.", de: "Prüft Muster ohne Codeausführung; kein vollständiges SAST, Exploit-Nachweis oder Sicherheitsfreigabe.", zh: "不执行代码，仅扫描模式；不等同于完整 SAST、可利用性证明或安全批准。" },
-  research: { tr: "İddia, kaynak ve belirsizliği ayırır; doğruluk ve kaynak güvenilirliği yine elle doğrulanmalıdır.", en: "It separates claims, sources, and uncertainty; accuracy and source reliability still require manual verification.", de: "Trennt Aussagen, Quellen und Unsicherheit; Richtigkeit und Quellenqualität müssen manuell geprüft werden.", zh: "区分主张、来源与不确定性；准确性和来源可靠性仍需人工核验。" },
-};
-
 function tool(spec: Spec): BaseTool {
-  const detail = categoryDetail[spec.category];
+  const detail = taskNotes[spec.slug];
   return { ...spec, description: { tr: `${spec.short.tr} ${detail.tr}`, en: `${spec.short.en} ${detail.en}`, de: `${spec.short.de} ${detail.de}`, zh: `${spec.short.zh}${detail.zh}` }, useCases: taskExamples(spec.slug,spec.short), steps: practicalSteps(spec.slug) };
 }
 

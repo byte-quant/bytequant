@@ -6,9 +6,12 @@ export const transferLimit=200_000;
 const validSlug=(s:unknown):s is string=>typeof s==="string"&&s.length<=100&&/^[a-z0-9]+(?:-[a-z0-9]+)*$/u.test(s);
 
 export function protectedResult(slug:string,value:string) {
-  return ["guclu-parola-uretici","hatirlanabilir-parola-uretici","jwt-decoder"].includes(slug)
-    || containsCredentials(value)
-    || /-----BEGIN [A-Z ]*PRIVATE KEY-----|(?:[?&]|\b)(?:token|access_token|api[_-]?key|secret|authorization)\s*[:=]\s*\S/iu.test(value);
+  const text = value.normalize("NFKC").replace(/\p{Cf}/gu,"");
+  return ["guclu-parola-uretici","hatirlanabilir-parola-uretici","jwt-decoder","jwt-claim-politikasi-denetleyici","api-anahtari-format-on-kontrolu"].includes(slug)
+    || containsCredentials(text)
+    || /(?:^|[\s?&,{;"'])(?:access[_-]?token|refresh[_-]?token|id[_-]?token|auth[_-]?token|api[_-]?key|session(?:[_-]?id)?|client[_-]?secret|secret|token|authorization|set-cookie|cookie|passwd|parola|şifre)["']?\s*[:=]\s*["']?[^"'\s,;}]/iu.test(text)
+    || /\beyJ[A-Za-z0-9_-]{5,}\.eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/u.test(text)
+    || /-----BEGIN [A-Z ]*PRIVATE KEY-----/iu.test(text);
 }
 
 export const protectedMessage = {
@@ -24,13 +27,20 @@ export function shareable(slug:string,value:string){
 }
 
 export function transferText(from:string,to:string,value:string,path:string){
-  if(!validSlug(to)||!shareable(from,value)||!/^\/(?!\/)[a-z0-9/-]*$/u.test(path))return false;
+  const route=path.replace(/\/$/u,"");
+  const matches=to==="agent" || to==="studio"
+    ? /^\/(?:ajan|(?:en|de|zh)\/agent)$/u.test(route)
+    : /^\/(?:araclar|(?:en|de|zh)\/tools)\/[a-z0-9-]+$/u.test(route) && route.endsWith("/"+to);
+  if(!validSlug(to)||!matches||!shareable(from,value))return false;
   try {
     const id=crypto.randomUUID();
     sessionStorage.setItem(key,JSON.stringify({from,to,value,id,created:Date.now()}));
-    window.location.assign(path.replace(/\/?$/,"/")+"#carry-"+id);
+    window.location.assign(route+"/#carry-"+id);
     return true;
-  }catch{return false;}
+  } catch {
+    try { sessionStorage.removeItem(key); } catch { /* Storage unavailable. */ }
+    return false;
+  }
 }
 
 export function readTransfer(raw:string|null,id:string,to:string,now:number){

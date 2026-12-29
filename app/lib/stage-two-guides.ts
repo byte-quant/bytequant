@@ -5,6 +5,7 @@ import { publicTools } from "./tools";
 
 type Pair = { tr: string; en: string; de: string; zh: string };
 type Seed = {
+  handoff: Pair;
   slug: string; date: string; relatedTools: string[]; title: Pair; excerpt: Pair; description: Pair; category: Pair;
   sections: Record<keyof Pair, ArticleSection[]>;
 };
@@ -12,6 +13,7 @@ type Seed = {
 const seeds: Seed[] = [
   {
     slug: "safe-json-schema-openapi-evolution", date: "2026-08-11", relatedTools: ["json-schema-geriye-uyumluluk-denetleyici", "openapi-kirilma-degisikligi-denetleyici", "json-diff-karsilastirma", "openapi-endpoint-envanteri"],
+    handoff: {"tr": "Eski istemcinin sakladığı bir sipariş yanıtını yeni şemayla okuyun. Yeni zorunlu alan eksikse önce geçiş kuralını belirleyin. Ardından aynı işlemi eski istemciyle tekrar deneyin.", "en": "Read an archived order with the new schema. If a newly required field is missing, agree on migration before testing the same operation with the old client.", "de": "Lesen Sie eine alte Bestellung mit dem neuen Schema. Fehlt ein neues Pflichtfeld, klären Sie die Migration und testen Sie danach den alten Client mit der Antwort der neuen API.", "zh": "用新模式读取旧订单。若缺少新增必填字段，应先确定迁移规则，再用旧客户端复测同一操作。尤其要验证旧版能否读懂新版返回的状态。"},
     title: { tr: "JSON Schema ve OpenAPI Sözleşmelerini Tüketiciyi Bozmadan Geliştirme", en: "Evolving JSON Schema and OpenAPI Contracts Without Breaking Consumers", de: "JSON-Schema- und OpenAPI-Verträge ohne Client-Brüche weiterentwickeln", zh: "在不破坏消费者的前提下演进 JSON Schema 与 OpenAPI 契约" },
     excerpt: { tr: "Kırılma adaylarını yapısal diff, anonim fixture ve tüketici testiyle yayın öncesinde görünür kılın.", en: "Expose breaking candidates before release with structural diffs, anonymized fixtures, and consumer tests.", de: "Machen Sie Bruchkandidaten vor dem Release mit Struktur-Diffs, anonymisierten Fixtures und Verbrauchertests sichtbar.", zh: "通过结构差异、匿名样例和消费者测试，在发布前暴露破坏性变更候选项。" },
     description: { tr: "Gerekli alan, tür, enum, API yolu, parametre ve yanıt değişikliklerini güvenli bir sözleşme yayın akışında inceleyen uygulamalı rehber.", en: "A practical guide to reviewing required fields, types, enums, API paths, parameters, and responses in a safer contract-release workflow.", de: "Praxisleitfaden zur Prüfung von Pflichtfeldern, Typen, Enums, API-Pfaden, Parametern und Antworten in einem sicheren Release-Ablauf.", zh: "实用指南：在更安全的契约发布流程中审查必填字段、类型、枚举、API 路径、参数和响应。" },
@@ -49,6 +51,7 @@ const seeds: Seed[] = [
   },
   {
     slug: "csv-missingness-data-dictionary-workflow", date: "2026-08-11", relatedTools: ["csv-eksik-veri-deseni-analizoru", "veri-alani-sozlugu-olusturucu", "csv-sutun-profilleyici", "veri-minimizasyonu-karar-matrisi"],
+    handoff: {"tr": "Fiyatı sıfır olan bir satırla fiyatı bilinmeyen bir satırı karşılaştırın. İkisi de sıfır görünüyorsa sütun sözlüğünde boş değer kuralını düzeltip ortalamayı yeniden hesaplayın.", "en": "Compare a free item with an item of unknown price. If both appear as zero, correct the missing-value rule in the dictionary and recompute the average.", "de": "Vergleichen Sie Gratisware und unbekannten Preis. Erscheinen beide als null, korrigieren Sie die Fehlwertregel im Wörterbuch und berechnen Sie den Mittelwert neu.", "zh": "比较免费商品与价格未知的商品。如果两者都显示为零，需修正数据字典中的缺失值规则并重新计算平均价格。核实分母只包含价格已知的商品。"},
     title: { tr: "Eksik CSV Verisini Anlamak ve Denetlenebilir Veri Sözlüğü Kurmak", en: "Understanding Missing CSV Data and Building an Auditable Data Dictionary", de: "Fehlende CSV-Daten verstehen und ein prüfbares Datenwörterbuch aufbauen", zh: "理解 CSV 缺失数据并建立可审计的数据字典" },
     excerpt: { tr: "Boş hücre sayımını; kaynak, amaç, örüntü, saklama ve karar kaydıyla gerçek veri kalitesi çalışmasına dönüştürün.", en: "Turn empty-cell counts into a real data-quality workflow with source, purpose, patterns, retention, and decisions.", de: "Machen Sie aus Leerzellen eine echte Datenqualitätsprüfung mit Quelle, Zweck, Mustern, Aufbewahrung und Entscheidungen.", zh: "把空单元格统计转化为包含来源、用途、模式、保留期和决策记录的数据质量流程。" },
     description: { tr: "CSV eksiklik örüntülerini doğru ayrıştırma, veri sözlüğü, minimizasyon ve insan onayıyla değerlendiren derin rehber.", en: "A deep guide to evaluating CSV missingness with correct parsing, a data dictionary, minimization, and human approval.", de: "Vertiefender Leitfaden zu CSV-Fehlwerten mit korrektem Parsing, Datenwörterbuch, Minimierung und menschlicher Freigabe.", zh: "深入指南：通过正确解析、数据字典、数据最小化和人工审批评估 CSV 缺失情况。" }, category: { tr: "Veri kalitesi", en: "Data quality", de: "Datenqualität", zh: "数据质量" },
@@ -85,6 +88,7 @@ const seeds: Seed[] = [
   },
   {
     slug: "accessible-markdown-html-table-publishing", date: "2026-08-11", relatedTools: ["markdown-baglanti-butunluk-denetleyici", "html-tablo-erisilebilirlik-denetleyici", "markdown-onizleyici", "baslik-hiyerarsisi-denetleyici"],
+    handoff: {"tr": "Tabloyu dönüştürdükten sonra bir tutarın hem satırını hem sütununu sesli okuyun. Ekran okuyucunun aynı başlıkları duyurduğunu ve bağlantının hücre dışında da anlaşılır olduğunu doğrulayın.", "en": "Pick one amount in the converted table. Check that a screen reader announces the right row and column and that the link makes sense outside its cell.", "de": "Wählen Sie einen Betrag in der fertigen Tabelle. Prüfen Sie die Ansage von Zeile und Spalte sowie die Verständlichkeit des Links außerhalb der Zelle.", "zh": "转换后选择一个金额。检查读屏软件是否读出正确的行列标题，链接离开单元格后是否仍能理解。"},
     title: { tr: "Erişilebilir Markdown ve HTML Tablo Yayınlama Kontrolü", en: "A Release Review for Accessible Markdown and HTML Tables", de: "Veröffentlichungsprüfung für barrierefreies Markdown und HTML-Tabellen", zh: "无障碍 Markdown 与 HTML 表格发布检查" },
     excerpt: { tr: "Bağlantı sözdizimi, güvenli hedef, tablo başlığı ve ekran okuyucu ilişkilerini tek yayın kapısında sınayın.", en: "Test link syntax, safe targets, table captions, and screen-reader relationships in one release gate.", de: "Prüfen Sie Links, sichere Ziele, Tabellenbeschriftungen und Screenreader-Beziehungen in einem Release-Gate.", zh: "在同一发布门禁中检查链接语法、安全目标、表格标题和屏幕阅读器关联。" },
     description: { tr: "Belge bağlantı bütünlüğü ve tablo erişilebilirliğini otomasyon ile gerçek klavye/ekran okuyucu testine bağlayan ayrıntılı rehber.", en: "A detailed guide connecting document link integrity and table accessibility automation to real keyboard and screen-reader testing.", de: "Detaillierter Leitfaden, der Linkintegrität und Tabellenprüfung mit realen Tastatur- und Screenreader-Tests verbindet.", zh: "详细指南：把文档链接完整性和表格无障碍自动检查连接到真实键盘与屏幕阅读器测试。" }, category: { tr: "Erişilebilir yayıncılık", en: "Accessible publishing", de: "Barrierefreies Publizieren", zh: "无障碍发布" },
@@ -121,6 +125,7 @@ const seeds: Seed[] = [
   },
   {
     slug: "private-cache-and-debt-scenario-boundaries", date: "2026-08-11", relatedTools: ["http-vary-cache-anahtari-denetleyici", "borc-odeme-stratejisi-karsilastirici", "http-guvenlik-basliklari-denetleyici", "kredi-amortisman-tahminleyici"],
+    handoff: {"tr": "Örnek borç planını kaydetmeden önce iki ayrı deneme profiliyle oturumları kontrol edin. Bir profilin taksitleri diğerinde görünüyorsa paylaşımı durdurun. Faiz varsayımını dosyanın içinde açıkça belirtin.", "en": "Check the sample repayment plan in two separate test profiles. Stop sharing if instalments cross profiles. Document the rate assumption inside the exported scenario.", "de": "Öffnen Sie den Tilgungsplan mit zwei Testprofilen. Bei sichtbaren Raten des anderen Profils stoppen Sie die Freigabe. Vermerken Sie die Zinsannahme im Export.", "zh": "用两个测试用户查看还款示例。若能看到另一用户的分期金额，应暂停分享。导出时写明利率假设，并注明各个利率适用的计算周期。"},
     title: { tr: "Ön Kontrol Sonucunu Garantiye Dönüştürmeden Kullanmak: Cache ve Borç Senaryoları", en: "Using Pre-Checks Without Turning Them Into Guarantees: Cache and Debt Scenarios", de: "Vorprüfungen ohne falsche Garantien nutzen: Cache- und Schuldenszenarien", zh: "在不制造虚假保证的前提下使用预检：缓存与债务情景" },
     excerpt: { tr: "Teknik güvenlik ve finans hesaplarında varsayımı, doğrulama sınırını ve gerçek karar sahibini görünür tutun.", en: "Keep assumptions, verification limits, and the real decision owner visible in technical-security and finance calculations.", de: "Halten Sie Annahmen, Prüfgrenzen und echte Verantwortliche bei Sicherheits- und Finanzrechnungen sichtbar.", zh: "在技术安全与财务计算中明确展示假设、验证边界和真正的决策负责人。" },
     description: { tr: "HTTP önbellek sızıntısı sinyalleri ile sabit oranlı borç simülasyonlarını dürüst sınırlar ve gerçek doğrulama adımlarıyla ele alan rehber.", en: "A guide to HTTP cache-leak signals and fixed-rate debt simulations with honest limits and real verification steps.", de: "Leitfaden zu HTTP-Cache-Leak-Signalen und Festzins-Schuldensimulationen mit ehrlichen Grenzen und realer Verifikation.", zh: "指南：以诚实边界和真实验证步骤处理 HTTP 缓存泄漏信号与固定利率债务模拟。" }, category: { tr: "Sorumlu karar desteği", en: "Responsible decision support", de: "Verantwortliche Entscheidungshilfe", zh: "负责任的决策支持" },
@@ -159,7 +164,7 @@ const seeds: Seed[] = [
 
 const relatedToolsSection = (seed: Seed, locale: keyof Pair): ArticleSection => ({
   heading: locale === "tr" ? "Bu rehberle birlikte kullanabileceğiniz araçlar" : locale === "de" ? "Werkzeuge für diesen Ablauf" : locale === "zh" ? "本指南配套工具" : "Tools used in this workflow",
-  paragraphs: [locale === "tr" ? "Aşağıdaki araçlar aynı kararın farklı kanıtlarını üretir. Her çıktıyı gerçek ortam, sözleşme veya yetkili kaynakla ayrıca doğrulayın." : locale === "de" ? "Diese Werkzeuge liefern unterschiedliche Nachweise für dieselbe Entscheidung. Prüfen Sie jedes Ergebnis zusätzlich in der realen Umgebung, im Vertrag oder anhand einer maßgeblichen Quelle." : locale === "zh" ? "下列工具为同一决策提供不同证据。请结合真实环境、合同或权威来源分别核验每项输出；先用合成数据复现流程，再记录人工验收标准与停止条件。" : "These tools produce different evidence for the same decision. Verify every result against the real environment, contract, or an authoritative source."],
+  paragraphs: [seed.handoff[locale]],
   bullets: seed.relatedTools.map((slug) => {
     const tool = publicTools.find((candidate) => candidate.slug === slug);
     if (!tool) throw new Error(`Stage 2 guide ${seed.slug} references missing tool ${slug}`);
@@ -168,12 +173,12 @@ const relatedToolsSection = (seed: Seed, locale: keyof Pair): ArticleSection => 
 });
 
 export const stageTwoPosts: Post[] = seeds.map((seed) => ({
-  slug: seed.slug, date: seed.date, updated: seed.date, relatedTools: seed.relatedTools,
+  slug: seed.slug, date: seed.date, updated: "2026-12-29", relatedTools: seed.relatedTools,
   readTime: { tr: "14 dk", en: "13 min" }, title: { tr: seed.title.tr, en: seed.title.en }, excerpt: { tr: seed.excerpt.tr, en: seed.excerpt.en }, description: { tr: seed.description.tr, en: seed.description.en }, category: { tr: seed.category.tr, en: seed.category.en }, visualSuggestion: { tr: "Girdi, yerel ön kontrol, insan doğrulaması ve yayın kararını ayıran dört aşamalı akış.", en: "A four-stage flow separating input, local pre-check, human verification, and release decision." }, sections: { tr: [...seed.sections.tr, relatedToolsSection(seed, "tr")], en: [...seed.sections.en, relatedToolsSection(seed, "en")] },
 })).map(withBodyCasePost);
 
 export const stageTwoLocalizedGuides: LocalizedGuide[] = seeds.map((seed) => ({
-  slug: seed.slug, date: seed.date, updated: seed.date, relatedTools: seed.relatedTools,
+  slug: seed.slug, date: seed.date, updated: "2026-12-29", relatedTools: seed.relatedTools,
   copy: {
     de: { title: seed.title.de, excerpt: seed.excerpt.de, description: seed.description.de, category: seed.category.de, readTime: "13 Min.", sections: [...seed.sections.de, relatedToolsSection(seed, "de")] },
     zh: { title: seed.title.zh, excerpt: seed.excerpt.zh, description: seed.description.zh, category: seed.category.zh, readTime: "约 13 分钟", sections: [...seed.sections.zh, relatedToolsSection(seed, "zh")] },

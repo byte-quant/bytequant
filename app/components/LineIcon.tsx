@@ -1,4 +1,8 @@
 const paths = {
+  document: "M5 3h9l5 5v13H5zM14 3v5h5M9 12h6M9 16h6",
+  exchange: "M3 8h17l-4-4M21 16H4l4 4",
+  shield: "M12 3l8 3v5q0 6-8 10-8-4-8-10V6zM8 12l3 3 5-6",
+  calculator: "M5 3h14v18H5zM8 7h8M9 11h.2m2.8 0h.2m2.8 0h.2M9 14h.2m2.8 0h.2m2.8 0v3M9 17h.2m2.8 0h.2",
   home:"M3 11l9-8 9 8v10h-6v-7H9v7H3z",
   more:"M4 12h1m6 0h2m6 0h1",
   panel:"M3 4h18v16H3zM9 4v16M5.5 8h1m-1 4h1",
