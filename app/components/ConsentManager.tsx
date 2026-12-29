@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import {
+  consentChangeEvent, consentStorageKey, favoritesStorageKey, usageStorageKey,
   openPrivacySettings,
   openPrivacySettingsEvent,
   readConsent,
@@ -40,7 +41,24 @@ export function ConsentManager({ locale }: { locale: Locale }) {
   const [preferences, setPreferences] = useState(false);
 
   useEffect(() => {
-    const consent = readConsent();
+    let consent = readConsent();
+    const refresh = (event: StorageEvent | PageTransitionEvent | FocusEvent) => {
+      const storage = "key" in event;
+      if (storage && event.key !== null && ![consentStorageKey, favoritesStorageKey, usageStorageKey].includes(event.key)) return;
+      const current = readConsent(storage && (event.key === null || event.key === consentStorageKey));
+      if (!storage && current?.decidedAt === consent?.decidedAt && current?.preferences === consent?.preferences) return;
+      consent = current;
+      if (!storage || event.key === null || event.key === consentStorageKey) {
+        setPreferences(current?.preferences ?? false);
+        setBannerOpen(!current);
+      }
+      window.dispatchEvent(new CustomEvent(consentChangeEvent, { detail: current }));
+    };
+    const onChoice = () => { consent = readConsent(); };
+    window.addEventListener(consentChangeEvent, onChoice);
+    window.addEventListener("storage", refresh);
+    window.addEventListener("pageshow", refresh);
+    window.addEventListener("focus", refresh);
     const frame = window.requestAnimationFrame(() => {
       setPreferences(consent?.preferences ?? false);
       setBannerOpen(!consent);
@@ -54,6 +72,10 @@ export function ConsentManager({ locale }: { locale: Locale }) {
     window.addEventListener(openPrivacySettingsEvent, openSettings);
     return () => {
       window.cancelAnimationFrame(frame);
+      window.removeEventListener(consentChangeEvent, onChoice);
+      window.removeEventListener("storage", refresh);
+      window.removeEventListener("pageshow", refresh);
+      window.removeEventListener("focus", refresh);
       window.removeEventListener(openPrivacySettingsEvent, openSettings);
     };
   }, []);
@@ -93,8 +115,7 @@ export function ConsentManager({ locale }: { locale: Locale }) {
   }, [settingsOpen]);
 
   function choose(next: boolean) {
-    saveConsent(next);
-    setPreferences(next);
+    setPreferences(saveConsent(next).preferences);
     setBannerOpen(false);
     setSettingsOpen(false);
   }
@@ -152,7 +173,7 @@ export function ConsentManager({ locale }: { locale: Locale }) {
               <button type="button" className="consent-button" onClick={() => choose(false)}>{settings.reject}</button>
               <button type="button" className="consent-button consent-button-primary" onClick={() => choose(preferences)}>{settings.save}</button>
             </div>
-            <p className="consent-policy-link"><Link href={pathFor(locale, "cookies")}>{settings.policy}</Link></p>
+            <p className="consent-policy-link"><Link href={pathFor(locale, "cookies")}>{settings.policy}</Link> · <a href={pathFor(locale,"privacy") + "/#device-data"} onClick={() => setSettingsOpen(false)}>{{tr:"Kayıtları yönet",en:"Manage local data",de:"Lokale Daten verwalten",zh:"管理本地数据"}[locale]}</a></p>
           </section>
         </div>
       )}

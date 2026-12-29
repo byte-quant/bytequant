@@ -8,7 +8,8 @@ import { WORKSPACE_TOOL_START_KEY, type WorkspaceToolStart } from "../lib/worksp
 import { StructuredToolOutput } from "./StructuredToolOutput";
 import { toolPageDate } from "../lib/editorial-release";
 import { ContinueTools } from "./ContinueTools";
-import { takeTransfer,transferLimit as maxTransferLength } from "../lib/tool-transfer";
+import { firstChange } from "../lib/run-difference";
+import { protectedResult, takeTransfer,transferLimit as maxTransferLength } from "../lib/tool-transfer";
 
 type RelatedTool = { slug: string; title: string };
 type OperationState = "ready" | "processing" | "complete" | "error";
@@ -65,6 +66,7 @@ export function ToolExperience({ slug, title, locale, related, compare }: { slug
   const [incoming,setIncoming]=useState("");
   const [before, setBefore] = useState("");
   const [after, setAfter] = useState("");
+  const [inlinePrivacy,setInlinePrivacy] = useState(false);
   const hasInlineStatus = slug === "unix-zaman-damgasi-donusturucu";
   const l=(tr:string,en:string,de:string,zh:string)=>({tr,en,de,zh})[locale];
 
@@ -82,10 +84,12 @@ export function ToolExperience({ slug, title, locale, related, compare }: { slug
     let completionTimer = 0;
     const inspect = () => {
       if (scope.querySelector(".tool-notice.error, [role=alert]")) { setState("error"); setBefore(""); setAfter(""); return; }
+      setInlinePrivacy(!!scope.querySelector(".workbench-trust-card"));
       const output = readableOutput(scope);
       if (output) {
         setState("complete"); setAfter(output);
-        const input = firstInput(scope)?.value.trim(); if (input) setBefore(input);
+        const input = firstInput(scope)?.value ?? "";
+        setBefore(compare && input.length <= maxTransferLength && !protectedResult(slug,input) ? input : "");
       } else { if (!scope.querySelector('[aria-busy="true"]')) setState("ready"); setBefore(""); setAfter(""); }
     };
     const onClick = (event: Event) => {
@@ -101,7 +105,7 @@ export function ToolExperience({ slug, title, locale, related, compare }: { slug
     scope.addEventListener("click", onClick, true); scope.addEventListener("input", onInput, true);
     observer.observe(scope, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["class", "aria-busy","data-ready"] });
     return () => { window.clearTimeout(completionTimer); observer.disconnect(); scope.removeEventListener("click", onClick, true); scope.removeEventListener("input", onInput, true); };
-  }, [slug]);
+  }, [slug, compare]);
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
@@ -145,7 +149,9 @@ export function ToolExperience({ slug, title, locale, related, compare }: { slug
 
   function refreshComparison() {
     const scope = document.getElementById("run-"+slug);
-    setBefore(firstInput(scope)?.value.trim() ?? ""); setAfter(readableOutput(scope));
+    const value = firstInput(scope)?.value ?? "";
+    setBefore(value.length <= maxTransferLength && !protectedResult(slug,value) ? value : "");
+    setAfter(readableOutput(scope));
   }
 
   function transferToWorkspace(target:string,value:string) {
@@ -157,6 +163,7 @@ export function ToolExperience({ slug, title, locale, related, compare }: { slug
     }catch{return false;}
   }
 
+  const difference = compare && before && after ? firstChange(before,after) : null;
   return <>
     <section className="tool-experience-bar" aria-label={hasInlineStatus ? undefined : t.status}>
       {!hasInlineStatus && <ToolOperationStatus locale={locale} state={state} />}
@@ -164,8 +171,14 @@ export function ToolExperience({ slug, title, locale, related, compare }: { slug
       <button type="button" className={favorite ? "favorite-button active" : "favorite-button"} aria-pressed={favorite} onClick={toggleFavorite}><span aria-hidden="true">{favorite ? "★" : "☆"}</span>{favorite ? t.unfavorite : t.favorite}</button>
     </section>
     {notice && <p className="tool-experience-notice" role="status">{notice}</p>}
-    {state === "complete" && <aside className="local-trust-card"><span aria-hidden="true">✓</span><div><strong>{t.privacy}</strong><p>{t.privacyBody}</p></div></aside>}
-    {compare && state === "complete" && (before || after) && <details className="practice-extra"><summary>{t.compare}</summary><section className="before-after-panel"><header><div><span className="kicker">{t.compareKicker}</span><h2>{t.compare}</h2></div><button type="button" onClick={refreshComparison}>{t.refresh}</button></header><div><article><strong>{t.before}</strong><StructuredToolOutput output={before} empty="—" compact /></article><article><strong>{t.after}</strong><StructuredToolOutput output={after} empty="—" compact /></article></div></section></details>}
+    {!inlinePrivacy && state === "complete" && <aside className="local-trust-card"><span aria-hidden="true">✓</span><div><strong>{t.privacy}</strong><p>{t.privacyBody}</p></div></aside>}
+    {compare && state === "complete" && !!before && !!after && !protectedResult(slug,after) && <details className="practice-extra"><summary>{t.compare}</summary><section className="before-after-panel"><header><div><span className="kicker">{t.compareKicker}</span><h2>{t.compare}</h2></div><button type="button" onClick={refreshComparison}>{t.refresh}</button></header>
+      <p className="difference-summary">
+        {difference ? l("İlk değişiklik · satır ","First change · line ","Erste Änderung · Zeile ","首次变更 · 行 ") + difference.line :
+          l("Metin değişmedi","Text unchanged","Text unverändert","文本未更改")}
+        {" · "}{Array.from(before).length.toLocaleString(locale)} → {Array.from(after).length.toLocaleString(locale)} {l("karakter","characters","Zeichen","字符")}
+      </p>
+      <div><article><strong>{t.before}</strong><StructuredToolOutput output={before} empty="—" compact /></article><article><strong>{t.after}</strong><StructuredToolOutput output={after} empty="—" compact /></article></div></section></details>}
     {incoming&&<section className="bq-incoming" id="bq-incoming" aria-label={title}>
       <strong>{l("Önceki sonuç","Previous result","Vorheriges Ergebnis","上一个结果")}</strong>
       <pre dir="auto">{incoming}</pre>

@@ -5,8 +5,9 @@
 
 import { escapeHtml, inlineMarkdown } from "../lib/markdown-inline";
 import QRCode from "qrcode";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import type { Locale } from "../lib/site";
+import { localDateField, parseLocalDate, sameLocalInstant } from "../lib/output-inspection";
 import { parseUnixTimestamp, type TimestampMode } from "../lib/unix-timestamp";
 import { ToolOperationStatus } from "./ToolExperience";
 import { ToolNotice, type ToolNoticeData } from "./ToolNotice";
@@ -163,6 +164,7 @@ function MarkdownWorkbench({ locale }: { locale: Locale }) {
   );
 }
 
+const subscribeToClock = () => () => {};
 const timestampCopy = {
   tr: { tag: "tr-TR", date: "Tarih", local: "Yerel tarih", calendar: "Yerel tarih ve saat", epoch: "Unix zaman damgası", choose: "Girdi birimi", auto: "Otomatik (tahmin)", estimated: "Tahmin edilen birim", seconds: "Saniye", milliseconds: "Milisaniye", outputs: "Dönüşüm çıktıları", copy: "Kopyala", download: "İndir", zone: "Tarayıcı saat dilimi", wrong: "Geçerli bir ondalık Unix değeri girin. Birimi biliyorsanız elle seçin.", copied: "Dönüşüm sonucu kopyalandı.", denied: "Tarayıcı pano izni vermedi.", loaded: "Tarih örneği yüklendi.", hint: "Otomatik mod birimi sayının büyüklüğünden tahmin eder. Örneğin 1000 ms için Milisaniye'yi seçin." },
   en: { tag: "en-US", date: "Date", local: "Local date", calendar: "Local date and time", epoch: "Unix timestamp", choose: "Input unit", auto: "Auto (estimate)", estimated: "Estimated unit", seconds: "Seconds", milliseconds: "Milliseconds", outputs: "Conversion outputs", copy: "Copy", download: "Download", zone: "Browser time zone", wrong: "Enter a valid decimal Unix timestamp. Select the unit if you know it.", copied: "Conversion result copied.", denied: "The browser denied clipboard access.", loaded: "Date example loaded.", hint: "Auto estimates the unit from the magnitude. For 1000 ms, select Milliseconds." },
@@ -172,13 +174,21 @@ const timestampCopy = {
 
 function TimestampWorkbench({ locale }: { locale: Locale }) {
   const t = timestampCopy[locale];
+  const ready = useSyncExternalStore(subscribeToClock, () => true, () => false);
   const [epoch, setEpoch] = useState("1767225600");
   const [unit, setUnit] = useState<TimestampMode>("auto");
   const [calendar, setCalendar] = useState("2026-01-01T00:00");
   const [notice, setNotice] = useState<ToolNoticeData | null>(null);
   const epochResult = useMemo(() => parseUnixTimestamp(epoch, unit), [epoch, unit]);
   const invalidEpoch = Boolean(epoch.trim() && !epochResult);
-  const calendarResult = useMemo(() => { const date = calendar ? new Date(calendar) : null; return date && !Number.isNaN(date.getTime()) ? date : null; }, [calendar]);
+  const calendarResult = useMemo(() => ready ? parseLocalDate(calendar) : null, [calendar,ready]);
+  const invalidCalendar = ready && !!calendar && !calendarResult;
+  const action = (tr:string,en:string,de:string,zh:string) => ({tr,en,de,zh})[locale];
+  function setInstant(date: Date) {
+    setEpoch(String(date.getTime()));
+    setUnit("milliseconds");
+    setNotice(null);
+  }
   const report = [
     epochResult ? `Unix (${t[epochResult.unit]}) → ISO: ${epochResult.date.toISOString()}\nUnix → ${t.local}: ${epochResult.date.toLocaleString(t.tag)}` : "",
     calendarResult ? `${t.date} → Unix: ${Math.floor(calendarResult.getTime() / 1000)} s / ${calendarResult.getTime()} ms\n${t.date} → ISO: ${calendarResult.toISOString()}` : "",
@@ -189,7 +199,7 @@ function TimestampWorkbench({ locale }: { locale: Locale }) {
   }
   return (
     <WorkbenchFrame locale={locale} onDemo={() => { setEpoch("1767225600"); setUnit("auto"); setCalendar("2026-01-01T00:00"); setNotice({ kind: "info", text: t.loaded }); }} onClear={() => { setEpoch(""); setUnit("auto"); setCalendar(""); setNotice(null); }}>
-      <div className="result-header converter-actions-header"><span>{t.outputs}</span><div className="output-actions"><button type="button" onClick={copyReport} disabled={!report || invalidEpoch}>{t.copy}</button><button type="button" onClick={() => downloadText(report, "bytequant-timestamp.txt")} disabled={!report || invalidEpoch}>{t.download}</button></div></div>
+      <div className="result-header converter-actions-header"><span>{t.outputs}</span><div className="output-actions"><button type="button" onClick={copyReport} disabled={!report || invalidEpoch || invalidCalendar}>{t.copy}</button><button type="button" onClick={() => downloadText(report, "bytequant-timestamp.txt")} disabled={!report || invalidEpoch || invalidCalendar}>{t.download}</button></div></div>
       <div className="converter-grid">
         <section>
           <span className="kicker">Unix → {t.date}</span>
@@ -197,26 +207,39 @@ function TimestampWorkbench({ locale }: { locale: Locale }) {
           <label className="field-label"><span>{t.choose}</span><select value={unit} aria-describedby="timestamp-unit-hint" onChange={(event) => { setUnit(event.target.value as TimestampMode); setNotice(null); }}>
             <option value="auto">{t.auto}</option><option value="seconds">{t.seconds}</option><option value="milliseconds">{t.milliseconds}</option>
           </select></label>
+          <div className="inline-tool-actions">
+            <button type="button" onClick={() => setInstant(new Date())}>{action("Şu an","Now","Jetzt","现在")}</button>
+            <button type="button" disabled={!ready || !epochResult || !sameLocalInstant(epochResult.date)}
+              onClick={() => { if (epochResult) setCalendar(localDateField(epochResult.date)); setNotice(null); }}>
+              {action("Takvime aktar","Use in calendar","In Kalender übernehmen","填入日历")}
+            </button>
+          </div>
           <p className="privacy-hint" id="timestamp-unit-hint">{t.hint}</p>
           {epochResult && <div className="conversion-card">
             <div><small>{unit === "auto" ? t.estimated : t.choose}</small><strong>{t[epochResult.unit]}</strong></div>
             <div><small>UTC / ISO 8601</small><code>{epochResult.date.toISOString()}</code></div>
-            <div><small>{t.local}</small><code>{epochResult.date.toLocaleString(t.tag, { dateStyle: "full", timeStyle: "long" })}</code></div>
+            <div><small>{t.local}</small><code>{ready && epochResult.date.toLocaleString(t.tag, { dateStyle: "full", timeStyle: "long" })}</code></div>
           </div>}
           {invalidEpoch && <div id="timestamp-input-error"><ToolNotice locale={locale} notice={{ kind: "error", text: t.wrong }} /></div>}
         </section>
         <section>
           <span className="kicker">{t.date} → Unix</span>
-          <label className="field-label"><span>{t.calendar}</span><input type="datetime-local" value={calendar} onChange={(event) => { setCalendar(event.target.value); setNotice(null); }} /></label>
+          <label className="field-label"><span>{t.calendar}</span><input type="datetime-local" step="0.001" aria-invalid={invalidCalendar} value={calendar} onChange={(event) => { setCalendar(event.target.value); setNotice(null); }} /></label>
+          <div className="inline-tool-actions">
+            <button type="button" disabled={!calendarResult} onClick={() => { if (calendarResult) setInstant(calendarResult); }}>
+              {action("Unix alanına aktar","Use as Unix input","Als Unix-Eingabe verwenden","填入 Unix 时间戳")}
+            </button>
+          </div>
+          {invalidCalendar && <p role="alert">{action("Yerel saati ve yaz saati geçişini kontrol edin.","Check local time and daylight saving changes.","Ortszeit und Zeitumstellung prüfen.","请检查当地时间和夏令时切换。")}</p>}
           {calendarResult && <div className="conversion-card">
             <div><small>Unix ({t.seconds})</small><code>{Math.floor(calendarResult.getTime() / 1000)}</code></div>
             <div><small>Unix ({t.milliseconds})</small><code>{calendarResult.getTime()}</code></div>
             <div><small>UTC / ISO 8601</small><code>{calendarResult.toISOString()}</code></div>
           </div>}
-          <p className="privacy-hint">{t.zone}: {Intl.DateTimeFormat().resolvedOptions().timeZone}</p>
+          <p className="privacy-hint">{t.zone}: {ready && Intl.DateTimeFormat().resolvedOptions().timeZone}</p>
         </section>
       </div>
-      <ToolOperationStatus locale={locale} state={invalidEpoch ? "error" : report ? "complete" : "ready"} />
+      <ToolOperationStatus locale={locale} state={invalidEpoch || invalidCalendar ? "error" : report ? "complete" : "ready"} />
       <ToolNotice notice={notice} locale={locale} />
     </WorkbenchFrame>
   );

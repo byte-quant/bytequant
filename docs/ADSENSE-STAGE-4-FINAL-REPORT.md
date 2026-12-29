@@ -9,7 +9,7 @@ Generated: 2026-12-28
 | Canonical indexable URLs | 1908 |
 | Reciprocal hreflang links checked | 17172 |
 | Valid JSON-LD blocks | 1916 |
-| Visible FAQ schema entries | 1762 |
+| Visible FAQ schema entries | 1786 |
 | Visible HowTo schema steps | 4136 |
 | Canonical tools represented in llms.txt | 342 |
 | Duplicate localized titles | 0 |

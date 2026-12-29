@@ -21,8 +21,14 @@ export function containsCredentials(text: string) {
   return /\b(?:pin(?:im|imi|in)?|otp|sifrem\w*|parolam\w*|(?:giris|onay|dogrulama|guvenlik|kurtarma) kod\w*|(?:verification|recovery|access|login|security|one[ -]time) (?:code|passcode|password)|password|passcode|passwort\w*|zugangscode|bestatigungscode|einmalcode|anmeldecode|api[ -]?(?:key|anahtari\w*)|bearer)\b|验证码|校验码|密码|口令|密钥|恢复码|登入码|登录码/u.test(normalized);
 }
 
+// Do not keep contact details, access tokens or payment identifiers in tab history.
+export function hasPrivateDetails(text: string) {
+  const value = text.normalize("NFKC").replace(/\p{Cf}/gu, "");
+  return value.includes("@") || /(?:\p{Nd}[ ().+-]*){10}|\b[A-Z]{2}\d{2}(?: ?[A-Z\d]){11,30}\b|(?:[?&]|\b)(?:token|api[_-]?key|session|secret|access_token|authorization)\s*[:=]\s*\S|-----BEGIN [A-Z ]*PRIVATE KEY-----/iu.test(value);
+}
+
 export function safeKeywords(text:string) {
-  if (text.length > 150 || containsCredentials(text)) return false;
+  if (text.length > 150 || containsCredentials(text) || hasPrivateDetails(text)) return false;
   text = text.normalize("NFKC").replace(/\p{Cf}/gu, "");
 
   // A Turkish apostrophe suffix on a word isn't the English pronoun "I".

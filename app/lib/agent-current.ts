@@ -64,7 +64,7 @@ type Reading={answer:string;detail:string;source:Source};
 const words=(locale:Locale)=>(tr:string,en:string,de:string,zh:string)=>({tr,en,de,zh})[locale];
 const day=86400000;
 const get=async(url:string,signal:AbortSignal)=>{
-  const response=await fetch(url,{signal,credentials:"omit",referrerPolicy:"no-referrer",redirect:"error"});
+  const response=await fetch(url,{signal,cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer",redirect:"error"});
   if (!response.ok) throw new Error("unavailable");
   return response.json();
 };

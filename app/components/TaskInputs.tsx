@@ -112,7 +112,7 @@ export function TaskInputs({slug,locale,input,rawLabel,template,change}:Props) {
       return <label key={key} className={rows?"task-long":undefined}><span>{name}</span>
         {rows?<textarea value={content(value)} placeholder={content(sample)} rows={key==="colors"?4:8} maxLength={200000} spellCheck={false}
           onChange={e=>update(key,Array.isArray(sample)?e.target.value.split("\n"):e.target.value)}/>:
-          <input value={content(value)} inputMode={numeric?"decimal":"text"} type={key==="date"?"date":"text"}
+          <input autoComplete="off" autoCapitalize="off" spellCheck={false} value={content(value)} inputMode={numeric?"decimal":"text"} type={key==="date"?"date":"text"}
             maxLength={key==="value"?4097:key==="currency"?8:128} placeholder={key==="time"?"HH:MM:SS":content(sample)}
             onChange={e=>update(key,e.target.value)}/>}
       </label>;

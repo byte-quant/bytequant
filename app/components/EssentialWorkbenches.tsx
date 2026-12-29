@@ -226,9 +226,15 @@ export function EssentialWorkbench({ slug, locale }: { slug: string; locale: Loc
   const [status, setStatus] = useState<"idle" | "busy" | "success" | "error">("idle");
   const [message, setMessage] = useState("");
 
+  const [missingKey, setMissingKey] = useState("");
+  const [copyDenied, setCopyDenied] = useState(false);
+  const required = (field: Field) => !["expected","weights","base"].includes(field.key)
+    && !(slug === "is-gunu-hesaplayici" && field.key === "holidays");
+
   const revision = useRef(0);
   function invalidate() {
     revision.current++;
+    setMissingKey(""); setCopyDenied(false);
     setStatus("idle"); setOutput(""); setMessage(""); setMetrics([]);
   }
   function changeField(key:string, value:string) {
@@ -251,11 +257,18 @@ export function EssentialWorkbench({ slug, locale }: { slug: string; locale: Loc
     const request = ++revision.current;
     setStatus("busy"); setMessage(""); setOutput(""); setMetrics([]);
     try {
-      if (packs) {
-        const missing = fields.find(field => !values[field.key]?.trim());
-        if (missing) throw new Error(L(locale, missing.label) + " · " + L(locale, four("Bu alanı doldurun.", "Fill in this field.", "Dieses Feld ausfüllen.", "请填写此项。")));
+      setCopyDenied(false);
+      const missing = fields.find(field => required(field) && !values[field.key]?.trim());
+      setMissingKey(missing?.key ?? "");
+      if (missing) {
+        requestAnimationFrame(() => {
+          if (request !== revision.current) return;
+          const field=document.querySelector<HTMLElement>('.essential-form [aria-invalid="true"]');
+          field?.focus({preventScroll:true});
+          field?.scrollIntoView({block:"center"});
+        });
+        throw new Error(L(locale, missing.label) + " · " + L(locale, four("Bu alanı doldurun.", "Fill in this field.", "Dieses Feld ausfüllen.", "请填写此项。")));
       }
-      if (fields.some((field) => field.key !== "expected" && field.key !== "weights" && field.key !== "base" && !(slug === "is-gunu-hesaplayici" && field.key === "holidays") && !values[field.key]?.trim())) throw new Error(L(locale, common.needed));
       const result = await runEssentialTool(slug, values, locale);
       if (request!==revision.current) return;
       setOutput(result.text); setMetrics(result.metrics ?? []); setStatus("success"); setMessage(L(locale, common.local));
@@ -266,13 +279,46 @@ export function EssentialWorkbench({ slug, locale }: { slug: string; locale: Loc
   }
   function loadDemo() { invalidate(); setValues(Object.fromEntries(fields.map((field) => [field.key, field.demo]))); setOutput(""); setMetrics([]); setStatus("idle"); setMessage(""); }
   function clear() { invalidate(); setValues(Object.fromEntries(fields.map((field) => [field.key, field.type === "select" ? field.demo : ""]))); setOutput(""); setMetrics([]); setStatus("idle"); setMessage(""); }
-  async function copyOutput() { await navigator.clipboard.writeText(output); setMessage(L(locale, common.copied)); }
+  async function copyOutput() {
+    const current=revision.current;
+    try {
+      await navigator.clipboard.writeText(output);
+      if (current===revision.current) { setCopyDenied(false); setMessage(L(locale, common.copied)); }
+    } catch {
+      if (current!==revision.current) return;
+      setCopyDenied(true);
+      setMessage(L(locale,four("Pano izni yok. Sonucu seçerek kopyalayabilir veya indirebilirsiniz.",
+        "Clipboard unavailable. Select the result to copy it or use Download.",
+        "Zwischenablage nicht verfügbar. Ergebnis zum Kopieren markieren oder herunterladen.",
+        "无法访问剪贴板。可选择结果手动复制，或点击下载。")));
+    }
+  }
   function download() { if (!output) return; const url = URL.createObjectURL(new Blob([output], { type: "text/plain;charset=utf-8" })); const link = document.createElement("a"); link.href = url; link.download = `${slug}-bytequant.txt`; link.click(); window.setTimeout(() => URL.revokeObjectURL(url), 0); }
 
   const packs = slug === "birim-fiyat-karsilastirici";
   const runLabel = packs ? L(locale, four("Birim fiyatları karşılaştır", "Compare unit prices", "Grundpreise vergleichen", "比较单价")) : L(locale, common.run);
-  const renderField = (field: Field) => <label key={field.key} className={field.type === "textarea" ? "wide" : undefined}><span>{L(locale, field.label)}</span>{field.type === "textarea" ? <textarea data-agent-input data-agent-key={field.key} value={values[field.key] ?? ""} placeholder={packs ? field.demo : field.placeholder ? L(locale, field.placeholder) : undefined} onChange={(event) => changeField(field.key,event.currentTarget.value)} /> : field.type === "select" ? <select data-agent-input data-agent-key={field.key} value={values[field.key] ?? ""} onChange={(event) => changeField(field.key,event.currentTarget.value)}>{field.options?.map((option) => <option key={option.value} value={option.value}>{L(locale, option.label)}</option>)}</select> : <input data-agent-input data-agent-key={field.key} type={packs ? "text" : field.type ?? "text"} inputMode={packs ? "decimal" : undefined} step={!packs && field.type==="number" ? "any" : undefined} value={values[field.key] ?? ""} placeholder={packs ? field.demo : field.placeholder ? L(locale, field.placeholder) : undefined} onChange={(event) => changeField(field.key,event.currentTarget.value)} />}</label>;
-
+  function renderField(field: Field) {
+    const invalid=field.key===missingKey;
+    const attributes = {
+      "aria-required":required(field), "aria-invalid":invalid, "aria-describedby":invalid ? "missing-field" : undefined,
+      autoComplete:"off", value:values[field.key] ?? "",
+      placeholder:packs ? field.demo : field.placeholder ? L(locale,field.placeholder) : undefined,
+    };
+    return <label key={field.key} className={field.type === "textarea" ? "wide" : undefined}>
+      <span>{L(locale,field.label)}</span>
+      {field.type==="textarea" ?
+        <textarea data-agent-input data-agent-key={field.key} {...attributes} spellCheck={false}
+          onChange={event=>changeField(field.key,event.currentTarget.value)} /> :
+        field.type==="select" ?
+          <select data-agent-input data-agent-key={field.key} {...attributes} onChange={event=>changeField(field.key,event.currentTarget.value)}>
+            {field.options?.map(option=><option key={option.value} value={option.value}>{L(locale,option.label)}</option>)}
+          </select> :
+          <input data-agent-input data-agent-key={field.key} {...attributes} type={packs ? "text" : field.type ?? "text"}
+            inputMode={packs ? "decimal" : undefined} step={!packs && field.type==="number" ? "any" : undefined}
+            onChange={event=>changeField(field.key,event.currentTarget.value)} />}
+      {invalid && <small id="missing-field" role="alert">{message}</small>}
+    </label>;
+  }
   return <div className="tool-workbench essential-workbench" onKeyDown={(event) => { if ((event.ctrlKey || event.metaKey) && event.key === "Enter") void run(); }}>
     <div className="essential-form" data-agent-contract="fields-v1" aria-busy={status === "busy"}>
       {packs ? ["A", "B"].map(pack => (
@@ -283,7 +329,7 @@ export function EssentialWorkbench({ slug, locale }: { slug: string; locale: Loc
       )) : fields.map(renderField)}
     </div>
     <div className="workbench-actions"><button className="primary-button" type="button" onClick={() => void run()} disabled={status === "busy"}>{status === "busy" ? L(locale, common.running) : runLabel}</button><button className="secondary-button" type="button" onClick={loadDemo}>{L(locale, common.demo)}</button><button className="text-button" type="button" onClick={clear}>{L(locale, common.clear)}</button><kbd>Ctrl/⌘ + Enter</kbd></div>
-    {message && <div className={`tool-status ${status}`} role={status === "error" ? "alert" : "status"}><strong>{status === "error" ? L(locale, common.error) : status === "success" ? "✓" : "ℹ"}</strong><span>{message}</span></div>}
+    {message && !missingKey && <div className={`tool-status ${copyDenied?"warning":status}`} role={status === "error" ? "alert" : "status"}><strong>{status === "error" ? L(locale, common.error) : status === "success" && !copyDenied ? "✓" : "ℹ"}</strong><span>{message}</span></div>}
     <section className="workbench-output"><header><div><span>{L(locale, common.output)}</span>{metrics?.map((metric) => <small key={metric.label}>{metric.label}: <b>{metric.value}</b></small>)}</div>{output && <div><button type="button" onClick={() => void copyOutput()}>{L(locale, common.copy)}</button><button type="button" onClick={download}>{L(locale, common.download)}</button></div>}</header><pre data-agent-output data-ready={output ? "true" : "false"}>{output || L(locale, common.empty)}</pre></section>
   </div>;
 }

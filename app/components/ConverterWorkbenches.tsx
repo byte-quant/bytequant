@@ -1,6 +1,8 @@
 /* eslint-disable @next/next/no-img-element -- Blob URL previews cannot use Next Image static optimization. */
 "use client";
 
+import { pageSelection } from "../lib/output-inspection";
+
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import "./PdfWorkbench.css";
 import { appendDocument, imagePage, type PageMode } from "../lib/pdf-pages";
@@ -477,18 +479,6 @@ function PdfWorkbench({ locale, merge }: { locale: Locale; merge: boolean }) {
   </Frame>;
 }
 
-function parsePageRanges(value: string, pageCount: number) {
-  const pages: number[] = [];
-  for (const token of value.split(",").map((item) => item.trim()).filter(Boolean)) {
-    const match = token.match(/^(\d+)(?:-(\d+))?$/); if (!match) throw new Error("invalid page range");
-    const start = Number(match[1]); const end = Number(match[2] ?? match[1]);
-    if (start < 1 || end < start || end > pageCount) throw new Error("invalid page range");
-    for (let page = start; page <= end; page += 1) if (!pages.includes(page - 1)) pages.push(page - 1);
-  }
-  if (!pages.length) throw new Error("invalid page range");
-  return pages;
-}
-
 function PdfSplitWorkbench({ locale }: { locale: Locale }) {
   const worked = {
     "tr": {
@@ -528,17 +518,32 @@ function PdfSplitWorkbench({ locale }: { locale: Locale }) {
     try { const { PDFDocument } = await loadPdfLib(); const pdf = await PDFDocument.load(await file.arrayBuffer()); if(serial!==pending.current)return;setPageCount(pdf.getPageCount()); setRange(`1-${Math.min(2, pdf.getPageCount())}`); }
     catch (error) { if(serial!==pending.current)return; setFiles([]); setNotice({ kind: "error", text: errorText(error, locale) }); }
   };
+  const pages = pageCount ? pageSelection(range,pageCount) : null;
+  const invalid = !!range && !!pageCount && !pages;
   const run = async () => {
     const file = files[0]; if (!file || !pageCount) return; setBusy(true); setNotice(null);
     try {
-      const indices = parsePageRanges(range, pageCount); const { PDFDocument } = await loadPdfLib(); const source = await PDFDocument.load(await file.arrayBuffer()); const output = await PDFDocument.create(); const copied = await output.copyPages(source, indices); copied.forEach((page) => output.addPage(page));
+      if (!pages) throw new Error("invalid page range"); const indices = pages; const { PDFDocument } = await loadPdfLib(); const source = await PDFDocument.load(await file.arrayBuffer()); const output = await PDFDocument.create(); const copied = await output.copyPages(source, indices); copied.forEach((page) => output.addPage(page));
       setResult(new Blob([blobPart(await output.save())], { type: "application/pdf" }), `${file.name.replace(/\.pdf$/i, "")}-pages.pdf`);
       setNotice({ kind: "success", text: label(`${indices.length} sayfa yeni PDF'e ayrıldı.`, `${indices.length} pages extracted into a new PDF.`, `${indices.length} Seiten als neue PDF gespeichert.`, `已提取 ${indices.length} 页并生成新 PDF。`) });
     } catch (error) { setNotice({ kind: "error", text: /page range/i.test(String(error)) ? (label(`Sayfa aralığı geçerli değil. 1-${pageCount} arasında “1-3,5” biçimini kullanın.`, `Invalid page range. Use a value such as “1-3,5” within 1-${pageCount}.`, `Ungültiger Bereich. Wähle Seiten von 1 bis ${pageCount}, z. B. „1-3,5“.`, `页码范围无效。请在 1 到 ${pageCount} 之间选择，例如“1-3,5”。`)) : errorText(error, locale) }); }
     finally { setBusy(false); }
   };
   const clear = () => { pending.current++; setFiles([]); setPageCount(0); setRange(""); clearResult(); setNotice(null); };
-  return <Frame locale={locale} busy={busy} onDemo={async () => void updateFiles([await makeDemoPdf(locale, 4)])} onClear={clear}><div className="converter-grid"><section className="converter-controls"><FilePicker busy={busy} locale={locale} files={files} accept=".pdf,application/pdf" onFiles={(next) => void updateFiles(next)} />{pageCount > 0 && <><div className="document-facts"><span><strong>{pageCount}</strong>{label(" toplam sayfa", " total pages", " Seiten insgesamt", " 页")}</span></div><label className="field-label"><span>{label("Ayırılacak sayfalar", "Pages to extract", "Zu extrahierende Seiten", "提取页码")}</span><input disabled={busy} value={range} onChange={(event) => { setNotice(null); setRange(event.target.value); clearResult(); }} placeholder="1-3,5" /></label></>}<button className="primary-button converter-run" type="button" disabled={!pageCount || !range || busy} onClick={() => void run()}>{busy ? (label("Sayfalar ayrılıyor…", "Extracting pages…", "Seiten werden extrahiert…", "正在提取…")) : (label("Yeni PDF oluştur", "Create extracted PDF", "Neue PDF erstellen", "生成新 PDF"))}</button><ToolNotice notice={notice} locale={locale} /><p className="privacy-hint">{label("Bu araç seçilen sayfaları yeni bir PDF'e kopyalar. Şifre kaldırmaz; dijital imzalar ve etkileşimli form davranışı değişebilir.", "This tool copies selected pages into a new PDF. It does not remove encryption; digital signatures and interactive forms may change.", "Die Auswahl wird in eine neue PDF kopiert. Der Verschlüsselungsschutz bleibt bestehen. Signaturen und interaktive Formulare können sich ändern.", "将选定页面复制到新 PDF，不会解除加密。数字签名和交互式表单可能发生变化。")}</p><section aria-labelledby="pdf-split-worked"><h3 id="pdf-split-worked">{worked.title}</h3><p>{worked.prep}</p><p>{worked.check}</p></section></section><ResultPanel locale={locale} result={result} /></div></Frame>;
+  return <Frame locale={locale} busy={busy} onDemo={async () => void updateFiles([await makeDemoPdf(locale, 4)])} onClear={clear}><div className="converter-grid"><section className="converter-controls"><FilePicker busy={busy} locale={locale} files={files} accept=".pdf,application/pdf" onFiles={(next) => void updateFiles(next)} />{pageCount > 0 && <><div className="document-facts"><span><strong>{pageCount}</strong>{label(" toplam sayfa", " total pages", " Seiten insgesamt", " 页")}</span></div><label className="field-label"><span>{label("Ayırılacak sayfalar", "Pages to extract", "Zu extrahierende Seiten", "提取页码")}</span><input disabled={busy} maxLength={2048} aria-invalid={invalid} aria-describedby="page-order-preview" value={range} onChange={(event) => { setNotice(null); setRange(event.target.value); clearResult(); }} placeholder="1-3,5" /></label>
+  <div id="page-order-preview" className="order-preview" role="status">
+    {pages ? <>
+      <strong>{label("Yeni sayfa sırası","New page order","Neue Seitenfolge","新页面顺序")} · {pages.length}</strong>
+      <ol>{pages.slice(0,12).map(index=><li key={index}>{index+1}</li>)}</ol>
+      {pages.length>12 && <small>+{pages.length-12}</small>}
+      <small>{label("Çakışan aralıklarda her sayfanın ilk geçtiği yer korunur.","Overlapping ranges keep the first occurrence of each page.","Bei Überschneidungen zählt die erste Position jeder Seite.","重叠范围内的页面只保留首次出现的位置。")}</small>
+    </> : <span>{label("Virgülle ayırın. Geçerli sayfalar","Separate with commas. Available pages","Mit Kommas trennen. Gültige Seiten","用逗号分隔。可用页码")} 1–{pageCount}</span>}
+  </div>
+  {pageCount > 1 && <div className="inline-tool-actions">
+    {[["1",label("İlk sayfa","First page","Erste Seite","首页")],[String(pageCount),label("Son sayfa","Last page","Letzte Seite","末页")]].map(([value,text]) =>
+      <button key={value} type="button" disabled={busy} onClick={()=>{ setRange(value); setNotice(null); clearResult(); }}>{text}</button>)}
+  </div>}
+  </>}<button className="primary-button converter-run" type="button" disabled={!pages || busy} onClick={() => void run()}>{busy ? (label("Sayfalar ayrılıyor…", "Extracting pages…", "Seiten werden extrahiert…", "正在提取…")) : (label("Yeni PDF oluştur", "Create extracted PDF", "Neue PDF erstellen", "生成新 PDF"))}</button><ToolNotice notice={notice} locale={locale} /><p className="privacy-hint">{label("Bu araç seçilen sayfaları yeni bir PDF'e kopyalar. Şifre kaldırmaz; dijital imzalar ve etkileşimli form davranışı değişebilir.", "This tool copies selected pages into a new PDF. It does not remove encryption; digital signatures and interactive forms may change.", "Die Auswahl wird in eine neue PDF kopiert. Der Verschlüsselungsschutz bleibt bestehen. Signaturen und interaktive Formulare können sich ändern.", "将选定页面复制到新 PDF，不会解除加密。数字签名和交互式表单可能发生变化。")}</p><section aria-labelledby="pdf-split-worked"><h3 id="pdf-split-worked">{worked.title}</h3><p>{worked.prep}</p><p>{worked.check}</p></section></section><ResultPanel locale={locale} result={result} /></div></Frame>;
 }
 
 export function ConverterWorkbench({ slug, locale }: { slug: string; locale: Locale }) {

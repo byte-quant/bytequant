@@ -31,7 +31,7 @@ export type GuideExplorerItem = {
 const copy = {
   tr: {
     searchLabel: "Rehberlerde ara",
-    searchPlaceholder: "Örn. PDF, KVKK, JSON veya erişilebilirlik",
+    searchPlaceholder: "PDF, KVKK, erişilebilirlik",
     categoryLabel: "Konu seçin",
     allCategories: "Tüm konular",
     scopeLabel: "İçerik dili",
@@ -48,7 +48,7 @@ const copy = {
   },
   en: {
     searchLabel: "Search the guides",
-    searchPlaceholder: "Try PDF, GDPR, JSON, or accessibility",
+    searchPlaceholder: "PDF, GDPR, accessibility",
     categoryLabel: "Choose a topic",
     allCategories: "All topics",
     scopeLabel: "Content language",
@@ -65,7 +65,7 @@ const copy = {
   },
   de: {
     searchLabel: "Ratgeber durchsuchen",
-    searchPlaceholder: "Zum Beispiel PDF, DSGVO, JSON oder Barrierefreiheit",
+    searchPlaceholder: "PDF, DSGVO, Barrierefreiheit",
     categoryLabel: "Thema auswählen",
     allCategories: "Alle Themen",
     scopeLabel: "Inhaltssprache",
@@ -143,12 +143,6 @@ export function GuideExplorer({ items, locale, initialVisible = 6 }: { items: Gu
         }
         .desk .guide-explorer :is(.desk-reading,.guide-explorer-toolbar,.guide-explorer-summary,.guide-scope-row,.guide-show-more,.desk-save) { display:none; }
       `}</style></noscript>
-      <div className="desk-links desk-reading">
-        <button type="button" aria-pressed={savedOnly} onClick={() => {setSavedOnly(!savedOnly); setVisibleCount(initialVisible);}}><LineIcon name="save" /> {({tr:"Okuma listem",en:"Reading list",de:"Leseliste",zh:"阅读清单"})[locale]} · {ready ? stored.length : 0}</button>
-        {["PDF", "CSV", "JSON", ({tr:"Yapay zeka",en:"AI",de:"KI",zh:"AI"})[locale]].filter(key => items.some(i => fold(i.title).includes(fold(key)))).map(key =>
-          <button type="button" key={key} aria-pressed={query === key} onClick={() => { reset(); setQuery(query === key ? "" : key); }}>{key}</button>)}
-        {temporary && <small role="status">{({tr:"Liste yalnızca bu sekmede tutuluyor",en:"List available in this tab only",de:"Liste nur in diesem Tab",zh:"清单仅在本页有效"})[locale]}</small>}
-      </div>
       <div className="guide-explorer-toolbar">
         <label className="guide-search-field">
           <span>{text.searchLabel}</span>
@@ -170,6 +164,12 @@ export function GuideExplorer({ items, locale, initialVisible = 6 }: { items: Gu
             {categories.map((item) => <option value={item} key={item}>{item}</option>)}
           </select>
         </label>
+      <div className="desk-links desk-reading">
+        <button type="button" aria-pressed={savedOnly} onClick={() => {setSavedOnly(!savedOnly); setVisibleCount(initialVisible);}}><LineIcon name="save" /> {({tr:"Okuma listem",en:"Reading list",de:"Leseliste",zh:"阅读清单"})[locale]} · {ready ? stored.length : 0}</button>
+        {["PDF", "CSV", "JSON", ({tr:"Yapay zeka",en:"AI",de:"KI",zh:"AI"})[locale]].filter(key => items.some(i => fold(i.title).includes(fold(key)))).map(key =>
+          <button type="button" key={key} aria-pressed={query === key} onClick={() => { setVisibleCount(initialVisible); setQuery(query === key ? "" : key); }}>{key}</button>)}
+        {temporary && <small role="status">{({tr:"Liste yalnızca bu sekmede tutuluyor",en:"List available in this tab only",de:"Liste nur in diesem Tab",zh:"清单仅在本页有效"})[locale]}</small>}
+      </div>
       </div>
       {hasLanguageScopes ? (
         <div className="guide-scope-row" role="group" aria-label={text.scopeLabel}>

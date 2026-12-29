@@ -1,0 +1,76 @@
+/* Match the reading and editing surface to the kind of work. */
+.desk main #tool-workbench[data-tool-category] .workbench-inputs { min-width:0; gap:18px; }
+.desk main #tool-workbench[data-tool-category] .workbench-bar { gap:14px; flex-wrap:wrap; }
+.desk main #tool-workbench[data-tool-category] .workbench :is(.field-label,.task-fields label) { min-width:0; line-height:1.5; }
+.desk main #tool-workbench[data-tool-category] :is(.workbench,.essential-workbench) :is(input,select,textarea):focus-visible {
+  outline:3px solid color-mix(in srgb,var(--teal) 28%,transparent);
+  outline-offset:2px; border-color:var(--teal);
+}
+.desk main #tool-workbench[data-tool-category] .workbench [aria-invalid=true] { border-color:var(--danger); }
+.desk main #tool-workbench .workbench :is(.field-help,.privacy-hint,.tool-notice) { max-width:65ch; line-height:1.6; overflow-wrap:anywhere; }
+.desk main #tool-workbench :is(.inline-tool-actions,.order-preview ol) { display:flex; align-items:center; flex-wrap:wrap; gap:9px; padding:0; margin:12px 0; }
+.desk main #tool-workbench .inline-tool-actions button {
+  min-height:44px; padding:9px 14px; border:1px solid var(--line-strong); border-radius:12px; font-size:.92rem;
+  color:var(--teal-dark); background:var(--surface); font-weight:650; cursor:pointer; line-height:1.4;
+}
+.desk main #tool-workbench .inline-tool-actions button:hover:enabled { background:var(--teal-soft); border-color:var(--teal); }
+.desk main #tool-workbench .inline-tool-actions button:disabled { cursor:default; opacity:.62; }
+.desk main #tool-workbench :is(.order-preview,.csv-inspection,.difference-summary) {
+  padding:14px 16px; color:var(--text); background:var(--surface-soft); border-radius:14px;
+  font-size:.93rem; line-height:1.6; min-width:0; max-width:100%; margin-block:14px;
+}
+.desk main #tool-workbench .order-preview li {
+  list-style:none; padding:7px 12px; border-radius:4px 10px 4px 4px; background:var(--surface);
+  color:var(--teal-dark); border:1px solid var(--line-strong); font-weight:700;
+}
+.desk main #tool-workbench .order-preview small { display:block; color:var(--muted); }
+.desk main #tool-workbench .csv-inspection summary { cursor:pointer; font-weight:650; padding-block:10px; color:var(--teal-dark); }
+.desk main #tool-workbench .csv-inspection table { border-collapse:collapse; width:100%; background:var(--surface); }
+.desk main #tool-workbench .csv-inspection :is(th,td) { padding:10px 12px; font:inherit; border:1px solid var(--line); text-align:start; min-width:8ch; max-width:32ch; white-space:pre-wrap; overflow-wrap:anywhere; }
+.desk main #tool-workbench .csv-inspection th { font-weight:700; }
+.desk main #tool-workbench :is(.csv-inspection,.structured-tool-output) .structured-table-scroll {
+  max-width:100%; max-height:min(60vh,32rem); overflow:auto; scrollbar-gutter:stable;
+}
+.desk main #tool-workbench :is(.csv-inspection,.structured-tool-output) thead th { position:sticky; top:0; background:var(--surface-strong); color:var(--text); }
+.desk main #tool-workbench .structured-tool-output tbody tr:hover td { background:var(--teal-soft); }
+.desk main #tool-workbench :is(.converter-summary,.conversion-card,.structured-kv-output,.metric-strip) { font-variant-numeric:tabular-nums; }
+.desk main #tool-workbench:is([data-tool-category="text"],[data-tool-category="prompt"],[data-tool-category="research"],[data-tool-category="ai"],[data-tool-category="general"]) .workbench textarea:not([hidden]) {
+  font:inherit; font-size:1rem; line-height:1.7; padding:16px; resize:vertical;
+}
+.desk main #tool-workbench:is([data-tool-category="text"],[data-tool-category="general"]) .result-panel pre.has-output,
+.desk main #tool-workbench:is([data-tool-category="prompt"],[data-tool-category="research"],[data-tool-category="ai"]) .result-panel pre.has-output {
+  font:inherit; font-size:1rem; line-height:1.72; white-space:pre-wrap; overflow-wrap:anywhere;
+}
+.desk main #tool-workbench:is([data-tool-category="research"],[data-tool-category="prompt"],[data-tool-category="ai"]) .workbench-inputs textarea[rows] { min-height:10lh; }
+.desk main #tool-workbench:is([data-tool-category="data"],[data-tool-category="security"],[data-tool-category="codeSecurity"]) .workbench textarea {
+  font-family:ui-monospace,"Cascadia Code",monospace; line-height:1.6; tab-size:2; font-variant-ligatures:none;
+}
+.desk main #tool-workbench:is([data-tool-category="data"],[data-tool-category="security"],[data-tool-category="codeSecurity"]) .result-panel pre {
+  font-variant-ligatures:none; tab-size:2; line-height:1.6; max-height:min(60vh,36rem); overflow:auto;
+}
+.desk main #tool-workbench[data-tool-category="calculation"] .workbench :is(input[type=number],input[inputmode=decimal],input[inputmode=numeric]) {
+  text-align:end; font-variant-numeric:tabular-nums; padding-inline:14px;
+}
+.desk main #tool-workbench[data-tool-category="calculation"] .metric-strip > div { padding:16px; text-align:start; }
+.desk main #tool-workbench[data-tool-category="calculation"] .metric-strip strong { font-size:clamp(1.12rem,2vw,1.45rem); letter-spacing:-.016em; overflow-wrap:anywhere; }
+.desk main #tool-workbench[data-tool-category="converter"] .converter-grid { align-items:start; gap:clamp(18px,2.5vw,32px); }
+.desk main #tool-workbench[data-tool-category="converter"] :is(.converter-picker,.converter-result) { border-radius:16px; min-width:0; }
+.desk main #tool-workbench[data-tool-category="converter"] .converter-result img { max-width:100%; object-fit:contain; max-height:50vh; }
+.desk main #tool-workbench[data-tool-category="converter"] :is(.converter-summary,.file-queue) { overflow-wrap:anywhere; }
+.desk main #tool-workbench[data-tool-slug="unix-zaman-damgasi-donusturucu"] .conversion-card code { font-size:.96rem; white-space:normal; overflow-wrap:anywhere; }
+@media(max-width:640px) {
+  .desk main #tool-workbench[data-tool-category] .workbench :is(.field-label,.task-fields) :is(input:not([type=checkbox],[type=radio]),select,textarea) { min-width:0; max-width:100%; font-size:1rem; }
+  .desk main #tool-workbench[data-tool-category] .workbench :is(.workbench-bar-actions,.output-actions,.inline-tool-actions) { gap:10px; flex-wrap:wrap; }
+  .desk main #tool-workbench[data-tool-category] .workbench .inline-tool-actions button { flex:1 1 auto; }
+  .desk main #tool-workbench .converter-grid input[type=datetime-local] { width:100%; min-height:48px; }
+  .desk main #tool-workbench[data-tool-category] .workbench :is(.output-actions,.inline-tool-actions,.workbench-bar-actions) button { min-height:44px; white-space:normal; line-height:1.4; }
+}
+
+.desk main #tool-workbench .essential-workbench .essential-form { gap:16px; }
+.desk main #tool-workbench .essential-form label { min-width:0; line-height:1.45; }
+.desk main #tool-workbench .essential-form :is(input,textarea,select) { max-width:100%; min-width:0; font-size:1rem; }
+.desk main #tool-workbench .essential-form [aria-invalid=true] { border-color:var(--danger); }
+.desk main #tool-workbench #missing-field { margin-top:4px; font-size:.9rem; line-height:1.55; color:var(--danger); }
+.desk main #tool-workbench[data-tool-category=calculation] .essential-form :is(input[type=number],input[inputmode=decimal]) { font-variant-numeric:tabular-nums; text-align:end; }
+.desk main #tool-workbench .essential-workbench .workbench-output pre { line-height:1.65; white-space:pre-wrap; overflow-wrap:anywhere; }
+.desk main #tool-workbench .essential-workbench .workbench-actions { gap:10px; flex-wrap:wrap; }

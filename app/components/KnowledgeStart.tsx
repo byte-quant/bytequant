@@ -82,7 +82,7 @@ export function KnowledgeStart({ locale, tools, guides, children, studioHref }: 
           <p className="home-byline">{item.source} <span aria-hidden="true">·</span> <time dateTime={item.date}>{date}</time></p>
           <h3>{note.title}</h3><p>{note.facts}</p>
           <details><summary>{l("Neden önemli?", "Why it matters", "Warum ist das wichtig?", "为什么重要？")}</summary><p>{note.why}</p></details>
-          <a className="home-text-link" href={item.url} hrefLang={item.sourceLanguage}>{l("Özgün kaynak (İngilizce)", "Original source (English)", "Originalquelle (Englisch)", "英文原始来源")} <Arrow /></a>
+          <a className="home-text-link" rel="noreferrer noopener" href={item.url} hrefLang={item.sourceLanguage}>{l("Özgün kaynak (İngilizce)", "Original source (English)", "Originalquelle (Englisch)", "英文原始来源")} <Arrow /></a>
         </article></li>)}</ul>
         <p className="home-source-policy">
           {l("Tarihler özgün duyurulara aittir. “Neden önemli?” bölümünde ByteQuant’ın yorumunu okuyabilirsin.",
@@ -99,7 +99,7 @@ export function KnowledgeStart({ locale, tools, guides, children, studioHref }: 
         </div>
         <ul>{[...learningGuides].reverse().map(guide => {
           const c = guide.copy[locale];
-          return <li key={guide.slug}><article><p className="home-byline">{c.category} <span aria-hidden="true">·</span> {c.readTime}</p><h3><Link prefetch={false} href={postPath(locale, guide.slug)}>{c.title}</Link></h3><p>{c.excerpt}</p></article></li>;
+          return <li key={guide.slug}><article><p className="home-byline">{c.category} <span aria-hidden="true">·</span> {c.readTime}</p><h3><Link prefetch={false} href={postPath(locale, guide.slug)}>{c.title} <Arrow /></Link></h3><p>{c.excerpt}</p></article></li>;
         })}</ul>
       </section>
     </section>

@@ -1121,5 +1121,137 @@
       "Geçerli JSON işlem yetkisi verir mi?",
       "Biçimi doğru bir istek için de kullanıcının o işlem üzerindeki izni ayrıca doğrulanmalıdır."
     ]
+  },
+  "pdf-bolme": {
+    "tr": [
+      "Sayfa 3’ü iki kez yazdım. Neden tek kopya çıktı?",
+      "Dört sayfalık bir örnekte `3,1-3` seç. Sıra 3, 1, 2 olur. Aralık sona geldiğinde 3 zaten seçilmiş olduğundan bir daha eklenmez.",
+      "PDF’nin basılı sayfa numarası ile dosyadaki konumu farklı olabilir. Numarasız bir kapak varsa içindekilerde 1 yazan sayfa genellikle ikinci yapraktır. İndirdiğin dosyanın ilk ve son başlığını kontrol et."
+    ],
+    "en": [
+      "Why did page 3 appear only once?",
+      "Try `3,1-3` in the four-page sample. The order is 3, 1, 2. The range reaches page 3 again, but the first occurrence already fixed its position.",
+      "A cover can shift the printed numbering by one. If the table of contents calls a chapter page 1, look for it on the second sheet and check both end headings in the saved PDF."
+    ],
+    "de": [
+      "Warum wird Seite 3 nur einmal übernommen?",
+      "Gib bei vier Seiten `3,1-3` ein. Die Ausgabe enthält 3, 1, 2. Beim zweiten Auftreten ist der Platz für Seite 3 bereits vergeben.",
+      "Ein unnummeriertes Deckblatt verschiebt die Zählung. Seite 1 im Inhaltsverzeichnis kann das zweite Blatt der Datei sein. Prüfe die erste und letzte Überschrift im gespeicherten PDF."
+    ],
+    "zh": [
+      "为什么输入两次第 3 页，结果却只有一份？",
+      "在四页示例中输入 `3,1-3`，结果顺序是 3、1、2。区间再次遇到第 3 页时，会保留它首次出现的位置。",
+      "封面可能没有印刷页码。目录里的第 1 页可能是文件里的第 2 页。打开下载的 PDF，核对开头和结尾的标题。"
+    ]
+  },
+  "unix-zaman-damgasi-donusturucu": {
+    "tr": [
+      "Kayıt tarihi neden 1970’e kaydı?",
+      "Aynı sayıyı iki farklı birimle dene. `1700000000` saniye, UTC’ye göre 14 Kasım 2023’tür. Milisaniye seçersen 20 Ocak 1970’i görürsün. Saat dilimi yarım yüzyıllık bir fark yaratmaz.",
+      "Kaynağın birimini sabitle. Takvime aktar ve Unix alanına geri gönder. İkinci işlem milisaniye kullandığı için doğru sonuç `1700000000000` olur. UTC satırındaki an değişmez."
+    ],
+    "en": [
+      "Why did the event move back to 1970?",
+      "Read `1700000000` as seconds and the UTC date is 14 November 2023. Read the same digits as milliseconds and it becomes 20 January 1970. A time zone cannot account for decades of drift.",
+      "Select seconds, send the value to the calendar, then return it to Unix input. Expect `1700000000000` because the return trip uses milliseconds. Both UTC lines should describe the same instant."
+    ],
+    "de": [
+      "Warum landet das Ereignis im Jahr 1970?",
+      "Als Sekunden bezeichnet `1700000000` den 14. November 2023 in UTC. Als Millisekunden ergibt dieselbe Zahl den 20. Januar 1970. Eine Zeitzone erklärt keine Jahrzehnte Unterschied.",
+      "Wähle Sekunden, übertrage den Wert in den Kalender und zurück ins Unix-Feld. Dort steht jetzt `1700000000000` in Millisekunden. Vergleiche die beiden UTC-Zeilen."
+    ],
+    "zh": [
+      "为什么事件日期跳到了 1970 年？",
+      "将 `1700000000` 作为秒读取，UTC 日期是 2023 年 11 月 14 日。选毫秒后，同样的数值变成 1970 年 1 月 20 日。时区无法解释数十年的偏差。",
+      "选秒并填入日历，再从日历传回 Unix 输入框。返回值以毫秒表示，应为 `1700000000000`。对照两行 UTC 时间，确认它们表示同一时刻。"
+    ]
+  },
+  "csv-inceleyici": {
+    "tr": [
+      "Ürün adındaki virgül fiyat sütununu neden kaydırdı?",
+      "Başlığı `kod,ürün,fiyat` olan dosyada `07,Kalem, mavi,18` satırı dört alan üretir. Ortadaki iki kelime tek ürünü anlatıyorsa kaydı `07,\"Kalem, mavi\",18` biçiminde yaz.",
+      "Önizlemede 18’in fiyatın altında kaldığını ve 07’nin başındaki sıfırın durduğunu kontrol et. İlk kayıtlar düzgün görünse bile tam raporda farklı alan sayısı olan kayıtları ara."
+    ],
+    "en": [
+      "Why did a comma move the price into another column?",
+      "With the header `code,item,price`, the row `07,Pen, blue,18` has four fields. Quote the complete product name as `07,\"Pen, blue\",18`.",
+      "In the preview, look for 18 under price and a leading zero in 07. Check the full report for uneven records further down the file."
+    ],
+    "de": [
+      "Warum verschiebt ein Komma den Preis?",
+      "Bei `code,artikel,preis` erzeugt `07,Stift, blau,18` vier Felder. Schreibe den Namen in Anführungszeichen als `07,\"Stift, blau\",18`.",
+      "Prüfe in der Vorschau, ob 18 unter Preis und die Null vor der 7 steht. Beachte im vollständigen Bericht auch spätere Zeilen mit abweichender Feldzahl."
+    ],
+    "zh": [
+      "商品名里的逗号为什么会让价格错列？",
+      "表头为 `编号,商品,价格` 时，`07,钢笔,蓝色,18` 会产生四列。将商品名整体加上英文双引号，写成 `07,\"钢笔,蓝色\",18`。",
+      "在预览中确认 18 位于价格列、07 的前导零仍在，再通过完整报告查看后面是否有宽度不一致的记录。"
+    ]
+  },
+  "json-csv-donusturucu": {
+    "tr": [
+      "Geri dönüştürünce stok sayısı neden tırnak içine alındı?",
+      "Önce `[{\"kod\":\"007\",\"stok\":3}]` verisini CSV’ye çevir. Sonucu ters dönüşüme hazırla ve tekrar çalıştır. CSV’de hücre türü bulunmadığı için stok da metin olarak gelir.",
+      "Kodu metin olarak tut. Sayı bekleyen uygulamaya yüklemeden önce yalnızca stok alanını doğrula. Tüm sütunları sayıya çevirmek 007 ile 7 arasındaki farkı kaybettirir."
+    ],
+    "en": [
+      "Why is the stock count quoted after a round trip?",
+      "Convert `[{\"code\":\"007\",\"stock\":3}]` to CSV, prepare the reverse conversion and run again. CSV has no type information for cells, so stock comes back as text.",
+      "Keep the product code as text. Validate only the stock field as numeric before import. Treating every column as a number would merge 007 and 7."
+    ],
+    "de": [
+      "Wieso steht die Stückzahl nach der Rückwandlung in Anführungszeichen?",
+      "Wandle `[{\"code\":\"007\",\"bestand\":3}]` in CSV um und starte die Rückumwandlung. CSV speichert keine Zelltypen. Der Bestand kommt als Text zurück.",
+      "Lass den Artikelcode als Text stehen. Prüfe vor dem Import gezielt das Zahlenfeld Bestand. Eine pauschale Umwandlung würde 007 und 7 gleichsetzen."
+    ],
+    "zh": [
+      "为什么转回 JSON 后库存数字带了引号？",
+      "将 `[{\"编号\":\"007\",\"库存\":3}]` 转为 CSV，准备反向转换并再次运行。CSV 不记录单元格类型，所以库存也会以文本形式返回。",
+      "商品编号应保留为字符串。导入前单独检查库存字段的数值类型。如果整表都转成数字，007 和 7 就无法区分了。"
+    ]
+  },
+  "base64-kodlayici": {
+    "tr": [
+      "Tek harf neden iki bayt görünüyor?",
+      "`ş` harfi UTF-8’de iki bayttır. Tek başına kodladığında `xZ8=` çıkar. Çözmeye hazırla ve çalıştır. Sonda boşluk veya yeni satır olmayan tek bir ş görmelisin.",
+      "Bir fotoğrafın Base64 metni geçerli olduğu hâlde çözülemeyebilir. Bu ekran UTF-8 metni bekler. Gizli anahtarları deneme girdisi olarak kullanma."
+    ],
+    "en": [
+      "How can one letter take two bytes?",
+      "The letter `é` takes two UTF-8 bytes. Encoding the single precomposed letter gives `w6k=`. Prepare decoding and run again. Check for a single é with no trailing newline.",
+      "A photo can have valid Base64 and still fail this text decoder. It expects UTF-8. Keep private keys out of sample data."
+    ],
+    "de": [
+      "Wieso belegt ein Buchstabe zwei Bytes?",
+      "Das einzelne Zeichen `ä` benötigt in UTF-8 zwei Bytes. Es ergibt `w6Q=`. Übernimm die Ausgabe zum Dekodieren. Prüfe, ob genau ein ä ohne Zeilenumbruch zurückkommt.",
+      "Ein Foto kann gültiges Base64 enthalten und sich hier trotzdem nicht dekodieren lassen. Die Ausgabe erwartet UTF-8-Text. Verwende keine geheimen Schlüssel als Testdaten."
+    ],
+    "zh": [
+      "一个汉字编码后有多少字节？",
+      "`中` 的 UTF-8 编码占三个字节，转成 Base64 是 `5Lit`。将输出填回解码器，再次运行后应只得到一个中字，末尾没有换行。",
+      "图片的 Base64 即使格式正确，也可能无法解码为 UTF-8 文本。请用普通文字测试，避免输入私钥。"
+    ]
+  },
+  "kvkk-veri-maskeleyici": {
+    "tr": [
+      "E-posta gizlendiği hâlde kişi nasıl tanınabilir?",
+      "Deneme notuna `ada@example.org, gece vardiyasındaki tek teknisyen` yaz. E-posta değişse bile görev ve vardiya birlikte tek kişiyi gösterebilir.",
+      "Soruyu yanıtlamak için vardiya gerekmiyorsa sil. Gerekiyorsa görevi daha geniş bir ekiple ifade et. Sayacın sıfır olması, metnin kişiyi tanımlamaya elverişsiz olduğunu kanıtlamaz."
+    ],
+    "en": [
+      "Could someone recognize a person after the email is masked?",
+      "Try `alex@example.org, the only technician on the night shift`. Even when the email changes, the shift and job together can point to one person.",
+      "Remove the shift if it adds nothing to the question. Otherwise broaden the role to a team. A zero match count cannot establish anonymity."
+    ],
+    "de": [
+      "Wer bleibt trotz verdeckter E-Mail erkennbar?",
+      "Teste `alex@example.org, einzige Technikerin der Nachtschicht`. Auch nach dem Ersetzen der Adresse kann die Kombination aus Beruf und Schicht eine Person bestimmen.",
+      "Entferne die Schicht, wenn sie für die Frage unwichtig ist. Andernfalls kann eine Teambezeichnung genügen. Null Treffer belegen keine Anonymität."
+    ],
+    "zh": [
+      "邮箱已经被遮盖，为什么还能认出当事人？",
+      "试用 `lin@example.org，夜班唯一的维修员`。即使邮箱被替换，班次和岗位组合仍可能指向特定的人。",
+      "如果问题与班次无关，就删除班次。否则可以将岗位扩大到团队层级。匹配数为零并不能证明数据已经匿名。"
+    ]
   }
 }

@@ -5,9 +5,22 @@ const lifetime=10*60_000;
 export const transferLimit=200_000;
 const validSlug=(s:unknown):s is string=>typeof s==="string"&&s.length<=100&&/^[a-z0-9]+(?:-[a-z0-9]+)*$/u.test(s);
 
+export function protectedResult(slug:string,value:string) {
+  return ["guclu-parola-uretici","hatirlanabilir-parola-uretici","jwt-decoder"].includes(slug)
+    || containsCredentials(value)
+    || /-----BEGIN [A-Z ]*PRIVATE KEY-----|(?:[?&]|\b)(?:token|access_token|api[_-]?key|secret|authorization)\s*[:=]\s*\S/iu.test(value);
+}
+
+export const protectedMessage = {
+  tr:"Bu sonuç özel bilgi içerebilir. Başka bir adıma kaydedilmedi.",
+  en:"This result may contain private data. It was not saved to another step.",
+  de:"Das Ergebnis könnte private Daten enthalten. Es wurde nicht an einen anderen Schritt übergeben.",
+  zh:"结果可能含隐私数据，未保存到其他步骤。"
+};
+
 export function shareable(slug:string,value:string){
-  return validSlug(slug)&&!['guclu-parola-uretici','jwt-decoder'].includes(slug)&&
-    value.length<=transferLimit&&!!value.trim()&&!value.includes("\0")&&!containsCredentials(value);
+  return validSlug(slug)&&
+    value.length<=transferLimit&&!!value.trim()&&!value.includes("\0")&&!protectedResult(slug,value);
 }
 
 export function transferText(from:string,to:string,value:string,path:string){

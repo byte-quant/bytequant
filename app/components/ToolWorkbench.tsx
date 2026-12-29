@@ -28,6 +28,7 @@ import { studioToolSlugs } from "../lib/studio-tools";
 import { insightToolSlugs } from "../lib/insight-tools";
 import { sentenceCount } from "../lib/search-text";
 import { csvDirection, sampleForMode, unwrapInputFence } from "../lib/input-assistance";
+import { CsvSample } from "./CsvSample";
 import { StructuredToolOutput } from "./StructuredToolOutput";
 import { csvToJson, jsonToCsv, parseCsv, detectCsvDelimiter } from "../lib/csv-conversion";
 
@@ -760,12 +761,26 @@ function GenericToolWorkbench({ slug, locale }: { slug: string; locale: Locale }
     }
   }
 
+  const base64 = slug === "base64-kodlayici";
+  const csvConverter = slug === "json-csv-donusturucu";
+  const csvSource = csvConverter && csvDirection(input,mode) === "json-to-csv" ? output : input;
   const urlTool = slug === "url-kodlayici";
+  const directional = urlTool || base64 || csvConverter;
+  const inverse = csvConverter
+    ? csvDirection(input,mode) === "csv-to-json" ? "json-to-csv" : "csv-to-json"
+    : mode === "decode" ? "default" : "decode";
+  function reverseResult() {
+    if (busy || !output || output.length > 100000 || batch) return;
+    setExampleBackup({input,secondary,mode});
+    setInput(output);
+    setMode(inverse);
+    resetResult();
+    document.querySelector<HTMLTextAreaElement>("#tool-workbench textarea[data-agent-input]")?.focus();
+  }
   const urlAction = mode === "decode"
     ? ui(locale, {tr:"Çöz", en:"Decode", de:"Dekodieren", zh:"解码"})
     : ui(locale, {tr:"Kodla", en:"Encode", de:"Kodieren", zh:"编码"});
   const urlExample = mode === "decode" ? "A%20%26%20B" : "A & B";
-  const showMode = ["buyuk-kucuk-harf-donusturucu", "json-bicimlendirici", "json-csv-donusturucu", "base64-kodlayici", "url-kodlayici"].includes(slug);
   const operationState = busy ? "busy" : notice?.kind === "error" ? "error" : output ? "success" : "idle";
   const operationLabel = operationState === "busy" ? labels.running : operationState === "error" ? ui(locale, { tr: "Kontrol gerekiyor", en: "Review needed", de: "Prüfung nötig", zh: "需要检查" }) : operationState === "success" ? ui(locale, { tr: "Tamamlandı", en: "Completed", de: "Abgeschlossen", zh: "已完成" }) : ui(locale, { tr: "Hazır", en: "Ready", de: "Bereit", zh: "就绪" });
   const privacyConfirmation = ui(locale, { tr: "Bu işlem tamamen cihazınızda gerçekleşti; girdi ByteQuant sunucusuna gönderilmedi.", en: "This operation happened entirely on your device; input was not sent to ByteQuant servers.", de: "Dieser Vorgang fand vollständig auf Ihrem Gerät statt; Eingaben wurden nicht an ByteQuant gesendet.", zh: "此操作完全在您的设备上完成；输入未发送到 ByteQuant 服务器。" });
@@ -787,6 +802,10 @@ function GenericToolWorkbench({ slug, locale }: { slug: string; locale: Locale }
           {["json-bicimlendirici", "json-csv-donusturucu", "csv-inceleyici"].includes(slug) && unwrapInputFence(input) !== null && <button type="button" className="ghost-button" onClick={() => { setInput(unwrapInputFence(input) ?? input); resetResult(); }}>{ui(locale, { tr: "Markdown çerçevesini kaldır", en: "Remove Markdown fence", de: "Markdown-Codezaun entfernen", zh: "移除 Markdown 代码围栏" })}</button>}
           {slug === "json-csv-donusturucu" && <p className="field-help">{ui(locale, { tr: "JSON dizisini veya tablonuzu doğrudan yapıştırın. Virgül, noktalı virgül ve Excel'den kopyalanan sekmeli sütunlar algılanır.", en: "Paste a JSON array or table directly. Commas, semicolons and tab-separated columns copied from a spreadsheet are detected.", de: "JSON-Array oder Tabelle direkt einfügen. Kommas, Semikolons und aus Tabellen kopierte Tabulatoren werden erkannt.", zh: "直接粘贴 JSON 数组或表格。可识别逗号、分号及从电子表格复制的制表符分列。" })}</p>}
 
+          {(base64 || csvConverter || slug==="buyuk-kucuk-harf-donusturucu") && modeSelector}
+          {base64 && <p className="field-help">{mode==="decode" ?
+            tr("UTF-8 metni içeren standart veya URL uyumlu Base64 girin.","Enter standard or URL-safe Base64 containing UTF-8 text.","Standard- oder URL-sicheres Base64 mit UTF-8-Text eingeben.","输入包含 UTF-8 文本的标准或 URL 安全 Base64。") :
+            tr("Metin UTF-8 baytlarına çevrilir. Base64 gizlilik sağlamaz.","Text is converted to UTF-8 bytes. Base64 provides no privacy.","Text wird in UTF-8-Bytes umgewandelt. Base64 schützt keine Geheimnisse.","文本转换为 UTF-8 字节。Base64 无法保护隐私。")}</p>}
           {urlTool && <>
             {modeSelector}
             <p className="field-help">{mode === "decode"
@@ -802,12 +821,11 @@ function GenericToolWorkbench({ slug, locale }: { slug: string; locale: Locale }
               <option value="tab">{tr("Sekme","Tab","Tabulator","制表符")}</option>
             </select></label>
           </div>}
-          {!noInputTools.has(slug) && <label className="field-label"><span>{isJson?tr("JSON verisi","JSON source","JSON-Daten","JSON 数据"):isCount?tr("Metin","Text","Text","文本"):labels.input}</span><textarea aria-invalid={operationState === "error"} aria-errormessage={operationState === "error" ? `${slug}-workbench-error` : undefined} data-agent-input data-agent-key="input" value={input} maxLength={100000} placeholder={urlTool ? urlExample : isJson ? '{"id":"007","items":[1,2]}' : isCount ? tr("Buraya yazın veya metin yapıştırın…","Type or paste your text…","Text schreiben oder einfügen…","输入或粘贴文字…") : undefined} rows={urlTool ? 4 : slug === "metin-benzerlik-analizi" ? 7 : 11} onChange={(event) => { setInput(event.target.value); resetResult(); }} spellCheck="false" /><small className="field-counter">{input.length.toLocaleString(localeTags[locale])} / {(100000).toLocaleString(localeTags[locale])}</small></label>}
+          {!noInputTools.has(slug) && <label className="field-label"><span>{isJson?tr("JSON verisi","JSON source","JSON-Daten","JSON 数据"):isCount?tr("Metin","Text","Text","文本"):labels.input}</span><textarea aria-invalid={operationState === "error"} aria-errormessage={operationState === "error" ? `${slug}-workbench-error` : undefined} data-agent-input data-agent-key="input" autoComplete="off" autoCapitalize="off" value={input} maxLength={100000} placeholder={urlTool ? urlExample : isJson ? '{"id":"007","items":[1,2]}' : isCount ? tr("Buraya yazın veya metin yapıştırın…","Type or paste your text…","Text schreiben oder einfügen…","输入或粘贴文字…") : undefined} rows={urlTool ? 4 : slug === "metin-benzerlik-analizi" ? 7 : 11} onChange={(event) => { setInput(event.target.value); resetResult(); }} spellCheck="false" /><small className="field-counter">{input.length.toLocaleString(localeTags[locale])} / {(100000).toLocaleString(localeTags[locale])}</small></label>}
           {secondInputTools.has(slug) && <label className="field-label"><span>{labels.second}</span>{slug === "regex-test-araci" ? <input aria-invalid={operationState === "error"} aria-errormessage={operationState === "error" ? `${slug}-workbench-error` : undefined} data-agent-input data-agent-key="secondary" value={secondary} maxLength={500} onChange={(event) => { setSecondary(event.target.value); resetResult(); }} spellCheck="false" /> : <textarea aria-invalid={operationState === "error"} aria-errormessage={operationState === "error" ? `${slug}-workbench-error` : undefined} data-agent-input data-agent-key="secondary" value={secondary} maxLength={50000} rows={5} onChange={(event) => { setSecondary(event.target.value); resetResult(); }} spellCheck="false" />}<small className="field-counter">{secondary.length.toLocaleString(localeTags[locale])} / {slug === "regex-test-araci" ? "500" : "50.000"}</small></label>}
           {slug === "regex-test-araci" && <label className="field-label compact-field"><span>{labels.flags}</span><input value={flags} maxLength={6} onChange={(event) => { setFlags(event.target.value.replace(/[^dgimsuvy]/g, "")); resetResult(); }} /></label>}
           {slug === "guclu-parola-uretici" && <label className="field-label range-field"><span>{labels.length}: {length}</span><input type="range" min="12" max="128" value={length} onChange={(event) => { setLength(Number(event.target.value)); resetResult(); }} /><small className="field-help">{ui(locale, { tr: "Her parola büyük/küçük harf, rakam ve sembol içerir.", en: "Every password includes upper/lowercase, digits, and symbols.", de: "Jedes Passwort enthält Groß- und Kleinbuchstaben, Ziffern und Symbole.", zh: "每个密码都包含大小写字母、数字和符号。" })}</small></label>}
           {slug === "uuid-uretici" && <label className="field-label compact-field"><span>{labels.quantity}</span><input type="number" min="1" max="50" value={quantity} onChange={(event) => { setQuantity(Math.min(50, Math.max(1, Number(event.target.value) || 1))); resetResult(); }} /><small className="field-help">{ui(locale, { tr: "Tek işlemde 1–50 kriptografik UUID v4.", en: "Generate 1–50 cryptographic UUID v4 values at once.", de: "Erzeugt 1–50 kryptografische UUID-v4-Werte pro Vorgang.", zh: "一次生成 1–50 个加密安全的 UUID v4。" })}</small></label>}
-          {showMode && !urlTool && !isJson && modeSelector}
           {isJson && errorAt!==null && <button className="ghost-button locate-error" type="button" onClick={event=>{
             const area=event.currentTarget.parentElement?.querySelector("textarea");
             if(!area)return;
@@ -816,7 +834,7 @@ function GenericToolWorkbench({ slug, locale }: { slug: string; locale: Locale }
             area.setSelectionRange(errorAt,errorAt+1);
           }}>{tr("Hataya git","Go to error","Zum Fehler","跳转到错误位置")} · {tr("Satır","Line","Zeile","行")} {input.slice(0,errorAt).split("\n").length}</button>}
           {batchSlugs.has(slug) && <label className="batch-toggle"><input type="checkbox" checked={batch} onChange={(event) => { setBatch(event.target.checked); resetResult(); }} /><span><strong>{labels.batch}</strong><small>{labels.batchHelp}</small></span></label>}
-          <button type="button" className="primary-button run-button" onClick={run} disabled={busy}>{busy ? labels.running : urlTool ? urlAction : isJson ? jsonAction : isCount ? tr("Ayrıntılı sayım","Full count","Detailliert zählen","详细统计") : labels.run}<span aria-hidden="true"> →</span></button>
+          <button type="button" className="primary-button run-button" onClick={run} disabled={busy}>{busy ? labels.running : (urlTool || base64) ? urlAction : isJson ? jsonAction : isCount ? tr("Ayrıntılı sayım","Full count","Detailliert zählen","详细统计") : labels.run}<span aria-hidden="true"> →</span></button>
         </div>
         <div className="result-panel" aria-live="polite" aria-busy={busy}
           ref={panel => {
@@ -824,6 +842,13 @@ function GenericToolWorkbench({ slug, locale }: { slug: string; locale: Locale }
           }}>
           <div className="result-header"><span>{labels.output}<small className="frontier-state" data-state={operationState}>{operationLabel}</small></span><div className="output-actions"><button type="button" onClick={copyOutput} disabled={!output || busy}>{labels.copy}</button><button type="button" onClick={downloadOutput} disabled={!output || busy}>{isJson&&!batch ? tr("JSON indir","Download JSON","JSON herunterladen","下载 JSON") : labels.download}</button></div></div>
           {metrics.length > 0 && <div className="metric-strip">{metrics.map((metric) => <div key={metric.label}><strong>{metric.value}</strong><span>{metric.label}</span></div>)}</div>}
+          {(csvConverter || slug==="csv-inceleyici") && output && !busy && <CsvSample source={csvSource} locale={locale}/>}
+          {directional && !busy && output && !batch && output.length<=100000 && <div className="inline-tool-actions">
+            <button type="button" onClick={reverseResult}>{csvConverter ?
+              tr("Ters dönüşüme hazırla","Prepare reverse conversion","Rückumwandlung vorbereiten","准备反向转换") :
+              mode==="decode" ? tr("Çıktıyı kodlamaya hazırla","Prepare to encode output","Ausgabe zum Kodieren übernehmen","准备编码输出") :
+              tr("Çıktıyı çözmeye hazırla","Prepare to decode output","Ausgabe zum Dekodieren übernehmen","准备解码输出")}</button>
+          </div>}
           {isJson&&output ? <pre className="json-output" data-agent-output data-ready="true">{output}</pre> : <StructuredToolOutput output={output} empty={urlTool ? (mode === "decode" ? "A%20%26%20B → A & B" : "A & B → A%20%26%20B") : labels.empty} />}
           <div id={`${slug}-workbench-error`}><ToolNotice notice={notice} locale={locale} /></div>
           {output && operationState === "success" && <a className="workspace-review-link" href="#workspace-transfer">
