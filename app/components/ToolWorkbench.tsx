@@ -1,5 +1,7 @@
 "use client";
 
+import { jsonErrorOffset } from "../lib/json-error-offset";
+import { WordGoal } from "./WordGoal";
 import { workspaceResults } from "./workspace-results";
 import { words, convertCase, characterCount } from "../lib/text-words";
 
@@ -396,6 +398,14 @@ function GenericToolWorkbench({ slug, locale }: { slug: string; locale: Locale }
   const [length, setLength] = useState(24);
   const [quantity, setQuantity] = useState(5);
   const [batch, setBatch] = useState(false);
+  const [spacing,setSpacing]=useState("2");
+  const [errorAt,setErrorAt]=useState<number|null>(null);
+  const isJson=slug==="json-bicimlendirici";
+  const isCount=slug==="kelime-sayaci";
+  const indent=spacing==="tab" ? "\t" : Number(spacing);
+  const tr=(tr:string,en:string,de:string,zh:string)=>({tr,en,de,zh})[locale];
+  const jsonAction=mode==="minify"?tr("JSON'u küçült","Minify JSON","JSON minimieren","压缩 JSON")
+    :tr("JSON'u biçimlendir","Format JSON","JSON formatieren","格式化 JSON");
   const [exampleBackup, setExampleBackup] = useState<{ input: string; secondary: string; mode: string } | null>(null);
   const [output, setOutput] = useState("");
   const [metrics, setMetrics] = useState<Metric[]>([]);
@@ -418,14 +428,17 @@ function GenericToolWorkbench({ slug, locale }: { slug: string; locale: Locale }
   }
 
   function resetResult() {
+    setErrorAt(null);
     setOutput(""); setMetrics([]); setNotice(null);
   }
 
   function clearWorkbench() {
+    setSpacing("2");
     setInput(""); setSecondary(""); setFlags("gi"); setMode("default"); setLength(24); setQuantity(5); setBatch(false); setExampleBackup(null); resetResult();
   }
 
   function loadDemo() {
+    setErrorAt(null);
     setExampleBackup({ input, secondary, mode });
     setInput(sampleForMode(slug, mode, legacyGenericSamples[slug]?.[locale] ?? ""));
     setBatch(false);
@@ -436,10 +449,10 @@ function GenericToolWorkbench({ slug, locale }: { slug: string; locale: Locale }
 
   async function run() {
     if (busy) return;
-    setBusy(true);
+    setBusy(true);setErrorAt(null);
     try {
       if (!noInputTools.has(slug) && !input.trim()) throw new Error(ui(locale, { tr: "Önce bir girdi yazın.", en: "Enter some input first.", de: "Geben Sie zuerst einen Wert ein.", zh: "请先输入内容。" }));
-      const list = words(input, locale);
+      const list = isJson ? [] : words(input, locale);
       if (batch && batchSlugs.has(slug)) {
         const items = input.split(/\r?\n---\r?\n/u).map((item) => item.trim()).filter(Boolean);
         if (items.length < 2) throw new Error(ui(locale, { tr: "Toplu işlem için öğeleri tek satırdaki --- ayırıcıyla bölün.", en: "For batch mode, separate items with --- on its own line.", de: "Trennen Sie Stapelobjekte mit --- in einer eigenen Zeile.", zh: "批量模式请用单独一行 --- 分隔项目。" }));
@@ -447,7 +460,7 @@ function GenericToolWorkbench({ slug, locale }: { slug: string; locale: Locale }
         const processItem = (value: string) => {
           if (slug === "metin-temizleyici") return value.replace(/[\t ]+/g, " ").replace(/ *\n */g, "\n").replace(/\n{3,}/g, "\n\n").trim();
           if (slug === "buyuk-kucuk-harf-donusturucu") return convertCase(value, mode, locale);
-          if (slug === "json-bicimlendirici") return JSON.stringify(JSON.parse(value), null, mode === "minify" ? 0 : 2);
+          if (slug === "json-bicimlendirici") return JSON.stringify(JSON.parse(value), null, mode === "minify" ? 0 : indent);
           if (slug === "url-kodlayici") return mode === "decode" ? decodeURIComponent(value.trim()) : encodeURIComponent(value);
           if (slug === "base64-kodlayici") {
             if (mode === "decode") { const compact = value.replace(/\s+/g, "").replace(/-/g, "+").replace(/_/g, "/"); if (!/^[A-Za-z0-9+/]*={0,2}$/.test(compact) || compact.length % 4 === 1) throw new Error("Base64"); const bytes = Uint8Array.from(atob(compact.padEnd(Math.ceil(compact.length / 4) * 4, "=")), (char) => char.charCodeAt(0)); return new TextDecoder("utf-8", { fatal: true }).decode(bytes); }
@@ -588,13 +601,16 @@ function GenericToolWorkbench({ slug, locale }: { slug: string; locale: Locale }
           const paragraphs = input.trim().split(/\n\s*\n/).filter(Boolean).length;
           const readMinutes = Math.ceil(list.length / 200);
           const characters = characterCount(input,locale);
-          setResult(ui(locale, { tr: `Tahmini okuma süresi ${readMinutes} dakika. Uzunluk tek başına kalite göstergesi değildir; içeriğin amacı ve okuyucunun ihtiyacıyla birlikte değerlendirin.`, en: `Estimated reading time is ${readMinutes} minute${readMinutes === 1 ? "" : "s"}. Length alone does not indicate quality; evaluate it against purpose and reader needs.`, de: `Geschätzte Lesezeit: ${readMinutes} Minute${readMinutes === 1 ? "" : "n"}. Länge allein ist kein Qualitätsmerkmal; berücksichtigen Sie Zweck und Bedarf der Lesenden.`, zh: `预计阅读时间为 ${readMinutes} 分钟。篇幅本身不代表质量，请结合内容目的和读者需求判断。` }), [{ label: ui(locale, { tr: "Kelime", en: "Words", de: "Wörter", zh: "词/分段" }), value: list.length }, { label: ui(locale, { tr: "Karakter", en: "Characters", de: "Zeichen", zh: "字符" }), value: characters }, { label: ui(locale, { tr: "Satır", en: "Lines", de: "Zeilen", zh: "行" }), value: input.split(/\r\n?|\n/).length }, { label: ui(locale, { tr: "Cümle", en: "Sentences", de: "Sätze", zh: "句子" }), value: sentenceCount(input) }, { label: ui(locale, { tr: "Paragraf", en: "Paragraphs", de: "Absätze", zh: "段落" }), value: paragraphs }]);
+          const counts = [{ label: ui(locale, { tr: "Kelime", en: "Words", de: "Wörter", zh: "词/分段" }), value: list.length }, { label: ui(locale, { tr: "Karakter", en: "Characters", de: "Zeichen", zh: "字符" }), value: characters }, { label: ui(locale, { tr: "Satır", en: "Lines", de: "Zeilen", zh: "行" }), value: input.split(/\r\n?|\n/).length }, { label: ui(locale, { tr: "Cümle", en: "Sentences", de: "Sätze", zh: "句子" }), value: sentenceCount(input) }, { label: ui(locale, { tr: "Paragraf", en: "Paragraphs", de: "Absätze", zh: "段落" }), value: paragraphs }];
+          const duration=tr("Okuma süresi (200 kelime/dk)","Reading time (200 wpm)","Lesezeit (200 Wörter/Min.)","阅读时间（每分钟 200 词）");
+          setResult([...counts.map(({label,value})=>label+": "+value),
+            duration+": "+readMinutes+" "+tr("dk","min","Min.","分钟")].join("\n"));
           break;
         }
         case "json-bicimlendirici": {
           const parsed = JSON.parse(input); const pretty = mode !== "minify"; const stack: Array<{ value: unknown; depth: number }> = [{ value: parsed, depth: 0 }]; let keys = 0; let nodes = 0; let maxDepth = 0;
           while (stack.length) { const current = stack.pop()!; nodes += 1; maxDepth = Math.max(maxDepth, current.depth); if (current.value && typeof current.value === "object") { if (Array.isArray(current.value)) current.value.forEach((value) => stack.push({ value, depth: current.depth + 1 })); else Object.entries(current.value as Record<string, unknown>).forEach(([, value]) => { keys += 1; stack.push({ value, depth: current.depth + 1 }); }); } if (nodes > 250_000) throw new Error(ui(locale, { tr: "JSON güvenli inceleme düğümü sınırını aşıyor.", en: "The JSON exceeds the safe inspection node limit.", de: "Das JSON überschreitet die sichere Grenze für Prüfobjekte.", zh: "JSON 超出了安全检查节点上限。" })); }
-          const output = JSON.stringify(parsed, null, pretty ? 2 : 0);
+          const output = JSON.stringify(parsed, null, pretty ? indent : 0);
           setResult(output, [{ label: ui(locale, { tr: "Durum", en: "Status", de: "Status", zh: "状态" }), value: ui(locale, { tr: "Geçerli JSON", en: "Valid JSON", de: "Gültiges JSON", zh: "有效 JSON" }) }, { label: ui(locale, { tr: "Kök tür", en: "Root type", de: "Wurzeltyp", zh: "根类型" }), value: Array.isArray(parsed) ? "Array" : parsed === null ? "null" : typeof parsed }, { label: ui(locale, { tr: "Alan", en: "Keys", de: "Schlüssel", zh: "字段" }), value: keys }, { label: ui(locale, { tr: "En derin seviye", en: "Maximum depth", de: "Maximale Tiefe", zh: "最大深度" }), value: maxDepth }, { label: ui(locale, { tr: "Çıktı baytı", en: "Output bytes", de: "Ausgabe-Bytes", zh: "输出字节" }), value: new Blob([output]).size }]);
           break;
         }
@@ -714,6 +730,9 @@ function GenericToolWorkbench({ slug, locale }: { slug: string; locale: Locale }
       }
     } catch (error) {
       setOutput(""); setMetrics([]);
+      if(isJson&&!batch&&error instanceof SyntaxError) {
+        setErrorAt(jsonErrorOffset(input,error.message));
+      }
       setNotice({ kind: "error", text: friendlyError(slug, error, locale) });
     } finally {
       setBusy(false);
@@ -733,9 +752,9 @@ function GenericToolWorkbench({ slug, locale }: { slug: string; locale: Locale }
   function downloadOutput() {
     if (!output) return;
     try {
-      const url = URL.createObjectURL(new Blob([output], { type: "text/plain;charset=utf-8" }));
-      const anchor = document.createElement("a"); anchor.href = url; anchor.download = `bytequant-${slug}.txt`; anchor.click(); window.setTimeout(() => URL.revokeObjectURL(url), 0);
-      setNotice({ kind: "success", text: labels.downloaded });
+      const url = URL.createObjectURL(new Blob([output], { type: isJson&&!batch ? "application/json" : "text/plain;charset=utf-8" }));
+      const anchor = document.createElement("a"); anchor.href = url; anchor.download = `bytequant-${slug}.${isJson&&!batch?"json":"txt"}`; anchor.click(); window.setTimeout(() => URL.revokeObjectURL(url), 0);
+      setNotice({ kind: "success", text: isJson&&!batch ? tr("JSON dosyası indirildi.","JSON file downloaded.","JSON-Datei heruntergeladen.","已下载 JSON 文件。") : labels.downloaded });
     } catch {
       setNotice({ kind: "error", text: ui(locale, { tr: "Dosya indirilemedi. Tarayıcının indirme iznini kontrol edin.", en: "The file could not be downloaded. Check the browser's download permission.", de: "Die Datei konnte nicht heruntergeladen werden. Prüfen Sie die Download-Berechtigung des Browsers.", zh: "文件无法下载。请检查浏览器的下载权限。" }) });
     }
@@ -774,22 +793,38 @@ function GenericToolWorkbench({ slug, locale }: { slug: string; locale: Locale }
               ? ui(locale, {tr:"%20 boşluğa dönüşür. + işareti korunur.", en:"%20 becomes a space. + stays a plus sign.", de:"%20 wird zum Leerzeichen. + bleibt erhalten.", zh:"%20 转为空格，+ 保持不变。"})
               : ui(locale, {tr:"Tek bir parametre değeri girin. Boşluk %20, & işareti %26 olur.", en:"Enter one parameter value. Spaces become %20 and & becomes %26.", de:"Einen Parameterwert eingeben. Leerzeichen werden zu %20 und & zu %26.", zh:"输入单个参数值。空格转为 %20，& 转为 %26。"})}</p>
           </>}
-          {!noInputTools.has(slug) && <label className="field-label"><span>{labels.input}</span><textarea aria-invalid={operationState === "error"} aria-errormessage={operationState === "error" ? `${slug}-workbench-error` : undefined} data-agent-input data-agent-key="input" value={input} maxLength={100000} placeholder={urlTool ? urlExample : undefined} rows={urlTool ? 4 : slug === "metin-benzerlik-analizi" ? 7 : 11} onChange={(event) => { setInput(event.target.value); resetResult(); }} spellCheck="false" /><small className="field-counter">{input.length.toLocaleString(localeTags[locale])} / 100.000</small></label>}
+          {isCount&&<WordGoal text={input} locale={locale}/>}
+          {isJson&&<div className="json-controls">
+            {modeSelector}
+            <label className="field-label"><span>{tr("Girinti","Indentation","Einzug","缩进")}</span>
+            <select disabled={mode==="minify"} value={spacing} onChange={e=>{setSpacing(e.target.value);resetResult();}}>
+              {["2","4"].map(size=><option key={size} value={size}>{size} {tr("boşluk","spaces","Leerzeichen","空格")}</option>)}
+              <option value="tab">{tr("Sekme","Tab","Tabulator","制表符")}</option>
+            </select></label>
+          </div>}
+          {!noInputTools.has(slug) && <label className="field-label"><span>{isJson?tr("JSON verisi","JSON source","JSON-Daten","JSON 数据"):isCount?tr("Metin","Text","Text","文本"):labels.input}</span><textarea aria-invalid={operationState === "error"} aria-errormessage={operationState === "error" ? `${slug}-workbench-error` : undefined} data-agent-input data-agent-key="input" value={input} maxLength={100000} placeholder={urlTool ? urlExample : isJson ? '{"id":"007","items":[1,2]}' : isCount ? tr("Buraya yazın veya metin yapıştırın…","Type or paste your text…","Text schreiben oder einfügen…","输入或粘贴文字…") : undefined} rows={urlTool ? 4 : slug === "metin-benzerlik-analizi" ? 7 : 11} onChange={(event) => { setInput(event.target.value); resetResult(); }} spellCheck="false" /><small className="field-counter">{input.length.toLocaleString(localeTags[locale])} / {(100000).toLocaleString(localeTags[locale])}</small></label>}
           {secondInputTools.has(slug) && <label className="field-label"><span>{labels.second}</span>{slug === "regex-test-araci" ? <input aria-invalid={operationState === "error"} aria-errormessage={operationState === "error" ? `${slug}-workbench-error` : undefined} data-agent-input data-agent-key="secondary" value={secondary} maxLength={500} onChange={(event) => { setSecondary(event.target.value); resetResult(); }} spellCheck="false" /> : <textarea aria-invalid={operationState === "error"} aria-errormessage={operationState === "error" ? `${slug}-workbench-error` : undefined} data-agent-input data-agent-key="secondary" value={secondary} maxLength={50000} rows={5} onChange={(event) => { setSecondary(event.target.value); resetResult(); }} spellCheck="false" />}<small className="field-counter">{secondary.length.toLocaleString(localeTags[locale])} / {slug === "regex-test-araci" ? "500" : "50.000"}</small></label>}
           {slug === "regex-test-araci" && <label className="field-label compact-field"><span>{labels.flags}</span><input value={flags} maxLength={6} onChange={(event) => { setFlags(event.target.value.replace(/[^dgimsuvy]/g, "")); resetResult(); }} /></label>}
           {slug === "guclu-parola-uretici" && <label className="field-label range-field"><span>{labels.length}: {length}</span><input type="range" min="12" max="128" value={length} onChange={(event) => { setLength(Number(event.target.value)); resetResult(); }} /><small className="field-help">{ui(locale, { tr: "Her parola büyük/küçük harf, rakam ve sembol içerir.", en: "Every password includes upper/lowercase, digits, and symbols.", de: "Jedes Passwort enthält Groß- und Kleinbuchstaben, Ziffern und Symbole.", zh: "每个密码都包含大小写字母、数字和符号。" })}</small></label>}
           {slug === "uuid-uretici" && <label className="field-label compact-field"><span>{labels.quantity}</span><input type="number" min="1" max="50" value={quantity} onChange={(event) => { setQuantity(Math.min(50, Math.max(1, Number(event.target.value) || 1))); resetResult(); }} /><small className="field-help">{ui(locale, { tr: "Tek işlemde 1–50 kriptografik UUID v4.", en: "Generate 1–50 cryptographic UUID v4 values at once.", de: "Erzeugt 1–50 kryptografische UUID-v4-Werte pro Vorgang.", zh: "一次生成 1–50 个加密安全的 UUID v4。" })}</small></label>}
-          {showMode && !urlTool && modeSelector}
+          {showMode && !urlTool && !isJson && modeSelector}
+          {isJson && errorAt!==null && <button className="ghost-button locate-error" type="button" onClick={event=>{
+            const area=event.currentTarget.parentElement?.querySelector("textarea");
+            if(!area)return;
+            area.focus();
+            area.setSelectionRange(errorAt,errorAt);
+            area.setSelectionRange(errorAt,errorAt+1);
+          }}>{tr("Hataya git","Go to error","Zum Fehler","跳转到错误位置")} · {tr("Satır","Line","Zeile","行")} {input.slice(0,errorAt).split("\n").length}</button>}
           {batchSlugs.has(slug) && <label className="batch-toggle"><input type="checkbox" checked={batch} onChange={(event) => { setBatch(event.target.checked); resetResult(); }} /><span><strong>{labels.batch}</strong><small>{labels.batchHelp}</small></span></label>}
-          <button type="button" className="primary-button run-button" onClick={run} disabled={busy}>{busy ? labels.running : urlTool ? urlAction : labels.run}<span aria-hidden="true"> →</span></button>
+          <button type="button" className="primary-button run-button" onClick={run} disabled={busy}>{busy ? labels.running : urlTool ? urlAction : isJson ? jsonAction : isCount ? tr("Ayrıntılı sayım","Full count","Detailliert zählen","详细统计") : labels.run}<span aria-hidden="true"> →</span></button>
         </div>
         <div className="result-panel" aria-live="polite" aria-busy={busy}
           ref={panel => {
             if (panel) workspaceResults.set(panel, !busy && operationState === "success" ? output : "");
           }}>
-          <div className="result-header"><span>{labels.output}<small className="frontier-state" data-state={operationState}>{operationLabel}</small></span><div className="output-actions"><button type="button" onClick={copyOutput} disabled={!output || busy}>{labels.copy}</button><button type="button" onClick={downloadOutput} disabled={!output || busy}>{labels.download}</button></div></div>
+          <div className="result-header"><span>{labels.output}<small className="frontier-state" data-state={operationState}>{operationLabel}</small></span><div className="output-actions"><button type="button" onClick={copyOutput} disabled={!output || busy}>{labels.copy}</button><button type="button" onClick={downloadOutput} disabled={!output || busy}>{isJson&&!batch ? tr("JSON indir","Download JSON","JSON herunterladen","下载 JSON") : labels.download}</button></div></div>
           {metrics.length > 0 && <div className="metric-strip">{metrics.map((metric) => <div key={metric.label}><strong>{metric.value}</strong><span>{metric.label}</span></div>)}</div>}
-          <StructuredToolOutput output={output} empty={urlTool ? (mode === "decode" ? "A%20%26%20B → A & B" : "A & B → A%20%26%20B") : labels.empty} />
+          {isJson&&output ? <pre className="json-output" data-agent-output data-ready="true">{output}</pre> : <StructuredToolOutput output={output} empty={urlTool ? (mode === "decode" ? "A%20%26%20B → A & B" : "A & B → A%20%26%20B") : labels.empty} />}
           <div id={`${slug}-workbench-error`}><ToolNotice notice={notice} locale={locale} /></div>
           {output && operationState === "success" && <a className="workspace-review-link" href="#workspace-transfer">
             {ui(locale, { tr: "Akışa aktarılacak sonucu seç", en: "Choose what to pass to the flow", de: "Übergabe an den Ablauf wählen", zh: "选择传给流程的结果" })} ↑

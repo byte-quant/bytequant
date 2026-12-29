@@ -54,7 +54,7 @@ function Frame({ locale, children, onDemo, onClear, busy = false }: { locale: Lo
   );
 }
 
-function Output({ locale, value, filename, notice, extra }: { locale: Locale; value: string; filename: string; notice?: ToolNoticeData | null; extra?: ReactNode }) {
+function Output({ locale, value, filename, notice, extra, resultView }: { resultView?:ReactNode; locale: Locale; value: string; filename: string; notice?: ToolNoticeData | null; extra?: ReactNode }) {
   const [copyNotice, setCopyNotice] = useState<ToolNoticeData | null>(null);
   async function copy() {
     try {
@@ -68,7 +68,7 @@ function Output({ locale, value, filename, notice, extra }: { locale: Locale; va
     <div className="result-panel" aria-live="polite">
       <div className="result-header"><span>{msg(locale, { tr: "Sonuç", en: "Result", de: "Ergebnis", zh: "结果" })}</span><div className="output-actions"><button type="button" disabled={!value} onClick={copy}>{msg(locale, { tr: "Kopyala", en: "Copy", de: "Kopieren", zh: "复制" })}</button><button type="button" disabled={!value} onClick={() => saveText(value, filename)}>{msg(locale, { tr: "İndir", en: "Download", de: "Herunterladen", zh: "下载" })}</button></div></div>
       {extra}
-      <StructuredToolOutput output={value} empty={msg(locale, { tr: "Sonuç burada görünecek.", en: "Your result will appear here.", de: "Das Ergebnis erscheint hier.", zh: "结果将显示在这里。" })} />
+      {resultView ?? <StructuredToolOutput output={value} empty={msg(locale, { tr: "Sonuç burada görünecek.", en: "Your result will appear here.", de: "Das Ergebnis erscheint hier.", zh: "结果将显示在这里。" })} />}
       <ToolNotice notice={notice ?? copyNotice} locale={locale} />
     </div>
   );
@@ -139,23 +139,55 @@ function UnitWorkbench({ locale }: { locale: Locale }) {
     const keys = Object.keys(units[next]);
     setCategory(next); setFrom(keys[0]); setTo(keys[1] ?? keys[0]);
   }
-  const converted = convertUnits(value, category, from, to);
-  const output = lineText(
-    value + " " + units[category][from].label + " = " + Number(converted.toPrecision(12)).toLocaleString(locale === "de" ? "de-DE" : locale === "zh" ? "zh-CN" : locale === "tr" ? "tr-TR" : "en-US", { maximumFractionDigits: 12 }) + " " + units[category][to].label, "",
-    msg(locale, { tr: "Formül", en: "Formula", de: "Formel", zh: "公式" }) + ": " + (category === "temperature" ? msg(locale, { tr: "ofset ve ölçek dönüşümü", en: "offset and scale conversion", de: "Offset- und Skalierungsumrechnung", zh: "偏移与比例换算" }) : "× " + units[category][from].factor + " ÷ " + units[category][to].factor)
-  );
+  const label=(tr:string,en:string,de:string,zh:string)=>({tr,en,de,zh})[locale];
+  const valid=Number.isFinite(value) && Math.abs(value)<=1e15;
+  const belowZero=category==="temperature" && convertUnits(value,category,from,"K") < -1e-10;
+  const allowed=valid&&!belowZero;
+  const converted = convertUnits(value,category,from,to);
+  const number=(n:number)=>n.toLocaleString(locale,{maximumSignificantDigits:12,
+    notation:Math.abs(n)>1e15 || (n!==0&&Math.abs(n)<1e-10)?"scientific":"standard"});
+  const result=(key:string)=>number(convertUnits(value,category,from,key))+" "+units[category][key].label;
+  const temperature:Record<string,string>={
+    CF:"°C × 9/5 + 32",FC:"(°F − 32) × 5/9",
+    CK:"°C + 273.15",KC:"K − 273.15",
+    FK:"(°F − 32) × 5/9 + 273.15",KF:"(K − 273.15) × 9/5 + 32"
+  };
+  const formula=from===to ? "× 1" : category==="temperature" ? temperature[from+to]
+    : "× "+number(units[category][from].factor)+" ÷ "+number(units[category][to].factor);
+  const calculation=label("Formül","Formula","Formel","公式")+": "+formula;
+  const output=allowed ? lineText(number(value)+" "+units[category][from].label+" = "+result(to),"",calculation) : "";
+  const issue=belowZero ? label("Mutlak sıfırın altına inilemez.","Temperature is below absolute zero.","Temperatur unter dem absoluten Nullpunkt.","温度不能低于绝对零度。")
+    :label("−10¹⁵ ile 10¹⁵ arasında bir sayı girin.","Enter a number from −10¹⁵ to 10¹⁵.","Zahl zwischen −10¹⁵ und 10¹⁵ eingeben.","请输入 −10¹⁵ 到 10¹⁵ 之间的数字。");
   return (
-    <Frame locale={locale} onDemo={() => { setCategory("length"); setFrom("km"); setTo("mile"); setValue(5); }} onClear={() => setValue(0)}>
+    <Frame locale={locale} onDemo={() => { setCategory("length"); setFrom("km"); setTo("mile"); setValue(5); }} onClear={() => setValue(NaN)}>
       <div className="workbench-grid">
         <div className="workbench-inputs">
           <label className="field-label"><span>{msg(locale, { tr: "Kategori", en: "Category", de: "Kategorie", zh: "类别" })}</span><select value={category} onChange={(event) => changeCategory(event.target.value)}>{Object.entries(categoryLabels).map(([key, labels]) => <option key={key} value={key}>{labels[locale]}</option>)}</select></label>
-          <NumberField label={msg(locale, { tr: "Değer", en: "Value", de: "Wert", zh: "数值" })} value={value} setValue={setValue} min={-1e15} max={1e15} step={0.01} />
+          <label className="field-label"><span>{label("Değer","Value","Wert","数值")}</span>
+            <input type="number" step="any" value={Number.isFinite(value)?value:""} min={-1e15} max={1e15}
+              aria-invalid={!allowed && Number.isFinite(value)} onChange={event=>setValue(event.target.valueAsNumber)}/>
+          </label>
           <div className="inline-fields">
             <label className="field-label"><span>{msg(locale, { tr: "Kaynak", en: "From", de: "Von", zh: "源单位" })}</span><select value={from} onChange={(event) => setFrom(event.target.value)}>{Object.entries(units[category]).map(([key, item]) => <option key={key} value={key}>{item.label}</option>)}</select></label>
             <label className="field-label"><span>{msg(locale, { tr: "Hedef", en: "To", de: "Nach", zh: "目标单位" })}</span><select value={to} onChange={(event) => setTo(event.target.value)}>{Object.entries(units[category]).map(([key, item]) => <option key={key} value={key}>{item.label}</option>)}</select></label>
           </div>
+          <button type="button" className="ghost-button unit-swap" disabled={from===to || (allowed && Math.abs(converted)>1e15)}
+            onClick={()=>{setFrom(to);setTo(from);if(allowed)setValue(Number(converted.toPrecision(15)));}}>
+            ⇄ {label("Birimleri ters çevir","Swap units","Einheiten tauschen","交换单位")}
+          </button>
+          {allowed && <div className="unit-equivalents">
+            <strong>{label("Aynı değerin diğer karşılıkları","Other equivalents","Weitere Umrechnungen","其他等值单位")}</strong>
+            <div>{Object.keys(units[category]).filter(key=>key!==from && key!==to).map(key=>
+              <button key={key} type="button" onClick={()=>setTo(key)}>{result(key)}</button>)}</div>
+          </div>}
         </div>
-        <Output locale={locale} value={output} filename="bytequant-unit-conversion.txt" />
+        <Output key={output} locale={locale} value={output} filename="bytequant-unit-conversion.txt"
+          resultView={allowed?<div className="unit-answer" data-agent-output data-ready="true">
+            <span>{number(value)} {units[category][from].label} = </span>
+            <strong>{result(to)}</strong>
+            <small>{"\n"+calculation}</small>
+          </div>:undefined}
+          notice={!allowed&&Number.isFinite(value)?{kind:"error",text:issue}:null} />
       </div>
     </Frame>
   );

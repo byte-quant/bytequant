@@ -1,3 +1,6 @@
+import { absoluteUrl, toolPath } from "../lib/site";
+import { GuideShare } from "./GuideShare";
+import { ToolGuideNav } from "./ToolGuideNav";
 import { guideResults, guideRuns } from "../lib/guide-results";
 import toolExercises from "../lib/tool-exercises.json";
 import { DecisionCase } from "./DecisionCase";
@@ -18,22 +21,10 @@ import type { Locale } from "../lib/site";
 import { getToolGuidanceDetails } from "../lib/tool-guidance";
 import { getToolDeepDive } from "../lib/tool-deep-dives";
 const copy = {
-  tr: {
-    eyebrow: "ADIM ADIM", title: (name: string) => `${name}: yöntem ve kullanım`,
-    method: "Araç gerçekte nasıl çalışır?", input: "Başlamadan önce girdi kontrolü", output: "Çıktıyı nasıl yorumlamalısınız?", scenarios: "Üç gerçek kullanım senaryosu", action: "Uygulama", check: "Kabul işareti", boundary: "Neye dikkat etmeli?", next: "Güvenli sonraki adım", worked: "Çözümlü örnek", situation: "Gerçek ihtiyaç", fixture: "Denenecek örnek", evidence: "Başarı kanıtı", failure: "Durma ve düzeltme koşulu",
-  },
-  en: {
-    eyebrow: "APPLICATION AND DECISION GUIDE", title: (name: string) => `${name}: method and usage`,
-    method: "How does the tool actually work?", input: "Input check before you begin", output: "How should you interpret the output?", scenarios: "Three practical use cases", action: "Action", check: "Acceptance signal", boundary: "Stop condition before using the result", next: "Safe next step", worked: "Worked decision record", situation: "Real need", fixture: "Example to try", evidence: "Evidence of success", failure: "Stop and correct when",
-  },
-  de: {
-    eyebrow: "ANWENDUNGS- UND ENTSCHEIDUNGSHILFE", title: (name: string) => `${name}: Methode und Anwendung`,
-    method: "Wie arbeitet das Werkzeug tatsächlich?", input: "Eingabeprüfung vor dem Start", output: "Wie ist die Ausgabe zu bewerten?", scenarios: "Drei praktische Einsatzfälle", action: "Durchführung", check: "Abnahmesignal", boundary: "Grenzen", next: "Sicherer nächster Schritt", worked: "Nachvollziehbares Praxisbeispiel", situation: "Konkreter Bedarf", fixture: "Testbeispiel", evidence: "Erfolgsnachweis", failure: "Stoppen und korrigieren, wenn",
-  },
-  zh: {
-    eyebrow: "应用与决策指南", title: (name: string) => `${name}：方法与使用说明`,
-    method: "工具实际如何工作？", input: "开始前的输入检查", output: "如何解读输出？", scenarios: "三个实际使用场景", action: "执行", check: "验收信号", boundary: "使用结果前的停止条件", next: "安全的下一步", worked: "可复现的决策记录", situation: "实际需求", fixture: "试用示例", evidence: "成功证据", failure: "出现以下情况应停止并修正",
-  },
+  tr: { title:"Kullanım kılavuzu", boundary:"Dikkat edilecek nokta", worked:"Çözümlü örnek", situation:"Amaç", fixture:"Örnek girdi", evidence:"Beklenen sonuç", failure:"Bir sorun çıkarsa" },
+  en: { title:"User guide", boundary:"What to watch for", worked:"Worked example", situation:"Goal", fixture:"Sample input", evidence:"Expected result", failure:"If something goes wrong" },
+  de: { title:"Kurzanleitung", boundary:"Worauf es ankommt", worked:"Praxisbeispiel", situation:"Ziel", fixture:"Beispieleingabe", evidence:"Erwartetes Ergebnis", failure:"Bei Problemen" },
+  zh: { title:"使用指南", boundary:"注意事项", worked:"操作示例", situation:"目标", fixture:"示例输入", evidence:"预期结果", failure:"遇到问题时" },
 } as const;
 const exercises: Record<string, Record<Locale, string[]>> = toolExercises;
 
@@ -54,10 +45,11 @@ export function ToolEditorialReview({ tool, locale, faq }: { tool: Tool; locale:
   const example = getEditorialExample(tool.slug);
   return (
     <section className="container tool-editorial-review is-published" data-editorial-status="published" data-editorial-depth="applied" data-content-depth="task-specific" aria-labelledby={`editorial-${tool.slug}`}>
-      <div className="tool-editorial-heading">
-        <div><span className="kicker">{t.eyebrow}</span><h2 id={`editorial-${tool.slug}`}>{t.title(tool.title[locale])}</h2></div>
-
-      </div>
+      <header className="tool-editorial-heading">
+        <div className="guide-title"><span>{t.title}</span><h2 id={`editorial-${tool.slug}`}>{tool.title[locale]}</h2></div>
+        <ToolGuideNav locale={locale} />
+      </header>
+      <div className="guide-chapter" id="guide-method">
       {!tool.description[locale].startsWith(tool.short[locale]) && <p>{tool.description[locale]}</p>}
       <div className="tool-method-layout">
       <div className="tool-editorial-scenarios tool-editorial-grid" data-tool-acceptance="three-scenario">
@@ -72,6 +64,8 @@ export function ToolEditorialReview({ tool, locale, faq }: { tool: Tool; locale:
       <ToolComparison slug={tool.slug} locale={locale} />
       </div>
       {!tool.steps[locale].some(step=>step.includes(guidance.boundary[locale])) && <aside className="task-limit"><strong>{t.boundary}</strong>{guidance.boundary[locale]}</aside>}
+      </div>
+      <div className="guide-chapter" id="guide-examples">
       {exportNotes[tool.slug] && <aside className="case-reading"><p>{exportNotes[tool.slug][locale]}</p></aside>}
       {lesson && <article className="case-reading"><h3>{lesson[0]}</h3>{lesson.slice(1).map(text=><p key={text}>{text}</p>)}</article>}
       {exercise && <article className="decision-case" id="tool-exercise" aria-labelledby="exercise-title">
@@ -98,6 +92,8 @@ export function ToolEditorialReview({ tool, locale, faq }: { tool: Tool; locale:
           <article><strong>{t.failure}</strong><p>{deepDive.failure[locale]}</p></article>
         </div>
       </section> : null}
+      </div>
+      <div className="guide-chapter" id="guide-questions">
       <section id="tool-faq" className="tool-questions">
         <h3>{{tr:"Sorular ve çözümler",en:"Questions and solutions",de:"Fragen und Lösungen",zh:"问题与解答"}[locale]}</h3>
         {faq.slice(0,-1).map(([question,answer], index)=><details key={question} id={"answer-" + (index+1)}><summary>{question}</summary>
@@ -115,6 +111,8 @@ export function ToolEditorialReview({ tool, locale, faq }: { tool: Tool; locale:
           </details>
         </div>
       </section>
+      </div>
+      <GuideShare canonical={absoluteUrl(toolPath(locale,tool.slug))} locale={locale} />
     </section>
   );
 }
