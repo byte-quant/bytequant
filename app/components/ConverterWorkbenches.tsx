@@ -413,14 +413,13 @@ function PdfWorkbench({ locale, merge }: { locale: Locale; merge: boolean }) {
             <small>{hint}</small>
           </label>
         </div>
-        {files.length > 0 && <div className="file-order">
+        {files.length > 0 && <div className="file-order" aria-live="polite">
+          <strong>{merge?t("Belge sırası","Document order","Dokumentreihenfolge","文档顺序"):t("Sayfa sırası","Page order","Seitenreihenfolge","页面顺序")} · {files.length}</strong>
           {files.map((file, i) => <div key={i}>
             <span>{i + 1}. {file.name} · {sizeLabel(file.size)}</span>
             <span>
-              {merge && <>
                 <button type="button" aria-label={t("Yukarı taşı", "Move up", "Nach oben", "上移") + " " + file.name} disabled={busy || !i} onClick={() => move(i,-1)}>↑</button>
                 <button type="button" aria-label={t("Aşağı taşı", "Move down", "Nach unten", "下移") + " " + file.name} disabled={busy || i === files.length-1} onClick={() => move(i,1)}>↓</button>
-              </>}
               <button type="button" disabled={busy} aria-label={t("Kaldır", "Remove", "Entfernen", "移除") + " " + file.name} onClick={() => updateFiles(files.filter((_, j) => i !== j))}>×</button>
             </span>
           </div>)}
@@ -438,7 +437,7 @@ function PdfWorkbench({ locale, merge }: { locale: Locale; merge: boolean }) {
         <ToolNotice notice={notice} locale={locale} />
         <p className="privacy-hint">{merge
           ? t("Oklar belgenin tüm sayfalarını birlikte taşır. Şifreli PDF desteklenmez. Dijital imzalar geçersiz olabilir.", "Arrows move whole documents. Encrypted PDFs are unsupported. Digital signatures may become invalid.", "Pfeile verschieben ganze Dokumente. Verschlüsselte PDFs werden nicht unterstützt. Digitale Signaturen können ungültig werden.", "箭头移动整份文档。加密 PDF 不受支持，数字签名可能失效。")
-          : t("Her görsel bir sayfa olur. Sıra yanlışsa dosyaları yeniden seçin.", "One page per image. Reselect the files if the order is wrong.", "Ein Bild pro Seite. Bei falscher Reihenfolge Dateien neu auswählen.", "每张图片占一页。如顺序不对，请重新选择文件。")}</p>
+          : t("Her görsel bir sayfa olur. Sayfaları oklarla sıralayın.", "One page per image. Use the arrows to reorder pages.", "Ein Bild pro Seite. Reihenfolge mit den Pfeilen ändern.", "每张图片对应一页。可使用箭头调整顺序。")}</p>
       </section>
       <section className="converter-result">
         <div className="result-header">
