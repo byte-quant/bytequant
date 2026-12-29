@@ -1,5 +1,7 @@
 "use client";
 
+import { protectedResult, protectedMessage } from "../lib/tool-transfer";
+
 import { workspaceResults } from "./workspace-results";
 import { useEffect, useState } from "react";
 import { WORKSPACE_HANDOFF_KEY, readWorkspaceHandoff, type WorkspaceHandoff } from "../lib/workspace-handoff";
@@ -47,7 +49,7 @@ export function WorkspaceToolBridge({ slug, locale }: { slug: string; locale: Lo
   if (!handoff) return null;
 
   const applyInput = () => {
-    const scope = document.querySelector<HTMLElement>(".workbench");
+    const scope = document.querySelector<HTMLElement>("#tool-workbench :is(.workbench,.essential-workbench)");
     const field = scope?.querySelector<HTMLTextAreaElement>("textarea:not([readonly]):not([disabled])")
       ?? scope?.querySelector<HTMLInputElement>('input:is([type="text"],[type="search"],[type="url"],[type="email"],:not([type])):not([readonly]):not([disabled])');
     if (!field || !handoff.input) { setNotice(t.missing); return; }
@@ -59,7 +61,7 @@ export function WorkspaceToolBridge({ slug, locale }: { slug: string; locale: Lo
 
   const csv = slug === "csv-inceleyici";
   const capture = (table = false) => {
-    const scope = document.querySelector<HTMLElement>("#tool-workbench .workbench");
+    const scope = document.querySelector<HTMLElement>("#tool-workbench :is(.workbench,.essential-workbench)");
     const panel = scope?.querySelector(".result-panel");
     const raw = panel && workspaceResults.get(panel);
     const ready = scope?.querySelector<HTMLElement>('[data-agent-output][data-ready="true"]');
@@ -68,6 +70,7 @@ export function WorkspaceToolBridge({ slug, locale }: { slug: string; locale: Lo
     if (!result?.trim()) { setNotice(t.noOutput); return; }
     const output = table && csv ? scope?.querySelector<HTMLTextAreaElement>("textarea[data-agent-input]")?.value : result;
     if (!output || output.length > WORKSPACE_MAX_TEXT) { setNotice(transfer[locale][2]); return; }
+    if (protectedResult(slug,output)) { setNotice(protectedMessage[locale]); return; }
     const next = { ...handoff, output, completed: true };
     try {
       const payload = JSON.stringify(next);

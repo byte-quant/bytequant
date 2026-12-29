@@ -10,6 +10,13 @@ function dependencies(html) {
   return [...html.matchAll(/(?:src|href)="(\/_next\/static\/[a-z0-9._/-]+\.(?:js|css|woff2)(?:\?dpl=[a-z0-9-]+)?)"/giu)].map(match=>match[1]);
 }
 
+// Respect explicit storage limits even when the browser's Cache API would accept the response.
+function mayStore(response) {
+  return response.status === 200 && !response.redirected &&
+    !response.headers.has("Content-Range") &&
+    !/(?:^|,)\s*(?:private|no-store|no-cache)\b/i.test(response.headers.get("Cache-Control") || "");
+}
+
 async function prepareShell() {
   const cache = await caches.open(CACHE);
   const assets = new Set();
@@ -22,7 +29,7 @@ async function prepareShell() {
         try {
           const response = await fetch(path,{cache:"reload",credentials:"omit"});
           const type = response.headers.get("Content-Type") || "";
-          if (response.status !== 200 || response.redirected || !(await response.clone().blob()).size)
+          if (!mayStore(response) || !(await response.clone().blob()).size)
             throw new Error("Incomplete resource");
           if (entries.includes(path)) {
             const parts = dependencies(await response.clone().text());
@@ -87,6 +94,7 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   const request = event.request;
   if (request.method !== "GET") return;
+  if (request.cache === "no-store" || request.headers.has("Authorization") || request.headers.has("Range")) return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
@@ -103,7 +111,7 @@ self.addEventListener("fetch", (event) => {
         const response=await fetch(request);
         if(response.status>=500 || response.headers.get("Content-Length")==="0") return fallback();
         // Do not persist query-bearing responses or a redirect under the wrong page.
-        if(!SHELL.includes(pageKey) && response.ok && !response.redirected && !url.search && response.headers.get("Content-Type")?.includes("text/html")) {
+        if(mayStore(response) && !SHELL.includes(pageKey) && response.ok && !response.redirected && !url.search && response.headers.get("Content-Type")?.includes("text/html")) {
           await cache.put(pageKey,response.clone()).catch(()=>{});
         }
         return response;
@@ -129,7 +137,7 @@ self.addEventListener("fetch", (event) => {
           !(await response.clone().blob()).size)) {
           return fetch(request, { cache: "reload" });
         }
-        if (!url.search || versioned) await cache.put(request, response.clone()).catch(() => {});
+        if (mayStore(response) && (!url.search || versioned)) await cache.put(request, response.clone()).catch(() => {});
         return response;
       } catch {
         return cached || Response.error();

@@ -2,6 +2,7 @@ import { PublisherBoundary } from "./components/PublisherBoundary";
 import type { Metadata } from "next";
 import Script from "next/script";
 import "./globals.css";
+import "./reading-surfaces.css";
 import { PwaProvider } from "./components/PwaInstall";
 import { DomainGuard } from "./components/DomainGuard";
 import { BYTEQUANT_BUILD_SIGNATURE, BYTEQUANT_CANONICAL_ORIGIN } from "./lib/brand-integrity";

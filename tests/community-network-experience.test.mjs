@@ -83,7 +83,9 @@ test("social feed supports device-local following and bounded progressive render
   assert.match(source, /aria-pressed=\{following\.includes\(event\.pubkey\)\}/);
   assert.match(source, /Your following list stays only on this device/);
   assert.match(source, /const \[feedLimit, setFeedLimit\] = useState\(12\)/);
+  assert.match(source, /<FeedCards fold=\{showingStarterFeed && !filtersActive\}/);
   assert.match(source, /const displayedPosts = visiblePosts\.slice\(0, feedLimit\)/);
+  assert.match(source, /onClick=\{showMorePosts\}/);
   assert.match(source, /setFeedLimit\(\(current\) => current \+ 12\)/);
   assert.match(styles, /\.community-load-more/);
   assert.match(styles, /\.community-post-author-actions/);

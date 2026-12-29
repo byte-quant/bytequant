@@ -1,5 +1,8 @@
 "use client";
 
+import { workspaceResults } from "./workspace-results";
+import { protectedResult, protectedMessage } from "../lib/tool-transfer";
+
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { AgentSession } from "../lib/agent-core";
@@ -123,8 +126,10 @@ export function AgentToolBridge({ slug, locale }: { slug: string; locale: Locale
     const contracted = Array.from(scope?.querySelectorAll<HTMLElement>('[data-agent-output][data-ready="true"]') ?? []).reverse();
     const legacy = Array.from(scope?.querySelectorAll<HTMLElement>('[data-agent-output]:not([data-ready]), output:not([data-ready])') ?? []).reverse();
     const candidates = contracted.length ? contracted : legacy;
-    const renderedOutput = candidates.map((item) => item.innerText.trim()).find((value) => value.length > 0 && value.length <= AGENT_SESSION_LIMIT);
-    if (!renderedOutput) { setNotice(t.noOutput); return; }
+    const panel = scope?.querySelector(".result-panel");
+    const raw = panel && workspaceResults.get(panel);
+    const renderedOutput = raw ?? candidates.map((item) => item.innerText.trim()).find((value) => value.length > 0 && value.length <= AGENT_SESSION_LIMIT);
+    if (!renderedOutput || renderedOutput.length > AGENT_SESSION_LIMIT) { setNotice(t.noOutput); return; }
     // Inspection validates the CSV but its visible report is not the next
     // tool's data. Preserve the edited source after a successful run so a
     // masker/converter receives the records instead of the schema summary.
@@ -132,6 +137,7 @@ export function AgentToolBridge({ slug, locale }: { slug: string; locale: Locale
     const output = step.toolSlug === "csv-inceleyici" && sourceField?.value.trim()
       ? sourceField.value.slice(0, AGENT_SESSION_LIMIT)
       : renderedOutput;
+    if (protectedResult(slug,output)) { setNotice(protectedMessage[locale]); return; }
     const nextSession: AgentSession = {
       ...session,
       currentStep: Math.min(stepIndex + 1, session.plan.steps.length - 1),

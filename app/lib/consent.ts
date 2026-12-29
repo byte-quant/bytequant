@@ -19,26 +19,38 @@ function isConsentRecord(value: unknown): value is ConsentRecord {
   const record = value as Partial<ConsentRecord>;
   return record.version === consentVersion
     && typeof record.decidedAt === "number"
-    && Number.isFinite(record.decidedAt)
+    && Number.isFinite(record.decidedAt) && record.decidedAt > 0 && record.decidedAt <= Date.now()
     && typeof record.expiresAt === "number"
-    && Number.isFinite(record.expiresAt)
+    && Number.isFinite(record.expiresAt) && record.expiresAt > Date.now()
+    && record.expiresAt - record.decidedAt <= consentLifetimeMs
     && typeof record.preferences === "boolean";
 }
 
-export function readConsent(): ConsentRecord | null {
+// A failed write must not resurrect an older opt-in in this document.
+let memoryChoice: ConsentRecord | undefined;
+
+function removeOptionalData() {
+  for (const key of [usageStorageKey, favoritesStorageKey]) {
+    try { window.localStorage.removeItem(key); } catch { /* Storage may be blocked. */ }
+  }
+}
+
+export function readConsent(refresh = false): ConsentRecord | null {
   if (typeof window === "undefined") return null;
+  if (refresh) memoryChoice = undefined;
+  if (memoryChoice && isConsentRecord(memoryChoice)) return memoryChoice;
+  let parsed: unknown;
   try {
-    const parsed: unknown = JSON.parse(window.localStorage.getItem(consentStorageKey) ?? "null");
-    if (!isConsentRecord(parsed) || parsed.expiresAt <= Date.now()) {
-      window.localStorage.removeItem(consentStorageKey);
-      window.localStorage.removeItem(usageStorageKey);
-      window.localStorage.removeItem(favoritesStorageKey);
-      return null;
-    }
-    return parsed;
-  } catch {
+    const raw = window.localStorage.getItem(consentStorageKey);
+    if (raw && raw.length < 512) parsed = JSON.parse(raw);
+  } catch { /* Treat malformed or inaccessible records as undecided. */ }
+  if (!isConsentRecord(parsed)) {
+    try { window.localStorage.removeItem(consentStorageKey); } catch { /* unavailable */ }
+    removeOptionalData();
     return null;
   }
+  if (!parsed.preferences) removeOptionalData();
+  return parsed;
 }
 
 export function hasPreferenceConsent() {
@@ -55,16 +67,15 @@ export function saveConsent(preferences: boolean) {
   };
   try {
     window.localStorage.setItem(consentStorageKey, JSON.stringify(record));
-    if (!preferences) {
-      window.localStorage.removeItem(usageStorageKey);
-      window.localStorage.removeItem(favoritesStorageKey);
-    }
+    memoryChoice = undefined;
   } catch {
-    // Privacy choices still apply for the current page when storage is unavailable.
+    memoryChoice = { ...record, preferences: false };
+    try { window.localStorage.removeItem(consentStorageKey); } catch { /* unavailable */ }
   } finally {
-    window.dispatchEvent(new CustomEvent(consentChangeEvent, { detail: record }));
+    if (!preferences || memoryChoice) removeOptionalData();
+    window.dispatchEvent(new CustomEvent(consentChangeEvent, { detail: memoryChoice ?? record }));
   }
-  return record;
+  return memoryChoice ?? record;
 }
 
 export function openPrivacySettings() {

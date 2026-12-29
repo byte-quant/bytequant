@@ -11,8 +11,9 @@ import { planAnswer, passageHighlights, reviseHighlights, translationInput, tran
 import { understandQuestion } from "../lib/agent-language";
 import { dialogueAnswer, practicalConversation } from "../lib/agent-dialogue";
 import { currentAnswer, currentQuery, followUpTopic } from "../lib/agent-current";
-import { comparisonSubjects, containsCredentials, decideSearch, explanationSubject, requestsPapers, searchHelp, searchTopic, safeKeywords } from "../lib/agent-search-intent";
+import { hasPrivateDetails, comparisonSubjects, containsCredentials, decideSearch, explanationSubject, requestsPapers, searchHelp, searchTopic, safeKeywords } from "../lib/agent-search-intent";
 import { needsLookup } from "../lib/local-ai";
+import { conversationKey as historyKey } from "../lib/device-data";
 import { AgentResearch, ResearchBrief, searchPreference, type SearchMode } from "./AgentResearch";
 import { research, reviewAnalysis, briefSummary, copyBrief, researchPrompt, type Findings } from "../lib/agent-research";
 import { documentAnswer, documentPrompts } from "../lib/agent-document";
@@ -45,7 +46,7 @@ type LocalSpeechRecognition = { lang: string; continuous: boolean; interimResult
 type LocalSpeechRecognitionConstructor = { new(): LocalSpeechRecognition; available?: (options: { langs: string[]; processLocally: boolean }) => Promise<string> };
 
 const tags: Record<Locale, string> = { tr: "tr-TR", en: "en-US", de: "de-DE", zh: "zh-CN" };
-const historyKey = (locale: Locale) => `bytequant:local-agent-conversation:v7:${locale}`;
+
 const localAIOptInKey = "bytequant:local-agent:ai-opt-in:v2";
 const activeLeaseIdleMs = 90_000;
 
@@ -521,7 +522,8 @@ export function AgentConversation({ locale }: { locale: Locale }) {
     setShowLatest(false);
     const stamp=beginRequest(generationRef);
     const {runId,submittedAt}=stamp;
-    const sensitive = containsCredentials(text);
+    const sensitive = containsCredentials(text) || hasPrivateDetails(text);
+    const ephemeral = sensitive || searchMode === "off";
     setAutomationBusy(false);
     setVisualRequest(null);
     setAttachmentError("");
@@ -580,7 +582,7 @@ export function AgentConversation({ locale }: { locale: Locale }) {
       conversationMove(text,locale,turns,aiStatus==="ready" ? cpuActive?cpuLabel:"Qwen3.5 · "+activeModelLabel : undefined);
     const dialogue=locked || explicit?undefined:dialogueAnswer(question,locale,turns);
     const practical=locked || explicit?undefined:practicalConversation(question,locale);
-    if (!locked && !move && !highlights && !reasoning.personal && !dialogue && !practical && searchMode!=="off" && (searchMode==="auto" || explicit?.kind==="live") && safeKeywords(text.replace(/([A-Za-z]{3})\/(?=[A-Za-z]{3}\b)/gu,"$1 "))) {
+    if (!locked && !move && !highlights && !sensitive && !reasoning.personal && !dialogue && !practical && searchMode!=="off" && (searchMode==="auto" || explicit?.kind==="live") && safeKeywords(text.replace(/([A-Za-z]{3})\/(?=[A-Za-z]{3}\b)/gu,"$1 "))) {
       const prior=turns.at(-1)?.web;
       const continued=followUpTopic(text,prior,locale) ?? followUpTopic(question,prior,locale);
       if (continued) return submitLookup(text,continued,stamp,false,turns.at(-1)?.web);
@@ -591,7 +593,7 @@ export function AgentConversation({ locale }: { locale: Locale }) {
       const topic=searchTopic(question);
       if (currentQuery(topic,locale)) return submitLookup(text,topic,stamp);
     }
-    if (explicit?.kind==="explicit" && searchMode!=="off") return submitLookup(text,explicit.topic,stamp);
+    if (!sensitive && explicit?.kind==="explicit" && searchMode!=="off") return submitLookup(text,explicit.topic,stamp);
     const warning=explicit ? (explicit.kind==="explicit" ?
       l("Web kapalı. Web menüsünden aramayı açabilirsiniz.","Web is off. Turn it on in the Web menu.","Web ist aus. Im Webmenü aktivieren.","联网已关闭，可通过网络菜单启用。") :
       searchHelp(explicit.kind,locale)) : "";
@@ -614,7 +616,7 @@ export function AgentConversation({ locale }: { locale: Locale }) {
       const nextTurns = compactLocalAIConversationHistory([...turns, {
         locale, goal: displayGoal, answer: direct, tools: resolved.tool ? [resolved.tool] : [],
         time: submittedAt, mode: "fast", intent: "conversation", usedContext: !!resolved.usedContext,
-        transient:sensitive || !!fileResult || (!!dialogue?.usedContext && turns.some(t=>t.web || t.transient)), siteDestination: resolved.siteDestination,
+        transient:ephemeral || locked || !!fileResult || (!!resolved.usedContext && turns.some(t=>t.web || t.transient)), siteDestination: resolved.siteDestination,
       }]);
       setTurns(nextTurns); setGoal(""); setAttachment(null); setPlan(null); setPreparedInput(""); setData("");
       setInputInherited(false); setShowWorkflowPlan(false); setAutomation(null); setAutomationError("");
@@ -628,7 +630,7 @@ export function AgentConversation({ locale }: { locale: Locale }) {
     const workflow = request.workflow && !move && !highlights && !translation && !providedLease &&
       !((useModel || reasoning.open) && !request.payload && !request.inheritInput && !submittedAttachment && request.plan.matchQuality!=="strong");
     const fastAnswer=workflow ? request.plan.response : (candidate?.answer ?? createFastConversationResponse(locale,question,localTurns));
-    if (!workflow && !locked && !move && !reasoning.local && (text===question || safeKeywords(text)) && searchMode!=="off" && needsLookup(locale,question,fastAnswer)) {
+    if (!sensitive && !workflow && !locked && !move && !reasoning.local && (text===question || safeKeywords(text)) && searchMode!=="off" && needsLookup(locale,question,fastAnswer)) {
       const lookup=decideSearch(question,true);
       if (lookup?.kind==="unknown" && (searchMode==="auto" || aiStatus!=="ready")) {
         return submitLookup(text,lookup.topic,stamp,searchMode!=="auto");
@@ -728,11 +730,11 @@ export function AgentConversation({ locale }: { locale: Locale }) {
       const usedContext = mode === "ai"
         ? conversationContext.length > 0 && (reasoning.reference || referencesLocalAIHistory(text) || next.conversation.isFollowUp)
         : !!move?.usedContext || (translated && reasoning.reference) || (workflow && next.conversation.isFollowUp) || didFastConversationUseHistory(text, localTurns);
-      const nextTurns = compactLocalAIConversationHistory([...(providedLease?turns.slice(0,-1):turns), { locale, goal: displayGoal, answer, tools: workflow ? finalPlan.steps.map((step) => step.title) : [], time: submittedAt, mode, intent, usedContext, transient:sensitive || !!submittedAttachment || (mode==="ai" && turns.some(t=>t.web || t.transient)) }]);
+      const nextTurns = compactLocalAIConversationHistory([...(providedLease?turns.slice(0,-1):turns), { locale, goal: displayGoal, answer, tools: workflow ? finalPlan.steps.map((step) => step.title) : [], time: submittedAt, mode, intent, usedContext, transient:ephemeral || !!submittedAttachment || ((mode==="ai" || usedContext) && turns.some(t=>t.web || t.transient)) }]);
       setPlan(workflow ? finalPlan : null); setTurns(nextTurns); setPreparedInput(detectedInput); setData(detectedInput); setInputInherited(Boolean(inheritedInput)); setStreamingGoal(""); setStreamingResponse(""); setBusy(false); setAttachment(null);
       setAutomation(automaticResult);
       try {
-        if (workflow && !sensitive && !submittedAttachment) sessionStorage.setItem(AGENT_SESSION_KEY, JSON.stringify({ plan: finalPlan, currentStep: 0, stepOutputs: {}, completedStepIds: [], preparedInput: detectedInput || undefined }));
+        if (workflow && !ephemeral && !submittedAttachment) sessionStorage.setItem(AGENT_SESSION_KEY, JSON.stringify({ plan: finalPlan, currentStep: 0, stepOutputs: {}, completedStepIds: [], preparedInput: detectedInput || undefined }));
         else sessionStorage.removeItem(AGENT_SESSION_KEY);
         sessionStorage.setItem(historyKey(locale), JSON.stringify(nextTurns.filter(t=>!t.web && !t.lookup && !t.transient)));
       } catch { /* keep working without memory */ }
@@ -744,7 +746,7 @@ export function AgentConversation({ locale }: { locale: Locale }) {
         return;
       }
       const answer = createFastConversationResponse(locale, text, localTurns);
-      const fallbackTurn: Turn = { locale, goal: displayGoal, answer, tools: [], time: submittedAt, mode: "fast", intent: "conversation", usedContext: didFastConversationUseHistory(text, localTurns) };
+      const fallbackTurn: Turn = { transient:ephemeral || locked || turns.some(t=>t.transient || t.web), locale, goal: displayGoal, answer, tools: [], time: submittedAt, mode: "fast", intent: "conversation", usedContext: didFastConversationUseHistory(text, localTurns) };
       const nextTurns = compactLocalAIConversationHistory([...turns, fallbackTurn]);
       setPlan(null); setTurns(nextTurns); setStreamingGoal(""); setStreamingResponse(""); setBusy(false);
       try { sessionStorage.setItem(historyKey(locale), JSON.stringify(nextTurns.filter(t=>!t.web && !t.lookup && !t.transient))); } catch { /* keep working without memory */ }
@@ -1030,7 +1032,7 @@ export function AgentConversation({ locale }: { locale: Locale }) {
       <button type="button" disabled={busy} onClick={() => fileRef.current?.click()} aria-label={ai.attach} title={ai.attach}>＋ <span>{ai.attach}</span></button><button type="button" onClick={() => void beginVoice()} disabled={busy || voice === "listening"} aria-label={voice==="listening"?t.listening:t.voice} title={t.voice}>
         <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8" fill="none"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3"/></svg>
         <span>{voice==="listening"?t.listening:t.voice}</span></button>{busy ? <button type="button" className="agent-stop-button" aria-label={ai.stop} onClick={stopGeneration}>■ <span>{ai.stop}</span></button> : <button type="button" className="primary-button" aria-label={busy?t.thinking:t.send} title={t.send} onClick={() => void submit()} disabled={!goal.trim() || busy || readingFile}><AgentIcon name="send"/></button>}</div></div>
-    {!offline && searchMode==="off" && !turns.length && <p className="search-disclosure">{l("Web kapalı. Yanıtlar bu cihazda hazırlanır.","Web off. Answers are prepared on this device.","Web aus. Antworten entstehen auf diesem Gerät.","联网已关闭。回答在本机生成。")}</p>}
+    {!offline && searchMode==="off" && <p className="search-disclosure">{l("Web kapalı. Yeni mesajlar sekme geçmişine kaydedilmez.","Web off. New messages stay out of tab history.","Web aus. Neue Nachrichten bleiben außerhalb des Tabverlaufs.","联网已关闭。新消息不会保存到此标签页的历史记录中。")}</p>}
     {searchMode!=="off" && <p className="search-disclosure">
       {searchMode==="auto" ? l("Gerektiğinde web’de ararım. Özel bilgi yazmayın.","I search the web when needed. Avoid private details.","Websuche bei Bedarf aktiv. Keine privaten Daten eingeben.","需要时会自动搜索。请勿输入隐私信息。") :
         l("“Araştır” yazarsanız web’de ararım.","Say “research” to search the web.","Mit „Recherchiere“ suche ich online.","输入“联网搜索”即可检索。")}

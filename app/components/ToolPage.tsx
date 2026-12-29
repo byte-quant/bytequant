@@ -1,3 +1,4 @@
+import "./ToolCategories.css";
 import "./MobileToolFlows.css";
 import "./ContinueTools.css";
 import { toolGlyph } from "./ToolIcon";
@@ -44,7 +45,7 @@ export function ToolPage({ tool, locale }: { tool: Tool; locale: Locale }) {
   const { reading } = taskChoices(tool, tools);
   const adjacent = choices.get(tool.slug) ?? [];
   const related = adjacent.length ? adjacent.slice(0,3) : getRelatedTools(tool);
-  const compareOutput = (["text", "data", "converter", "security"] as const).includes(tool.category as "text" | "data" | "converter" | "security");
+  const compareOutput = !["kvkk-veri-maskeleyici","jwt-decoder","guclu-parola-uretici","hatirlanabilir-parola-uretici"].includes(tool.slug) && (["text", "data", "converter", "security"] as const).includes(tool.category as "text" | "data" | "converter" | "security");
   const relatedReference = references.find((guide) => guide.toolSlug === tool.slug);
   const relatedReferenceCopy = relatedReference ? referenceCopy(relatedReference, locale) : null;
   const library = locale === "de" || locale === "zh"
@@ -94,7 +95,7 @@ export function ToolPage({ tool, locale }: { tool: Tool; locale: Locale }) {
         <nav aria-label={localized("Araç içi hızlı bağlantılar", "Tool quick links", "Werkzeug-Schnelllinks", "工具快捷链接")}><a href="#how-to">{localized("Nasıl kullanılır?", "How to use", "Anleitung", "使用方法")}</a>{(example || deepDive) ? <a href={example ? `#editorial-example-${tool.slug}` : "#worked-example"}>{localized("Çözümlü örnek", "Worked example", "Praxisbeispiel", "实践示例")}</a> : hasVerifiedDemo(tool.slug) ? <a href="#computed-example">{localized("Örnek sonuç","Sample result","Beispielergebnis","示例结果")}</a> : <a href="#tool-comparison">{localized("Örnek karşılaştırma", "Compare examples", "Beispiele vergleichen", "对照示例")}</a>}{(tool.slug === experiments.rate.tool || tool.slug === experiments.delay.tool) && <a href="#lab">{localized("Canlı deney", "Experiment", "Experiment", "互动实验")}</a>}<a href="#self-test">{localized("Kendini dene","Test yourself","Selbsttest","自测")}</a></nav>
       </section>
       </div>
-      <div className="container tool-workbench-stack tool-runtime-first" id="tool-workbench" data-stage-three-ready="true" data-tool-quality-contract="catalog-v2" data-input-output-contract="guided-v4" data-tool-slug={tool.slug} data-input-profile={guidance.input[locale]}><WorkspaceToolBridge slug={tool.slug} locale={locale} /><AgentToolBridge slug={tool.slug} locale={locale} /><div id={`run-${tool.slug}`} className="tool-runtime-anchor"><ToolWorkbench slug={tool.slug} locale={locale} /></div><ToolExperience slug={tool.slug} title={tool.title[locale]} locale={locale} compare={compareOutput} related={related.map((item) => ({ slug: item.slug, title: item.title[locale] }))} /></div>
+      <div className="container tool-workbench-stack tool-runtime-first" id="tool-workbench" data-stage-three-ready="true" data-tool-quality-contract="catalog-v2" data-input-output-contract="guided-v4" data-tool-slug={tool.slug} data-tool-category={tool.category} data-input-profile={guidance.input[locale]}><WorkspaceToolBridge slug={tool.slug} locale={locale} /><AgentToolBridge slug={tool.slug} locale={locale} /><div id={`run-${tool.slug}`} className="tool-runtime-anchor"><ToolWorkbench slug={tool.slug} locale={locale} /></div><ToolExperience slug={tool.slug} title={tool.title[locale]} locale={locale} compare={compareOutput} related={related.map((item) => ({ slug: item.slug, title: item.title[locale] }))} /></div>
       {(tool.slug === experiments.rate.tool || tool.slug === experiments.delay.tool) && <div className="container"><ExperimentLab locale={locale} initial={tool.slug === experiments.rate.tool ? "rate" : "delay"} embedded="tool" /></div>}
       {tool.slug==="birim-fiyat-karsilastirici" && <PackStory locale={locale} embedded />}
       <div id="how-to"><ToolEditorialReview tool={tool} locale={locale} faq={faq} /></div>

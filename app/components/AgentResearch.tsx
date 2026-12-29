@@ -17,7 +17,7 @@ export function AgentResearch({locale,disabled,mode,change}:{
   const options=[
     ["command",l("Komutla","On request","Auf Anfrage","按指令"),l("“Kutup ışıklarını araştır” yazdığınızda doğrudan ararım.","Type “Research the northern lights” to start a search.","Mit „Recherchiere Polarlichter“ startest du direkt eine Suche.","输入“联网搜索极光”即可直接检索。")],
     ["auto",l("Otomatik","Auto","Automatisch","自动"),l("Bu sekmede Hızlı Mod’un yanıtlayamadığı uygun soruları da ararım.","Also search suitable questions Fast mode cannot answer in this tab.","In diesem Tab auch geeignete offene Fragen aus dem Schnellmodus suchen.","本标签页中快速模式无法回答的合适问题也会自动检索。")],
-    ["off",l("Yalnızca cihaz","Device only","Nur lokal","仅本机"),l("Web’e arama isteği göndermem.","No web queries will be sent.","Keine Suchanfragen ins Netz senden.","不会发送联网搜索请求。")]
+    ["off",l("Yalnızca cihaz","Device only","Nur lokal","仅本机"),l("Web’de aramam. Yeni mesajlar sayfa yenilenince silinir. Araçlara aktardığınız veriler ayrı tutulur.","No web searches. New messages disappear on reload. Data you send to tools is separate.","Keine Websuche. Neue Nachrichten verschwinden beim Neuladen. Werkzeugübergaben bleiben separat.","不联网搜索。刷新后新消息会消失，主动传给工具的数据单独处理。")]
   ] as const;
   return <>
     <button type="button" className="agent-web" disabled={disabled} aria-haspopup="dialog" onClick={()=>dialog.current?.showModal()}>

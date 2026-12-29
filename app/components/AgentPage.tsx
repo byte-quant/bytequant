@@ -153,7 +153,10 @@ export function AgentPage({ locale }: { locale: Locale }) {
         </details>
         <details name="agent-guide">
           <summary><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg><span>{guide[4]}<small>{guideHints[3]}</small></span></summary>
-          <section id="agent-privacy" className="section agent-privacy"><div className="container agent-privacy-grid"><div><span className="kicker">{{tr:"GİZLİLİK",en:"PRIVACY",de:"DATENSCHUTZ",zh:"隐私"}[locale]}</span><h2>{c.privacyTitle}</h2><p>{siteUrl.replace("https://", "")} · HTTPS · {agentName}</p></div><ul>{c.privacy.map((item) => <li key={item}><span>✓</span><p>{item}</p></li>)}</ul></div></section>
+          <section id="agent-privacy" className="section agent-privacy"><div className="container agent-privacy-grid"><div><span className="kicker">{{tr:"GİZLİLİK",en:"PRIVACY",de:"DATENSCHUTZ",zh:"隐私"}[locale]}</span><h2>{c.privacyTitle}</h2><p>{siteUrl.replace("https://", "")} · HTTPS · {agentName}</p>
+            <a className="agent-data-link" href={pathFor(locale,"privacy") + "/#device-data"}>
+              {{tr:"Bu sekmedeki kayıtları yönet",en:"Manage data in this tab",de:"Daten dieses Tabs verwalten",zh:"管理此标签页的数据"}[locale]} →
+            </a></div><ul>{c.privacy.map((item) => <li key={item}><span>✓</span><p>{item}</p></li>)}</ul></div></section>
           <ModelSources locale={locale} />
         </details>
       </div>

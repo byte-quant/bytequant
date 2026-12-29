@@ -1,5 +1,8 @@
 "use client";
 
+import { useSavedListSync } from "./useSavedListSync";
+import { savedCommunityKey } from "../lib/device-data";
+
 import Link from "next/link";
 import { matchesPost, draftIssue, draftFeedback } from "../lib/community-feed";
 import { toolPath } from "../lib/site";
@@ -364,6 +367,7 @@ export function CommunityNetwork({ locale }: { locale: Locale }) {
   const [blocked, setBlocked] = useState<string[]>([]);
   const [reported, setReported] = useState<string[]>([]);
   const [saved, setSaved] = useState<string[]>([]);
+  useSavedListSync(savedCommunityKey, () => setSaved(readSavedPosts()));
   const [savedOnly, setSavedOnly] = useState(false);
   const [mineOnly, setMineOnly] = useState(false);
   const [following, setFollowing] = useState<string[]>([]);
@@ -415,8 +419,7 @@ export function CommunityNetwork({ locale }: { locale: Locale }) {
       const reports = readStoredJson("localStorage", reportedKey);
       if (Array.isArray(reports)) setReported(reports.filter((item): item is string => typeof item === "string" && /^[0-9a-f]{64}$/i.test(item)).slice(-200));
 
-      const kept = readStoredJson("localStorage", "bytequant:nostr-saved:v1");
-      if (Array.isArray(kept)) setSaved(kept.filter((item): item is string => typeof item === "string" && (/^[0-9a-f]{64}$/i.test(item) || /^starter-[1-9]\d?$/.test(item))).slice(-200));
+      setSaved(readSavedPosts());
 
       const followed = readStoredJson("localStorage", followingKey);
       if (Array.isArray(followed)) setFollowing(followed.filter((item): item is string => typeof item === "string" && /^[0-9a-f]{64}$/i.test(item)).slice(-200));
@@ -640,7 +643,7 @@ export function CommunityNetwork({ locale }: { locale: Locale }) {
   function toggleSaved(id: string) {
     const next = saved.includes(id) ? saved.filter(item => item !== id) : [...saved, id].slice(-200);
     setSaved(next);
-    try { localStorage.setItem("bytequant:nostr-saved:v1", JSON.stringify(next)); }
+    try { localStorage.setItem(savedCommunityKey, JSON.stringify(next)); }
     catch {
       setStatus(l("Okuma listesi kaydedilemedi. Değişiklik yalnızca bu sayfada geçerli.",
         "Reading list could not be saved. This change only applies to the current page.",
@@ -687,6 +690,15 @@ export function CommunityNetwork({ locale }: { locale: Locale }) {
     ? starterGroups.map(group => [group, starters[locale].filter(item => item.group === group).length])
     : groupCounts;
   const displayedPosts = visiblePosts.slice(0, feedLimit);
+  function showMorePosts() {
+    const start = displayedPosts.length;
+    setFeedLimit((current) => current + 12);
+    requestAnimationFrame(() => {
+      const post = document.querySelectorAll<HTMLElement>(".community-global-post")[start];
+      post?.focus({preventScroll:true});
+      post?.scrollIntoView({block:"start"});
+    });
+  }
   const stateLabel = network === "connected" ? t.connected : network === "partial" ? t.partial : network === "connecting" ? t.connecting : network === "error" ? t.error : ({tr:"Çevrimdışı",en:"Offline",de:"Offline",zh:"离线"})[locale];
   const starterExplanation = !events.length && (network === "connected" || network === "partial") ? networkText.examplesEmpty : networkText.examplesOffline;
   const relaySummary = relays.map((relay) => {
@@ -799,11 +811,13 @@ export function CommunityNetwork({ locale }: { locale: Locale }) {
           <button type="button" aria-pressed={examplesOnly} onClick={() => {clearFeedFilters();setExamplesOnly(true);}}>{t.editorial}</button>
         </div>}
         <header className="community-feed-masthead"><div><h2>{showingStarterFeed ? l("Editörün örnekleri","Editorial examples","Redaktionelle Beispiele","编辑示例") : frame.feedTitle}</h2></div>
-          <span className="community-feed-state" role="status">{visiblePosts.length} {l("sonuç","results","Treffer","个结果")}</span>
+          <span className="community-feed-state" role="status">{displayedPosts.length < visiblePosts.length ? displayedPosts.length + " / " : ""}{visiblePosts.length} {l("sonuç","results","Treffer","个结果")}</span>
           {showingStarterFeed && <button type="button" className="reader-saved" aria-pressed={readingList} onClick={() => { setReadingList(!readingList); if (events.length) setExamplesOnly(true); }}>
             <Bookmark />{l("Okuma listem", "Reading list", "Leseliste", "阅读清单")} · {savedExamples.length}
           </button>}
         </header>
+        <a href="#feed-connect" className="jump-network"><span>{stateLabel}</span>
+          {l("Bağlantıyı yönet","Manage connection","Verbindung verwalten","管理连接")} ↓</a>
         {followingOnly && <p className="community-feed-hint">{networkText.localFollow}</p>}
         <div className="community-feed-toolbar">
           <label><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" aria-label={t.search} maxLength={160} value={query} onChange={e => { setQuery(e.target.value); setFeedLimit(12); }} placeholder={t.search} /></label>
@@ -823,7 +837,10 @@ export function CommunityNetwork({ locale }: { locale: Locale }) {
         </div>
         {status && <p className="community-network-message" role="status" aria-live="polite">{status}</p>}
         {showingStarterFeed && <div className="community-starter-label" role="note"><strong>{networkText.exampleBadge}</strong><span>{starterExplanation}</span></div>}
-        <div className="community-global-feed" aria-busy={network === "connecting"}>{displayedPosts.map(({ event, content }) => {
+        <div className="community-global-feed" aria-busy={network === "connecting"}>
+          <FeedCards fold={showingStarterFeed && !filtersActive}
+            label={l("Diğer örnekleri incele","Explore more examples","Weitere Beispiele ansehen","查看更多示例")}>
+          {displayedPosts.map(({ event, content }) => {
           const isExample = event.pubkey === "bytequant";
           const resource = isExample ? ({
             "starter-1": "kvkk-veri-maskeleyici", "starter-2": "json-bicimlendirici",
@@ -840,7 +857,7 @@ export function CommunityNetwork({ locale }: { locale: Locale }) {
           const owned = Boolean(secret && identity && event.pubkey === identity.pubkey);
           const repliesId = `community-replies-${event.id}`;
           const interactionTitle = isExample ? networkText.exampleNoActions : !secret ? networkText.profileFirst : undefined;
-          return <article className={`community-global-post${owned ? " owned" : ""}`} data-origin={isExample ? "editorial-example" : "nostr-relay"} key={event.id}>
+          return <article className={`community-global-post${owned ? " owned" : ""}`} tabIndex={-1} data-origin={isExample ? "editorial-example" : "nostr-relay"} key={event.id}>
             {isExample ? <div className="reader-byline">
               <span className="reader-category">{t.kinds[content.kind]}</span>
               <button type="button" aria-pressed={groupFilter === content.group} onClick={() => { setGroupFilter(groupFilter === content.group ? "" : content.group); document.getElementById("community-feed")?.scrollIntoView(); }}>#{content.group}</button>
@@ -874,7 +891,7 @@ export function CommunityNetwork({ locale }: { locale: Locale }) {
             </footer>}
             {reply[event.id] !== undefined && <section className="community-global-comments" id={repliesId} aria-label={t.comments}>{comments.map((comment) => <p key={comment.id}><strong>{profiles[comment.pubkey]?.name ?? `${comment.pubkey.slice(0, 8)}…`}</strong>{clean(comment.content, 800)}</p>)}<div><textarea aria-label={t.commentPlaceholder} value={reply[event.id]} rows={2} maxLength={800} placeholder={t.commentPlaceholder} onChange={(change) => setReply((current) => ({ ...current, [event.id]: change.target.value }))} /><button type="button" disabled={!secret || !(reply[event.id] ?? "").trim()} title={!secret ? networkText.profileFirst : undefined} onClick={() => void react(event, 1)}>{t.sendComment}</button></div></section>}
           </article>;
-        })}{!visiblePosts.length && <div className="community-network-empty"><span aria-hidden="true">◎</span><p>{readingList && !savedExamples.length ? l("Henüz örnek kaydetmedin. Bir örnekte Kaydet’e dokun, bu cihazdaki listene eklensin.", "Use Save on an example to add it to this device’s reading list.", "Mit Merken ein Beispiel auf diesem Gerät speichern.", "点击示例上的收藏，即可加入本机阅读清单。") : followingOnly ? networkText.emptyFollowing : mineOnly ? networkText.noOwnPosts : filtersActive ? networkText.emptyFiltered : t.empty}</p>{filtersActive && <button type="button" className="secondary-button" onClick={clearFeedFilters}>{networkText.clearFilters}</button>}</div>}{visiblePosts.length > displayedPosts.length && <button type="button" className="community-load-more" onClick={() => setFeedLimit((current) => current + 12)}>{networkText.loadMore}<small>{visiblePosts.length - displayedPosts.length} {networkText.remaining}</small></button>}</div>
+        })}</FeedCards>{!visiblePosts.length && <div className="community-network-empty"><span aria-hidden="true">◎</span><p>{readingList && !savedExamples.length ? l("Henüz örnek kaydetmedin. Bir örnekte Kaydet’e dokun, bu cihazdaki listene eklensin.", "Use Save on an example to add it to this device’s reading list.", "Mit Merken ein Beispiel auf diesem Gerät speichern.", "点击示例上的收藏，即可加入本机阅读清单。") : followingOnly ? networkText.emptyFollowing : mineOnly ? networkText.noOwnPosts : filtersActive ? networkText.emptyFiltered : t.empty}</p>{filtersActive && <button type="button" className="secondary-button" onClick={clearFeedFilters}>{networkText.clearFilters}</button>}</div>}{visiblePosts.length > displayedPosts.length && <button type="button" className="community-load-more" onClick={showMorePosts}>{networkText.loadMore}<small>{visiblePosts.length - displayedPosts.length} {networkText.remaining}</small></button>}</div>
       </section>
 
 
@@ -887,4 +904,20 @@ function Bookmark() {
   return <svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round">
     <path d="M4 4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v14l-6-4-6 4z"/>
   </svg>;
+}
+
+function readSavedPosts() {
+  const kept = readStoredJson("localStorage", savedCommunityKey);
+  return Array.isArray(kept) ? kept.filter((item): item is string => typeof item === "string" && (/^[0-9a-f]{64}$/i.test(item) || /^starter-[1-9]\d?$/.test(item))).slice(-200) : [];
+}
+
+function FeedCards({children,fold,label}:{children:React.ReactNode[];fold:boolean;label:string}) {
+  if (!fold || children.length <= 2) return <>{children}</>;
+  return <>
+    {children.slice(0,2)}
+    <details className="community-examples-more">
+      <summary>{label} · {children.length-2}</summary>
+      <div>{children.slice(2)}</div>
+    </details>
+  </>;
 }

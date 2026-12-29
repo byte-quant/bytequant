@@ -1,5 +1,7 @@
 "use client";
 
+import { newsFavoritesKey as key, newsReviewedKey as reviewedKey } from "../lib/device-data";
+import { useSavedListSync } from "./useSavedListSync";
 import { editorialNewsNote } from "../lib/editorial-news-notes";
 import { validatedNews } from "../lib/validated-news";
 import { newsCommunityDraft } from "../lib/news-community-draft";
@@ -76,8 +78,8 @@ function readableSummary(item: NewsItem, locale: Locale) {
   return feedCopyIsUseful ? { text: summary, origin: "feed" as const } : { text: insights[locale][item.category].brief, origin: "metadata" as const };
 }
 
-const key = "bytequant:news-favorites:v2";
-const reviewedKey = "bytequant:news-reviewed:v2";
+
+
 export function NewsFeedClient({ locale, items }: { locale: Locale; items: NewsItem[] }) {
   const t = copy[locale];
   const ui = controls[locale];
@@ -95,8 +97,10 @@ export function NewsFeedClient({ locale, items }: { locale: Locale; items: NewsI
   const [status, setStatus] = useState("");
   const [statusItem, setStatusItem] = useState("");
   const ready = useSyncExternalStore(noSubscription, () => true, () => false);
-  const [savedFavorites, setFavorites] = useState<string[]>(() => { if (typeof window === "undefined") return []; try { const parsed: unknown = JSON.parse(localStorage.getItem(key) ?? "[]"); return Array.isArray(parsed) ? parsed.filter((item): item is string => typeof item === "string" && /^[a-z0-9-]{3,120}$/i.test(item)).slice(-200) : []; } catch { return []; } });
-  const [savedReviewed, setReviewed] = useState<string[]>(() => { if (typeof window === "undefined") return []; try { const parsed: unknown = JSON.parse(localStorage.getItem(reviewedKey) ?? "[]"); return Array.isArray(parsed) ? parsed.filter((item): item is string => typeof item === "string" && /^[a-z0-9-]{3,120}$/i.test(item)).slice(-200) : []; } catch { return []; } });
+  const [savedFavorites, setFavorites] = useState(() => readNewsList(key));
+  const [savedReviewed, setReviewed] = useState(() => readNewsList(reviewedKey));
+  useSavedListSync(key, () => setFavorites(readNewsList(key)));
+  useSavedListSync(reviewedKey, () => setReviewed(readNewsList(reviewedKey)));
   const favorites = ready ? savedFavorites : emptyIds;
   const reviewed = ready ? savedReviewed : emptyIds;
   const safeItems = useMemo(() => validatedNews(items), [items]);
@@ -124,7 +128,7 @@ export function NewsFeedClient({ locale, items }: { locale: Locale; items: NewsI
     .filter(item => !notesOnly || noteIds.has(item.id)), [hits, needles, category, source, savedOnly, validFavorites, unreadOnly, reviewed, notesOnly, noteIds]);
   const visible = filtered.slice(0, limit);
   const filters: Array<[typeof category, string]> = [["all", t.all], ["science", t.science], ["technology", t.technology], ["security", t.security], ["standards", t.standards]];
-  const advancedCount = Number(source !== "all") + Number(unreadOnly);
+  const advancedCount = Number(source !== "all") + Number(unreadOnly) + Number(notesOnly);
   const hasFilters = Boolean(advancedCount || notesOnly || savedOnly || query || category !== "all");
   // Keep the latest-news order. A busy feed can push all authored notes past the first page.
   const archiveItem = !hasFilters && !visible.some((item) => noteIds.has(item.id))
@@ -171,9 +175,12 @@ export function NewsFeedClient({ locale, items }: { locale: Locale; items: NewsI
         </div>
       </div>
       <div className="news-bar">
-        <div className="news-chiprow">{filters.map(([value, label]) => <button type="button" aria-pressed={category === value} key={value} onClick={() => { setCategory(value); setLimit(12); }}>{label}</button>)}</div>
+        <select className="news-topic" aria-label={{tr:"Haber konusu",en:"News topic",de:"Nachrichtenthema",zh:"新闻主题"}[locale]}
+          value={category} onChange={event => { setCategory(event.target.value as typeof category); setLimit(12); }}>
+          {filters.map(([value, label]) => <option key={value} value={value}>{value === "all" ?
+            {tr:"Tüm konular",en:"All topics",de:"Alle Themen",zh:"全部主题"}[locale] : label}</option>)}
+        </select>
         <div className="news-chiprow">
-          <button type="button" aria-pressed={notesOnly} onClick={() => { setNotesOnly(!notesOnly); setLimit(12); }}>{ui.localNotes}</button>
           <button type="button" aria-pressed={savedOnly} onClick={() => { setSavedOnly(!savedOnly); setLimit(12); }}>{t.savedOnly} <span aria-hidden="true">· {validFavorites.length}</span></button>
         </div>
       <div className="news-refine">
@@ -182,6 +189,7 @@ export function NewsFeedClient({ locale, items }: { locale: Locale; items: NewsI
             <label>{t.sourceFilter}<select value={source} onChange={e => { setSource(e.target.value as typeof source); setLimit(12); }}>
               <option value="all">{t.allSources}</option>{sources.map(item => <option key={item} value={item}>{item}</option>)}
             </select></label>
+            <button type="button" aria-pressed={notesOnly} onClick={() => { setNotesOnly(!notesOnly); setLimit(12); }}>{ui.localNotes}</button>
             <button type="button" aria-pressed={unreadOnly} onClick={() => { setUnreadOnly(!unreadOnly); setLimit(12); }}>{ui.unread}</button>
           </div>
         </details>
@@ -246,3 +254,13 @@ export function NewsFeedClient({ locale, items }: { locale: Locale; items: NewsI
 
 const noSubscription = () => () => {};
 const emptyIds: string[] = [];
+
+function readNewsList(field: string) {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = localStorage.getItem(field);
+    const parsed: unknown = raw && raw.length <= 30000 ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed.filter((item): item is string =>
+      typeof item === "string" && /^[a-z0-9-]{3,120}$/i.test(item)).slice(-200) : [];
+  } catch { return []; }
+}
