@@ -91,7 +91,7 @@ for (const locale of ["tr", "en", "de", "zh"]) {
   });
 }
 
-test("both guides keep their original routes, and no other frontier guide is specialised", () => {
+test("both case overrides keep their original routes and dates independently of the HTTP guide", () => {
   assert.equal(frontierPosts.length, 15);
   assert.equal(frontierLocalizedGuides.length, 15);
   const targets = [jsonSlug, writingSlug].sort();
@@ -102,7 +102,7 @@ test("both guides keep their original routes, and no other frontier guide is spe
     const writing = list.find((p) => p.slug === writingSlug);
     const sibling = list.find((p) => p.slug === nearbySlug);
     assert.ok(sibling);
-    assert.equal(sibling.updated, "2026-08-02");
+    assert.equal(sibling.updated, "2026-12-29");
     assert.equal(json.relatedTools.length, 4);
     assert.equal(writing.relatedTools.length, 5);
     assert.equal(json.sources.length, 2);

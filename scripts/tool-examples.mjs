@@ -1,3 +1,4 @@
+import { toolExampleReviewDate } from "../app/lib/editorial-release.ts";
 import { sampleInputs, sampleValues } from "../app/lib/localized-samples.ts";
 import notes from "../app/lib/decision-notes.json" with { type: "json" };
 import inputs from "./decision-inputs.json" with { type: "json" };
@@ -43,7 +44,11 @@ function scenario(slug,lang,custom) {
   if (definitions[slug]) {
     const {fields:list} = definitions[slug];
     const demo = override(list,sampleValues(slug, lang, list, definitions[slug].demo));
-    return [fields(list,demo), () => runStudioTool(slug,demo,lang)];
+    // Only the dated illustration is frozen. The live planner uses the current day.
+    const review = slug === "icerik-guncellik-portfoyu-planlayici" ? toolExampleReviewDate(slug) : null;
+    const input = fields(list,demo);
+    if (review) input.push([{tr:"Örneğin tarihi",en:"Example date",de:"Beispieldatum",zh:"示例日期"}[lang],review]);
+    return [input, () => runStudioTool(slug,demo,lang,review ? Date.parse(review+"T00:00:00Z") : undefined)];
   }
   if (essentialTools.some(tool=>tool.slug===slug)) {
     const list = fieldsFor(slug, lang);

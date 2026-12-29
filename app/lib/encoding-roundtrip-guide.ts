@@ -2,11 +2,11 @@ import type { Locale } from "./site";
 import type { ArticleSection, Post } from "./posts";
 import type { LocalizedGuide } from "./localized-guides";
 
-const slug = "dayanikli-metin-kodlama-donusturme-rehberi";
+export const encodingSlug = "dayanikli-metin-kodlama-donusturme-rehberi";
 const updated = "2026-12-17";
 type Copy = { title: string; description: string; sections: ArticleSection[] };
 
-const copy: Record<Locale, Copy> = {
+export const encodingCopy: Record<Locale, Copy> = {
   "tr": {
     "title": "Aynı harf, farklı baytlar: metin dönüşümünü nasıl sınarsın?",
     "description": "İki é aynı görünse de UTF-8 baytları farklı olabilir. HEX ve Base32 ile farkı göster, sonra büyük tamsayı ve TOML ayarlarında neyin korunması gerektiğini sınamayı öğren.",
@@ -176,24 +176,24 @@ const sources = [
 ];
 
 export function encodingPost(post: Post): Post {
-  if (post.slug !== slug) return post;
+  if (post.slug !== encodingSlug) return post;
   return {
     ...post, updated, sources,
-    title: { tr: copy.tr.title, en: copy.en.title },
-    excerpt: { tr: copy.tr.description, en: copy.en.description },
-    description: { tr: copy.tr.description, en: copy.en.description },
+    title: { tr: encodingCopy.tr.title, en: encodingCopy.en.title },
+    excerpt: { tr: encodingCopy.tr.description, en: encodingCopy.en.description },
+    description: { tr: encodingCopy.tr.description, en: encodingCopy.en.description },
     readTime: { tr: "4 dk", en: "4 min" },
-    sections: { tr: copy.tr.sections, en: copy.en.sections },
+    sections: { tr: encodingCopy.tr.sections, en: encodingCopy.en.sections },
   };
 }
 
 export function encodingLocalizedGuide(guide: LocalizedGuide): LocalizedGuide {
-  if (guide.slug !== slug) return guide;
+  if (guide.slug !== encodingSlug) return guide;
   return {
     ...guide, updated, sources,
     copy: {
-      de: { ...guide.copy.de, ...copy.de, excerpt: copy.de.description, readTime: "4 Min." },
-      zh: { ...guide.copy.zh, ...copy.zh, excerpt: copy.zh.description, readTime: "约 4 分钟" },
+      de: { ...guide.copy.de, ...encodingCopy.de, excerpt: encodingCopy.de.description, readTime: "4 Min." },
+      zh: { ...guide.copy.zh, ...encodingCopy.zh, excerpt: encodingCopy.zh.description, readTime: "约 4 分钟" },
     },
   };
 }

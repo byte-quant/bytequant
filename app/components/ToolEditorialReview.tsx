@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+import { fileCheck } from "../lib/file-checks";
 import { absoluteUrl, toolPath } from "../lib/site";
 import { GuideShare } from "./GuideShare";
 import { ToolGuideNav } from "./ToolGuideNav";
@@ -32,8 +34,12 @@ export function hasVerifiedDemo(slug: string) {
   return Object.hasOwn(results, slug);
 }
 
-export function ToolEditorialReview({ tool, locale, faq }: { tool: Tool; locale: Locale; faq:[string,string][] }) {
+export function ToolEditorialReview({ tool, locale, faq, children }: { children: ReactNode; tool: Tool; locale: Locale; faq:[string,string][] }) {
   const t = copy[locale];
+  const tip = fileCheck(tool.slug, locale);
+  const summary = tool.short[locale];
+  const description = tool.description[locale];
+  const detail = description.startsWith(summary) ? description.slice(summary.length).trim() : description;
   const guidance = getToolGuidanceDetails(tool);
   const deepDive = getToolDeepDive(tool.slug);
   const demo = results[tool.slug]?.[locale];
@@ -46,11 +52,16 @@ export function ToolEditorialReview({ tool, locale, faq }: { tool: Tool; locale:
   return (
     <section className="container tool-editorial-review is-published" data-editorial-status="published" data-editorial-depth="applied" data-content-depth="task-specific" aria-labelledby={`editorial-${tool.slug}`}>
       <header className="tool-editorial-heading">
-        <div className="guide-title"><span>{t.title}</span><h2 id={`editorial-${tool.slug}`}>{tool.title[locale]}</h2></div>
+        <div className="guide-title">
+          <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M12 6c-3-2-6-2-10-1v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1Zm0 0v14M5 9l4 .4M5 12.5l4 .4"/>
+          </svg>
+          <div><span>{t.title}</span><h2 id={`editorial-${tool.slug}`}>{tool.title[locale]}</h2></div>
+        </div>
         <ToolGuideNav locale={locale} />
       </header>
       <div className="guide-chapter" id="guide-method">
-      {!tool.description[locale].startsWith(tool.short[locale]) && <p>{tool.description[locale]}</p>}
+
       <div className="tool-method-layout">
       <div className="tool-editorial-scenarios tool-editorial-grid" data-tool-acceptance="three-scenario">
         <h3>{({ tr: "Uygulama adımları", en: "Practical steps", de: "Praktische Schritte", zh: "实际操作步骤" })[locale]}</h3>
@@ -63,7 +74,18 @@ export function ToolEditorialReview({ tool, locale, faq }: { tool: Tool; locale:
       </div>
       <ToolComparison slug={tool.slug} locale={locale} />
       </div>
-      {!tool.steps[locale].some(step=>step.includes(guidance.boundary[locale])) && <aside className="task-limit"><strong>{t.boundary}</strong>{guidance.boundary[locale]}</aside>}
+      {detail && <p className="method-note">{detail}</p>}
+      {tip && <details className="method-help">
+        <summary>{{ tr:"Sık karşılaşılan sorun", en:"Common issue and fix", de:"Häufiges Problem und Lösung", zh:"常见问题与解决办法" }[locale]}</summary>
+        <p>{tip}</p>
+      </details>}
+      {!tool.steps[locale].some(step=>step.includes(guidance.boundary[locale])) && <aside className="task-limit">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+          <circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.6"/>
+        </svg>
+        <div><strong>{t.boundary}</strong>{guidance.boundary[locale]}</div>
+      </aside>}
+      {children}
       </div>
       <div className="guide-chapter" id="guide-examples">
       {exportNotes[tool.slug] && <aside className="case-reading"><p>{exportNotes[tool.slug][locale]}</p></aside>}

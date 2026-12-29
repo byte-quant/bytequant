@@ -13,6 +13,8 @@ This document separates repository checks from account-side controls. Passing th
 
 ## Publisher-content quality
 
+See [the page-level content audit](ADSENSE-VALUE-REVIEW.md) for the four-language report, how to interpret a failure and the manual checks.
+
 - [x] All 342 distinct public tools remain indexable and are included in the sitemap.
 - [x] Twelve legacy alias URLs preserve old links, point to the canonical tool, and remain `noindex` to prevent duplicate indexing.
 - [x] Every tool page discloses its method, acceptance check, limitations, local-processing behavior, and publication status.
@@ -42,7 +44,7 @@ Verify the live canonical and language links against the sitemap. Use [URL Inspe
 
 ## Release gate
 
-Run `pnpm run lint`, `pnpm run test`, `pnpm run build`, `pnpm run audit:static`, `pnpm run audit:adsense`, `pnpm run audit:content`, `pnpm run audit:stage4`, `pnpm run audit:licenses`, and `pnpm run build:sites`. A release is not ready if any command fails.
+Run `pnpm run lint`, `pnpm run test`, `pnpm run build`, `pnpm run audit:static`, `pnpm run audit:adsense`, `pnpm run audit:adsense-value`, `pnpm run audit:content`, `pnpm run audit:stage4`, `pnpm run audit:licenses`, and `pnpm run build:sites`. A release is not ready if any command fails.
 
 Official references:
 

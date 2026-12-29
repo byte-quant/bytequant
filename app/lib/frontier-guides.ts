@@ -1,6 +1,8 @@
+import { encodingCopy, encodingSlug, encodingPost, encodingLocalizedGuide } from "./encoding-roundtrip-guide";
+import { focusPlanningCopy, focusPlanningSlug, focusPlanningUpdated } from "./focus-planning-guide";
 import { csvDeliverySlug, csvDeliverySections, csvDeliveryUpdated, csvDeliverySources, csvDeliveryDescription } from "./csv-delivery-guide";
-import { toolName } from "./guide-tool-links";
-import { withFrontierPostCase, withFrontierLocalizedCase } from "./frontier-guide-cases";
+import { workedCases } from "./frontier-worked-cases";
+import { frontierGuideCase, withFrontierPostCase, withFrontierLocalizedCase } from "./frontier-guide-cases";
 import type { Locale } from "./site";
 import type { ArticleSection, Post } from "./posts";
 import type { LocalizedGuide } from "./localized-guides";
@@ -21,7 +23,7 @@ const guides: Guide[] = [
   { slug: "gizlilik-risk-minimizasyon-riza-rehberi", relatedTools: ["gizlilik-risk-kaydi-olusturucu", "veri-minimizasyonu-karar-matrisi", "riza-kaydi-sablonu", "veri-siniflandirma-etiketleyici"], title: l("Gizlilik Riskinden Veri Minimizasyonu ve Rıza Kaydına", "From Privacy Risk to Data Minimisation and Consent Records", "Vom Datenschutzrisiko zu Minimierung und Einwilligungsnachweis", "从隐私风险到数据最小化与同意记录"), excerpt: l("Veri alanlarını amaç ve zorunlulukla sorgulayın, kontrolleri sahiplenin ve rıza kanıtını sürümlü bir kayıt olarak tasarlayın.", "Challenge fields by purpose and necessity, assign controls, and design consent evidence as a versioned record.", "Datenfelder nach Zweck prüfen, Kontrollen zuordnen und Einwilligung versioniert dokumentieren.", "按目的与必要性审视字段、分配控制措施并将同意证据设计为版本化记录。"), category: l("Gizlilik yönetişimi", "Privacy governance", "Datenschutz-Governance", "隐私治理"), outcome: l("Bir ürün kayıt akışındaki her alan için amaç, alternatif, süre ve risk sahibi yazmak; gereksiz alanı kaldırmak ve bildirim sürümünü rıza kanıtına bağlamak.", "Document purpose, alternative, retention, and risk owner for every signup field, remove unnecessary data, and bind notice version to consent evidence.", "Zweck, Alternative, Frist und Risikoverantwortung je Registrierungsfeld dokumentieren.", "为每个注册字段记录目的、替代方案、保留期与风险责任人，删除非必要数据并将通知版本绑定到同意证据。"), boundary: l("Şablonlar hukuki dayanak seçmez veya rızanın geçerliliğini garanti etmez; uygulanabilir hukuk ve gerçek arayüz yetkili uzmanla incelenmelidir.", "Templates neither choose a lawful basis nor guarantee valid consent; review applicable law and the real interface with qualified expertise.", "Vorlagen wählen keine Rechtsgrundlage und garantieren keine wirksame Einwilligung.", "模板不会选择合法依据或保证同意有效；应由合格专家审查适用法律与真实界面。") },
   { slug: "dpia-saklama-ihlal-cerez-operasyon-rehberi", relatedTools: ["dpia-on-eleme-sihirbazi", "saklama-suresi-son-tarih-hesaplayici", "ihlal-bildirim-zaman-cizelgesi", "cerez-envanteri-risk-siniflandirici"], title: l("DPIA, Saklama, İhlal ve Çerez Envanteri İçin Operasyon Rehberi", "An Operations Guide to DPIA, Retention, Breaches, and Cookie Inventories", "Praxisleitfaden zu DSFA, Aufbewahrung, Vorfällen und Cookies", "DPIA、保留期、泄露与 Cookie 清单运营指南"), excerpt: l("Yasal karar vermeden önce risk sinyallerini, zaman çizelgesini, sorumluları ve kanıt bekleyen noktaları görünür kılın.", "Expose risk signals, timelines, owners, and evidence gaps before making a legal determination.", "Risikosignale, Zeitlinien, Verantwortung und Beleglücken vor Rechtsentscheidungen sichtbar machen.", "在作出法律判断前，明确风险信号、时间线、责任人与证据缺口。"), category: l("Gizlilik operasyonları", "Privacy operations", "Datenschutzbetrieb", "隐私运营"), outcome: l("Yeni bir analiz özelliğini DPIA ön elemeden geçirmek, kayıt sınıfları için silme inceleme tarihi üretmek, olay zamanlarını UTC kaydetmek ve çerezleri inceleme önceliğine ayırmak.", "Screen a new analytics feature, calculate deletion-review dates, record incident events in UTC, and prioritise cookie review.", "Analytics-Funktion prüfen, Löschdaten berechnen, Vorfälle in UTC protokollieren und Cookies priorisieren.", "初筛新分析功能、计算删除复核日期、以 UTC 记录事件并确定 Cookie 复核优先级。"), boundary: l("Araçlar mevzuatın hangi süre veya bildirimi zorunlu tuttuğunu belirlemez; yargı alanı, rol ve olay etkisi ayrı değerlendirilmelidir.", "The tools do not determine which deadline or notification law requires; assess jurisdiction, role, and incident impact separately.", "Die Werkzeuge bestimmen keine gesetzlichen Fristen; Rechtsraum und Ereigniswirkung separat prüfen.", "工具不会确定法律要求的期限或通知；必须另行评估司法辖区、角色与事件影响。") },
   { slug: "csp-sri-jwt-tarayici-guvenlik-rehberi", relatedTools: ["csp-kaynak-ifadesi-tester", "sri-degeri-dogrulayici", "jwt-claim-politikasi-denetleyici", "html-guvenli-atribut-denetleyici"], title: l("CSP, SRI, JWT ve HTML İçin Tarayıcı Güvenliği Ön Kontrolleri", "Browser Security Pre-checks for CSP, SRI, JWT, and HTML", "Browser-Sicherheitschecks für CSP, SRI, JWT und HTML", "CSP、SRI、JWT 与 HTML 的浏览器安全预检查"), excerpt: l("Kaynak politikasını, içerik bütünlüğünü, claim sözleşmesini ve riskli HTML özelliklerini ayrı güven sınırlarıyla denetleyin.", "Review source policy, resource integrity, claim contracts, and risky HTML attributes with separate trust boundaries.", "Quellenrichtlinie, Integrität, Claims und riskante HTML-Attribute getrennt prüfen.", "以独立信任边界检查源策略、资源完整性、声明契约与高风险 HTML 属性。"), category: l("Web uygulama güvenliği", "Web application security", "Webanwendungssicherheit", "Web 应用安全"), outcome: l("Harici bir script için SRI değerini doğrulamak, CSP source-list taslağını gerçek URL ile ön sınamak ve JWT payload claimlerini imza doğrulamasından açıkça ayırmak.", "Verify SRI for an external script, pre-test a CSP source-list with a real URL, and keep JWT payload checks distinct from signature verification.", "SRI prüfen, CSP-Source-List vorab testen und JWT-Claims klar von Signaturprüfung trennen.", "验证外部脚本 SRI、用真实 URL 预检 CSP source-list，并明确区分 JWT payload 检查与签名验证。"), boundary: l("Bu araçlar tam CSP eşleme motoru, sertifika zinciri, JWT imza doğrulayıcısı veya tarayıcı entegrasyon testi değildir.", "These tools are not a full CSP matcher, certificate-chain validator, JWT signature verifier, or browser integration test.", "Kein vollständiger CSP-Matcher, Zertifikatsprüfer, JWT-Signaturvalidator oder Browsertest.", "这些工具不是完整 CSP 匹配器、证书链验证器、JWT 签名验证器或浏览器集成测试。") },
-  { slug: "kaynak-kod-sir-ve-kimlik-on-kontrol-rehberi", relatedTools: ["git-diff-sir-tarayicisi", "api-anahtari-format-on-kontrolu", "paket-adi-benzerlik-tarayicisi", "punycode-domain-inceleyici", "ssh-yetkili-anahtar-inceleyici", "pem-blok-inceleyici"], title: l("Commit Öncesi Sır, Paket, Alan Adı ve Anahtar Hijyeni", "Pre-commit Secret, Package, Domain, and Key Hygiene", "Secret-, Paket-, Domain- und Schlüsselhygiene vor Commits", "提交前的秘密、包、域名与密钥卫生"), excerpt: l("Eklenen satırları yüksek sinyalli desenlerle tarayın, yazım benzeri paketleri sorgulayın ve yalnızca açık anahtar metadatasını inceleyin.", "Scan added lines for high-signal patterns, question lookalike packages, and inspect public-key metadata only.", "Neue Zeilen nach Secrets scannen, ähnliche Pakete prüfen und nur Public-Key-Metadaten untersuchen.", "扫描新增行中的高置信模式、质疑相似包名并仅检查公钥元数据。"), category: l("Güvenli geliştirme", "Secure development", "Sichere Entwicklung", "安全开发"), outcome: l("Pull request öncesinde diff taraması çalıştırmak, şüpheli paketi güvenilen listeyle karşılaştırmak, domain yazı sistemini incelemek ve açık SSH parmak izini ikinci kanalla doğrulamak.", "Scan a diff before review, compare suspicious packages to a trusted list, inspect domain scripts, and verify public SSH fingerprints over a second channel.", "Diff scannen, Pakete vergleichen, Domain-Schriften prüfen und SSH-Fingerabdruck über zweiten Kanal bestätigen.", "在审查前扫描 diff、将可疑包与可信列表比较、检查域名文字系统并通过第二通道验证 SSH 公钥指纹。"), boundary: l("Desen bulunmaması sır olmadığını veya paketin güvenilirliğini kanıtlamaz; gerçek sır sızdıysa döndürün ve geçmişi uygun süreçle temizleyin.", "No pattern match proves neither absence of secrets nor package trust; rotate real exposures and remediate history through an approved process.", "Kein Treffer beweist weder Secret-Freiheit noch Paketvertrauen; echte Secrets rotieren.", "未匹配模式不代表没有秘密或包可信；真实泄露必须轮换并按批准流程修复历史。") },
+  { slug: "kaynak-kod-sir-ve-kimlik-on-kontrol-rehberi", relatedTools: ["git-diff-sir-tarayicisi", "api-anahtari-format-on-kontrolu", "paket-adi-benzerlik-tarayicisi", "punycode-domain-inceleyici", "ssh-yetkili-anahtar-inceleyici", "pem-blok-inceleyici"], title: l("Commit Öncesi Sır, Paket, Alan Adı ve Anahtar Hijyeni", "Pre-commit Secret, Package, Domain, and Key Hygiene", "Secret-, Paket-, Domain- und Schlüsselhygiene vor Commits", "提交前的秘密、包、域名与密钥卫生"), excerpt: l("Eklenen satırları yüksek sinyalli desenlerle tarayın, yazım benzeri paketleri sorgulayın ve yalnızca açık anahtar metadatasını inceleyin.", "Scan added lines for high-signal patterns, question lookalike packages, and inspect public-key metadata only.", "Neue Zeilen nach Secrets scannen, ähnliche Pakete prüfen und nur Public-Key-Metadaten untersuchen.", "扫描新增行中的高置信模式、质疑相似包名并仅检查公钥元数据。"), category: l("Güvenli geliştirme", "Secure development", "Sichere Entwicklung", "安全开发"), outcome: l("Pull request öncesinde diff taraması çalıştırmak, şüpheli paketi güvenilen listeyle karşılaştırmak, domain yazı sistemini incelemek ve açık SSH parmak izini ikinci kanalla doğrulamak.", "Scan a diff before review, compare suspicious packages to a trusted list, inspect domain scripts, and verify public SSH fingerprints over a second channel.", "Diff scannen, Pakete vergleichen, Domain-Schriften prüfen und SSH-Fingerabdruck über zweiten Kanal bestätigen.", "在审查前扫描 diff、将可疑包与可信列表比较、检查域名文字系统并通过第二通道验证 SSH 公钥指纹。"), boundary: l("Desen bulunmaması sır olmadığını veya paketin güvenilirliğini kanıtlamaz; gerçek sır sızdıysa döndürün ve geçmişi uygun süreçle temizleyin.", "A pattern check cannot establish that a file is free of secrets or a package is trustworthy. Rotate real exposures and remediate history through an approved process.", "Kein Treffer beweist weder Secret-Freiheit noch Paketvertrauen; echte Secrets rotieren.", "未匹配模式不代表没有秘密或包可信；真实泄露必须轮换并按批准流程修复历史。") },
   { slug: "seffaf-operasyon-hesaplari-rehberi", relatedTools: ["yuzde-dagilim-dengeleyici", "birim-fiyat-karsilastirici", "nakit-pisti-hesaplayici", "stok-yeniden-siparis-hesaplayici", "toplanti-maliyeti-hesaplayici"], title: l("Şeffaf Formüllerle Operasyon ve Maliyet Senaryoları", "Operational and Cost Scenarios with Transparent Formulas", "Betriebs- und Kostenszenarien mit transparenten Formeln", "使用透明公式构建运营与成本场景"), excerpt: l("Yüzde dağılımı, birim fiyat, nakit pisti, stok eşiği ve toplantı maliyetini ortak varsayım tablosunda yönetin.", "Manage allocation, unit price, runway, reorder points, and meeting cost in one assumptions table.", "Verteilung, Grundpreis, Liquidität, Bestellpunkt und Meetingkosten gemeinsam modellieren.", "在统一假设表中管理百分比分配、单位价格、现金周期、再订购点与会议成本。"), category: l("Operasyon planlama", "Operations planning", "Betriebsplanung", "运营规划"), outcome: l("Aynı karar için temel, olumsuz ve iyimser senaryoları üretmek; para birimi, vergi, zamanlama ve belirsizliği çıktı yanında açıkça kaydetmek.", "Build baseline, adverse, and optimistic cases for one decision while recording currency, tax, timing, and uncertainty next to results.", "Basis-, Negativ- und Optimistikszenarien samt Währung, Steuer und Unsicherheit dokumentieren.", "为同一决策构建基准、不利与乐观场景，并在结果旁记录货币、税费、时点与不确定性。"), boundary: l("Sabit oran ve ortalamalar gerçek talep, fiyat, nakit akışı veya davranış dağılımını temsil etmeyebilir; sonuç tavsiye değil senaryodur.", "Fixed rates and averages may not represent real demand, pricing, cash flow, or behaviour; results are scenarios, not advice.", "Feste Werte repräsentieren reale Nachfrage oder Cashflow möglicherweise nicht; Ergebnisse sind Szenarien.", "固定比率与平均值可能不代表真实需求、价格、现金流或行为分布；结果仅为场景而非建议。") },
   { slug: "orneklem-guven-araligi-kapasite-rehberi", relatedTools: ["orneklem-buyuklugu-tahminleyici", "guven-araligi-hesaplayici", "vardiya-kapsama-hesaplayici", "maas-saatlik-ucret-donusturucu"], title: l("Örneklem, Güven Aralığı ve Kapasite Hesaplarını Doğru Yorumlama", "Interpreting Sample, Confidence, and Capacity Calculations Correctly", "Stichproben-, Konfidenz- und Kapazitätsrechnungen richtig deuten", "正确解释样本量、置信区间与容量计算"), excerpt: l("Formülü yeniden üretilebilir tutun; örnekleme tasarımı, yanlılık, dağılım ve iş gücü varsayımlarını sonucun dışında bırakmayın.", "Keep formulas reproducible and do not hide sampling design, bias, distribution, or workforce assumptions.", "Formeln reproduzierbar halten und Stichprobendesign, Bias sowie Kapazitätsannahmen offenlegen.", "保持公式可复现，并明确样本设计、偏差、分布与人员假设。"), category: l("Nicel karar desteği", "Quantitative decision support", "Quantitative Entscheidungshilfe", "定量决策支持"), outcome: l("Bir oran araştırması için örneklem tahmini yapmak, ortalama için yaklaşık güven aralığı üretmek ve vardiya açığını saatlik tabloda göstermek.", "Estimate a sample for a proportion study, build an approximate mean interval, and show hourly staffing gaps.", "Stichprobe schätzen, Mittelwertintervall berechnen und stündliche Personallücken zeigen.", "估算比例研究样本、构建均值近似区间并显示每小时人员缺口。"), boundary: l("Yaklaşık z formülleri karmaşık örnekleme, küçük örnek, bağımlı gözlem veya ağır kuyrukları çözmez; istatistik uzmanı gerekir.", "Approximate z formulas do not solve complex samples, small n, dependence, or heavy tails; obtain statistical review.", "z-Näherungen lösen keine komplexen Stichproben oder Abhängigkeiten; statistische Prüfung nötig.", "近似 z 公式不能解决复杂抽样、小样本、相关观测或重尾问题；需统计专家复核。") },
   { slug: "odak-zaman-ve-ekip-planlama-rehberi", relatedTools: ["zaman-bloklama-plani", "pomodoro-oturum-planlayici", "etkinlik-kontrol-listesi-olusturucu", "toplanti-maliyeti-hesaplayici"], title: l("Odak Süresi, Etkinlik ve Ekip Maliyetini Birlikte Planlama", "Planning Focus Time, Events, and Team Cost Together", "Fokuszeit, Veranstaltungen und Teamkosten gemeinsam planen", "协同规划专注时间、活动与团队成本"), excerpt: l("Görevleri zaman bloklarına çevirin, molayı koruyun, sorumluyu görünür yapın ve toplantı süresinin fırsat maliyetini hesaplayın.", "Turn tasks into time blocks, protect breaks, expose ownership, and calculate the opportunity cost of meetings.", "Aufgaben blocken, Pausen schützen, Verantwortung zeigen und Meetingkosten berechnen.", "将任务转为时间块、保护休息、明确责任人并计算会议机会成本。"), category: l("Kişisel ve ekip üretkenliği", "Personal and team productivity", "Persönliche und Teamproduktivität", "个人与团队生产力"), outcome: l("Bir yayın gününü öncelikli bloklara ayırmak, altı odak oturumu planlamak, kontrol listesini sahip ve tarihle bağlamak ve toplantı maliyetini alternatifle karşılaştırmak.", "Split a release day into priority blocks, schedule six focus sessions, bind checklist items to owners and dates, and compare meeting cost with an alternative.", "Release-Tag blocken, Fokus planen, Checkliste Verantwortlichen zuordnen und Meetingkosten vergleichen.", "将发布日拆为优先时间块、安排六次专注会话、关联清单责任人与日期并比较会议成本与替代方案。"), boundary: l("Planlayıcı takvim rezervasyonu yapmaz, insan enerjisini ölçmez veya çalışma hakkı kurallarını uygulamaz; kullanıcı planı değiştirebilmelidir.", "The planner books no calendar, measures no human energy, and enforces no labour rules; users must be able to change the plan.", "Der Planer bucht keinen Kalender und erzwingt kein Arbeitsrecht; Nutzer müssen den Plan ändern können.", "规划器不会预订日历、衡量人的精力或执行劳动规则；用户必须能修改计划。") },
@@ -29,115 +31,18 @@ const guides: Guide[] = [
   { slug: "doi-eleme-kanit-tekillestirme-rehberi", relatedTools: ["doi-toplu-dogrulayici", "literatur-eleme-karar-gunlugu", "kanit-tablosu-tekillestirici", "iddia-kanit-boslugu-inceleyici"], title: l("DOI Doğrulamadan Kanıt Tablosu Tekilleştirmeye Araştırma Akışı", "A Research Workflow from DOI Validation to Evidence Deduplication", "Rechercheablauf von DOI-Prüfung bis Evidenz-Deduplizierung", "从 DOI 验证到证据表去重的研究工作流"), excerpt: l("Kaynak kimliğini normalleştirin, eleme kararını gerekçelendirin, çatışmayı görünür yapın ve olası kopyaları insan incelemesine hazırlayın.", "Normalise source identifiers, justify screening decisions, expose conflicts, and prepare likely duplicates for human review.", "Quellenkennungen normalisieren, Screening begründen, Konflikte zeigen und Duplikate prüfen.", "规范来源标识、说明筛选决策、暴露冲突并将可能重复项交由人工复核。"), category: l("Kanıt yönetimi", "Evidence management", "Evidenzmanagement", "证据管理"), outcome: l("Bir tarama dışa aktarımındaki DOI’leri tek biçime getirmek, iki inceleyicinin karar çakışmasını bulmak ve başlık/yıl benzerliğini yalnızca aday eşleşme olarak raporlamak.", "Normalise DOI values in a search export, find reviewer decision conflicts, and report title/year similarity only as candidate matches.", "DOIs normalisieren, Reviewer-Konflikte finden und Titelähnlichkeit nur als Kandidat melden.", "规范检索导出的 DOI、查找审查者决策冲突并仅将标题/年份相似性报告为候选匹配。"), boundary: l("DOI sözdizimi kaynağın varlığını veya kalitesini kanıtlamaz; fuzzy eşleşme kayıtları otomatik silmemelidir.", "DOI syntax proves neither source existence nor quality, and fuzzy matching must never delete records automatically.", "DOI-Syntax beweist weder Existenz noch Qualität; Fuzzy-Matches dürfen nie automatisch löschen.", "DOI 语法不能证明来源存在或质量；模糊匹配绝不能自动删除记录。") },
 ];
 
-const headings: Record<Locale, string[]> = {
-  tr: ["Kararı ve başarı ölçütünü tanımlayın", "Girdi sözleşmesini ve hakları hazırlayın", "Akışı küçük, geri alınabilir adımlarla çalıştırın", "Hata ve sınır vakalarını kasıtlı olarak sınayın", "Çıktıyı kaynakla uzlaştırın", "Kanıtı, sınırı ve sonraki incelemeyi kaydedin"],
-  en: ["Define the decision and success criteria", "Prepare the input contract and rights", "Run small, reversible workflow steps", "Deliberately test failures and edge cases", "Reconcile output with the source", "Record evidence, limits, and next review"],
-  de: ["Entscheidung und Erfolgskriterien definieren", "Eingabevertrag und Rechte vorbereiten", "Kleine reversible Schritte ausführen", "Fehler und Grenzfälle bewusst testen", "Ausgabe mit Quelle abgleichen", "Belege, Grenzen und nächste Prüfung protokollieren"],
-  zh: ["定义决策与成功标准", "准备输入契约与使用权", "以小而可逆的步骤执行工作流", "主动测试失败与边界案例", "将输出与来源核对", "记录证据、边界与下次复核"],
-};
-
-const paragraphs: Record<Locale, Array<(g: Guide) => string>> = {
-  tr: [
-    (g) => `Araç seçmeden önce verilecek kararı, kararın sahibini ve yanlış sonucun etkisini yazın. Bu rehberdeki somut hedef şudur: ${g.outcome.tr} “Çıktı üretildi” bir başarı ölçütü değildir; doğruluk, tamlık, geri alınabilirlik, süre ve insan onayı için ölçülebilir eşikler belirleyin. Kararı etkileyen varsayımları ilk sayfada görünür tutmak, sonradan yapılan gerekçelendirmeyi ve otomasyon yanlılığını azaltır.`,
-    (g) => `Yalnızca sentetik veri, kendi veriniz veya açıkça kullanım hakkınız bulunan içerikle başlayın. Ham girdiyi salt okunur bir kopya olarak koruyun; alan adı, tür, birim, dil, tarih biçimi, kodlama, eksik değer ve yinelenen kayıt kurallarını ayrı bir sözlükte yazın. ${g.boundary.tr} Hassas veri gerekiyorsa veri minimizasyonu uygulayın ve paylaşılabilir örneklerde gerçek kişileri temsil eden değer kullanmayın.`,
-    (g) => `Akışı tek bir büyük dönüşüm yerine gözlenebilir kapılara ayırın: giriş doğrulaması, dönüşüm, yapısal kontrol, önce/sonra karşılaştırması ve dışa aktarma. ${g.relatedTools.map(slug=>toolName(slug,"tr")).join(", ")} araçlarının her biri için beklenen girdi, beklenen çıktı, hata mesajı ve durdurma koşulu yazılı olsun. İlk denemeyi tek kayıtla yapın; küçük toplu örnek başarıyla uzlaşmadan büyük dosyaya geçmeyin.`,
-    (g) => `Mutlu yol örneğinin yanında boş girdi, bozuk kodlama, beklenmeyen Unicode, aşırı uzun değer, eksik zorunlu alan, yinelenen anahtar, negatif sayı, sıfıra bölme, yanlış zaman dilimi ve kasıtlı çelişki deneyin. Hata kullanıcıya hangi alanın neden geçersiz olduğunu ve düzeltmek için ne yapacağını söylemelidir. Sessiz düzeltme yerine değişen değeri ve uygulanan varsayımı sonuçla birlikte gösterin. “${g.title.tr}” için test kümesini şu somut çıktıya göre daraltın: ${g.outcome.tr}`,
-    (g) => `Kaynak ve çıktı için satır, alan, toplam, boş değer, tekil anahtar ve kontrol toplamlarını karşılaştırın. Dönüşüm tersine çevrilebiliyorsa gidiş-dönüş testi yapın; değilse veri kaybı listesini yayınlayın. Rastgele seçilmiş birkaç kaydı elle inceleyin ve önemli iddiaları birincil kaynağa kadar takip edin. Görsel olarak düzgün bir tablo, yapısal olarak doğru veya gerçeğe uygun olduğunun kanıtı değildir. Bu rehberde uzlaştırma şu sınırı da korumalıdır: ${g.boundary.tr}`,
-    (g) => `Son çalışma kaydına tarih, araç ve veri sürümü, kabul eşiği, bilinen sınırlar, hata vakaları, çıktı özeti, insan onayı ve yeniden inceleme tarihi ekleyin. ${g.boundary.tr} Hukuki, güvenlik, sağlık veya finans etkisi bulunan kararlarda güncel birincil kaynak ve yetkili uzman incelemesini iş akışının zorunlu kapısı yapın; araç sonucunu kesin doğrulama diye sunmayın.`,
-  ],
-  en: [
-    (g) => `Before selecting a tool, write down the decision, its owner, and the impact of a wrong result. The practical objective here is: ${g.outcome.en} “Output was produced” is not a success criterion; define measurable thresholds for accuracy, completeness, reversibility, time, and human approval. Keeping assumptions visible from the start reduces post-hoc justification and automation bias.`,
-    (g) => `Begin only with synthetic data, your own data, or material whose reuse rights are explicit. Preserve the raw input read-only and document field names, types, units, language, dates, encoding, missing values, and duplicate rules in a separate dictionary. ${g.boundary.en} Minimise sensitive data and never use values representing real people in shareable examples.`,
-    (g) => `Split the workflow into observable gates: input validation, transformation, structural review, before/after comparison, and export. For ${g.relatedTools.map(slug=>toolName(slug,"en")).join(", ")}, document expected input, output, failure message, and stop condition. Start with one record and do not scale until a small batch reconciles successfully.`,
-    (g) => `Alongside the happy path, test empty input, malformed encoding, unexpected Unicode, oversized values, missing required fields, duplicate keys, negative numbers, division by zero, wrong time zones, and deliberate contradictions. Errors should name the invalid field, explain why it failed, and state the next corrective action. Prefer visible assumptions to silent correction. For “${g.title.en},” narrow the test set around this concrete outcome: ${g.outcome.en}`,
-    (g) => `Reconcile source and output row counts, fields, totals, missing values, unique keys, and checksums. Run a round-trip test when conversion is reversible; otherwise publish a data-loss list. Manually inspect a random sample and trace consequential claims to primary evidence. A visually tidy table is not proof of structural or factual correctness. This guide's reconciliation must also preserve this boundary: ${g.boundary.en}`,
-    (g) => `Record date, tool and data version, acceptance threshold, known limits, failure cases, output summary, human approval, and next review. ${g.boundary.en} For legal, security, health, or financial impact, make qualified review against current primary sources a mandatory workflow gate; never present a tool result as conclusive verification.`,
-  ],
-  de: [
-    (g) => `Vor der Werkzeugwahl werden Entscheidung, Verantwortung und Folgen eines Fehlers dokumentiert. Das konkrete Ziel lautet: ${g.outcome.de} Eine erzeugte Ausgabe ist noch kein Erfolg; Genauigkeit, Vollständigkeit, Reversibilität, Zeit und menschliche Freigabe brauchen messbare Schwellen. Sichtbare Annahmen reduzieren nachträgliche Rechtfertigung und Automationsbias.`,
-    (g) => `Beginnen Sie nur mit synthetischen, eigenen oder klar lizenzierten Daten. Bewahren Sie die Rohdaten schreibgeschützt auf und dokumentieren Sie Felder, Typen, Einheiten, Sprache, Datum, Kodierung, Leerwerte und Duplikate. ${g.boundary.de} Sensible Daten werden minimiert; teilbare Beispiele enthalten keine realen Personenwerte.`,
-    (g) => `Teilen Sie den Ablauf in Eingabeprüfung, Transformation, Strukturkontrolle, Vorher/Nachher-Vergleich und Export. Für ${g.relatedTools.map(slug=>toolName(slug,"de")).join(", ")} werden Eingabe, Ausgabe, Fehlermeldung und Stoppbedingung festgelegt. Erst einen Datensatz, dann einen kleinen Batch testen und abgleichen.`,
-    (g) => `Testen Sie leere und fehlerhafte Eingaben, unerwartetes Unicode, übergroße Werte, fehlende Pflichtfelder, Duplikate, negative Zahlen, Division durch null, falsche Zeitzonen und bewusste Widersprüche. Fehler müssen Feld, Grund und Korrekturschritt nennen; Annahmen werden sichtbar statt still korrigiert. Für „${g.title.de}“ wird die Testmenge auf dieses konkrete Ergebnis zugeschnitten: ${g.outcome.de}`,
-    (g) => `Gleichen Sie Zeilen, Felder, Summen, Leerwerte, eindeutige Schlüssel und Prüfsummen zwischen Quelle und Ausgabe ab. Reversible Konvertierungen brauchen Round-Trip-Tests; andernfalls wird möglicher Datenverlust dokumentiert. Eine Stichprobe wird manuell geprüft und wichtige Aussagen bis zur Primärquelle verfolgt. Zusätzlich gilt für diesen Leitfaden: ${g.boundary.de}`,
-    (g) => `Protokollieren Sie Datum, Werkzeug- und Datenversion, Schwellen, Grenzen, Fehlerfälle, Ausgabe, Freigabe und nächste Prüfung. ${g.boundary.de} Rechtliche, sicherheitskritische, gesundheitliche oder finanzielle Entscheidungen erfordern qualifizierte Prüfung mit aktuellen Primärquellen.`,
-  ],
-  zh: [
-    (g) => `选择工具前先写明要作出的决策、责任人以及错误结果的影响。本指南的实际目标是：${g.outcome.zh}“生成了输出”并非成功标准；应为准确性、完整性、可逆性、时间与人工批准设定可衡量阈值。从一开始就公开假设，可减少事后合理化与自动化偏见。`,
-    (g) => `仅使用合成数据、自有数据或重用权明确的材料。以只读方式保留原始输入，并在独立字典中记录字段名、类型、单位、语言、日期、编码、缺失值与重复规则。${g.boundary.zh}尽量减少敏感数据，共享示例不得使用代表真实个人的值。`,
-    (g) => `把工作流拆为可观察关卡：输入验证、转换、结构检查、前后比较与导出。为 ${g.relatedTools.map(slug=>toolName(slug,"zh")).join("、")} 明确记录预期输入、输出、失败消息与停止条件。先用单条记录测试，小批量数据核对成功前不要扩展规模。`,
-    (g) => `除正常路径外，还要测试空输入、错误编码、异常 Unicode、超长值、缺失必填字段、重复键、负数、除零、错误时区与故意冲突。错误消息应指出无效字段、失败原因与纠正动作；不要静默修复，应在结果旁显示改变的值与所用假设。针对《${g.title.zh}》，测试集应围绕这一具体结果设计：${g.outcome.zh}`,
-    (g) => `核对来源与输出的行数、字段、总计、缺失值、唯一键与校验值。可逆转换应执行往返测试；不可逆时应发布数据丢失清单。人工抽查随机记录，并把重要主张追溯到第一手来源。视觉整齐的表格不能证明结构或事实正确。本指南的核对还必须遵守这一边界：${g.boundary.zh}`,
-    (g) => `最终记录应包含日期、工具与数据版本、验收阈值、已知边界、失败案例、输出摘要、人工批准与下次复核日期。${g.boundary.zh}涉及法律、安全、健康或财务影响时，应把合格专家依据最新一手来源的复核设为强制关卡，绝不能把工具结果表述为最终验证。`,
-  ],
-};
-
-const sectionDetail: Record<Locale, string[]> = {
-  tr: [
-    "Kararı tek cümleyle yazın; başarı ölçütünü, sorumluyu ve otomatikleştirilmeyecek son onayı daha veri girmeden belirleyin.",
-    "Girdi sözlüğünde alan, tür, birim, dil, zaman dilimi, boş değer ve hassasiyet sınıfını ayrı ayrı kaydedin.",
-    "Her adım için beklenen çıktı şemasını ve bir sonraki araca aktarılabilecek en küçük veri kümesini tanımlayın.",
-    "Normal örneğin yanında boş, bozuk, aşırı büyük, çelişkili ve kötü niyetli girdileri ayrı test vakaları olarak saklayın.",
-    "Kaynak ve sonuç arasında satır, toplam, boş değer, benzersiz anahtar ve değişen alan uzlaştırması yapın.",
-    "Teslim kaydına tarih, sürüm, varsayım, hata yolu, bilinen sınır, insan onayı ve sonraki inceleme tarihini ekleyin.",
-  ],
-  en: [
-    "State the decision in one sentence, then define success, ownership, and the final approval that must not be automated before entering data.",
-    "Document field, type, unit, language, time zone, missing-value rule, and sensitivity class separately in the input dictionary.",
-    "For every step, define the expected output schema and the smallest data set that may move to the next tool.",
-    "Keep empty, malformed, oversized, contradictory, and adversarial input as named test cases beside the happy path.",
-    "Reconcile rows, totals, missing values, unique keys, and changed fields between source and result.",
-    "Add date, version, assumptions, failure path, known limits, human approval, and next-review date to the handoff record.",
-  ],
-  de: [
-    "Formulieren Sie die Entscheidung in einem Satz und legen Sie Erfolg, Verantwortung sowie die nicht automatisierbare Endfreigabe vor der Dateneingabe fest.",
-    "Dokumentieren Sie Feld, Typ, Einheit, Sprache, Zeitzone, Leerwertregel und Schutzklasse getrennt im Eingabeverzeichnis.",
-    "Definieren Sie für jeden Schritt das erwartete Ausgabeschema und die kleinste Datenmenge, die weitergegeben werden darf.",
-    "Bewahren Sie leere, fehlerhafte, übergroße, widersprüchliche und missbräuchliche Eingaben als benannte Testfälle neben dem Normalfall auf.",
-    "Gleichen Sie Zeilen, Summen, Leerwerte, eindeutige Schlüssel und geänderte Felder zwischen Quelle und Ergebnis ab.",
-    "Ergänzen Sie Datum, Version, Annahmen, Fehlerpfad, bekannte Grenzen, menschliche Freigabe und nächste Prüfung im Übergabeprotokoll.",
-  ],
-  zh: [
-    "先用一句话写明要作出的决定，并在输入数据前定义成功标准、负责人以及不得自动化的最终批准。",
-    "在输入字典中分别记录字段、类型、单位、语言、时区、缺失值规则与敏感等级。",
-    "为每一步定义预期输出结构，以及允许传递到下一工具的最小数据集合。",
-    "除正常路径外，把空值、格式错误、超大、矛盾与恶意输入保存为命名测试案例。",
-    "在来源与结果之间核对行数、总计、缺失值、唯一键与变更字段。",
-    "在交付记录中加入日期、版本、假设、失败路径、已知边界、人工批准与下次复核日期。",
-  ],
-};
-
-function appliedDetail(locale: Locale, guide: Guide, index: number) {
-  const tool = toolName(guide.relatedTools[index % guide.relatedTools.length], locale);
-  const context = {
-    tr: `“${guide.title.tr}” için bu kaydı ${tool} adımına ve şu somut hedefe bağlayın: ${guide.outcome.tr}`,
-    en: `For “${guide.title.en},” connect this record to the ${tool} step and this concrete outcome: ${guide.outcome.en}`,
-    de: `Für „${guide.title.de}“ wird dieser Nachweis mit dem Schritt ${tool} und diesem konkreten Ziel verbunden: ${guide.outcome.de}`,
-    zh: `针对《${guide.title.zh}》，请把该记录关联到 ${tool} 步骤与这一具体目标：${guide.outcome.zh}`,
-  }[locale];
-  return `${sectionDetail[locale][index]} ${context}`;
-}
-
-function appliedBullet(locale: Locale, guide: Guide, index: number) {
-  const tool = toolName(guide.relatedTools[index % guide.relatedTools.length], locale);
-  return ({
-    tr: `${tool} adımında girdi, çıktı ve karar sahibini “${guide.title.tr}” hedefiyle birlikte kaydedin.`,
-    en: `At the ${tool} step, record input, output, and decision owner against the “${guide.title.en}” objective.`,
-    de: `Beim Schritt ${tool} Eingabe, Ausgabe und Verantwortung für das Ziel „${guide.title.de}“ protokollieren.`,
-    zh: `在 ${tool} 步骤中，围绕《${guide.title.zh}》目标记录输入、输出与决策责任人。`,
-  } as const)[locale];
-}
-
 function sections(locale: Locale, guide: Guide): ArticleSection[] {
   if (guide.slug === csvDeliverySlug) return csvDeliverySections[locale];
-  return headings[locale].map((heading, index) => ({
-    heading,
-    paragraphs: [paragraphs[locale][index](guide), appliedDetail(locale, guide, index)],
-    bullets: index === 0
-      ? [guide.outcome[locale]]
-      : index === headings[locale].length - 1
-        ? [guide.boundary[locale]]
-        : [appliedBullet(locale, guide, index)],
-  }));
+  if (guide.slug === encodingSlug) return encodingCopy[locale].sections;
+  if (guide.slug === focusPlanningSlug) return focusPlanningCopy[locale].sections;
+  const existing = frontierGuideCase(guide.slug);
+  if (existing) return existing.sections[locale];
+  const story = workedCases[guide.slug][locale];
+  return story.map((part, index) => {
+    if (index === 0) return { ...part, paragraphs: [...part.paragraphs, guide.outcome[locale]] };
+    if (index === story.length - 1) return { ...part, paragraphs: [...part.paragraphs, guide.boundary[locale]] };
+    return part;
+  });
 }
 
 const renamedToolSlugs: Record<string, string> = {
@@ -153,21 +58,38 @@ const publishedGuides = guides.slice(0, 15).map((guide) => ({
   relatedTools: guide.relatedTools.map((slug) => renamedToolSlugs[slug] ?? slug),
 }));
 
+function description(guide: Guide, locale: Locale) {
+  const intro = sections(locale, guide)[0].paragraphs[0];
+  return [guide.excerpt[locale], intro].join(locale === "zh" ? "" : " ");
+}
+
 export const frontierPosts: Post[] = publishedGuides.map((guide) => ({
   slug: guide.slug, relatedTools: guide.relatedTools, date: "2026-08-02",
-  updated: guide.slug === csvDeliverySlug ? csvDeliveryUpdated : "2026-08-02",
+  updated: guide.slug === csvDeliverySlug ? csvDeliveryUpdated : "2026-12-29",
   ...(guide.slug === csvDeliverySlug ? { sources: csvDeliverySources } : {}),
-  readTime: guide.slug === csvDeliverySlug ? { tr: "4 dk", en: "4 min" } : { tr: "18 dk", en: "17 min" }, title: { tr: guide.title.tr, en: guide.title.en }, excerpt: { tr: guide.excerpt.tr, en: guide.excerpt.en }, description: guide.slug === csvDeliverySlug ? csvDeliveryDescription : { tr: `${guide.excerpt.tr} Uygulama adımları, olumsuz testler, doğrulama ölçütleri ve güven sınırlarıyla ayrıntılı rehber.`, en: `${guide.excerpt.en} A detailed guide with implementation steps, negative tests, verification criteria, and trust boundaries.` }, category: { tr: guide.category.tr, en: guide.category.en }, visualSuggestion: { tr: "Yerel işlem adımlarını, hata kapılarını ve insan onayını gösteren erişilebilir akış diyagramı.", en: "An accessible flow diagram showing local processing, failure gates, and human approval." }, sections: { tr: sections("tr", guide), en: sections("en", guide) },
-})).map(withFrontierPostCase);
+  readTime: { tr: "4 dk", en: "4 min" }, title: { tr: guide.title.tr, en: guide.title.en }, excerpt: { tr: guide.excerpt.tr, en: guide.excerpt.en }, description: guide.slug === csvDeliverySlug ? csvDeliveryDescription : { tr: description(guide, "tr"), en: description(guide, "en") }, category: { tr: guide.category.tr, en: guide.category.en }, visualSuggestion: { tr: "Yerel işlem adımlarını, hata kapılarını ve insan onayını gösteren erişilebilir akış diyagramı.", en: "An accessible flow diagram showing local processing, failure gates, and human approval." }, sections: { tr: sections("tr", guide), en: sections("en", guide) },
+})).map(withFrontierPostCase).map(encodingPost).map(post => {
+  if (post.slug !== focusPlanningSlug) return post;
+  const { tr, en } = focusPlanningCopy;
+  return { ...post, updated: focusPlanningUpdated,
+    description: { tr: tr.description, en: en.description }, excerpt: { tr: tr.excerpt, en: en.excerpt },
+    readTime: { tr: tr.readTime, en: en.readTime }, sections: { tr: tr.sections, en: en.sections } };
+});
 
 export const frontierLocalizedGuides: LocalizedGuide[] = publishedGuides.map((guide) => ({
   slug: guide.slug, relatedTools: guide.relatedTools, date: "2026-08-02",
-  updated: guide.slug === csvDeliverySlug ? csvDeliveryUpdated : "2026-08-02",
+  updated: guide.slug === csvDeliverySlug ? csvDeliveryUpdated : "2026-12-29",
   ...(guide.slug === csvDeliverySlug ? { sources: csvDeliverySources } : {}),
   copy: {
-    de: { title: guide.title.de, excerpt: guide.excerpt.de, description: guide.slug === csvDeliverySlug ? csvDeliveryDescription.de : `${guide.excerpt.de} Ausführlich mit Negativtests, Prüfkriterien und Vertrauensgrenzen.`, category: guide.category.de, readTime: guide.slug === csvDeliverySlug ? "4 Min." : "17 Min.", sections: sections("de", guide) },
-    zh: { title: guide.title.zh, excerpt: guide.excerpt.zh, description: guide.slug === csvDeliverySlug ? csvDeliveryDescription.zh : `${guide.excerpt.zh} 包含详细步骤、负面测试、核验标准与信任边界。`, category: guide.category.zh, readTime: guide.slug === csvDeliverySlug ? "约 4 分钟" : "约 17 分钟", sections: sections("zh", guide) },
+    de: { title: guide.title.de, excerpt: guide.excerpt.de, description: guide.slug === csvDeliverySlug ? csvDeliveryDescription.de : description(guide, "de"), category: guide.category.de, readTime: "4 Min.", sections: sections("de", guide) },
+    zh: { title: guide.title.zh, excerpt: guide.excerpt.zh, description: guide.slug === csvDeliverySlug ? csvDeliveryDescription.zh : description(guide, "zh"), category: guide.category.zh, readTime: "约 4 分钟", sections: sections("zh", guide) },
   },
-})).map(withFrontierLocalizedCase);
+})).map(withFrontierLocalizedCase).map(encodingLocalizedGuide).map(guide => {
+  if (guide.slug !== focusPlanningSlug) return guide;
+  return { ...guide, updated: focusPlanningUpdated, copy: {
+    de: { ...guide.copy.de, ...focusPlanningCopy.de },
+    zh: { ...guide.copy.zh, ...focusPlanningCopy.zh },
+  } };
+});
 
 export const frontierGuideCount = publishedGuides.length;

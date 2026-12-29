@@ -369,8 +369,12 @@ test("ships 75 distinct frontier tools and 15 detailed guides in all four locale
     }
   }
   for (const post of frontierPosts) {
-    assert.equal(post.sections.tr.length, 6);
-    assert.equal(post.sections.en.length, 6);
+    // Count the published round-trip article, which has five sections.
+    const expected = post.slug === "dayanikli-metin-kodlama-donusturme-rehberi" ? 5 : 6;
+    assert.equal(post.sections.tr.length, expected);
+    assert.equal(post.sections.en.length, expected);
+    const translated = frontierLocalizedGuides.find(guide => guide.slug === post.slug);
+    for (const language of ["de", "zh"]) assert.equal(translated.copy[language].sections.length, expected);
     await Promise.all([
       access(new URL(`blog/${post.slug}/index.html`, root)),
       access(new URL(`en/blog/${post.slug}/index.html`, root)),

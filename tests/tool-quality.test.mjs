@@ -77,7 +77,9 @@ test("line sorter publishes a complete Agent handoff contract and hydration-safe
   assert.match(bridge, /step\.operation === "deduplicate" \? "stable-unique"/);
   assert.match(bridge, /step\.operation === "sort" \? "alpha"/);
   assert.match(bridge, /const deadline = performance\.now\(\) \+ 4_000/);
-  assert.match(bridge, /if \(result === "applied"\)[\s\S]*?removeItem\(AGENT_AUTO_PREPARE_KEY\)/);
+  assert.match(bridge, /if \(result === "applied"\)\s*\{\s*clearAutoPrepare\(\)/);
+  assert.match(bridge, /function clearAutoPrepare\(\)\s*\{\s*try \{ sessionStorage\.removeItem\(AGENT_AUTO_PREPARE_KEY\)/);
+  assert.match(bridge, /!Number\.isFinite\(request\.createdAt\) \|\| age < 0 \|\| age > 120_000/);
 });
 
 test("privacy masking keeps review guidance outside the transferable data payload", async () => {

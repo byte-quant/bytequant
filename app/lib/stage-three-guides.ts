@@ -4,11 +4,14 @@ import { publicTools } from "./tools";
 
 type Locale = "tr" | "en" | "de" | "zh";
 type Quad = Record<Locale, string>;
-type Seed = { slug: string; relatedTools: string[]; title: Quad; excerpt: Quad; description: Quad; category: Quad; sections: Record<Locale, ArticleSection[]> };
+type Seed = {
+  handoff: Record<Locale, string>;
+  slug: string; relatedTools: string[]; title: Quad; excerpt: Quad; description: Quad; category: Quad; sections: Record<Locale, ArticleSection[]> };
 
 const seeds: Seed[] = [
   {
     slug: "multilingual-redaction-quality-assurance", relatedTools: ["kvkk-veri-maskeleyici", "unicode-normalizasyon-inceleyici", "metin-farki-diff", "unicode-benzer-karakter-tarayicisi"],
+    handoff: {"tr": "Yapay bir adı Türkçe metinde, çevirisinde ve dosya başlığında arayın. Aynı kişiye aynı takma ad, iki farklı kişiye ayrı ad verilmiş olmalı.", "en": "Trace a fictional name through the source, translation and filename. The same person should keep one alias while two different people remain distinguishable.", "de": "Verfolgen Sie einen erfundenen Namen in Original, Übersetzung und Dateiname. Dieselbe Person behält ein Kürzel, verschiedene Personen bleiben unterscheidbar.", "zh": "在原文、译文和文件名中查找虚构姓名。同一人应使用一致的代号，不同的人仍需能够区分。再看一遍批注，检查是否残留原始姓名。"},
     title: { tr: "Çok Dilli Verilerde Maskeleme Kalite Güvencesi", en: "Quality Assurance for Redaction in Multilingual Data", de: "Qualitätssicherung für Schwärzung in mehrsprachigen Daten", zh: "多语言数据脱敏质量保证指南" },
     excerpt: { tr: "Türkçe, Almanca, Çince ve karma Unicode metinlerde hassas alanları gizlerken bağlamı ve veri bütünlüğünü koruyun.", en: "Protect sensitive fields in Turkish, German, Chinese, and mixed-Unicode text without losing context or data integrity.", de: "Schützen Sie sensible Felder in türkischen, deutschen, chinesischen und gemischten Unicode-Texten, ohne Kontext zu verlieren.", zh: "在土耳其语、德语、中文及混合 Unicode 文本中隐藏敏感字段，同时保留上下文与数据完整性。" },
     description: { tr: "Maskeleme kapsamını, Unicode normalizasyonunu, benzer karakter riskini ve önce/sonra doğrulamasını tekrarlanabilir bir kabul planına dönüştüren uygulamalı rehber.", en: "A practical guide to turning redaction scope, Unicode normalization, confusable-character risk, and before/after verification into a repeatable acceptance plan.", de: "Praxisleitfaden für einen wiederholbaren Abnahmeplan aus Schwärzungsumfang, Unicode-Normalisierung, Zeichenverwechslungen und Vorher-Nachher-Prüfung.", zh: "将脱敏范围、Unicode 规范化、易混淆字符风险和前后对比转化为可重复验收计划的实用指南。" },
@@ -42,6 +45,7 @@ const seeds: Seed[] = [
   },
   {
     slug: "offline-incident-evidence-handover", relatedTools: ["git-diff-sir-tarayicisi", "gizli-deger-redaksiyon-planlayici", "dosya-hash-karsilastirici", "ihlal-bildirim-zaman-cizelgesi"],
+    handoff: {"tr": "Çevrimdışı teslim paketinin bir kopyasını ikinci cihazda açın. Alıcı olay saatini ve dosya sürümünü internete bağlanmadan bulabilmeli. Eksik ekleri teslimden önce listeleyin.", "en": "Open the offline handover on another device. The recipient should locate the incident time and file version without a connection. List missing attachments before transfer.", "de": "Öffnen Sie die Übergabe offline auf einem zweiten Gerät. Ereigniszeit und Dateiversion müssen auffindbar sein. Listen Sie fehlende Anlagen vor der Übergabe auf.", "zh": "在另一台设备离线打开交接包。接收者应能在断网时找到事件时间与文件版本。交付前列出缺失附件，并由接收者逐项确认能否读取。"},
     title: { tr: "Olay Kayıtlarını Yüklemeden Güvenli Kanıt Devri", en: "Safe Incident-Evidence Handover Without Uploading Logs", de: "Sichere Übergabe von Vorfallnachweisen ohne Log-Upload", zh: "无需上传日志的安全事件证据交接" },
     excerpt: { tr: "Log, diff ve zaman çizelgesini gizli değerleri çoğaltmadan; bütünlük, kapsam ve sorumluluk sınırlarıyla devredin.", en: "Hand over logs, diffs, and timelines with integrity and scope controls, without multiplying secrets.", de: "Übergeben Sie Logs, Diffs und Zeitlinien mit Integritäts- und Umfangskontrollen, ohne Geheimnisse zu vervielfachen.", zh: "在不扩散密钥的情况下，以完整性、范围和责任控制交接日志、差异与时间线。" },
     description: { tr: "Tarayıcı içi sır ön taraması, redaksiyon planı, hash karşılaştırması ve zaman çizelgesi ile güvenli olay paketi hazırlama rehberi.", en: "A guide to preparing a safer incident package with local secret pre-scans, a redaction plan, hash comparison, and a bounded timeline.", de: "Leitfaden für ein sichereres Vorfallpaket mit lokaler Geheimnisprüfung, Redaktionsplan, Hashvergleich und begrenzter Zeitlinie.", zh: "通过本地密钥预扫描、脱敏计划、哈希比较和有界时间线准备安全事件包的指南。" },
@@ -75,6 +79,7 @@ const seeds: Seed[] = [
   },
   {
     slug: "spreadsheet-import-calculation-contract", relatedTools: ["csv-ayirac-tespit-araci", "csv-sutun-profilleyici", "csv-eksik-veri-deseni-analizoru", "birim-donusturucu"],
+    handoff: {"tr": "İlk ve son satırın tutarını elle hesaplayın. Ondalık virgülle gelen bir fiyatın metne dönüşüp toplam dışında kalmadığını, formül aralığının son satırı kapsadığını doğrulayın.", "en": "Recalculate the first and last rows manually. Check that a decimal-comma price has not become text and that the formula range includes the last row.", "de": "Rechnen Sie erste und letzte Zeile nach. Prüfen Sie, ob Preise mit Dezimalkomma Zahlen bleiben und der Formelbereich auch nach dem Einfügen einer Buchung die letzte Zeile erfasst.", "zh": "手算第一行和最后一行金额。检查小数逗号价格是否被误转为文本，以及求和范围是否包括末行。在末尾加一行再计算，核对总额变化。"},
     title: { tr: "Hesaplamadan Önce CSV İçe Aktarma Sözleşmesi Kurma", en: "Build a CSV Import Contract Before You Calculate", de: "Vor Berechnungen einen CSV-Importvertrag definieren", zh: "计算前建立 CSV 导入契约" },
     excerpt: { tr: "Ayıracı, sütun türünü, eksik değer anlamını ve birimleri hesaplamaya geçmeden önce doğrulayın.", en: "Verify delimiter, column type, missing-value meaning, and units before a calculation begins.", de: "Prüfen Sie Trennzeichen, Spaltentyp, Fehlwertbedeutung und Einheiten vor jeder Berechnung.", zh: "在开始计算前验证分隔符、列类型、缺失值含义和单位。" },
     description: { tr: "Tablo içe aktarımını görünüşe göre değil açık veri sözleşmesi, profil, eksiklik örüntüsü ve birim dönüşümüyle kabul eden rehber.", en: "A guide to accepting table imports through an explicit contract, profile, missingness pattern, and unit conversion rather than appearance.", de: "Leitfaden zur Tabellenabnahme mit explizitem Vertrag, Profil, Fehlwertmuster und Einheitenumrechnung statt bloßer Optik.", zh: "通过明确契约、列画像、缺失模式和单位转换验收表格导入，而不是依赖表面显示。" },
@@ -108,6 +113,7 @@ const seeds: Seed[] = [
   },
   {
     slug: "accessible-release-evidence-checklist", relatedTools: ["html-tablo-erisilebilirlik-denetleyici", "renk-kontrast-denetleyici", "markdown-baglanti-butunluk-denetleyici", "meta-etiket-favicon-uretici"],
+    handoff: {"tr": "Formu yalnızca klavyeyle hatalı gönderin. Hata mesajının hangi alanı düzelteceğinizi söylediğini ve düzeltmeden sonra odağın bir sonraki mantıklı kontrole geçtiğini kaydedin.", "en": "Submit an incomplete test form using only the keyboard. Record whether the error identifies the field and whether focus reaches a sensible control after correction.", "de": "Senden Sie das unvollständige Testformular per Tastatur. Dokumentieren Sie den Feldbezug der Fehlermeldung und das nächste erreichbare Fokusziel nach der Korrektur.", "zh": "仅使用键盘提交一份未填完整的测试表单。记录错误提示是否指明对应字段，并检查更正后焦点能否移至合理位置。"},
     title: { tr: "Erişilebilir İçerik Yayını için Kanıt Odaklı Kontrol Listesi", en: "An Evidence-Led Checklist for Accessible Content Releases", de: "Nachweisorientierte Checkliste für barrierefreie Inhalts-Releases", zh: "无障碍内容发布的证据化检查清单" },
     excerpt: { tr: "Tablo semantiği, renk kontrastı, bağlantı bütünlüğü ve sosyal önizlemeyi tek yayın kapısında doğrulayın.", en: "Verify table semantics, color contrast, link integrity, and social previews in one release gate.", de: "Prüfen Sie Tabellensemantik, Farbkontrast, Linkintegrität und Social Preview in einem Release-Gate.", zh: "在同一发布门禁中验证表格语义、颜色对比度、链接完整性和社交预览。" },
     description: { tr: "Otomatik ön kontrolleri klavye, zoom, ekran okuyucu ve gerçek paylaşım önizlemesiyle tamamlayan erişilebilir yayın iş akışı.", en: "An accessible publishing workflow that completes automated pre-checks with keyboard, zoom, screen-reader, and real sharing-preview tests.", de: "Barrierefreier Veröffentlichungsablauf, der automatische Vorprüfungen mit Tastatur-, Zoom-, Screenreader- und Freigabetests ergänzt.", zh: "以键盘、缩放、屏幕阅读器和真实分享预览补充自动预检的无障碍发布工作流。" },
@@ -143,16 +149,16 @@ const seeds: Seed[] = [
 
 const relatedSection = (seed: Seed, locale: Locale): ArticleSection => ({
   heading: locale === "tr" ? "Bu iş akışındaki araçlar ve görevleri" : locale === "de" ? "Werkzeuge und Aufgaben in diesem Ablauf" : locale === "zh" ? "此工作流中的工具与职责" : "Tools and responsibilities in this workflow",
-  paragraphs: [locale === "tr" ? "Her araç farklı bir kanıt üretir; tek bir çıktı tüm iş akışını onaylamaz. Sentetik örnekle başlayın, belirtilen kabul kontrolünü uygulayın ve sonuç sınırı aşıyorsa sonraki adıma geçmeyin." : locale === "de" ? "Jedes Werkzeug liefert einen anderen Nachweis; keine einzelne Ausgabe genehmigt den gesamten Ablauf. Beginnen Sie synthetisch, prüfen Sie die Abnahme und stoppen Sie bei überschrittener Grenze." : locale === "zh" ? "每个工具提供不同证据，任何单一输出都不能批准整个流程。请从合成示例开始，执行验收检查；超过边界时不要进入下一步。" : "Each tool contributes different evidence; no single output approves the whole workflow. Start with synthetic data, apply the acceptance check, and stop when a boundary is exceeded."],
+  paragraphs: [seed.handoff[locale]],
   bullets: seed.relatedTools.map((slug) => { const tool = publicTools.find((item) => item.slug === slug); if (!tool) throw new Error(`Stage 3 guide ${seed.slug} references missing tool ${slug}`); return tool.title[locale]; }),
 });
 
 export const stageThreePosts: Post[] = seeds.map((seed) => ({
-  slug: seed.slug, date: "2026-08-11", updated: "2026-08-11", relatedTools: seed.relatedTools,
+  slug: seed.slug, date: "2026-08-11", updated: "2026-12-29", relatedTools: seed.relatedTools,
   readTime: { tr: "12 dk", en: "11 min" }, title: { tr: seed.title.tr, en: seed.title.en }, excerpt: { tr: seed.excerpt.tr, en: seed.excerpt.en }, description: { tr: seed.description.tr, en: seed.description.en }, category: { tr: seed.category.tr, en: seed.category.en }, visualSuggestion: { tr: "Girdi, yerel ön kontrol, insan kabulü ve kanıt kaydını ayıran uygulama planı.", en: "An action plan separating input, local pre-check, human acceptance, and evidence record." }, sections: { tr: [...seed.sections.tr, relatedSection(seed, "tr")], en: [...seed.sections.en, relatedSection(seed, "en")] },
 }));
 
 export const stageThreeLocalizedGuides: LocalizedGuide[] = seeds.map((seed) => ({
-  slug: seed.slug, date: "2026-08-11", updated: "2026-08-11", relatedTools: seed.relatedTools,
+  slug: seed.slug, date: "2026-08-11", updated: "2026-12-29", relatedTools: seed.relatedTools,
   copy: { de: { title: seed.title.de, excerpt: seed.excerpt.de, description: seed.description.de, category: seed.category.de, readTime: "11 Min.", sections: [...seed.sections.de, relatedSection(seed, "de")] }, zh: { title: seed.title.zh, excerpt: seed.excerpt.zh, description: seed.description.zh, category: seed.category.zh, readTime: "约 11 分钟", sections: [...seed.sections.zh, relatedSection(seed, "zh")] } },
 }));

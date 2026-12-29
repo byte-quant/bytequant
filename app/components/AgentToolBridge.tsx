@@ -35,13 +35,20 @@ function saveSession(session: AgentSession) {
   sessionStorage.setItem(AGENT_SESSION_KEY, value);
 }
 
+function clearAutoPrepare() {
+  try { sessionStorage.removeItem(AGENT_AUTO_PREPARE_KEY); } catch { /* Restricted browser storage. */ }
+}
+
 export function AgentToolBridge({ slug, locale }: { slug: string; locale: Locale }) {
   const t = copy[locale];
   const [session, setSession] = useState<AgentSession | null>(null);
   const [notice, setNotice] = useState("");
 
   useEffect(() => {
-    const frame = requestAnimationFrame(() => setSession(readAgentSession(sessionStorage.getItem(AGENT_SESSION_KEY))));
+    const frame = requestAnimationFrame(() => {
+      try { setSession(readAgentSession(sessionStorage.getItem(AGENT_SESSION_KEY))); }
+      catch { setSession(null); }
+    });
     return () => cancelAnimationFrame(frame);
   }, []);
   const stepIndex = useMemo(() => session?.plan.steps.findIndex((item) => item.toolSlug === slug) ?? -1, [session, slug]);
@@ -95,7 +102,13 @@ export function AgentToolBridge({ slug, locale }: { slug: string; locale: Locale
     try {
       const raw = sessionStorage.getItem(AGENT_AUTO_PREPARE_KEY);
       const request = raw ? JSON.parse(raw) as { slug?: string; createdAt?: number } : null;
-      if (request?.slug !== slug || !Number.isFinite(request.createdAt) || Date.now() - Number(request.createdAt) > 120_000) return;
+      if (!request) return;
+      const age = Date.now() - Number(request.createdAt);
+      if (!Number.isFinite(request.createdAt) || age < 0 || age > 120_000) {
+        clearAutoPrepare();
+        return;
+      }
+      if (request.slug !== slug) return;
       let cancelled = false;
       let timeout: number | undefined;
       const deadline = performance.now() + 4_000;
@@ -103,12 +116,12 @@ export function AgentToolBridge({ slug, locale }: { slug: string; locale: Locale
         if (cancelled) return;
         const result = applyInput(false);
         if (result === "applied") {
-          sessionStorage.removeItem(AGENT_AUTO_PREPARE_KEY);
+          clearAutoPrepare();
           setNotice(t.applied);
           return;
         }
         if (result === "rejected" || performance.now() >= deadline) {
-          sessionStorage.removeItem(AGENT_AUTO_PREPARE_KEY);
+          clearAutoPrepare();
           void applyInput(true);
           return;
         }
@@ -116,7 +129,7 @@ export function AgentToolBridge({ slug, locale }: { slug: string; locale: Locale
       };
       const frame = requestAnimationFrame(attempt);
       return () => { cancelled = true; cancelAnimationFrame(frame); if (timeout !== undefined) window.clearTimeout(timeout); };
-    } catch { sessionStorage.removeItem(AGENT_AUTO_PREPARE_KEY); }
+    } catch { clearAutoPrepare(); }
   }, [applyInput, inputValue, session, slug, step, t.applied]);
 
   if (!session || !step) return null;

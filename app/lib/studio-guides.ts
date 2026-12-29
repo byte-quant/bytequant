@@ -75,9 +75,14 @@ const headings = {
 } satisfies Record<Locale, string[]>;
 
 // Keep the on-call decisions in the article itself, next to the step they change.
-type Decision = { heading: L; detail: L };
+type Decision = { observation?: L; heading: L; detail: L };
 const decisions: Record<string, Partial<Record<number, Decision>>> = {
   "performans-yedekleme-surum-operasyon-rehberi": {
+    4: {
+      heading: l("Yedekle açılan ekranı sınayın", "Check the restored screen", "Wiederhergestellte Ansicht testen", "核对还原后的页面"),
+      observation: l("Deneme yedeğini ayrı bir ortamda açın. En son siparişin numarasını ve toplamını yedeğin alındığı anda tutulan kayıtla karşılaştırın.", "Restore the test snapshot in isolation. Compare the last order number and amount with the ledger at snapshot time.", "Stellen Sie die Testsicherung getrennt wieder her. Vergleichen Sie letzte Bestellnummer und Betrag mit dem Stand zum Sicherungszeitpunkt.", "在隔离环境还原测试备份。对照快照创建时的记录，核实最后一笔订单编号与金额。"),
+      detail: l("Sıcak önbellek eski bir ekran gösterebilir. Temiz bir profilde siparişi yeniden açıp telefonda özet tutarına ulaşabildiğinizi kontrol edin.", "A warm cache can display an older screen. Reopen the order in a clean profile and check the total on a phone.", "Ein gefüllter Cache kann einen älteren Stand zeigen. Öffnen Sie die Bestellung in einem frischen Profil und prüfen Sie die Summe am Telefon.", "已有缓存可能展示旧页面。用全新配置重新打开订单，在手机上核对汇总金额。"),
+    },
     1: {
       heading: l("Aynı ekranı iki sürümde ölçün", "Measure the same screen on both builds", "Dieselbe Ansicht in beiden Versionen messen", "在两个版本中测量同一个页面"),
       detail: l(
@@ -104,6 +109,11 @@ const decisions: Record<string, Partial<Record<number, Decision>>> = {
     },
   },
   "dayanikli-api-retry-webhook-teslim-rehberi": {
+    4: {
+      heading: l("İki bildirim, tek işlem", "Two deliveries, one action", "Zwei Zustellungen, ein Vorgang", "两次投递，一次处理"),
+      observation: l("Deneme ortamında aynı olay kimliğini taşıyan iki teslimi kaydedin. İletim günlüğünde iki deneme, sipariş geçmişinde yalnızca bir değişiklik bulunmalı.", "Record two test deliveries carrying the same event ID. Expect two attempts in the delivery log and one change in the order history.", "Erfassen Sie zwei Testzustellungen mit gleicher Ereigniskennung. Erwartet werden zwei Versuche im Protokoll und eine Änderung im Bestellverlauf.", "在测试环境记录两次相同事件编号的投递。投递日志应出现两次尝试，订单历史只发生一次变更。"),
+      detail: l("Yeni kimlikle ikinci bir sipariş gönderin. Bu işlem de engellenirse tekrar kontrolü farklı olayları aynı sayıyor olabilir.", "Send a second order with a fresh ID. If it is suppressed too, the deduplication rule may be grouping unrelated events.", "Senden Sie eine weitere Bestellung mit neuer Kennung. Wird sie unterdrückt, fasst die Regel eventuell unabhängige Ereignisse zusammen.", "再用新编号发送另一笔订单。若也被忽略，去重规则可能把不同事件归为同一条。"),
+    },
     0: {
       heading: l("İstekleri ve tamamlanan işleri ayrı sayın", "Count requests and completed jobs separately", "Anfragen und erledigte Aufträge getrennt zählen", "分别统计请求数与完成的业务数"),
       detail: l(
@@ -174,13 +184,13 @@ function sections(locale: Locale, guide: Guide): ArticleSection[] {
     const decision = decisions[guide.slug]?.[index];
     const pair = paragraphs[locale][index];
     return decision
-      ? { heading: decision.heading[locale], paragraphs: [pair[0], decision.detail[locale]] }
+      ? { heading: decision.heading[locale], paragraphs: [decision.observation?.[locale] ?? pair[0], decision.detail[locale]] }
       : { heading, paragraphs: pair };
   });
 }
 
 export const studioPosts: Post[] = guides.map((guide) => ({
-  slug: guide.slug, relatedTools: guide.relatedTools, date: "2026-08-22", updated: "2026-08-22", readTime: { tr: "19 dk", en: "18 min" },
+  slug: guide.slug, relatedTools: guide.relatedTools, date: "2026-08-22", updated: decisions[guide.slug] ? "2026-12-29" : "2026-08-22", readTime: { tr: "19 dk", en: "18 min" },
   title: { tr: guide.title.tr, en: guide.title.en }, excerpt: { tr: guide.excerpt.tr, en: guide.excerpt.en },
   description: { tr: `${guide.excerpt.tr} Görev, hata senaryosu, kabul kanıtı ve güven sınırlarıyla uygulamalı yayın rehberi.`, en: `${guide.excerpt.en} A practical publishing guide with tasks, failure scenarios, acceptance evidence, and trust boundaries.` },
   category: { tr: guide.category.tr, en: guide.category.en }, visualSuggestion: { tr: "Girdi, hata kapıları, kanıt ve insan onayını gösteren erişilebilir karar akışı.", en: "An accessible decision flow showing input, failure gates, evidence, and human approval." },
@@ -188,7 +198,7 @@ export const studioPosts: Post[] = guides.map((guide) => ({
 })).map(withBodyCasePost).map(withReviewedPublishingPost);
 
 export const studioLocalizedGuides: LocalizedGuide[] = guides.map((guide) => ({
-  slug: guide.slug, relatedTools: guide.relatedTools, date: "2026-08-22", updated: "2026-08-22", copy: {
+  slug: guide.slug, relatedTools: guide.relatedTools, date: "2026-08-22", updated: decisions[guide.slug] ? "2026-12-29" : "2026-08-22", copy: {
     de: { title: guide.title.de, excerpt: guide.excerpt.de, description: `${guide.excerpt.de} Praxisleitfaden mit Aufgaben, Fehlerszenarien, Abnahmenachweisen und Vertrauensgrenzen.`, category: guide.category.de, readTime: "18 Min.", sections: sections("de", guide) },
     zh: { title: guide.title.zh, excerpt: guide.excerpt.zh, description: `${guide.excerpt.zh} 包含任务、失败场景、验收证据与信任边界的实践发布指南。`, category: guide.category.zh, readTime: "约 18 分钟", sections: sections("zh", guide) },
   },

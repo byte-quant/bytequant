@@ -1,6 +1,7 @@
 import { practicalSteps } from "./practical-steps";
 import { chineseCases } from "./frontier-cases-zh";
-import { operationChecks, taskExamples } from "./operation-checks";
+import { practicalCases } from "./frontier-cases";
+import { taskExamples } from "./operation-checks";
 import type { Locale } from "./site";
 import type { ToolCategory } from "./tools";
 import type { BaseTool } from "./tool-locales";
@@ -9,20 +10,6 @@ type L = Record<Locale, string>;
 type Spec = { slug: string; category: ToolCategory; mark: string; title: L; purpose: L };
 
 const l = (tr: string, en: string, de: string, zh: string): L => ({ tr, en, de, zh });
-
-const categoryBoundary: Record<ToolCategory, L> = {
-  prompt: l("Kural tabanlı sonuç, gerçek model davranışının kanıtı değildir; temsilî vakalarla yeniden sınayın.", "The rule-based result is not proof of model behaviour; retest with representative cases.", "Das regelbasierte Ergebnis beweist kein Modellverhalten; testen Sie repräsentative Fälle.", "规则结果不能证明模型行为；请使用代表性案例复测。"),
-  text: l("Metin cihazınızdan ayrılmaz; anlam ve bağlam kararları için son insan kontrolü gerekir.", "Text stays on your device; meaning and context still require human review.", "Text bleibt auf Ihrem Gerät; Bedeutung und Kontext benötigen menschliche Prüfung.", "文本不会离开设备；语义与语境仍需人工复核。"),
-  data: l("Dönüşüm yereldir; şema, kodlama ve veri kaybı varsayımlarını hedef sistemde doğrulayın.", "Conversion is local; verify schema, encoding, and data-loss assumptions in the target system.", "Die Konvertierung ist lokal; Schema, Kodierung und Datenverlust im Zielsystem prüfen.", "转换在本地完成；请在目标系统核验架构、编码与数据丢失假设。"),
-  converter: l("Kaynak değiştirilmez; çıktıyı hedef uygulamada açıp birlikte çalışabilirliği doğrulayın.", "The source is not changed; open the output in the target app to verify interoperability.", "Die Quelle bleibt unverändert; prüfen Sie die Ausgabe in der Zielanwendung.", "源内容不会被修改；请在目标应用中打开输出并验证互操作性。"),
-  security: l("Bu açıklanabilir bir ön kontroldür; güvenlik, kimlik veya mevzuat uyumu garantisi değildir.", "This is an explainable pre-check, not a security, identity, or compliance guarantee.", "Dies ist eine nachvollziehbare Vorprüfung, keine Sicherheits- oder Compliance-Garantie.", "这是可解释的预检查，不构成安全、身份或合规保证。"),
-  calculation: l("Formül ve varsayımlar görünürdür; sonuç profesyonel finans veya bilim tavsiyesi değildir.", "Formulas and assumptions are visible; the result is not professional financial or scientific advice.", "Formeln und Annahmen sind sichtbar; keine professionelle Finanz- oder Wissenschaftsberatung.", "公式与假设均可见；结果不构成专业财务或科学建议。"),
-  general: l("Düzenlenebilir bir taslak üretir; resmî kayıt, davet veya uzman onayı yerine geçmez.", "It produces an editable draft and does not replace an official record, invitation, or expert approval.", "Erzeugt einen bearbeitbaren Entwurf und ersetzt keine offizielle Freigabe.", "工具生成可编辑草稿，不能替代正式记录、邀请或专家批准。"),
-  ai: l("Uzak model çağırmaz; AI iş akışını planlar fakat model çıktısı üretmez veya doğrulamaz.", "It calls no remote model; it plans AI work but neither generates nor verifies model output.", "Kein Remote-Modell; plant KI-Arbeit, erzeugt oder prüft aber keine Modellantwort.", "不调用远程模型；仅规划 AI 工作流，不生成或验证模型输出。"),
-  codeSecurity: l("Kod çalıştırılmadan desenler incelenir; sonuç tam SAST veya istismar kanıtı değildir.", "Patterns are inspected without executing code; the result is not full SAST or proof of exploitability.", "Muster werden ohne Codeausführung geprüft; kein vollständiges SAST oder Exploit-Nachweis.", "仅在不执行代码的情况下检查模式；不等同于完整 SAST 或可利用性证明。"),
-  research: l("Kaynaklara ağ isteği yapılmaz; doğruluk, erişilebilirlik ve kaliteyi birincil kaynaktan doğrulayın.", "No source is fetched; verify accuracy, availability, and quality at the primary source.", "Quellen werden nicht abgerufen; Richtigkeit und Qualität an der Primärquelle prüfen.", "工具不会联网获取来源；请在第一手来源核验准确性、可用性与质量。"),
-};
-
 
 const specs: Spec[] = [
   { slug: "prompt-negatif-kisit-denetleyici", category: "prompt", mark: "247", title: l("Prompt Negatif Kısıt Denetleyici", "Prompt Negative-Constraint Auditor", "Prompt-Negativbedingungsprüfung", "提示词否定约束检查器"), purpose: l("Zorunluluk ve yasakların birbiriyle çeliştiği satırları bulun.", "Find lines where requirements and prohibitions conflict.", "Widersprüche zwischen Pflichten und Verboten finden.", "查找要求与禁止项相互冲突的行。") },
@@ -103,16 +90,15 @@ const specs: Spec[] = [
 ];
 
 function toTool(spec: Spec): BaseTool {
-  const boundary = categoryBoundary[spec.category];
-  const check=operationChecks[spec.slug] ?? boundary;
+  const example = practicalCases[spec.slug];
   return {
     ...spec,
     short: spec.purpose,
     description: {
-      tr: `${spec.purpose.tr} ${boundary.tr}`,
-      en: `${spec.purpose.en} ${boundary.en}`,
-      de: `${spec.purpose.de} ${boundary.de}`,
-      zh: `${spec.purpose.zh}${chineseCases[spec.slug]}${check.zh}${boundary.zh}`,
+      tr: `${spec.purpose.tr} ${example.tr}`,
+      en: `${spec.purpose.en} ${example.en}`,
+      de: `${spec.purpose.de} ${example.de}`,
+      zh: `${spec.purpose.zh}${chineseCases[spec.slug]}`,
     },
     useCases: taskExamples(spec.slug,spec.purpose),
     steps: practicalSteps(spec.slug),

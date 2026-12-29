@@ -9,6 +9,9 @@ export function ToolComparison({ slug, locale }: { slug: string; locale: Locale 
   return (
     <figure className="tool-comparison" id="tool-comparison">
       <figcaption>
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M4 7h16l-4-4m4 14H4l4 4"/>
+        </svg>
         {{ tr: "İki örneği karşılaştırın", en: "Compare two examples", de: "Zwei Beispiele im Vergleich", zh: "对照示例" }[locale]}
       </figcaption>
       <div className="comparison-values">
