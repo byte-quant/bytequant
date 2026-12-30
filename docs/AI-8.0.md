@@ -1,6 +1,12 @@
-# ByteQuant AI 8.1
+# ByteQuant AI 8.2
 
-The application version is independent of the model name. Model settings show the current version. The application also accepts valid 7.6, 7.7, 8.0 and 8.0.1 tool sessions and preserves unfinished input.
+The application version is independent of the model name. Model settings show the current version. The application also accepts valid 7.6, 7.7, 8.0, 8.0.1 and 8.1 tool sessions and preserves unfinished input.
+
+## Local tasks in 8.2
+
+Fast mode can revise a shared bill, adjust successive discounts, price a fuel estimate or change the statistic for a list of numbers. Only adjacent turns in the same language count. Switching to a file, web search, workflow or model response ends that chain. Meal ideas use a limited set of ingredients. Study plans divide the requested duration into timed blocks. The built-in explanations, draft letters and poems cover specific subjects.
+
+The studio accepts two-color gradients and separate background and title colors. Its project file preserves the direction and photo crop focus. Alignment guides stay in the editor. Export uses the same artwork as the preview. Older projects without the new fields still use a solid background and a centered photo.
 
 ## How a reply is produced
 

@@ -170,16 +170,22 @@ export function quantityAnswer(input: string, locale: Locale, history: History) 
   return statistics(text, locale);
 }
 
-function statistics(text: string, locale: Locale) {
+export function listStatistic(input:string,locale:Locale,operation:string){
+  if(input.length>200 || /[\r\n]/u.test(input))return;
+  return statistics(normalize(input),locale,operation);
+}
+
+function statistics(text: string, locale: Locale, override?:string) {
   const request = text.replace(/^(?:what is the |calculate the |hesapla |berechne den |求)/u,"")
     .replace(/ sayilarinin | degerlerinin /u," ").replace("aritmetik ortalama","ortalama")
     .replace(/(?: kac(?:tir)?| nedir| hesapla|是多少)$/u,"");
-  const prefix = request.match(/^(ortalama|medyan|average|mean|median|durchschnitt)(?: of| von)?[: ]+(.+)$/u);
-  const suffix = request.match(/^(.+?)(?:['’]?(?:nin|nun|in|un))?(?: |的)?(ortalamasi|medyani|平均值|平均数|中位数)$/u);
+  const prefix = request.match(/^(ortalama|medyan|toplam|average|mean|median|sum|minimum|maximum|range|durchschnitt|summe|spannweite)(?: of| von)?[: ]+(.+)$/u);
+  const suffix = request.match(/^(.+?)(?:['’]?(?:nin|nun|in|un))?(?: |的)?(ortalamasi|medyani|toplami|minimumu|maksimumu|acikligi|平均值|平均数|中位数|总和|最大值|最小值|极差)$/u);
   const operation = prefix?.[1] ?? suffix?.[2];
   const raw = prefix?.[2] ?? suffix?.[1];
   if (!operation || !raw) return;
-  const median = /medyan|median|中位数/u.test(operation);
+  const metric=override??operation;
+  const median = /medyan|median|中位数/u.test(metric);
   // A comma adjoining digits may be a decimal separator. Accept unambiguous lists only.
   const parts = /^[-+]?\d+(?:,[-+]?\d+){2,}$/u.test(raw)
     ? raw.split(",")
@@ -188,6 +194,12 @@ function statistics(text: string, locale: Locale) {
   if (unclear(raw)) return {answer: ambiguous[locale]};
   const nums = parts.map(number);
   const fmt = (n: number) => showNumber(locale,n);
+  const l=(tr:string,en:string,de:string,zh:string)=>({tr,en,de,zh})[locale];
+  const lo=Math.min(...nums),hi=Math.max(...nums);
+  if(/minimum|en kucuk|最小值/u.test(metric))return {answer:l("En küçük","Minimum","Minimum","最小值")+" = "+fmt(lo)};
+  if(/maximum|maksimum|en buyuk|最大值/u.test(metric))return {answer:l("En büyük","Maximum","Maximum","最大值")+" = "+fmt(hi)};
+  if(/range|aciklik|acikligi|spannweite|极差/u.test(metric))return {answer:l("Açıklık","Range","Spannweite","极差")+" = "+fmt(hi)+" − "+fmt(lo)+" = "+fmt(hi-lo)};
+  if(/sum|toplam|总和/u.test(metric))return {answer:l("Toplam","Sum","Summe","总和")+" = "+fmt(nums.reduce((a,b)=>a+b,0))};
   if (median) {
     nums.sort((a,b) => a-b);
     const i = Math.floor(nums.length / 2);

@@ -1,3 +1,4 @@
+import { quickScenario } from "./agent-scenarios";
 import { percentageFollowUp } from "./agent-worked-answers";
 import { practicalAnswer } from "./agent-practical";
 import { dailyAnswer, dailyFollowUp } from "./agent-daily";
@@ -267,6 +268,8 @@ function currentPrice(turns: ContextTurn[], locale: Locale) {
 }
 
 export function resolveFastAnswer(input: string, locale: Locale, history: ContextTurn[]): Answer | undefined {
+  const scenario=quickScenario(input,locale,history);
+  if(scenario)return scenario;
   const text = fold(input.trim());
   const turns = adjacentTurns(history,locale);
   const previous = turns.at(-1);
@@ -304,6 +307,8 @@ export function contextSuggestions(history: ContextTurn[], locale: Locale): stri
   const turns = adjacentTurns(history,locale);
   const last = turns.at(-1);
   if (!last) return [];
+  const scenario=quickScenario(last.goal,locale,turns.slice(0,-1));
+  if(scenario)return scenario.suggestions??[];
   const quantities = quantitySuggestions(turns,locale);
   if (quantities.length) return quantities;
   const chain = arithmeticChain(turns,locale);

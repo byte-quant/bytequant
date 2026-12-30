@@ -83,11 +83,20 @@ function finances(t:string,lang:Locale) {
     return l("Vergisiz","Net","Netto","未税")+" · "+money(net)+"\n"+l("KDV","VAT","MwSt.","增值税")+" · "+money(gross-net)+"\n"+total+" · "+money(gross);
   }
   if (!tip) return;
-  const n=people?Number(people[1]):1;
+  return splitBill(value,pct,people?Number(people[1]):undefined,currency??"",lang);
+}
+
+// All shares are in integer minor units, including any one-cent remainder.
+export function splitBill(value:number,pct:number,people:number|undefined,currency:string,lang:Locale){
+  const n=people??1;
+  const l=say(lang);
+  const money=(c:number)=>(c/100).toLocaleString(lang,{minimumFractionDigits:pct?2:0,maximumFractionDigits:2})+(currency?" "+currency.toUpperCase():"");
+  const total=l("Toplam","Total","Gesamt","总计");
   if (!Number.isSafeInteger(n)||n<1) return l("Kişi sayısı en az 1 olmalı.","At least one person is required.","Mindestens eine Person ist nötig.","人数至少为一。");
   const extra=Math.round(value*pct/100), due=value+extra, restCents=due%n, share=Math.floor(due/n);
   const parts=restCents?restCents+" × "+money(share+1)+" + "+(n-restCents)+" × "+money(share):money(share);
-  return l("Bahşiş","Tip","Trinkgeld","小费")+" · "+money(extra)+"\n"+total+" · "+money(due)+(people?"\n"+l("Kişi başı","Per person","Pro Person","每人")+" · "+parts:"");
+  const tip=l("Bahşiş","Tip","Trinkgeld","小费")+" · "+money(extra)+"\n";
+  return (pct?tip:"")+total+" · "+money(due)+(people?"\n"+l("Kişi başı","Per person","Pro Person","每人")+" · "+parts:"");
 }
 
 function proportions(t:string,lang:Locale) {

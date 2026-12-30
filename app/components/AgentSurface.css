@@ -440,3 +440,20 @@
  .desk .agent-chat-v76 .agent-conversation-welcome .desk-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
  .desk .agent-chat-v76 .agent-conversation-welcome .desk-links button{padding:6px 4px;overflow-wrap:anywhere;min-height:44px}
 }
+
+/* Local calculations and study intervals retain their reading order on narrow screens. */
+.agent-turn .ai-time-plan,.agent-turn .ai-cost-rows,.agent-turn .ai-price-steps {
+  display:grid;list-style:none;gap:0;padding:0;margin:8px 0;max-width:38rem;
+  font-variant-numeric:tabular-nums;overflow-wrap:anywhere;line-height:1.55;
+}
+.agent-turn .ai-time-plan li,.agent-turn .ai-cost-rows div {
+  display:flex;flex-wrap:wrap;gap:4px 16px;padding:11px 0;align-items:baseline;
+}
+.agent-turn .ai-time-plan li+li,.agent-turn .ai-cost-rows div+div {border-top:1px solid var(--line)}
+.agent-turn .ai-time-plan b {font-size:.9rem;color:var(--teal-dark);flex:0 0 7.5em}
+.agent-turn .ai-time-plan span {flex:1 1 13em}
+.agent-turn .ai-cost-rows dt {color:var(--muted)}
+.agent-turn .ai-cost-rows dd {font-weight:620;margin:0 0 0 auto}
+.agent-turn .ai-price-steps {gap:6px;padding-inline-start:16px;border-inline-start:3px solid var(--teal)}
+.agent-turn .ai-price-steps span {font-size:.94rem;color:var(--muted)}
+.agent-turn .ai-price-steps strong {font-size:1.14rem}

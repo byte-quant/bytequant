@@ -13,7 +13,7 @@ export function StudioAssistant({doc,choices,locale,apply}:{
   const l=(tr:string,en:string,de:string,zh:string)=>({tr,en,de,zh})[locale];
   const prompts=[
     l("Başlığı ortala","Center the title","Titel zentrieren","标题居中"),
-    l("Arka planı mavi yap","Make the background blue","Mach den Hintergrund blau","背景改成蓝色"),
+    l("Arka planı mavi ve pembe geçişli yap","Make the background a blue to pink gradient","Mach den Hintergrund als Verlauf von Blau zu Rosa","背景改成蓝色到粉色渐变"),
     l("Tuvali 1200×630 yap","Resize canvas to 1200×630","Ändere die Leinwand auf 1200×630","画布改成1200×630")
   ];
   const revision=reviseDesign(text);
