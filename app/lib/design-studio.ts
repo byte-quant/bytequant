@@ -1,3 +1,4 @@
+import { contrastPair } from "./contrast";
 import type { DesignRevision } from "./design-brief";
 import type { Locale } from "./site";
 
@@ -9,9 +10,9 @@ export type Layer = {
   id: number; kind: Kind; x: number; y: number; w: number; h: number;
   angle: number; opacity: number; color: string; locked: boolean; hidden: boolean;
   text: string; font: number; bold: boolean; italic: boolean; align: "left" | "center" | "right"; tracking: number;
-  src: string; fit: "cover" | "contain"; radius: number;
+  src: string; focus?: number; fit: "cover" | "contain"; radius: number;
 };
-export type Design = { width: number; height: number; name: string; paper: string; layers: Layer[] };
+export type Design = { width: number; height: number; name: string; paper: string; gradient?: {color:string;angle:number}; layers: Layer[] };
 export const MAX_LAYERS = 60;
 export const MAX_PROJECT = 32 * 1024 * 1024;
 export const MAX_EDGE = 4096;
@@ -154,6 +155,8 @@ export function readProject(source:string):Design {
   const str=(x:string,max:number)=>typeof x==="string"&&x.length<=max&&!/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(x);
   if(!data || !edge(data.width)||!edge(data.height)||!color(data.paper)||!str(data.name,80)||
      !Array.isArray(data.layers)||data.layers.length>MAX_LAYERS) invalid();
+  const g=data.gradient;
+  if(g!==undefined && (!g || !color(g.color) || !validNumber(g.angle,0,360))) invalid();
   const layers=data.layers.map((a,i)=>{
     if(!a||![...shapes,"text","image"].includes(a.kind)||!color(a.color)||!str(a.text,500)||
       !validNumber(a.x,-MAX_EDGE*4,MAX_EDGE*4)||!validNumber(a.y,-MAX_EDGE*4,MAX_EDGE*4)||
@@ -161,12 +164,13 @@ export function readProject(source:string):Design {
       !validNumber(a.tracking,0,30)||!validNumber(a.angle,-360,360)||!validNumber(a.opacity,0,100)||!validNumber(a.radius,0,50)||
       !Number.isInteger(a.font)||!(a.font>=0&&a.font<fonts.length)||!["left","center","right"].includes(a.align)||
       !["contain","cover"].includes(a.fit)||[a.bold,a.italic,a.hidden,a.locked].some(x=>typeof x!=="boolean")) invalid();
+    if(a.focus!==undefined && (!Number.isInteger(a.focus)||!validNumber(a.focus,0,8))) invalid();
     if(a.kind==="image" && (typeof a.src!=="string"||!/^data:image\/(?:png;base64,iVBORw0KGgo|jpeg;base64,\/9j\/)[A-Za-z0-9+/]+=*$/.test(a.src))) invalid();
     return layer(i+1,a.kind,a.x,a.y,a.w,a.h,a.color,{angle:a.angle,opacity:a.opacity,radius:a.radius,
       font:a.font,text:a.text,tracking:a.tracking,bold:a.bold,italic:a.italic,align:a.align,hidden:a.hidden,locked:a.locked,
-      fit:a.fit,src:a.kind==="image"?a.src:""});
+      ...(a.kind==="image" && a.focus!==undefined ? {focus:a.focus}:{}),fit:a.fit,src:a.kind==="image"?a.src:""});
   });
-  return {name:data.name,paper:data.paper,width:data.width,height:data.height,layers};
+  return {name:data.name,paper:data.paper,...(g?{gradient:{color:g.color,angle:g.angle}}:{}),width:data.width,height:data.height,layers};
 }
 
 export type StudioSession={history:History; saved:Design};
@@ -182,7 +186,7 @@ export const palettes = [
 export function recolorDesign(doc:Design,palette:typeof palettes[number]){
   const [paper,foreground,accent,detail]=palette.colors;
   let hill=0;
-  return {...doc,paper,layers:doc.layers.map(a=>{
+  return {...doc,paper,gradient:undefined,layers:doc.layers.map(a=>{
     if(a.hidden||a.locked||a.kind==="image")return a;
     const color=a.kind==="text" ? (a.color===doc.paper?paper:foreground)
       : a.kind==="hills" ? [detail,accent,foreground][hill++%3]
@@ -193,9 +197,12 @@ export function recolorDesign(doc:Design,palette:typeof palettes[number]){
   })};
 }
 
-function brightness(hex:string){
-  const [r,g,b]=[1,3,5].map(start=>parseInt(hex.slice(start,start+2),16));
-  return (r*299+g*587+b*114)/1000;
+// Estimate contrast against both ends of the background. A photo or shape
+// behind text can still change the final appearance, so the preview is essential.
+function matchingInk(current:string,paper:string,end=paper){
+  const ratio=(color:string)=>Math.min(contrastPair(color,paper)!.ratio,contrastPair(color,end)!.ratio);
+  if(ratio(current)>=4.5)return current;
+  return [ink,"#ffffff","#000000"].reduce((best,color)=>ratio(color)>ratio(best)?color:best,current);
 }
 export function headlineLayer(doc:Design){
   return doc.layers.filter(a=>a.kind==="text"&&!a.hidden).sort((a,b)=>b.h-a.h)[0];
@@ -206,14 +213,13 @@ export function changeDesign(doc:Design,changes:DesignChanges) {
   let title=headlineLayer(doc);
   if(!title&&headline&&layers.length<MAX_LAYERS){
     title=layer(nextId(doc),"text",doc.width*.08,doc.height*.09,doc.width*.84,doc.height*.18,
-      brightness(paper??doc.paper)>145?ink:"#ffffff",{align:"center"});
+      matchingInk(ink,paper??doc.paper,changes.gradient?.color??(!paper?doc.gradient?.color:undefined)),{align:"center"});
     layers.push(title);
   }
   if((headline||align||titleColor||emphasis)&&(!title||title.locked))return doc;
-  const next={...doc,paper:paper??doc.paper,name:headline||doc.name,layers:layers.map(a=>{
+  const next={...doc,paper:paper??doc.paper,gradient:paper?changes.gradient:doc.gradient,name:headline||doc.name,layers:layers.map(a=>{
     if(a.locked||a.hidden||a.kind!=="text")return a;
-    const adapt=paper&&a.color!==doc.paper&&Math.abs(brightness(paper)-brightness(a.color))<112;
-    const color=adapt&&paper?(brightness(paper)>145?ink:"#ffffff"):a.color;
+    const color=paper&&a.color!==doc.paper?matchingInk(a.color,paper,changes.gradient?.color):a.color;
     if(a!==title)return color===a.color?a:{...a,color};
     return {...a,text:headline??a.text,color:titleColor??color,
       align:align??a.align,
@@ -227,4 +233,43 @@ export function personalizedDesign(start:Design,changes:DesignChanges){
   const title=headlineLayer(start);
   const layers=changes.headline?start.layers.filter(a=>a===title || (a.kind!=="text" && a.kind!=="box")):start.layers;
   return changeDesign({...start,layers},changes);
+}
+
+
+// SVG endpoints in canvas units keep the same angle on tall and wide artboards.
+export function gradientLine({width,height}:Design,angle:number) {
+  const radians=angle*Math.PI/180, x=Math.sin(radians),y=-Math.cos(radians);
+  const half=(Math.abs(x)*width+Math.abs(y)*height)/2;
+  return {x1:width/2-half*x,y1:height/2-half*y,x2:width/2+half*x,y2:height/2+half*y};
+}
+
+function bounds(a:Layer) {
+  const c=Math.abs(Math.cos(a.angle*Math.PI/180)),s=Math.abs(Math.sin(a.angle*Math.PI/180));
+  const x=a.x+a.w/2,y=a.y+a.h/2,hx=(a.w*c+a.h*s)/2,hy=(a.w*s+a.h*c)/2;
+  return {x:[x,x-hx,x+hx],y:[y,y-hy,y+hy]};
+}
+
+// Compare visible bounding boxes in artwork units, using a screen-pixel tolerance.
+export function snapLayer(doc:Design,a:Layer,scale:number) {
+  const moving=bounds(a);
+  const targets=[{x:[doc.width/2,0,doc.width],y:[doc.height/2,0,doc.height]},
+    ...doc.layers.filter(layer=>layer.id!==a.id&&!layer.hidden&&layer.opacity>0).map(bounds)];
+  const guides:{x?:number;y?:number}={};
+  const result={...a};
+  for(const axis of ["x","y"] as const){
+    const limit=axis==="x"?doc.width:doc.height;
+    let nearest=5/scale;
+    for(const target of targets)for(const line of target[axis]){
+      if(line<0||line>limit)continue;
+      for(const point of moving[axis]){
+        const delta=line-point;
+        const center=moving[axis][0]+delta;
+        if(center<0||center>limit||Math.abs(delta)>=nearest)continue;
+        nearest=Math.abs(delta);
+        guides[axis]=line;
+        result[axis]=a[axis]+delta;
+      }
+    }
+  }
+  return {item:result,guides};
 }

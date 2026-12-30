@@ -226,3 +226,20 @@ dialog.ds {
   .ds .ds-panel:has(.ds-assist) {height:auto}
   .ds .ds-panel-heading .ds-talk {font-size:.76rem;padding:3px}
 }
+
+.ds .ds-fill-mode button {min-height:40px;white-space:normal;line-height:1.2}
+.ds-ramps {display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.ds .ds-ramps button {min-height:40px;border:1px solid var(--edge)}
+.ds-zoom button[aria-pressed=true] {color:var(--brand);background:var(--tint)}
+.ds-zoom button:nth-child(2) {margin-right:auto}
+.ds-focus {display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--sub);font-size:.9rem}
+.ds-focus>div {display:grid;grid-template-columns:repeat(3,1fr);background:var(--shade);border-radius:14px;padding:3px}
+.ds .ds-focus button {font-size:1.1rem;min-width:40px;min-height:40px;padding:0}
+.ds-preview {background:#10131d;color:white;inset:0;border:none;width:100%;height:100dvh;max-width:none;max-height:none;margin:0;padding:64px 16px 32px}
+.ds-preview[open] {display:grid;place-items:center}
+.ds-preview .ds-art {width:100%;height:100%;min-height:0}
+.ds .ds-preview button {position:absolute;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));background:#303648;color:white;border:1px solid #747a87;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;cursor:pointer}
+@media (max-width:440px) {
+  .ds .ds-zoom button {padding-inline:6px;min-width:36px}
+  .ds .ds-zoom button:nth-child(4) {min-width:0}
+}

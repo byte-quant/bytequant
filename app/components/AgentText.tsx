@@ -32,6 +32,18 @@ function inline(text:string){
 const cells=(line:string)=>line.trim().replace(/^\||\|$/gu,"").split("|").map(value=>value.trim());
 const bullet=/^\s*(?:[-*•]|\d{1,3}[.)])\s+(.+)/u;
 export function AgentText({text,locale,fast=false}:{text:string;locale:Locale;fast?:boolean}){
+  if(fast && text.length<1800 && text.includes("\n")){
+    const lines=text.split("\n");
+    const schedule=lines.map(line=>line.match(/^(\d{1,3}–\d{1,3} (?:dk|min|Min\.|分钟)) · (.+)$/u));
+    if(schedule.every(row=>row!==null))return <ol className="ai-time-plan">{schedule.map((row,i)=>
+      <li key={i}><b>{row[1]}</b><span>{row[2]}</span></li>)}</ol>;
+    const values=lines.map(line=>line.match(/^([^·]{1,32}) · ([\d−].*)$/u));
+    if(values.every(row=>row!==null))return <dl className="ai-cost-rows">{values.map((row,i)=>
+      <div key={i}><dt>{row[1]}</dt><dd>{row[2]}</dd></div>)}</dl>;
+    if(values[0] && values.at(-1) && lines.slice(1,-1).every(row=>/ × .+ = /u.test(row)))
+      return <div className="ai-price-steps"><strong>{lines[0]}</strong>{lines.slice(1,-1).map((line,i)=>
+        <span key={i}>{line}</span>)}<b>{lines.at(-1)}</b></div>;
+  }
   // Numerical answers keep the full equation and the original decimal conventions.
   const equation=fast && text.split("\n")[0].match(/^([\d\s,.+×*÷/−%()°²³€₺$\p{L}-]{1,80})\s*([=≈])\s*([−+\d-][\d\s,.%°²³€₺$\p{L}/-]{0,38})$/u);
   if(equation && /\d/u.test(equation[1])){

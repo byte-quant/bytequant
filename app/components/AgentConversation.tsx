@@ -18,6 +18,7 @@ import { AgentResearch, ResearchBrief, searchPreference, type SearchMode } from 
 import { research, reviewAnalysis, briefSummary, copyBrief, researchPrompt, type Findings } from "../lib/agent-research";
 import { documentAnswer, documentPrompts } from "../lib/agent-document";
 import { sampleEvent } from "./ExamplePrompt";
+import { quickScenario } from "../lib/agent-scenarios";
 import { contextSuggestions, resolveFastAnswer } from "../lib/agent-direct";
 import { names } from "../lib/quick-work";
 import Link from "next/link";
@@ -578,11 +579,13 @@ export function AgentConversation({ locale }: { locale: Locale }) {
     const reasoning=planAnswer(question,turns.length>0);
     const revision=!locked && !explicit?reviseHighlights(text,turns.at(-1),locale):undefined;
     const highlights=revision ?? (!locked && !explicit?passageHighlights(text,locale):undefined);
-    const move=locked || explicit || highlights || reasoning.protect?undefined:
+    const scenario=locked || explicit || highlights || reasoning.protect || sensitive?undefined:
+      quickScenario(text,locale,localTurns) ?? (text!==question?quickScenario(question,locale,localTurns):undefined);
+    const move=locked || explicit || highlights || reasoning.protect || scenario?undefined:
       conversationMove(text,locale,turns,aiStatus==="ready" ? cpuActive?cpuLabel:"Qwen3.5 · "+activeModelLabel : undefined);
     const dialogue=locked || explicit?undefined:dialogueAnswer(question,locale,turns);
     const practical=locked || explicit?undefined:practicalConversation(question,locale);
-    if (!locked && !move && !highlights && !sensitive && !reasoning.personal && !dialogue && !practical && searchMode!=="off" && (searchMode==="auto" || explicit?.kind==="live") && safeKeywords(text.replace(/([A-Za-z]{3})\/(?=[A-Za-z]{3}\b)/gu,"$1 "))) {
+    if (!scenario && !locked && !move && !highlights && !sensitive && !reasoning.personal && !dialogue && !practical && searchMode!=="off" && (searchMode==="auto" || explicit?.kind==="live") && safeKeywords(text.replace(/([A-Za-z]{3})\/(?=[A-Za-z]{3}\b)/gu,"$1 "))) {
       const prior=turns.at(-1)?.web;
       const continued=followUpTopic(text,prior,locale) ?? followUpTopic(question,prior,locale);
       if (continued) return submitLookup(text,continued,stamp,false,turns.at(-1)?.web);
@@ -597,10 +600,10 @@ export function AgentConversation({ locale }: { locale: Locale }) {
     const warning=explicit ? (explicit.kind==="explicit" ?
       l("Web kapalı. Web menüsünden aramayı açabilirsiniz.","Web is off. Turn it on in the Web menu.","Web ist aus. Im Webmenü aktivieren.","联网已关闭，可通过网络菜单启用。") :
       searchHelp(explicit.kind,locale)) : "";
-    const candidate:ReturnType<typeof resolveFastAnswer> = warning ? {answer:warning} : highlights ? {answer:highlights,usedContext:!!revision} : move ?? dialogue ?? (practical ? {answer:practical} : fileResult ? { ...fileResult, usedContext: !attachment, siteDestination: undefined } :
+    const candidate:ReturnType<typeof resolveFastAnswer> = warning ? {answer:warning} : highlights ? {answer:highlights,usedContext:!!revision} : scenario ?? move ?? dialogue ?? (practical ? {answer:practical} : fileResult ? { ...fileResult, usedContext: !attachment, siteDestination: undefined } :
       !providedLease && !attachment && !visualFile ? resolveFastAnswer(question, locale, localTurns) : undefined);
     const calculated=!!candidate && (/\d/u.test(question) && /[=≈×÷]|\d\s*(?:TL|USD|EUR|%|°)/u.test(candidate.answer));
-    const fixed=!!(warning || highlights || move?.exact || locked || candidate?.siteDestination || candidate?.tool || calculated || reasoning.protect ||
+    const fixed=!!(warning || highlights || scenario || move?.exact || locked || candidate?.siteDestination || candidate?.tool || calculated || reasoning.protect ||
       (!move && dialogue && (!reasoning.open || /hatır|remember|erinner|记得/iu.test(question))));
     const translation=reasoning.target && !explicit && !file && !visualFile && !reasoning.protect
       ? translationInput(text,turns.at(providedLease?-2:-1),locale) : undefined;

@@ -3,6 +3,16 @@ import type { Locale } from "./site";
 export function designLabels(locale:Locale){
   const l=(tr:string,en:string,de:string,zh:string)=>({tr,en,de,zh})[locale];
   return {
+    solid:l("Düz renk","Solid","Einfarbig","纯色"),
+    gradient:l("Renk geçişi","Gradient","Verlauf","渐变"),
+    startColor:l("Başlangıç","Start","Start","起始色"),
+    endColor:l("Bitiş","End","Ende","结束色"),
+    direction:l("Yön","Direction","Richtung","方向"),
+    focusPoint:l("Kadrajda tut","Keep in frame","Bildausschnitt","裁切焦点"),
+    positions:[l("Sol","Left","Links","左"),l("Orta","Center","Mitte","中"),l("Sağ","Right","Rechts","右")],
+    rows:[l("Üst","Top","Oben","上"),l("Orta","Middle","Mitte","中"),l("Alt","Bottom","Unten","下")],
+    snap:l("Hizalama kılavuzları","Snap to guides","An Hilfslinien einrasten","对齐参考线"),
+    preview:l("Tam ekran önizleme","Full preview","Vollbildvorschau","全屏预览"),
     title:l("Görsel Stüdyo","Design Studio","Bildstudio","视觉工作室"),
     assistant:l("Ajan","Assistant","Assistent","助手"),
     sendText:l("Görünür metni Ajan’a ekle","Attach visible text to chat","Sichtbaren Text an Chat senden","将可见文字附加到对话"),

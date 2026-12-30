@@ -7,7 +7,7 @@ import { designLabels } from "../lib/design-labels";
 import type { StudioLaunch } from "./AgentVisualStudioLoader";
 import { designBrief } from "../lib/design-brief";
 import { personalizedDesign, changeDesign, palettes, recolorDesign, commit, constrain, ink, layer, MAX_LAYERS, MAX_PROJECT, moveLayer, nextId, readProject,
-  resizeDesign, scaleFromCorner, shapes, startHistory, templates, travel, type Design, type Kind, type Layer } from "../lib/design-studio";
+  resizeDesign, scaleFromCorner, shapes, snapLayer, startHistory, templates, travel, type Design, type Kind, type Layer } from "../lib/design-studio";
 import { exportDesign, importPhoto, verifyImages, type Output } from "../lib/design-files";
 import { StudioAssistant } from "./StudioAssistant";
 import { LineIcon } from "./LineIcon";
@@ -45,6 +45,11 @@ export function DesignStudio({locale,startWithTools,onClose,session,revision,Too
   const [menu,setMenu]=useState<"project"|"download"|null>(null);
   const [showTools,setShowTools]=useState(startWithTools);
   const [zoom,setZoom]=useState(1);
+  const [snap,setSnap]=useState(true);
+  const [guides,setGuides]=useState<{x?:number;y?:number}>({});
+  const [previewing,setPreviewing]=useState(false);
+  const preview=useRef<HTMLDialogElement>(null);
+  const paint=doc.gradient?"linear-gradient("+doc.gradient.angle+"deg,"+doc.paper+","+doc.gradient.color+")":doc.paper;
   const [active,setActive]=useState(false);
   const [notice,message]=useState(revision&&session&&history.present===session.history.present?c.blocked:"");
   const [busy,setBusy]=useState(false);
@@ -54,6 +59,7 @@ export function DesignStudio({locale,startWithTools,onClose,session,revision,Too
   const textLayers=doc.layers.filter(a=>a.kind==="text"&&!a.hidden).map(a=>a.text).join("\n").trim();
   const dialog=useRef<HTMLDialogElement>(null);
   const viewport=useRef<HTMLDivElement>(null);
+  const stage=useRef<HTMLElement>(null);
   const artwork=useRef<SVGSVGElement>(null);
   const photo=useRef<HTMLInputElement>(null);
   const project=useRef<HTMLInputElement>(null);
@@ -211,17 +217,17 @@ export function DesignStudio({locale,startWithTools,onClose,session,revision,Too
       const angle=Math.atan2(e.clientY-r.top-(a.y+a.h/2)*g.scale,e.clientX-r.left-(a.x+a.w/2)*g.scale);
       const step=e.shiftKey?15:1;
       next={...a,angle:Math.round((a.angle+(angle-g.rotation)*180/Math.PI)/step)*step%360};
-    }else{
-      const centerX=(doc.width-a.w)/2,centerY=(doc.height-a.h)/2;
-      if(Math.abs(next.x-centerX)*g.scale<5)next.x=centerX;
-      if(Math.abs(next.y-centerY)*g.scale<5)next.y=centerY;
-    }
+    }else if(snap&&!e.altKey){
+      const aligned=snapLayer(g.start,next,g.scale);
+      next=aligned.item;
+      setGuides(aligned.guides);
+    }else setGuides({});
     setHistory(prev=>({...prev,present:patchLayer(g.start,constrain(next,g.start))}));
   }
   function end(e:DragEvent,cancel=false){
     const g=gesture.current;
     if(!g||g.pointer!==e.pointerId)return;
-    gesture.current=null;setActive(false);
+    gesture.current=null;setActive(false);setGuides({});
     const moved=Math.hypot(e.clientX-g.x,e.clientY-g.y)>2;
     setHistory(prev=>{
       const base={...prev,present:g.start};
@@ -230,7 +236,7 @@ export function DesignStudio({locale,startWithTools,onClose,session,revision,Too
     if(!cancel&&g.type==="move"&&(!folded||!moved))inspect(g.a);
   }
   function keypress(e:React.KeyboardEvent){
-    if(showTools||busy||active)return;
+    if(showTools||busy||active||preview.current?.open)return;
     if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="s"){
       e.preventDefault();void download("bqdesign");return;
     }
@@ -258,10 +264,11 @@ export function DesignStudio({locale,startWithTools,onClose,session,revision,Too
   function pane(){
     if(tab==="assistant")return <StudioAssistant doc={doc} choices={choices} locale={locale} apply={next=>{
       change(next);select(null);setZoom(1);
+      stage.current?.focus({preventScroll:true});
     }}/>;
     if(tab==="properties"&&editable) return <Inspector c={c} item={editable} doc={doc} patch={patch} replace={()=>pickImage(true)}/>;
     if(tab==="templates")return <>
-      <button type="button" className="ds-secondary" onClick={()=>replaceDesign({...doc,name:c.blank,paper:"#ffffff",layers:[]})}><Icon name="plus"/>{c.blank}</button>
+      <button type="button" className="ds-secondary" onClick={()=>replaceDesign({...doc,name:c.blank,paper:"#ffffff",gradient:undefined,layers:[]})}><Icon name="plus"/>{c.blank}</button>
       <section className="ds-palettes" aria-label={c.palettes}>
         <h3>{c.palettes}</h3>
         <div>{palettes.map(p=><button key={p.name} type="button" aria-label={c.paletteNames[p.name]}
@@ -288,7 +295,21 @@ export function DesignStudio({locale,startWithTools,onClose,session,revision,Too
       <p>{c.effectHint}</p>
     </>;
     if(tab==="canvas")return <>
-      <Paint label={c.background} value={doc.paper} change={paper=>change({...doc,paper},"paper")}/>
+      <div className="ds-group ds-fill-mode" role="group" aria-label={c.background}>
+        <button type="button" aria-pressed={!doc.gradient} onClick={()=>doc.gradient&&change({...doc,gradient:undefined})}>{c.solid}</button>
+        <button type="button" aria-pressed={!!doc.gradient} onClick={()=>!doc.gradient&&change({...doc,gradient:{color:doc.paper==="#7042ed"?"#ffc9df":"#7042ed",angle:135}})}>{c.gradient}</button>
+      </div>
+      {doc.gradient&&<div className="ds-ramps">{[
+        ["#fff0cf","#fc8a88"],["#cafaf2","#afbcff"],["#17223f","#6452b6"],["#082e3d","#177467"]
+      ].map(([paper,color])=><button key={paper} type="button" aria-label={paper+" → "+color}
+        style={{background:"linear-gradient(135deg,"+paper+","+color+")"}} onClick={()=>change(changeDesign(doc,{paper,gradient:{color,angle:135}}))}/>)}</div>}
+      <Paint label={doc.gradient?c.startColor:c.background} value={doc.paper} change={paper=>change({...doc,paper},"paper")}/>
+      {doc.gradient&&<>
+        <Paint label={c.endColor} value={doc.gradient.color} change={color=>change({...doc,gradient:{color,angle:doc.gradient!.angle}},"end-color")}/>
+        <label className="ds-range">{c.direction}<output>{doc.gradient.angle}°</output>
+          <input type="range" min="0" max="360" value={doc.gradient.angle} onChange={e=>change({...doc,gradient:{angle:e.target.valueAsNumber,color:doc.gradient!.color}},"gradient-angle")}/>
+        </label>
+      </>}
       <form key={doc.width+"x"+doc.height} onSubmit={e=>{
         e.preventDefault();const form=new FormData(e.currentTarget);
         change(resizeDesign(doc,Number(form.get("width")),Number(form.get("height"))));setZoom(1);
@@ -364,7 +385,7 @@ export function DesignStudio({locale,startWithTools,onClose,session,revision,Too
             <Action name="close" label={c.close} run={()=>setFolded(true)}/></div>
           <div className="ds-fields" key={current}>{pane()}</div>
         </aside>
-        <section className="ds-stage" aria-label={c.canvas}>
+        <section className="ds-stage" ref={stage} tabIndex={-1} aria-label={c.canvas}>
           <div className="ds-bar">
             {editable?<>
               <Action name="properties" label={c.properties} run={()=>inspect(editable,true)}/>
@@ -374,7 +395,7 @@ export function DesignStudio({locale,startWithTools,onClose,session,revision,Too
               <Action name="lock" label={c.lock} run={()=>{change(patchLayer(doc,{...editable,locked:true}));choose("layers");}}/>
               <Action name="remove" label={c.remove} run={remove}/>
             </>:<>
-              <button type="button" onClick={()=>choose("canvas")}><i style={{background:doc.paper}}/>{doc.width} × {doc.height}</button>
+              <button type="button" onClick={()=>choose("canvas")}><i style={{background:paint}}/>{doc.width} × {doc.height}</button>
               {(current!=="photos"||folded)&&<button type="button" onClick={()=>setShowTools(true)}><Icon name="effects"/>{c.effects}</button>}
             </>}
           </div>
@@ -388,12 +409,14 @@ export function DesignStudio({locale,startWithTools,onClose,session,revision,Too
                   <button type="button" className="ds-resize" aria-label={c.resize} onPointerDown={e=>start(e,editable,"resize")} onClick={e=>{if(e.detail===0)inspect(editable);}}><Icon name="resize"/></button>
                   <button type="button" className="ds-rotate" aria-label={c.rotate} onPointerDown={e=>start(e,editable,"rotate")} onClick={e=>{if(e.detail===0)patch({angle:(editable.angle+15)%360});}}><Icon name="rotate"/></button>
                 </div>}
-                {active&&editable&&Math.abs(editable.x+editable.w/2-doc.width/2)<.1&&<i className="ds-guide-x"/>}
-                {active&&editable&&Math.abs(editable.y+editable.h/2-doc.height/2)<.1&&<i className="ds-guide-y"/>}
+                {guides.x!==undefined&&<i className="ds-guide-x" style={{left:guides.x*scale}}/>}
+                {guides.y!==undefined&&<i className="ds-guide-y" style={{top:guides.y*scale}}/>}
               </div>
             </div>
           </div>
           <div className="ds-zoom">
+            <Action name="guides" label={c.snap} pressed={snap} run={()=>setSnap(!snap)}/>
+            <Action name="preview" label={c.preview} run={()=>{setPreviewing(true);preview.current?.showModal();}}/>
             <Action name="minus" label={c.zoomOut} disabled={zoom<=.5} run={()=>setZoom(zoom-.25)}/>
             <button type="button" onClick={()=>setZoom(1)}>{Math.round(zoom*100)}% · {c.contain}</button>
             <Action name="plus" label={c.zoomIn} disabled={zoom>=3} run={()=>setZoom(zoom+.25)}/>
@@ -407,6 +430,10 @@ export function DesignStudio({locale,startWithTools,onClose,session,revision,Too
         const file=e.target.files?.[0];e.target.value="";if(file)void openProject(file);
       }}/>
     </div>
+    <dialog className="ds-preview" ref={preview} onClose={()=>setPreviewing(false)} aria-label={c.preview} onCancel={e=>e.stopPropagation()}>
+      <Action name="close" label={c.close} run={()=>preview.current?.close()}/>
+      {previewing&&<Artwork doc={doc}/>}
+    </dialog>
     {busy&&<div className="ds-busy" role="status">{c.working}</div>}
     {notice&&<div className="ds-notice" role="alert">{notice}<Action name="close" label={c.close} run={()=>message("")}/></div>}
   </dialog>,document.body);

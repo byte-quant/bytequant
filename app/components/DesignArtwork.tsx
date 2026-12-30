@@ -1,5 +1,5 @@
 import { memo, useId, useMemo, type PointerEvent, type Ref } from "react";
-import { fonts, type Design, type Layer } from "../lib/design-studio";
+import { fonts, gradientLine, type Design, type Layer } from "../lib/design-studio";
 
 export function useTextSize(a:Layer) {
   const lines=a.text.split("\n");
@@ -30,7 +30,7 @@ function Mark({item:a}:{item:Layer}) {
   if(a.kind==="text") return <Lettering item={a}/>;
   if(a.kind==="image") return <>
     <defs><clipPath id={clip}><rect width={a.w} height={a.h} rx={r}/></clipPath></defs>
-    <image href={a.src} width={a.w} height={a.h} clipPath={"url(#"+clip+")"} preserveAspectRatio={a.fit==="cover"?"xMidYMid slice":"xMidYMid meet"}/>
+    <image href={a.src} width={a.w} height={a.h} clipPath={"url(#"+clip+")"} preserveAspectRatio={a.fit==="cover"?"x"+["Min","Mid","Max"][(a.focus??4)%3]+"Y"+["Min","Mid","Max"][Math.floor((a.focus??4)/3)]+" slice":"xMidYMid meet"}/>
   </>;
   if(a.kind==="box") return <rect width={a.w} height={a.h} rx={r} fill={a.color}/>;
   return <g transform={"scale("+a.w/100+" "+a.h/100+")"} fill={a.color}>
@@ -61,9 +61,13 @@ const PaintedLayer=memo(function PaintedLayer({item:a}:{item:Layer}){
 
 export function Artwork({doc,svgRef,onPick,onEdit}:{doc:Design;svgRef?:Ref<SVGSVGElement>;
   onPick?:(event:PointerEvent<SVGGElement>,a:Layer)=>void;onEdit?:(a:Layer)=>void}) {
+  const id="paper"+useId().replace(/[^a-z0-9_-]/giu,"");
   return <svg ref={svgRef} xmlns="http://www.w3.org/2000/svg" width={doc.width} height={doc.height}
     viewBox={"0 0 "+doc.width+" "+doc.height} aria-hidden="true" className="ds-art">
-    <rect width="100%" height="100%" fill={doc.paper}/>
+    {doc.gradient&&<defs><linearGradient id={id} gradientUnits="userSpaceOnUse" {...gradientLine(doc,doc.gradient.angle)}>
+      <stop stopColor={doc.paper}/><stop offset="1" stopColor={doc.gradient.color}/>
+    </linearGradient></defs>}
+    <rect width="100%" height="100%" fill={doc.gradient?"url(#"+id+")":doc.paper}/>
     {doc.layers.filter(item=>!item.hidden).map(a=><g key={a.id}
       data-layer={onPick?a.id:undefined} pointerEvents={a.locked?"none":undefined}
       onPointerDown={onPick?e=>onPick(e,a):undefined} onDoubleClick={()=>onEdit?.(a)}>

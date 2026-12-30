@@ -25,6 +25,8 @@ const paths = {
   centerX:"M12 2v20M3 6h18v4H3zM6 14h12v4H6z",centerY:"M2 12h20M6 3h4v18H6zM14 6h4v12h-4z",
   left:"M3 6h18M3 12h12M3 18h18",center:"M3 6h18M6 12h12M3 18h18",right:"M3 6h18M9 12h12M3 18h18",
   back:"M21 12H3m7-7-7 7 7 7",effects:"M3 21 16 8l-2-2L1 19zM17 15v6m-3-3h6M6 2v6M3 5h6M19 2v4M17 4h4",
+  preview:"M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5",
+  guides:"M8 3v18M16 3v18M3 8h18M3 16h18",
   resize:"M5 19 19 5M9 5h10v10M15 19H5V9",
 };
 export type IconName = keyof typeof paths;
@@ -83,6 +85,13 @@ export function Inspector({item:a,doc,c,patch,replace}:{item:Layer;doc:Design;c:
     {a.kind==="image"? <>
       <button type="button" className="ds-secondary" onClick={replace}><Icon name="photos"/>{c.replace}</button>
       <div className="ds-group">{(["contain","cover"] as const).map(f=><button type="button" key={f} aria-pressed={f===a.fit} onClick={()=>patch({fit:f})}>{c[f]}</button>)}</div>
+      {a.fit==="cover"&&<div className="ds-focus">
+        <span>{c.focusPoint}</span>
+        <div role="group" aria-label={c.focusPoint}>
+          {Array.from({length:9},(_,i)=><button type="button" key={i} aria-label={c.rows[Math.floor(i/3)]+" · "+c.positions[i%3]}
+            aria-pressed={(a.focus??4)===i} onClick={()=>patch({focus:i})}><span aria-hidden="true">{"↖↑↗←●→↙↓↘"[i]}</span></button>)}
+        </div>
+      </div>}
     </>:<Paint label={c.color} value={a.color} change={color=>patch({color},"color")}/>}
     <div className="ds-pair">
       <Numeric label={c.width} value={a.w} max={doc.width*3} onChange={w=>patch({w})}/>
