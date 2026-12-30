@@ -92,7 +92,7 @@ function physicsAnswer(text: string, locale: Locale) {
     const match = normalized.match(new RegExp("([0-9]+(?:[.][0-9]+)?)\\s*(?:"+unit+")(?![a-z0-9/])","u"));
     return match ? Number(match[1]) : undefined;
   };
-  const kg = value("kg|kilogram|千克"), g = value("g|gr|gram|克");
+  const kg = value("kg|kilogram|千克"), g = value("g|gr|gram|grams|gramm|克");
   const acc = value("acc"), speed = value("m/s"), volume = value("ml|cm³|毫升");
   const volts = value("v|volt|伏"), amps = value("a|amper|ampere|安"), ohms = value("ohm|ω|欧姆");
   const km = value("km|kilometre|kilometers?|千米"), m = value("m|metre|meters?|米");
@@ -100,11 +100,25 @@ function physicsAnswer(text: string, locale: Locale) {
   const divide = (name:string,a:number,b:number,unit:string) => b===0
     ? {tr:"Payda sıfır olamaz. Verilen değerleri kontrol edin.",en:"The denominator cannot be zero. Check the values.",de:"Der Nenner darf nicht null sein. Prüfe die Werte.",zh:"分母不可为零，请核对数值。"}[locale]
     : `${name} = ${fmt(a)} ÷ ${fmt(b)} = ${fmt(a/b)} ${unit}`;
+  const force=value("newtons?|n|牛顿"),kph=value("km/(?:h|sa|saat|stunde)|千米/小时");
+  if(force!=null && kg!=null && /ivme|acceleration|beschleunigung|加速度/u.test(text))
+    return divide("a = F / m",force,kg,"m/s²");
+  if(force!=null && acc!=null && /kutle|mass|质量/u.test(text))
+    return divide("m = F / a",force,acc,"kg");
+  if((speed!=null || kph!=null) && (seconds!=null || minutes!=null || hours!=null) &&
+      /yol|mesafe|kac (?:kilo)?metre|kac km|distance|how far|strecke|wie weit|路程|多远/u.test(text) &&
+      !/ivme|hizlan|accelerat|beschleunig|加速/u.test(text)){
+    const v=speed??kph!/3.6;
+    const sec=seconds??(minutes!=null?minutes*60:hours!*3600);
+    const distance=v*sec;
+    return "d = v × t = "+fmt(v)+" m/s × "+fmt(sec)+" s = "+fmt(distance)+" m"+
+      (distance>=1000 || /km|kilometre/u.test(text)?" = "+fmt(distance/1000)+" km":"");
+  }
   if (kg != null && acc != null && /kuvvet|force|kraft|力/u.test(text))
     return `F = m × a = ${fmt(kg)} × ${fmt(acc)} = ${fmt(kg*acc)} N`;
   if (kg != null && speed != null && /kinetik|kinetic|kinetische|动能/u.test(text))
     return `Eₖ = ½ × m × v² = ½ × ${fmt(kg)} × ${fmt(speed)}² = ${fmt(kg*speed**2/2)} J`;
-  if (g != null && volume != null && /yogunluk|ozkutle|density|dichte|密度/u.test(text))
+  if (g != null && volume != null && /yogunlu[kğg]|ozkutle|density|dichte|密度/u.test(text))
     return divide("ρ = m / V",g,volume,"g/cm³");
   if (volts!=null && ohms!=null && /akim|current|strom|电流/u.test(text)) return divide("I = U / R",volts,ohms,"A");
   if (volts!=null && amps!=null && /direnc|resistance|widerstand|电阻/u.test(text)) return divide("R = U / I",volts,amps,"Ω");

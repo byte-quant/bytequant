@@ -1,6 +1,12 @@
-# ByteQuant AI 8.2
+# ByteQuant AI 8.3
 
-The application version is independent of the model name. Model settings show the current version. The application also accepts valid 7.6, 7.7, 8.0, 8.0.1 and 8.1 tool sessions and preserves unfinished input.
+The application version is independent of the model name. Model settings show the current version. The application also accepts valid 7.6, 7.7, 8.0, 8.0.1, 8.1 and 8.2 tool sessions and preserves unfinished input.
+
+## Reasoning and conversation in 8.3
+
+Fast mode can evaluate strict comparison chains, check conflicting premises, explain a possible arithmetic or geometric continuation, and reuse compatible measurements for a follow-up question. Small offline explanations support concrete examples. Short notes use explicit labels, for example “Remember: team color = amber” and “What was team color?”. They are drawn from recent user turns in the current conversation. They are not external evidence.
+
+When an on-device model is enabled, calculations and supported direct answers still use local functions. Open-ended requests can use generative inference. The small model has a shorter Turkish writing prompt and the answer filter can reject restated instructions or a broken sentence count. A rejected completion may leave a Fast answer. Short explicit requests such as “According to the text, when does registration open? [passage]” retrieve matching sentences with their original sentence numbers, without sending the passage for web research. This is extractive retrieval and does not check the truth of the passage. Quality varies with language, prompt, browser capabilities and profile.
 
 ## Local tasks in 8.2
 

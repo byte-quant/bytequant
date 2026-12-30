@@ -45,7 +45,7 @@ test("incompatible, ambiguous and incomplete inputs never yield an invented meas
   assert.match(ask("1 min to cm","en"),/different/);
   assert.match(ask("-1 K to °F","en"),/absolute zero/);
   assert.match(ask("1,000 m to km","en"),/thousands/);
-  for (const input of ["1 kg + 5 kg to g","1 metre kaç cm ve mm","1 km/h to m/s","1 m² to cm²","100 tl kaç kg","2 kg to g\n1 kg to g","10,,20 ortalaması","average of 2, , 4","average speed for 120 km in 2 hours","2 km to"]) {
+  for (const input of ["1 kg + 5 kg + to g","1 kg + 5 m to g","1 kg + 5 kg + 2 to g","1 metre kaç cm ve mm","1 km/h to m/s","1 m² to cm²","100 tl kaç kg","2 kg to g\n1 kg to g","10,,20 ortalaması","average of 2, , 4","average speed for 120 km in 2 hours","2 km to"]) {
     assert.equal(quantityAnswer(input,"tr",[]),undefined,input);
   }
 });
@@ -77,7 +77,9 @@ test("the entire fast response path uses the same parser and rejects partial ope
   assert.match(createFastConversationResponse("en","1 GiB in MiB"),/1,024 MiB/);
   assert.match(createFastConversationResponse("en","2 inches to cm"),/5.08 cm/);
   assert.match(createFastConversationResponse("en","1 cup to ml"),/236.5882365 ml/);
-  assert.doesNotMatch(createFastConversationResponse("en","1 kg + 5 kg to g"),/5,?000 g/);
+  // Both operands must be converted. A result from only the last operand is wrong.
+  assert.match(createFastConversationResponse("en","1 kg + 5 kg to g"),/^1,000 g \+ 5,000 g = 6,000 g$/);
+  assert.doesNotMatch(createFastConversationResponse("en","1 kg + 5 kg + to g"),/5,?000 g/);
   assert.doesNotMatch(createFastConversationResponse("en","average of 2, , 4"),/mean: 3/i);
   assert.equal(ask("2 km in","en"),undefined);
 });

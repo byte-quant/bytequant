@@ -1,0 +1,108 @@
+import type {Locale} from "./site";
+import type {QuickResult} from "./agent-scenarios";
+
+// Each concept needs both a subject and a relation. Interpret examples and
+// simplification as edits only while the immediately preceding subject is clear.
+type Text=[string,string,string,string];
+type Concept=[RegExp,RegExp,Text,Text];
+const concepts:Concept[]=[
+  [/yere|yercekimi|kutlecekim|gravity|ground|schwerkraft|boden|地面|重力/u,/duser|dusuyor|fall|fallt|fallen|落下/u,
+    ["Dünya’nın kütleçekimi serbest kalan cismi merkezine doğru hızlandırır. Yüzeye yakın yerlerde hava direncini ihmal edersek her saniye aşağı yönlü hız yaklaşık 9,8 m/s artar.",
+     "Earth’s gravity accelerates a freely falling object toward its centre. Near the surface, ignoring air resistance, its downward speed increases by about 9.8 m/s each second.",
+     "Die Erdanziehung beschleunigt einen frei fallenden Körper zum Erdmittelpunkt. Ohne Luftwiderstand nimmt die Fallgeschwindigkeit in Bodennähe pro Sekunde um etwa 9,8 m/s zu.",
+     "地球引力让自由下落的物体向地心加速。忽略空气阻力时，在近地面处其向下速度每秒增加约 9.8 米/秒。"],
+    ["Elinde tuttuğun topa elin yukarı doğru kuvvet uygular. Bırakınca bu destek ortadan kalkar ve top düşer.",
+     "Your hand pushes up on a ball you hold. Release it, and that upward support disappears.","Beim Loslassen entfällt die stützende Kraft deiner Hand und der Ball fällt.","放开手中的球后，向上的支撑力消失，球就会下落。"]],
+  [/bitki|plant|pflanz|植物/u,/solunum|nefes|respir|breathe|atmung|atmen|呼吸/u,
+    ["Bitkiler hem gece hem gündüz solunum yapar. Hücreler şekerleri parçalayarak enerji elde eder. Işık varken fotosentez de gerçekleşebilir ve net gaz alışverişi değişir.",
+     "Plants respire day and night. Their cells release energy from sugars. In light, photosynthesis can change the net exchange of gases.",
+     "Pflanzen atmen Tag und Nacht. Ihre Zellen gewinnen Energie aus Zucker. Im Licht verändert die Fotosynthese die Gasbilanz.",
+     "植物昼夜都进行呼吸作用，细胞分解糖来获取能量。有光时，光合作用会改变净气体交换量。"],
+    ["Karanlıkta da kök büyüyebilir. Enerjiyi yapraklarda daha önce üretilmiş şekerden alır.",
+     "A root can grow in the dark using sugar made earlier in the leaves.","Eine Wurzel kann im Dunkeln mit Zucker aus den Blättern wachsen.","根在黑暗中也能靠叶片之前制造的糖生长。"]],
+  [/\bses(?:i|ler)?\b|sound|schall|声音/u,/bosluk|vakum|vacuum|vakuum|真空/u,
+    ["Ses boşlukta yayılamaz. Mekanik titreşimi bir noktadan diğerine taşıyacak tanecikler gerekir. Işık ve radyo dalgaları ise boşlukta ilerleyebilir.",
+     "Sound cannot travel through a vacuum. It needs particles to transmit vibrations. Light and radio waves can cross a vacuum.",
+     "Schall braucht Teilchen, die Schwingungen weitergeben. Im Vakuum fehlen sie. Licht und Funkwellen breiten sich dort aus.",
+     "真空中没有传递振动的介质，所以声音无法传播。光和无线电波却可以穿过真空。"],
+    ["Uzayda iki astronot birbirini telsizle duyar. Hoparlör, sinyali kaskın içindeki havada tekrar sese dönüştürür.",
+     "Astronauts use radios. The speaker makes sound again in the air inside the helmet.",
+     "Astronauten funken. Erst der Lautsprecher versetzt die Luft im Helm wieder in Schwingung.","宇航员用无线电通话，扬声器再让头盔里的空气振动发声。"]],
+  [/\bbuz|ice\b|eis\b|冰/u,/yuzer|batmaz|yuzuyor|float|schwimm|漂|浮/u,
+    ["Su donarken molekülleri aralıklı bir kristal yapı oluşturur. Aynı kütle daha fazla hacim kapladığından buzun yoğunluğu sıvı sudan düşüktür. Tam batmadan ağırlığına eşit kaldırma kuvveti oluşur.",
+     "Freezing makes an open crystal lattice. The same mass occupies more space, so ice is less dense than water. Buoyancy balances its weight before it is fully submerged.",
+     "Beim Gefrieren bildet sich ein offenes Kristallgitter. Eis hat eine geringere Dichte als Wasser. Schon vor dem vollständigen Eintauchen gleicht der Auftrieb sein Gewicht aus.",
+     "结冰形成较疏松的晶格。同样质量的冰体积更大，密度比水小，尚未完全浸没时浮力就能平衡重力。"],
+    ["Bir bardak suda buz küpünün yaklaşık onda biri dışarıda kalır.","Roughly a tenth of an ice cube sticks out of fresh water.","Etwa ein Zehntel eines Eiswürfels ragt aus dem Süßwasser.","淡水中冰块约有十分之一露在水面上。"]],
+  [/\bsu(?:yun)?\b|water|wasser|水/u,/kayn[aı]|boil|siede|kocht|沸/u,
+    ["Saf su, standart atmosfer basıncında (101,325 kPa) yaklaşık 100 °C’de kaynar. Kaynama, suyun buhar basıncı dış basınca ulaştığında başlar.",
+     "Pure water boils at about 100 °C at one standard atmosphere (101.325 kPa), when its vapour pressure matches the external pressure.",
+     "Reines Wasser siedet bei Normaldruck (101,325 kPa) bei etwa 100 °C. Dann entspricht sein Dampfdruck dem Außendruck.",
+     "一个标准大气压（101.325 千帕）下，纯水约在 100 °C 沸腾，此时蒸气压等于外界压强。"],
+    ["Dağda basınç azalır ve su daha düşük sıcaklıkta kaynar. Düdüklü tencerede basınç arttığından tersi olur.",
+     "On a mountain the pressure is lower, so water boils at a lower temperature. A pressure cooker reverses this.",
+     "Im Gebirge sinkt der Siedepunkt mit dem Luftdruck. Im Schnellkochtopf steigt er.","山上气压较低，沸点也较低。高压锅里则相反。"]],
+  [/\bay(?:in)?\b|moon|mond|月亮|月相/u,/evre|yarim|hilal|dolunay|phase|crescent|half|halb|sichel|月相|半月/u,
+    ["Ay’ın genellikle yarısı Güneş tarafından aydınlatılır. Ay Dünya çevresinde ilerledikçe bu aydınlık yarının bize dönük kısmı değişir. Dünya’nın gölgesi ancak Ay tutulmasında devreye girer.",
+     "Sunlight normally illuminates half the Moon. As it orbits Earth, our view of that lit half changes. Earth’s shadow matters during a lunar eclipse.",
+     "Die Sonne beleuchtet meist eine Hälfte des Mondes. Von der Erde aus sehen wir im Umlauf unterschiedlich viel davon. Der Erdschatten spielt bei einer Mondfinsternis eine Rolle.",
+     "太阳通常照亮月球的一半。月球绕地球运动时，我们看到的亮面比例会变。只有月食才涉及地球的影子。"],
+    ["İlk ve son dördünde Ay’ın bize bakan yüzünün yarısını aydınlık görürüz.","At first and last quarter, half of the visible disk appears lit.","Im ersten und letzten Viertel erscheint die halbe sichtbare Scheibe hell.","上弦和下弦时，月面看起来有一半是亮的。"]],
+  [/dunya|earth|erde|地球/u,/kendi eksen|gece.{0,8}gunduz|its axis|day and night|eigene achse|tag und nacht|昼夜|自转/u,
+    ["Dünya’nın kendi ekseni etrafında dönmesi gece ve gündüzü oluşturur. Bir nokta Güneş’e döndüğünde aydınlanır, diğer tarafa geçince karanlıkta kalır.",
+     "Earth’s rotation causes day and night. A place turns into sunlight and later out of it.",
+     "Die Erdrotation verursacht Tag und Nacht. Ein Ort dreht sich ins Sonnenlicht und wieder heraus.","地球自转形成昼夜交替。一个地方转向太阳时是白天，转到背面时是夜晚。"],
+    ["Bir lambanın önünde topu çevir. Üzerindeki bir işaret sırayla aydınlıkta ve gölgede kalır.","Rotate a ball by a lamp. A mark on it passes in and out of light.","Drehe einen Ball vor einer Lampe. Ein Punkt darauf wandert zwischen Licht und Schatten.","在灯前转动一个球，球上的标记会交替进入亮处和暗处。"]],
+  [/dunya|earth|erde|地球/u,/gunes.{0,20}(?:etraf|cevres|yorunge)|orbit.{0,12}sun|um die sonne|绕.{0,4}太阳/u,
+    ["Güneş’in kütleçekimi Dünya’nın hızının yönünü sürekli değiştirir. Dünya aynı anda yana doğru ilerlediği için Güneş’e doğru düşüşü bir yörünge oluşturur.",
+     "The Sun’s gravity continually bends Earth’s velocity. Its sideways motion turns that inward fall into an orbit.",
+     "Die Gravitation der Sonne lenkt die Erde ständig ab. Zusammen mit ihrer seitlichen Bewegung entsteht eine Umlaufbahn.",
+     "太阳引力不断改变地球的速度方向。地球同时具有横向速度，因此持续下落形成了轨道。"],
+    ["Çekim bir anda kaybolsaydı Dünya o anki yörüngesine teğet yönde ilerlerdi.","Without that pull, Earth would fly off along the tangent.","Ohne diese Anziehung würde die Erde tangential weiterfliegen.","如果引力突然消失，地球会沿当时的切线方向飞出。"]],
+  [/kutle|mass|masse|质量/u,/agirlik|agirl[igi]+|weight|gewicht|重量/u,
+    ["Kütle cismin eylemsizliğinin ölçüsüdür ve kilogramla ifade edilir. Ağırlık, yerçekiminin uyguladığı kuvvettir. Birimi newtondur ve W = m × g ile hesaplanır.",
+     "Mass measures inertia in kilograms. Weight is the gravitational force on the object in newtons, W = m × g.",
+     "Masse misst die Trägheit in Kilogramm. Gewichtskraft ist die Gravitationskraft in Newton, W = m × g.",
+     "质量衡量惯性，单位是千克。重量是物体受到的重力，单位是牛顿，计算式为 W = m × g。"],
+    ["2 kg’lık bir çanta Dünya’da yaklaşık 19,6 N, Ay’da 3,2 N gelir. Kütlesi iki yerde de 2 kg’dır.",
+     "A 2 kg bag weighs about 19.6 N on Earth and 3.2 N on the Moon. Its mass stays 2 kg.",
+     "Eine Tasche mit 2 kg wiegt auf der Erde etwa 19,6 N, auf dem Mond 3,2 N. Ihre Masse bleibt gleich.","质量为 2 千克的包在地球上约重 19.6 牛顿，在月球上约重 3.2 牛顿，质量不变。"]],
+  [/atom|原子/u,/molekul|molecule|分子/u,
+    ["Atom, bir elementin kimliğini taşıyan tek birimdir. Molekül, kimyasal bağlarla bir arada duran iki veya daha fazla atomdan oluşan bağımsız bir yapıdır.",
+     "An atom is a single unit of an element. A molecule is a discrete group of two or more chemically bonded atoms.",
+     "Ein Atom ist eine einzelne Einheit eines Elements. Ein Molekül besteht aus mindestens zwei chemisch gebundenen Atomen.",
+     "原子是保留元素身份的基本单位，分子是由两个或更多原子通过化学键结合成的独立粒子。"],
+    ["O bir oksijen atomu, O₂ iki oksijen atomundan oluşan bir moleküldür. H₂O ise iki farklı element içerir.",
+     "O is an oxygen atom. O₂ is a molecule of two oxygen atoms. H₂O contains two different elements.",
+     "O ist ein Sauerstoffatom. O₂ ist ein Molekül aus zwei Sauerstoffatomen. H₂O enthält zwei Elemente.","O 表示一个氧原子，O₂ 是由两个氧原子组成的分子，H₂O 则含两种元素。"]],
+  [/\basit|acid|saure|酸/u,/\bbaz|base|alkali|碱/u,
+    ["Brønsted–Lowry tanımına göre asit proton verir, baz proton alır. 25 °C’de sulu çözeltilerde pH 7’nin altındaysa ortam asidik, üstündeyse baziktir.",
+     "A Brønsted acid donates a proton and a base accepts one. In water at 25 °C, acidic solutions have pH below 7 and basic ones above 7.",
+     "Eine Brønsted-Säure gibt Protonen ab, eine Base nimmt sie auf. Bei 25 °C liegt der pH-Wert saurer wässriger Lösungen unter 7, der basischer über 7.",
+     "按布朗斯特定义，酸给出质子，碱接受质子。25 °C 的水溶液中，酸性溶液 pH 低于 7，碱性溶液高于 7。"],
+    ["Limon suyundaki sitrik asit proton verebilir. Suda çözünmüş karbonattaki bikarbonat iyonu proton alabilir.",
+     "Citric acid in lemon juice can donate a proton. Bicarbonate in a baking soda solution can accept one.",
+     "Zitronensäure gibt Protonen ab. Hydrogencarbonat in Natronlösung kann sie aufnehmen.","柠檬汁中的柠檬酸能给出质子，小苏打溶液中的碳酸氢根能接受质子。"]],
+  [/miknatis|magnet|磁铁/u,/metal|demir|cekm|attract|anzieh|金属|吸引/u,
+    ["Bir metalin mıknatısa güçlü tepki vermesi için çok sayıda atomik manyetik momentin aynı yönde hizalanabilmesi gerekir. Demir, nikel ve kobaltta bu mümkündür. İyi elektrik iletkenliği tek başına belirleyici değildir.",
+     "Strong attraction requires many atomic magnetic moments to align together. Iron, nickel and cobalt can do this. Conducting electricity alone is insufficient.",
+     "Starke Anziehung setzt voraus, dass sich viele magnetische Momente gemeinsam ausrichten können. Das gelingt etwa bei Eisen, Nickel und Kobalt. Leitfähigkeit allein genügt nicht.",
+     "强烈吸引需要大量原子磁矩能够共同排列。铁、镍和钴能做到，仅有良好导电性还不够。"],
+    ["Bir mıknatıs demir ataşı kaldırabilir, aynı boyda bakır teli kaldıramaz.","A magnet can lift an iron clip but not a similar copper wire.","Ein Magnet hebt eine Eisenklammer, einen ähnlichen Kupferdraht jedoch nicht.","磁铁可以提起铁夹，却提不起同样大小的铜丝。"]],
+];
+
+const edit=/^(?:peki |bunu |bir |daha |biraz |even |noch |再)*(?:basit(?:ce)? anlat|cocuga anlat(?:ir misin)?|ornek ver(?:ir misin)?|bir ornek daha|neden|acikla|kisaca|simpler|why|give (?:me )?an example|explain (?:it )?simply|einfacher(?: erklaren)?|beispiel|warum|简单一点|说简单点|为什么|举个例子)$/u;
+export function explainConcept(t:string,locale:Locale,prior:string[]):QuickResult|undefined{
+  const follow=edit.test(t);
+  const subject=follow?prior.findLast(p=>!edit.test(p))??"":t;
+  if(!/nasil|neden|niye|fark|nedir|neye|kac|anlat|acikla|\bmi\b|\bmu\b|why|how|what|explain|does|can |wie |warum|was |erklar|unterschied|怎么|为什么|如何|什么|区别|吗/u.test(subject)||
+    /[\d:=%]|yaz|siir|hikaye|bugun|weather|today|write|poem|schreib|heute|今天|写|画|hesapla|orbit.{0,10}period|kac (?:gun|yil|saat)|how (?:long|fast|many)/u.test(subject))return;
+  const matches=concepts.filter(([a,b])=>a.test(subject)&&b.test(subject));
+  if(matches.length!==1)return;
+  const index={tr:0,en:1,de:2,zh:3}[locale];
+  const [, ,why,example]=matches[0];
+  const brief=/kisaca|brief|kurz|简短/u.test(t);
+  const simple=/basit|cocuga|ornek|simpl|example|einfach|beispiel|简单|例子/u.test(t);
+  const answer=follow && simple?example[index]:brief?why[index]:why[index]+"\n\n"+example[index];
+  return {answer,usedContext:follow};
+}

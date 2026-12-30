@@ -521,6 +521,11 @@ export function briefSummary(result: Findings, locale:Locale) {
   }).join("\n");
   const l=(tr:string,en:string,de:string,zh:string)=>({tr,en,de,zh})[locale];
   const all=sourceList(result);
+  if(!all.length && result.failed.length===1 && result.failed[0]==="MET Norway")
+    return l("MET Norway’dan yeterince güncel ve eksiksiz bir tahmin doğrulayamadım. Sıcaklık veya yağış değeri vermeden önce güncel tahmini tekrar kontrol etmek gerekiyor.",
+      "I couldn’t verify a complete, current MET Norway forecast. Retry before relying on a temperature or rainfall figure.",
+      "Die MET-Norway-Prognose ließ sich nicht vollständig und aktuell bestätigen. Bitte prüfe sie erneut, bevor du Temperatur oder Regenmenge einplanst.",
+      "未能核实 MET Norway 提供的最新完整预报。请稍后重试，再据此判断气温和降雨量。");
   if (!all.length) return result.failed.length===result.providers?.length
     ? l("Kaynaklara ulaşılamadı. Bağlantınızı kontrol edip tekrar deneyin.","Could not reach the sources. Check your connection and retry.","Quellen nicht erreichbar. Verbindung prüfen und erneut versuchen.","无法访问来源，请检查网络后重试。")
     : l("Yeterince yakın bir eşleşme bulamadım. Özel adı veya daha kısa bir konuyu deneyin.","No close match. Try a proper name or fewer keywords.","Kein passender Treffer. Versuche einen Eigennamen oder weniger Suchbegriffe.","没有找到合适的结果。请尝试专有名称或更短的关键词。");

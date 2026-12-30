@@ -152,6 +152,14 @@ export function quantityAnswer(input: string, locale: Locale, history: History) 
   if (input.length > 1200 || /[\r\n]|\d{13}/u.test(input)) return;
   const text = normalize(input);
   if (text.length > 180) return statistics(text, locale);
+  const span=text.match(/^(\d{1,7})\s*(?:hafta|weeks?|wochen?|周)\s*(?:ve |and |und )?(\d{1,4})\s*(?:gun|days?|tage?|天)\s*(?:kac|in|to|等于多少|是多少)\s*(\p{L}+?)(?: eder)?$/u);
+  if(span){
+    const target=aliases.get(span[3]);
+    if(target?.category!=="time")return;
+    const days=Number(span[1])*7+Number(span[2]);
+    return {answer:span[1]+" × 7 + "+span[2]+" = "+showNumber(locale,days)+" d"+
+      (target.key==="d"?"":" = "+showNumber(locale,days*durations.d/target.factor)+" "+target.label)};
+  }
   const mixed = text.match(/^(\d{1,8})\s*(?:saat|sa|h|hours?|stunden?|小时)\s*(?:ve |and |und )?(\d{1,2})\s*(?:dakika|dk|min|minutes?|minuten|分钟)\s*(?:kac|in|to|等于多少|是多少)\s*(\p{L}+)$/u);
   if (mixed) {
     const target = aliases.get(mixed[3]);
@@ -160,6 +168,20 @@ export function quantityAnswer(input: string, locale: Locale, history: History) 
     const fmt = (n: number) => showNumber(locale,n);
     const base = fmt(number(mixed[1])) + " h " + fmt(number(mixed[2])) + " min = " + fmt(minutes * 60 / target.factor) + " " + target.label;
     return {answer: base + "\n" + fmt(number(mixed[1])) + " × 60 + " + fmt(number(mixed[2])) + " = " + fmt(minutes) + " min"};
+  }
+  // Convert each operand to the requested unit before applying the sign.
+  const compound=text.match(/^(\d+(?:[.,]\d+)?)\s*(\p{L}+)\s*(ve|and|und|arti|\+|eksi|-|minus|加|减)\s*(\d+(?:[.,]\d+)?)\s*(\p{L}+)\s*(?:toplami? |insgesamt )?(?:kac|in|to|是多少|等于多少)\s*(\p{L}+?)(?: eder)?$/u);
+  if(compound && !unclear(text)){
+    const [,x,a,join,y,b,c]=compound;
+    const first=aliases.get(a),second=aliases.get(b),to=aliases.get(c);
+    if(!first||!second||!to||first.category!==to.category||second.category!==to.category||
+       to.category==="temperature"||to.category==="time"&&!/[-+]|minus|eksi|arti|加|减/u.test(join))return;
+    const f=(n:number)=>showNumber(locale,n);
+    const left=number(x)*first.factor/to.factor, right=number(y)*second.factor/to.factor;
+    const subtract=/minus|eksi|-|减/u.test(join);
+    const result=left+(subtract?-right:right);
+    if(!Number.isFinite(result)||Math.abs(result)>Number.MAX_SAFE_INTEGER)return;
+    return {answer:f(left)+" "+to.label+(subtract?" − ":" + ")+f(right)+" "+to.label+" = "+f(result)+" "+to.label};
   }
   const direct = parseConversion(text);
   const conversion = direct ?? (history.length ? parseConversion(text, recentConversion(history)) : undefined);
@@ -179,8 +201,8 @@ function statistics(text: string, locale: Locale, override?:string) {
   const request = text.replace(/^(?:what is the |calculate the |hesapla |berechne den |求)/u,"")
     .replace(/ sayilarinin | degerlerinin /u," ").replace("aritmetik ortalama","ortalama")
     .replace(/(?: kac(?:tir)?| nedir| hesapla|是多少)$/u,"");
-  const prefix = request.match(/^(ortalama|medyan|toplam|average|mean|median|sum|minimum|maximum|range|durchschnitt|summe|spannweite)(?: of| von)?[: ]+(.+)$/u);
-  const suffix = request.match(/^(.+?)(?:['’]?(?:nin|nun|in|un))?(?: |的)?(ortalamasi|medyani|toplami|minimumu|maksimumu|acikligi|平均值|平均数|中位数|总和|最大值|最小值|极差)$/u);
+  const prefix = request.match(/^(ortalama|medyan|toplam|mod|mode|modus|average|mean|median|sum|minimum|maximum|range|durchschnitt|summe|spannweite)(?: of| von)?[: ]+(.+)$/u);
+  const suffix = request.match(/^(.+?)(?:['’]?(?:nin|nun|in|un))?(?: |的)?(modu|en buyugu|en kucugu|众数|ortalamasi|medyani|toplami|minimumu|maksimumu|acikligi|平均值|平均数|中位数|总和|最大值|最小值|极差)$/u);
   const operation = prefix?.[1] ?? suffix?.[2];
   const raw = prefix?.[2] ?? suffix?.[1];
   if (!operation || !raw) return;
@@ -195,9 +217,18 @@ function statistics(text: string, locale: Locale, override?:string) {
   const nums = parts.map(number);
   const fmt = (n: number) => showNumber(locale,n);
   const l=(tr:string,en:string,de:string,zh:string)=>({tr,en,de,zh})[locale];
+  if(/^(?:mod[eu]?s?|众数)$/u.test(metric)){
+    const freq=new Map<number,number>();
+    for(const n of nums)freq.set(n,(freq.get(n)??0)+1);
+    const max=Math.max(...freq.values());
+    const most=[...freq].filter(([,n])=>n===max).map(([n])=>fmt(n));
+    return {answer:most.length===freq.size?
+      l("Tüm değerler aynı sıklıkta. Tek bir mod yok.","All values occur equally often. There is no unique mode.","Alle Werte sind gleich häufig. Kein eindeutiger Modus.","各值频数相同，没有唯一众数。"):
+      l("Mod","Mode","Modus","众数")+" = "+most.join(" · ")+" ("+max+"×)"};
+  }
   const lo=Math.min(...nums),hi=Math.max(...nums);
-  if(/minimum|en kucuk|最小值/u.test(metric))return {answer:l("En küçük","Minimum","Minimum","最小值")+" = "+fmt(lo)};
-  if(/maximum|maksimum|en buyuk|最大值/u.test(metric))return {answer:l("En büyük","Maximum","Maximum","最大值")+" = "+fmt(hi)};
+  if(/minimum|en kucu[kg]|最小值/u.test(metric))return {answer:l("En küçük","Minimum","Minimum","最小值")+" = "+fmt(lo)};
+  if(/maximum|maksimum|en buyu[kg]|最大值/u.test(metric))return {answer:l("En büyük","Maximum","Maximum","最大值")+" = "+fmt(hi)};
   if(/range|aciklik|acikligi|spannweite|极差/u.test(metric))return {answer:l("Açıklık","Range","Spannweite","极差")+" = "+fmt(hi)+" − "+fmt(lo)+" = "+fmt(hi-lo)};
   if(/sum|toplam|总和/u.test(metric))return {answer:l("Toplam","Sum","Summe","总和")+" = "+fmt(nums.reduce((a,b)=>a+b,0))};
   if (median) {
@@ -220,7 +251,8 @@ export function percentageChange(text: string, locale: Locale) {
     de: /^(?:prozentuale anderung|prozentuale steigerung|prozentuale veranderung) von (\d+(?:[.,]\d+)?) auf (\d+(?:[.,]\d+)?)$/u,
     zh: /^从\s*(\d+(?:[.,]\d+)?)\s*到\s*(\d+(?:[.,]\d+)?)\s*(?:变化|增加|减少|增长)(?:了)?百分之几$/u,
   };
-  const match = normalize(text).match(patterns[locale]);
+  const spoken=normalize(text).match(/^(?:\p{L}{2,24} )?(\d+(?:[.,]\d+)?) (lira|tl|euro|dolar|kg|kilo|metre)(?:dan|den) (\d+(?:[.,]\d+)?) \2(?:ya|ye|a|e)? (?:cikarsa|duserse|yukselirse|cikti|dustu|olursa) yuzde kac (?:artar|azalir|degisir|artti|azaldi)$/u);
+  const match = spoken?[spoken[0],spoken[1],spoken[3]]:normalize(text).replace(/(\d) sayisi /u,"$1 ").replace(/\. (?=yuzde )/u," ").match(patterns[locale]);
   if (!match) return;
   if (unclear(text)) return {answer: ambiguous[locale]};
   const a = number(match[1]), b = number(match[2]);
