@@ -1,6 +1,5 @@
 .desk main :is(.blog-list-section,.localized-guide-library) { padding-block:10px 44px; }
 .desk .guide-explorer { min-width:0; }
-.desk .guide-explorer .desk-reading { display:flex; gap:6px; flex-wrap:wrap; margin:0 0 12px; }
 .desk .guide-explorer .desk-reading button,.desk .guide-explorer .desk-save {
   display:inline-flex; align-items:center; justify-content:center; gap:5px; min-height:44px;
   padding:6px 12px; background:var(--surface); font-size:.88rem; font-weight:590; color:var(--text);
@@ -35,4 +34,37 @@
   .desk .guide-explorer .guide-explorer-card { border-radius:0; padding:18px 0; border:none; border-top:1px solid var(--line-strong); background:none; }
   .desk .guide-explorer .guide-explorer-toolbar { padding:12px; gap:10px; }
   .desk .guide-explorer .desk-reading button { padding-inline:9px; }
+}
+
+/* Keep the action row aligned without growing a grid of large buttons. */
+.desk main .guide-explorer .guide-explorer-toolbar {
+  border:1px solid var(--line);
+  background:var(--surface);
+  border-radius:18px;
+  gap:14px;
+  padding:clamp(14px,2vw,22px);
+}
+.desk main .guide-explorer .guide-explorer-toolbar :is(.guide-search-control,select) { background:var(--surface); }
+.desk main .guide-explorer .desk-reading { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:0; }
+.desk main .guide-explorer .desk-reading button {
+  flex:0 1 auto; width:auto; min-width:44px; padding:6px 12px; border-radius:18px;
+  min-height:44px; font-size:.88rem;
+}
+.desk main .guide-explorer .desk-reading button:first-child { margin-inline-end:auto; }
+.desk main .guide-explorer .desk-reading button:is(:hover,[aria-pressed=true]) { background:var(--teal-soft); color:var(--teal-dark); }
+.desk main .guide-explorer .guide-explorer-card { box-shadow:none; border-radius:16px; }
+.desk main .guide-explorer .guide-explorer-card h3 { line-height:1.36; text-wrap:pretty; }
+.desk main .guide-explorer .guide-explorer-card p { line-height:1.66; font-size:.98rem; max-width:62ch; }
+.desk main .guide-explorer .guide-explorer-card:focus-within { border-color:var(--teal); }
+.desk main .editorial-policy { background:var(--surface-soft); border-block:1px solid var(--line); padding-block:clamp(32px,5vw,60px); }
+.desk main .editorial-policy .container { align-items:start; gap:24px; }
+.desk main .editorial-policy .container h2 { color:var(--text); font-size:clamp(1.42rem,2.3vw,2rem); line-height:1.28; margin:10px 0 0; }
+.desk main .editorial-policy .container .kicker,
+.desk main .editorial-policy .editorial-points strong { color:var(--teal-dark); }
+.desk main .editorial-policy .editorial-points > * { padding-block:16px; border-color:var(--line); }
+.desk main .editorial-policy .editorial-points p { color:var(--muted); font-size:1rem; line-height:1.65; }
+@media(max-width:480px) {
+  .desk main .guide-explorer .desk-reading button { padding-inline:8px; flex:1 1 auto; justify-content:center; }
+  .desk main .guide-explorer .desk-reading button:first-child { flex-basis:100%; }
+  .desk main .guide-explorer .desk-reading small { flex-basis:100%; }
 }

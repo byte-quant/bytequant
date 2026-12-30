@@ -3,7 +3,7 @@
 import { newsFavoritesKey as key, newsReviewedKey as reviewedKey } from "../lib/device-data";
 import { useSavedListSync } from "./useSavedListSync";
 import { editorialNewsNote } from "../lib/editorial-news-notes";
-import { validatedNews } from "../lib/validated-news";
+import { validatedNews, newsPageSize } from "../lib/validated-news";
 import { newsCommunityDraft } from "../lib/news-community-draft";
 import { fold } from "../lib/search-text";
 import { useListPosition } from "./useListPosition";
@@ -93,7 +93,7 @@ export function NewsFeedClient({ locale, items }: { locale: Locale; items: NewsI
   const [savedOnly, setSavedOnly] = useState(false);
   const [query, setQuery] = useState("");
   const deferredQuery = useDeferredValue(query);
-  const [limit, setLimit] = useState(12);
+  const [limit, setLimit] = useState(newsPageSize);
   const [status, setStatus] = useState("");
   const [statusItem, setStatusItem] = useState("");
   const ready = useSyncExternalStore(noSubscription, () => true, () => false);
@@ -108,7 +108,7 @@ export function NewsFeedClient({ locale, items }: { locale: Locale; items: NewsI
   const validFavorites = useMemo(() => favorites.filter((id) => itemIds.has(id)), [favorites, itemIds]);
   const restorePosition = useCallback((facet: string, depth: number) => {
     setCategory(safeItems.find(item => item.category === facet)?.category ?? "all");
-    setLimit(Math.max(12,Math.min(depth,items.length)));
+    setLimit(Math.max(newsPageSize,Math.min(depth,items.length)));
   }, [safeItems,items.length]);
   useListPosition(category, limit, restorePosition);
   const sources = useMemo(() => [...new Set(safeItems.map((item) => item.source))], [safeItems]);
@@ -135,11 +135,11 @@ export function NewsFeedClient({ locale, items }: { locale: Locale; items: NewsI
     ? safeItems.find((item) => noteIds.has(item.id))
     : undefined;
   const archiveNote = archiveItem ? editorialNewsNote(archiveItem, locale) : undefined;
-  function updateQuery(value: string) { setQuery(value); setLimit(12); }
+  function updateQuery(value: string) { setQuery(value); setLimit(newsPageSize); }
   function resetFilters() { setCategory("all"); setSource("all"); setUnreadOnly(false); setNotesOnly(false); setSavedOnly(false); updateQuery(""); searchRef.current?.focus(); }
   function showMore() {
     const firstNew = visible.length;
-    setLimit(limit + 12);
+    setLimit(limit + newsPageSize);
     requestAnimationFrame(() => gridRef.current?.children[firstNew]?.querySelector<HTMLElement>("h3")?.focus());
   }
   const [storageError, setStorageError] = useState(false);
@@ -176,21 +176,21 @@ export function NewsFeedClient({ locale, items }: { locale: Locale; items: NewsI
       </div>
       <div className="news-bar">
         <select className="news-topic" aria-label={{tr:"Haber konusu",en:"News topic",de:"Nachrichtenthema",zh:"新闻主题"}[locale]}
-          value={category} onChange={event => { setCategory(event.target.value as typeof category); setLimit(12); }}>
+          value={category} onChange={event => { setCategory(event.target.value as typeof category); setLimit(newsPageSize); }}>
           {filters.map(([value, label]) => <option key={value} value={value}>{value === "all" ?
             {tr:"Tüm konular",en:"All topics",de:"Alle Themen",zh:"全部主题"}[locale] : label}</option>)}
         </select>
         <div className="news-chiprow">
-          <button type="button" aria-pressed={savedOnly} onClick={() => { setSavedOnly(!savedOnly); setLimit(12); }}>{t.savedOnly} <span aria-hidden="true">· {validFavorites.length}</span></button>
+          <button type="button" aria-pressed={savedOnly} onClick={() => { setSavedOnly(!savedOnly); setLimit(newsPageSize); }}>{t.savedOnly} <span aria-hidden="true">· {validFavorites.length}</span></button>
         </div>
       <div className="news-refine">
         <details className="news-extra"><summary>{ui.filters}{advancedCount ? ` · ${advancedCount}` : ""}</summary>
           <div className="news-chiprow">
-            <label>{t.sourceFilter}<select value={source} onChange={e => { setSource(e.target.value as typeof source); setLimit(12); }}>
+            <label>{t.sourceFilter}<select value={source} onChange={e => { setSource(e.target.value as typeof source); setLimit(newsPageSize); }}>
               <option value="all">{t.allSources}</option>{sources.map(item => <option key={item} value={item}>{item}</option>)}
             </select></label>
-            <button type="button" aria-pressed={notesOnly} onClick={() => { setNotesOnly(!notesOnly); setLimit(12); }}>{ui.localNotes}</button>
-            <button type="button" aria-pressed={unreadOnly} onClick={() => { setUnreadOnly(!unreadOnly); setLimit(12); }}>{ui.unread}</button>
+            <button type="button" aria-pressed={notesOnly} onClick={() => { setNotesOnly(!notesOnly); setLimit(newsPageSize); }}>{ui.localNotes}</button>
+            <button type="button" aria-pressed={unreadOnly} onClick={() => { setUnreadOnly(!unreadOnly); setLimit(newsPageSize); }}>{ui.unread}</button>
           </div>
         </details>
         {hasFilters && <button type="button" className="news-reset" onClick={resetFilters}>{resetCopy[locale]}</button>}
@@ -215,7 +215,7 @@ export function NewsFeedClient({ locale, items }: { locale: Locale; items: NewsI
     }}>{visible.map((item, index) => { const terms = glossary.filter((entry) => entry.pattern.test(item.title)).map((entry) => entry.terms[locale]); const summary = readableSummary(item, locale); const note = editorialNewsNote(item, locale); return <article className={`${reviewed.includes(item.id) ? "reviewed" : ""}${index === 0 ? " featured" : ""}`} key={item.id}>
       <header><span>{t[item.category]}</span><small>{note ? ui.allLocal : reading.fallback}</small></header>
       <p className="news-meta"><strong>{item.source}</strong><span aria-hidden="true">·</span><time dateTime={item.date}>{new Intl.DateTimeFormat(locale, { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(item.date))}</time></p>
-      <h3 lang={note ? locale : item.sourceLanguage} tabIndex={-1}>{note?.title ?? item.title}</h3>
+      <h3 lang={note ? locale : item.sourceLanguage} tabIndex={-1}><span id={`update-title-${index}`}>{note?.title ?? item.title}</span></h3>
       <section className="news-source-brief-prominent" data-news-note={note ? "editorial" : summary.origin}>
         {note && <p lang={locale}>{note.facts}</p>}
         <details className="news-attribution-note">
@@ -228,8 +228,8 @@ export function NewsFeedClient({ locale, items }: { locale: Locale; items: NewsI
         </details>
       </section>
       <footer>
-        <a className="news-source-action" href={item.url} hrefLang={item.sourceLanguage} target="_blank" rel="noreferrer noopener">{t.open} <span className="link-arrow" aria-hidden="true" /></a>
-        <button type="button" aria-pressed={validFavorites.includes(item.id)} onClick={() => toggle("favorites", item.id)}><svg viewBox="0 0 18 20" aria-hidden="true" width="16" height="18" stroke="currentColor" strokeWidth="1.6" fill={validFavorites.includes(item.id) ? "currentColor" : "none"}><path d="M3 2h12v16l-6-4-6 4Z"/></svg> {validFavorites.includes(item.id) ? t.saved : t.save}</button>
+        <a className="news-source-action" aria-describedby={`update-title-${index}`} href={item.url} hrefLang={item.sourceLanguage} target="_blank" rel="noreferrer noopener">{t.open} <span className="link-arrow" aria-hidden="true" /></a>
+        <button type="button" aria-describedby={`update-title-${index}`} aria-pressed={validFavorites.includes(item.id)} title={validFavorites.includes(item.id) ? t.saved : t.save} onClick={() => toggle("favorites", item.id)}><svg viewBox="0 0 18 20" aria-hidden="true" width="16" height="18" stroke="currentColor" strokeWidth="1.6" fill={validFavorites.includes(item.id) ? "currentColor" : "none"}><path d="M3 2h12v16l-6-4-6 4Z"/></svg><span>{validFavorites.includes(item.id) ? t.saved : t.save}</span></button>
         <details className="news-actions"><summary><span>{ui.tools}</span>
           <svg aria-hidden="true" width="22" height="18" viewBox="0 0 22 18" fill="currentColor">
             <circle cx="4" cy="9" r="1.8" /><circle cx="11" cy="9" r="1.8" /><circle cx="18" cy="9" r="1.8" />

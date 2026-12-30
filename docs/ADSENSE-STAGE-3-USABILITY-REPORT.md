@@ -1,10 +1,10 @@
 # AdSense remediation — Stage 3 usability report
 
-Generated: 2026-08-09
+Updated 2026-12-30
 
 ## Scope
 
-Stage 3 improves the product itself: input methods, error recovery, result state, mobile layout, and on-device confirmation. Canonical tools remain public and indexable; no tool was removed or hidden.
+Stage 3 covers input methods, error recovery, result state, mobile layout and on-device confirmation. Canonical tools remain public and indexable.
 
 ## Protected advertising identity
 
@@ -22,12 +22,13 @@ Stage 3 improves the product itself: input methods, error recovery, result state
 | Localized canonical pages carrying the Stage 3 contract | 1368 |
 | Deep-runtime workbenches retained | 110 |
 | Four-locale frontier demo runs | 300 |
-| key=value tools upgraded to guided fields | 20 |
+| key=value tools upgraded to guided fields | 15 |
 | delimiter-row tools upgraded to an editable row interface | 12 |
-| frontier tools keeping appropriate raw text/JSON/CSV entry | 43 |
+| frontier tools keeping appropriate raw text/JSON/CSV entry | 48 |
 
 ## Repairs
 
+- The SQL, HTML, query string, Link and Accept-Language editors keep input intact when values contain an equals sign. Each editor shows a format-specific example.
 - Structured settings no longer require visitors to author `key=value` syntax. A guided form creates the compatible text contract while retaining an explicit raw mode for advanced users.
 - Record-oriented tools such as shift coverage, package price comparison, cookie inventory, risk records, scheduling, and evidence review now expose labeled editable rows, add/remove controls, responsive mobile stacking, and localized labels.
 - The Local Agent contract remains attached to the underlying input and run controls, so guided editing does not break automation or same-tab handoff.
@@ -36,4 +37,4 @@ Stage 3 improves the product itself: input methods, error recovery, result state
 
 ## Gate result
 
-Repository-verifiable Stage 3 checks: **PASS**. This report demonstrates product and content quality controls; it does not guarantee AdSense approval, which remains Google's decision.
+The Stage 3 checks **passed**. Google makes the final AdSense review decision.

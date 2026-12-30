@@ -48,7 +48,7 @@ One concrete defect was found and corrected during this audit: the tool-call JSO
 ## Stage 3 — guided input and runtime usability
 
 - All 309 canonical tools now carry a verifiable Stage 3 workbench contract across 1,236 localized pages, including a visible example action, localized input profile, processing state, recovery path, and on-device privacy confirmation.
-- Twenty configuration-heavy tools now expose labeled guided fields instead of requiring users to understand raw `key=value` syntax. The original text contract remains available for advanced use and Local Agent handoff.
+- Fifteen configuration tools expose labeled fields for `key=value` settings. HTTP headers, HTML, SQL and URL queries keep their own syntax when values include an equals sign. The original text contract remains available for advanced use and Local Agent handoff.
 - Twelve row-oriented tools now expose responsive row editors with localized column labels, add/remove controls, and a raw-data view for bulk editing.
 - The 75 frontier processors are executed against their demonstrations in all four locales (300 runtime checks). Error paths must produce actionable localized feedback instead of silent failure.
 - Generic and frontier workbenches expose consistent busy, success, and error states; output controls cannot be triggered while processing; input errors are connected through `aria-invalid` and `aria-errormessage`.

@@ -76,8 +76,6 @@
 .desk main .blog-list-section .guide-explorer { gap:18px; }
 .desk main .blog-list-section .guide-explorer-toolbar { gap:14px 18px; padding:clamp(14px,2vw,22px); border-radius:18px; background:var(--surface-soft); border-color:var(--line); }
 .desk main .guide-explorer .guide-explorer-toolbar .desk-reading { grid-column:1/-1; margin:0; gap:8px; display:flex; flex-wrap:wrap; }
-.desk main .guide-explorer .guide-explorer-toolbar .desk-reading button { min-height:44px; font-size:.89rem; padding:8px 13px; border-radius:12px; background:var(--surface); }
-.desk main .guide-explorer .guide-explorer-toolbar .desk-reading button[aria-pressed=true] { border-color:var(--teal); background:var(--teal-soft); color:var(--teal-dark); }
 .desk main .guide-explorer .guide-explorer-toolbar :is(.guide-search-control,select) { background:var(--surface); }
 .desk main .guide-explorer .guide-explorer-summary { margin:12px 0; min-height:28px; }
 .desk main .guide-explorer .guide-explorer-grid { gap:18px; }
@@ -153,17 +151,13 @@
   .desk main .news-page .news-grid { gap:16px; }
   .desk main .blog-list-section { padding-top:22px; }
   .desk main .blog-list-section .container { width:calc(100% - 32px); }
-  .desk main .guide-explorer .guide-explorer-toolbar .desk-reading button { flex:auto; padding-inline:9px; }
-  .desk main .guide-explorer .guide-explorer-toolbar .desk-reading button:first-child { flex-basis:100%; justify-content:center; }
-  .desk main .home-redesign .home-hero .home-quicklinks { gap:8px; }
-  .desk main .home-redesign .home-hero .home-quicklinks a { padding-inline:5px; font-size:.84rem; line-height:1.35; }
   .desk main .home-redesign .home-section-heading { flex-wrap:wrap; row-gap:8px; }
   .desk main .home-redesign .home-briefs .home-section-heading { margin-bottom:14px; }
   .desk main .home-redesign .home-briefs .home-reading li article { padding-block:18px; }
   #agent-visual .agent-main .agent-chat-app .agent-conversation-welcome { grid-template-columns:repeat(2,minmax(0,1fr)); }
   #agent-visual .agent-main .agent-chat-app .agent-conversation-welcome button { min-width:0; padding:9px 6px; }
-  #agent-faq .questions-columns { gap:0; background:var(--surface); border:1px solid var(--line); border-radius:18px; }
-  #agent-faq .questions-columns > div { border:none; background:transparent; padding-inline:16px; }
+  .desk main #agent-faq .questions-columns { gap:0; background:var(--surface); border:1px solid var(--line); border-radius:18px; }
+  .desk main #agent-faq .questions-columns > div { border:0; border-radius:0; background:transparent; padding-inline:16px; }
   #agent-faq .questions-columns > div+div > details:first-child { border-top:1px solid var(--line); }
 }
 
@@ -171,11 +165,11 @@
 @media(max-width:640px) {
   .desk main .news-page .news-grid > article footer {
     display:grid;
-    grid-template-columns:minmax(0,1fr) minmax(0,auto) 44px;
+    grid-template-columns:minmax(0,1fr) auto 44px;
     align-items:stretch;
     gap:8px;
   }
-  .desk main .news-page .news-grid > article footer > a.news-source-action { min-width:0; white-space:normal; overflow-wrap:anywhere; justify-content:center; text-align:center; line-height:1.38; }
+  .desk main .news-page .news-grid > article footer > a.news-source-action { min-width:0; white-space:normal; overflow-wrap:anywhere; justify-content:flex-start; text-align:start; line-height:1.38; }
   .desk main .news-page .news-grid > article footer > button { max-width:115px; min-width:0; overflow-wrap:anywhere; line-height:1.35; white-space:normal; }
   .desk main .news-page .news-grid > article footer > details.news-actions:not([open]) > summary { height:100%; width:44px; }
   .desk main .news-page .news-grid > article footer:has(details[open]) { grid-template-columns:minmax(0,1fr) auto; }
@@ -192,8 +186,5 @@
 }
 
 @media(max-width:369px) {
-  .desk main .news-page .news-grid > article footer { grid-template-columns:minmax(0,1fr) 44px; }
-  .desk main .news-page .news-grid > article footer > a.news-source-action { grid-column:1/-1; }
-  .desk main .news-page .news-grid > article footer > button { max-width:none; width:100%; }
   .desk main .news-page .news-grid > article footer:has(details[open]) { grid-template-columns:minmax(0,1fr); }
 }

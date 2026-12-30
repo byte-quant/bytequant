@@ -1,6 +1,6 @@
 import "./GuideReading.css";
 import { csvDeliveryPractice } from "../lib/csv-delivery-guide";
-import { guideModified, guideSections } from "../lib/guide-cases";
+import { guideIntroduction, guideModified, guideSections } from "../lib/guide-cases";
 import { ExperimentLab } from "./ExperimentLab";
 import { experiments } from "../lib/experiments";
 import { GuideExamples, guideExampleText } from "./EditorialExample";
@@ -38,9 +38,8 @@ export function LocalizedGuidePage({ guide, locale }: { guide: LocalizedGuide; l
   const pageUrl = absoluteUrl(postPath(locale, guide.slug));
   const tools = guide.relatedTools.map(getTool).filter((tool): tool is Tool => Boolean(tool));
   const practiceTools = csvDeliveryPractice(guide.slug, locale, tools);
-  const lead = copy.description.startsWith(copy.excerpt) ? copy.description : copy.excerpt;
   const sections = guideSections(guide.slug, locale, copy.sections);
-  const summary = lead === copy.description || sections.some(section => section.paragraphs.includes(copy.description)) ? "" : copy.description;
+  const { lead, summary } = guideIntroduction(copy.description, copy.excerpt, sections);
   const contentsLabel = localized("Inhaltsverzeichnis", "文章目录");
   const practiceLabel = localized("Übung und Kontrolle", "练习与核对");
   const articleText = [guideExampleText(guide.slug, locale), copy.title, lead, summary, ...sections.flatMap((section) => [section.heading, ...section.paragraphs, ...(section.bullets ?? [])]), guideValidationText(guide.slug, copy.title, copy.description, locale, practiceTools)].join(" ");
