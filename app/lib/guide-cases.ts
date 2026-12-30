@@ -97,3 +97,18 @@ export function guideModified(slug:string,locale:Locale,previous:string) {
   if ((walkthroughs[slug] || slug === "liste-csv-json-cihazda-temizleme") && previous < "2026-12-20") return "2026-12-20";
   return previous < "2026-12-13" && guideCases[slug]?.[locale] ? "2026-12-13" : previous;
 }
+
+// Some extended descriptions include the opening exercise verbatim.
+// Keep the full exercise with its section and use only the introduction above it.
+export function guideIntroduction(description: string, excerpt: string, sections: readonly Section[]) {
+  const paragraphs = sections.flatMap(section => section.paragraphs);
+  const shorten = (text: string) => {
+    const repeated = paragraphs.find(p => p.length > 25 && text.endsWith(p) && text.length > p.length);
+    return repeated ? text.slice(0, -repeated.length).trim() : text;
+  };
+  const detail = shorten(description);
+  const intro = shorten(excerpt);
+  const lead = detail.startsWith(intro) ? detail : intro;
+  const summary = lead.includes(detail) || paragraphs.includes(detail) ? "" : detail;
+  return { lead, summary };
+}

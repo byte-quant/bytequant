@@ -7,7 +7,11 @@ import { frontierDemos, frontierGuidedInputKind, localizeFrontierError, runFront
 test("replaces delimiter-only entry with guided forms where the contract is structured", () => {
   const counts = { "key-value": 0, rows: 0, raw: 0 };
   for (const slug of frontierToolSlugs) counts[frontierGuidedInputKind(slug)] += 1;
-  assert.deepEqual(counts, { "key-value": 20, rows: 12, raw: 43 });
+  for (const slug of ["accept-language-ayristirici", "http-link-basligi-ayristirici", "sql-parametre-listesi-olusturucu", "html-guvenli-atribut-denetleyici", "cok-degerli-sorgu-json-donusturucu"]) {
+    assert.equal(frontierGuidedInputKind(slug), "raw", slug);
+  }
+  assert.equal(frontierGuidedInputKind("nakit-pisti-hesaplayici"), "key-value");
+  assert.deepEqual(counts, { "key-value": 15, rows: 12, raw: 48 });
 });
 
 test("keeps guided frontier inputs connected to the Local Agent and accessible recovery", async () => {
@@ -42,4 +46,14 @@ test("keeps guided editors responsive and visible without clipping controls", as
   assert.match(css, /\.frontier-row-editor/);
   assert.match(css, /@media\(max-width:680px\)[\s\S]*\.frontier-editable-row/);
   assert.match(css, /overflow-wrap:anywhere/);
+});
+
+test("language ranges reject malformed weights and preserve explicit exclusions", async () => {
+  const parse = value => runFrontierTool("accept-language-ayristirici", value);
+  for (const value of ["en;q=", "en;q=1.5", "en;q=0.1234", "en;q=0,5", "en;q=0;q=1", "tr,"]) {
+    await assert.rejects(parse(value), /invalid-language-range/);
+  }
+  const {output, metrics} = await parse("en;Q=0.3, tr-TR, *;q=0");
+  assert.ok(output.indexOf("tr-TR") < output.indexOf("en"));
+  assert.equal(metrics[1][1], 1);
 });

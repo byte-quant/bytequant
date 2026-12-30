@@ -15,7 +15,7 @@ const brief=/\b(?:kisa|kisaca|ozet|tek cumle|basitce|brief\w*|short\w*|concisely
 
 function requestedCount(value:string) {
   const wordCounts:Record<string,number>={bir:1,tek:1,iki:2,uc:3,dort:4,bes:5,alti:6,one:1,two:2,three:3,four:4,five:5,six:6,ein:1,zwei:2,drei:3,vier:4,funf:5,sechs:6,一:1,两:2,二:2,三:3,四:4,五:5,六:6};
-  const matches=fold(value).matchAll(/(?:^|\s)(\d{1,2}|[a-z]{2,5})\s*(?:madde|adim|cumle|ornek|bullet|point|step|sentence|example|beispiel|punkt|satz|schritt)|(\d{1,2}|[一两二三四五六])\s*(?:条|个|句)/gu);
+  const matches=fold(value).matchAll(/(?:^|\s)(\d{1,2}|[a-z]{2,5})\s*(?:madde|adim|cumle|ornek|farkli|bullet|point|step|sentence|example|beispiel|punkt|satz|schritt)|(\d{1,2}|[一两二三四五六])\s*(?:条|个|句)/gu);
   for(const match of matches) {
     const key=match[1]??match[2];
     const n=wordCounts[key] || Number(key);
@@ -63,7 +63,7 @@ export function invitesImagination(input:string){
      /\b(?:tart\w*|cebine|weigh|wiegen)\b|称重/u.test(text)) return true;
   if(!/\d/u.test(text) && /\b\w{3,}(?:sak|sek) (?:da |de )?(?:ne |nasil |kim |nerede |hangi |\w+ ne )/u.test(text)) return true;
   if(/\b(?:\w+(?:saydi|seydi)\w*|olsam|hayal (?:et|edelim)|varsayalim|farz et|diyelim ki|what if|imagine|suppose|if .{1,56} (?:were|could)|was ware wenn|stell dir vor)\b|假如|如果|想象/u.test(text)) return true;
-  return /\b(?:masal\w*|hikaye\w*|diyalog\w*|siir\w*|story|tale|poem|dialogue|geschichte|marchen|gedicht|dialog)\b|童话|故事|诗|对话/u.test(text) &&
+  return /\b(?:masal\w*|hikaye\w*|oyku\w*|gozunden|diyalog\w*|siir\w*|story|tale|poem|dialogue|geschichte|marchen|gedicht|dialog)\b|童话|故事|诗|对话/u.test(text) &&
     /\b(?:yaz\w*|anlat\w*|donustur\w*|cevir\w*|uydur\w*|kur|olustur\w*|write|make|create|tell|turn|compose|schreib\w*|erzahl\w*|verfass\w*|mach\w*)\b|写|讲|编|改成|让/u.test(text);
 }
 
@@ -108,7 +108,7 @@ export function planAnswer(input:string,hasHistory=false) {
     brief.test(text)?"Be concise.":detail.test(text)?"Include relevant details, examples and limitations.":""
   ].filter(Boolean).join(" ");
   const personal=localOnly.test(text) || sensitive.test(text) || /[@{}<>\n\r]|https?:|(?:\d[ -]*){7}/u.test(text);
-  return {kind,shape,target,reference,instructions,personal,protect:sensitive.test(text),
+  return {kind,shape,target,reference,count,instructions,personal,protect:sensitive.test(text),
     local:personal || reference || kind==="write" || /^(?:peki|what about|how about|und was|那)\s/u.test(text),
     open:kind!=="general" || reference || shape!=="prose" || detail.test(text)};
 }
@@ -137,6 +137,46 @@ function tokens(value:string){
   }
   return keys;
 }
+
+// Reading comprehension over an explicitly supplied passage. Rank sentences
+// by coverage and rarity of terms in the question. A citation stays tied to
+// the input sentence, even if the sentence looks like a tool instruction.
+export function passageEvidence(input:string,locale:Locale){
+  if(input.length>20000)return;
+  const request=input.match(/^(?:(?:bu )?metne göre|(?:based on|according to) (?:the|this) (?:text|passage)|laut (?:diesem |dem )?text|根据(?:下文|这段文字|原文))[,， ]*\s*([^:：?\n？]{3,130})[?？:：\n]+\s*([\s\S]*)$/iu);
+  if(!request)return;
+  const l=(tr:string,en:string,de:string,zh:string)=>({tr,en,de,zh})[locale];
+  const noEvidence=l("Bu metinde soruyu yanıtlayacak kadar açık bir eşleşme bulamadım. Metindeki bir ad veya terimle yeniden sorabilirsin.",
+    "I couldn't identify clear evidence in the passage. Try a name or term used in the text.",
+    "Im Text gibt es keinen klaren Treffer. Versuche es mit einem Begriff aus dem Text.",
+    "在原文中没有找到明确依据。可以换用文中的名称或术语提问。");
+  const lines=request[2].split(/(?<=[.!?])\s+|(?<=[。！？])|\n+/u).map(line=>line.trim()).filter(Boolean);
+  if(!lines.length||lines.length>160||lines.some(line=>line.length>700))return noEvidence;
+  const terms=(s:string)=>{
+    const result=new Set(tokens(s));
+    // Exact dates, codes and quantities often distinguish otherwise similar events.
+    for(const n of s.match(/\d+/gu)??[])result.add(n);
+    return [...result].filter(word=>!/^(?:nedir|hangi|neden|nerede|nereden|zaman|kac|kim|neydi|saat|yapilacak|nasil|olacak|where|when|does|which|what|was|why|who|will|wann|findet|woher|wer|什么|哪里|何时|怎么)$/u.test(word));
+  };
+  const keys=terms(request[1]);
+  if(!keys.length)return noEvidence;
+  const matches=lines.map(line=>{
+    const set=terms(line);
+    return keys.filter(k=>set.some(w=>k===w || (locale==="tr" && k.length>=5 && w.length>=5 &&
+      (k.startsWith(w)||w.startsWith(k)))));
+  });
+  const weights=new Map(keys.map(key=>[key,Math.log(1+lines.length/(1+matches.filter(m=>m.includes(key)).length))]));
+  const ranked=matches.map((hits,i)=>({i,hits,score:hits.reduce((n,k)=>n+weights.get(k)!,0)}))
+    .filter(({hits})=>hits.length && hits.length>=keys.length*(locale==="zh" ? .2 : .4) &&
+      keys.every(k=>!/^\d+$/u.test(k)||hits.includes(k)))
+    .sort((a,b)=>b.score-a.score);
+  if(!ranked.length)return noEvidence;
+  const best=ranked.filter(row=>row.score===ranked[0].score);
+  if(best.length>3)return noEvidence;
+  const title=l("Paylaştığın metindeki ilgili bölüm","Relevant passage in your text","Passende Textstelle","原文相关句子");
+  return title+"\n"+best.map(({i})=>"["+String(i+1)+"] "+lines[i]).join("\n");
+}
+
 
 // Extract a small, diverse set of sentences from user-supplied prose only.
 export function passageHighlights(text:string,locale:Locale) {

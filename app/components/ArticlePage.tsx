@@ -1,6 +1,6 @@
 import "./GuideReading.css";
 import { csvDeliveryPractice } from "../lib/csv-delivery-guide";
-import { guideModified, guideSections } from "../lib/guide-cases";
+import { guideIntroduction, guideModified, guideSections } from "../lib/guide-cases";
 import { ExperimentLab } from "./ExperimentLab";
 import { experiments } from "../lib/experiments";
 import { GuideExamples, guideExampleText } from "./EditorialExample";
@@ -21,9 +21,17 @@ const articleUi = {
   en: { home: "Home", guides: "Guides", breadcrumb: "Breadcrumb", updated: "Updated", byline: "Technology and data guides", inGuide: "In this guide", tryTool: "Try the related tool", sources: "Sources", short: "Short answer", sourcesTitle: "Sources and verification", sourcesIntro: "The following primary and official documentation was checked for this guide. Review each source's current version and change date as well.", related: "RELATED TOOLS", practice: "Put this guide into practice", method: "Editorial method", methodBody: "Content is checked against visible ByteQuant product behavior and the listed primary sources where available. It is general information, not legal or security advice.", action: "Turn guidance into action", start: "tools on your device", explore: "Explore tools", next: "READ NEXT", relatedGuides: "Related guides", all: "All guides", read: "Read guide" },
 } as const;
 
+// Rank by shared tasks and topic. Catalog order alone must not create a recommendation.
+const genericTerms = new Set("the and for are how your with without from guide guides using workflow workflows checklist check tools tool data practical before after when into what why can that review about through".split(" "));
+function topics(post: Post) {
+  return new Set((post.title.en.toLowerCase().match(/[a-z0-9]{3,}/g) ?? []).filter(word => !genericTerms.has(word)));
+}
+const topicIndex = new Map(posts.map(item => [item.slug, topics(item)]));
 function postRelevance(current: Post, candidate: Post) {
-  const sharedTools = candidate.relatedTools.filter((slug) => current.relatedTools.includes(slug)).length;
-  return sharedTools * 3 + (candidate.category.tr === current.category.tr ? 2 : 0);
+  const sharedTools = candidate.relatedTools.filter(slug => current.relatedTools.includes(slug)).length;
+  const relevant = topicIndex.get(current.slug);
+  const sharedTerms = Array.from(topicIndex.get(candidate.slug) ?? []).filter(term => relevant?.has(term)).length;
+  return sharedTools * 4 + (candidate.category.tr === current.category.tr ? 2 : 0) + sharedTerms;
 }
 
 export function ArticlePage({ post, locale }: { post: Post; locale: EditorialLocale }) {
@@ -34,7 +42,10 @@ export function ArticlePage({ post, locale }: { post: Post; locale: EditorialLoc
   const alternateHref = postPath(isTr ? "en" : "tr", post.slug);
   const relatedPosts = posts
     .filter((item) => item.slug !== post.slug)
-    .sort((a, b) => postRelevance(post, b) - postRelevance(post, a))
+    .map(item => ({ item, score: postRelevance(post, item) }))
+    .filter(({ score }) => score > 0)
+    .sort((a, b) => b.score - a.score || b.item.date.localeCompare(a.item.date))
+    .map(({ item }) => item)
     .slice(0, 3);
   const relatedTools = post.relatedTools
     .map((slug) => getTool(slug))
@@ -50,9 +61,8 @@ export function ArticlePage({ post, locale }: { post: Post; locale: EditorialLoc
   }).format(new Date(`${post.date}T00:00:00.000Z`));
   const modifiedDate = guideModified(post.slug,locale,post.updated ?? post.date);
   const formattedModifiedDate = new Intl.DateTimeFormat(currentLanguage, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${modifiedDate}T00:00:00.000Z`));
-  const lead = post.description[locale].startsWith(post.excerpt[locale]) ? post.description[locale] : post.excerpt[locale];
   const sections = guideSections(post.slug, locale, post.sections[locale]);
-  const summary = lead === post.description[locale] || sections.some(section => section.paragraphs.includes(post.description[locale])) ? "" : post.description[locale];
+  const { lead, summary } = guideIntroduction(post.description[locale], post.excerpt[locale], sections);
   const contentsLabel = ui.inGuide;
   const practiceLabel = isTr ? "Uygulama ve kontrol" : "Practice and check";
   const visibleArticleText = [guideExampleText(post.slug, locale), post.title[locale], lead, summary, ...sections.flatMap((section) => [section.heading, ...section.paragraphs, ...(section.bullets ?? [])]), guideValidationText(post.slug, post.title[locale], post.description[locale], locale, practiceTools)].join(" ");
@@ -164,7 +174,7 @@ export function ArticlePage({ post, locale }: { post: Post; locale: EditorialLoc
         </div>
       </article>
 
-      <section className="section related-posts">
+      {relatedPosts.length > 0 && <section className="section related-posts">
         <div className="container">
           <div className="section-heading split-heading">
             <div><span className="kicker">{ui.next}</span><h2>{ui.relatedGuides}</h2></div>
@@ -181,7 +191,7 @@ export function ArticlePage({ post, locale }: { post: Post; locale: EditorialLoc
             ))}
           </div>
         </div>
-      </section>
+      </section>}
     </SiteShell>
   );
 }

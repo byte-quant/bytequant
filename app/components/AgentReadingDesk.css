@@ -494,3 +494,42 @@ body:has(.app-rail) #local-agent .ai-site-links {display:none}
   font-size:.9rem;background:var(--agent-tint);font-weight:560
 }
 .desk #local-agent .agent-result-next button:hover {border-color:var(--agent-accent)}
+
+/* The conversation stays primary. The guide and FAQ share a quieter reading width. */
+#agent-visual #local-agent .agent-chat-app.is-empty .studio-greeting { gap:14px; }
+#agent-visual #local-agent .agent-chat-app.is-empty .studio-greeting p {
+  font-size:clamp(1.52rem,2.55vw,2.16rem); font-weight:600; letter-spacing:-.035em;
+  text-wrap:balance; line-height:1.23;
+}
+#agent-visual #local-agent .agent-chat-app .agent-composer {
+  padding:clamp(12px,1.5vw,18px);
+  background:var(--surface); border-radius:24px;
+  border-color:color-mix(in srgb,var(--agent-accent) 24%,var(--line));
+  box-shadow:0 6px 24px color-mix(in srgb,var(--agent-accent) 8%,transparent);
+}
+#agent-visual #local-agent .agent-chat-app .agent-composer:focus-within { border-color:var(--agent-accent); }
+#agent-visual #local-agent .agent-chat-app .agent-conversation-welcome button {
+  background:transparent; border:1px solid var(--line); border-radius:24px; font-weight:560;
+}
+#agent-visual #local-agent .agent-chat-app .agent-conversation-welcome button:is(:hover,:focus-visible) {
+  background:var(--surface); border-color:var(--agent-accent); color:var(--agent-accent);
+}
+#agent-visual #local-agent .agent-chat-app .agent-conversation-welcome button svg { color:var(--agent-accent); }
+#agent-visual #local-agent .agent-chat-app .search-disclosure { max-width:62ch; margin-inline:auto; }
+#agent-visual #local-agent .agent-turn .agent-message.user > div {
+  border-radius:20px 20px 6px;
+  background:color-mix(in srgb,var(--agent-accent) 10%,var(--surface)); color:var(--text);
+  padding:10px 16px;
+}
+#agent-visual #local-agent .agent-turn .agent-message.user p { color:inherit; margin:0; }
+#agent-visual #local-agent .agent-turn .agent-message:not(.user) p { max-width:70ch; line-height:1.72; text-wrap:pretty; }
+#agent-visual #local-agent .agent-turn + .agent-turn { margin-top:20px; }
+.desk main .agent-library #agent-manual .manual-items > details[open] { border-color:var(--agent-accent); }
+.desk main .agent-library #agent-manual .manual-items > details > summary small { line-height:1.5; }
+.desk main .agent-library #agent-faq { padding-top:clamp(30px,4vw,48px); }
+.desk main .agent-library #agent-faq .questions-columns summary::after { background-color:var(--surface-soft); }
+@media(max-width:640px) {
+  #agent-visual #local-agent .agent-chat-app .agent-conversation-welcome { gap:8px; }
+  #agent-visual #local-agent .agent-chat-app .agent-conversation-welcome button { font-size:.9rem; }
+  .desk main .agent-library #agent-manual .manual-items > details > summary { gap:12px; padding-block:16px; }
+}

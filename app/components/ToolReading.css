@@ -333,3 +333,29 @@
   .desk #tool-workbench .metric-strip {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,7rem),1fr))}
   .desk #tool-workbench :is(.workbench-bar,.workbench-toolbar) .local-status small {display:none}
 }
+
+/* Keep input and result adjacent. Reserve technical syntax for raw editing. */
+#tool-workbench .frontier-workbench .frontier-input-switch { gap:12px; padding:12px; border-radius:14px; }
+#tool-workbench .frontier-input-switch > div > strong { display:none; }
+#tool-workbench .frontier-input-switch button { min-height:44px; font-size:.94rem; }
+#tool-workbench .frontier-input-switch button:disabled { opacity:.55; }
+#tool-workbench .frontier-input-editor:has(.frontier-guided-fields,.frontier-row-editor) + .frontier-format { display:none; }
+#tool-workbench .frontier-input-editor[data-guided-input=raw] textarea { min-height:8rem; height:clamp(9rem,23vh,16rem); resize:vertical; }
+#tool-workbench .field-label > .frontier-format {
+  background:transparent; border:0; border-inline-start:3px solid var(--line);
+  border-radius:0; padding:2px 12px; margin-top:4px; line-height:1.6;
+}
+#tool-workbench .field-label > .frontier-format code { overflow-wrap:anywhere; white-space:pre-wrap; }
+#tool-workbench .tool-experience-bar { padding:14px 18px; border-radius:16px; box-shadow:none; }
+#tool-workbench .tool-version-badges { gap:4px 12px; }
+#tool-workbench .tool-version-badges > :is(span,time) { padding:0; font-size:.85rem; background:transparent; border:0; }
+.desk main .tool-editorial-review .guide-chapter .method-note { font-size:1rem; line-height:1.72; max-width:67ch; }
+.desk main .tool-editorial-review .guide-chapter .task-limit { line-height:1.65; padding:16px 0; gap:12px; }
+.desk main .tool-editorial-review .guide-chapter .task-limit strong { margin-bottom:4px; }
+.desk main .tool-editorial-review .guide-chapter .task-limit > div { max-width:65ch; }
+@media(max-width:640px) {
+  #tool-workbench .tool-experience-bar { gap:10px; }
+  #tool-workbench .tool-version-badges { flex-wrap:wrap; }
+  #tool-workbench .frontier-input-switch > div > small { font-size:.9rem; line-height:1.52; }
+  #tool-workbench .frontier-workbench .result-panel .result-header { gap:10px; }
+}

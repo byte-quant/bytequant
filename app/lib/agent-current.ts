@@ -45,7 +45,7 @@ export function currentQuery(topic:string,locale:Locale):Query|undefined {
   // Never answer a local or historical request with an unrelated global event.
   if (/^(?:(?:dunyada(?:ki)? )?(?:son|bugunku|guncel) depremler?|(?:latest|recent) (?:worldwide )?earthquakes?(?: worldwide)?|(?:aktuelle|letzte) erdbeben(?: weltweit)?|(?:全球)?最新地震)$/u.test(t)) return {kind:"quakes"};
   if (/\b(?:hava|yagmur|sicaklik|derece|weather|temperature|rain|wetter|regen|temperatur)\b|天气|下雨|气温/u.test(t)) {
-    const name=t.replace(/['’](?:da|de|ta|te)\b/gu,"").replace(/\b(?:hava(?:si)?|nasil|durumu|bugun|su an|simdi|kac|derece|sicaklik|yagmur|var|mi|yagacak|yarin|icin|goster|ver|tahmini|what|s|is|it|the|how|will|weather|in|today|tomorrow|right|now|rain|temperature|forecast|wie|wird|das|ist|wetter|heute|morgen|regen|temperatur)\b|今天|明天|现在|天气|气温|怎么样|如何|会|下雨|吗|的|['’,]/gu," ").replace(/\s+/gu," ").trim();
+    const name=t.replace(/['’](?:da|de|ta|te)\b/gu,"").replace(/\b(?:hava(?:si)?|nasil|durumu|bugun|su an|simdi|kac|derece|sicaklik|yagmur|var|mi|yagacak|olacak|yarin|icin|goster|ver|tahmini|what|s|is|it|the|how|will|weather|in|today|tomorrow|right|now|rain|temperature|forecast|wie|wird|das|ist|wetter|heute|morgen|regen|temperatur)\b|今天|明天|现在|天气|气温|怎么样|如何|会|下雨|吗|的|['’,]/gu," ").replace(/\s+/gu," ").trim();
     const city=cities.find(([label,,,,alias])=>fold(label)===name || alias?.split("|").includes(name));
     if (city) return {kind:"weather",city,tomorrow:/yarin|tomorrow|morgen|明天/u.test(t)};
     return;

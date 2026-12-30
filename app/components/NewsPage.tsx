@@ -2,7 +2,7 @@ import { PageChapters } from "./PageChapters";
 import { HubArt } from "./HubArt";
 import "./NewsReader.css";
 import { editorialNewsNote, withVerifiedEditorialNews } from "../lib/editorial-news-notes";
-import { editorialNews } from "../lib/validated-news";
+import { editorialNews, newsPageSize } from "../lib/validated-news";
 import Link from "next/link";
 import { learningGuides } from "../lib/learning-guides";
 import { newsGeneratedAt, newsItems as feed } from "../lib/generated-news";
@@ -13,7 +13,7 @@ import { SiteShell } from "./SiteShell";
 
 const copy = {
   tr: {
-    eyebrow: "BYTEQUANT GÜNDEM", title: "Bilim, teknoloji ve güvenlikte gerçekten ne değişti?", intro: "Resmî duyuruları tarih sırasıyla okuyun. Seçili haberlerde Türkçe okuma notu vardır; diğerlerinde kaynak başlığını ve varsa alıntıyı özgün dilinde gösteriyoruz.", update: "Son kaynak taraması", sources: "resmî kaynak", records: "güncelleme", direct: "Kısa özeti okuyun, önemli olanı kaydedin ve ayrıntı için doğrudan resmî sayfaya gidin.",
+    eyebrow: "BYTEQUANT GÜNDEM", title: "Bilim, teknoloji ve güvenlikte gerçekten ne değişti?", intro: "Resmî duyuruları tarihe göre izleyin. Türkçe okuma notu olmayan haberlerde özgün başlığı ve kaynak dilini göreceksiniz.", update: "Son kaynak taraması", sources: "resmî kaynak", records: "güncelleme", direct: "Kısa özeti okuyun, önemli olanı kaydedin ve ayrıntı için doğrudan resmî sayfaya gidin.",
     desk: "Bölgenizdeki resmî kaynaklar", deskIntro: "Yerel gelişmeleri kurumun kendi dili ve bağlamıyla izlemek için bu sayfaları açın. ByteQuant bu sayfaların içeriğini kopyalamaz.", method: "İçeriği nasıl hazırlıyoruz?", notes: ["Akışlar günlük otomatik derleme sırasında, izin verilen resmî HTTPS adreslerinden okunur; sayfa açılırken arka planda izleme yapılmaz.", "Kaynak tarihi ve bağlantısı korunur. Seçili haberlerde ByteQuant kendi okuma notunu yazar; akıştan gelen özgün alıntılar en fazla 24 kelimedir.", "Okuma notu ve akış açıklaması yoksa yalnızca başlık ve kaynak metadatasına dayalı sınırlı bir not gösterilir; ByteQuant haber ayrıntısı uydurmaz, ücretli içeriği aşmaz veya makale gövdesini yeniden yayımlamaz.", "Bir içeriğin görünmesi onay veya yatırım/güvenlik tavsiyesi değildir. Karar öncesinde özgün kaynağı okuyun."],
   },
   en: {
@@ -48,7 +48,7 @@ export function NewsPage({ locale }: { locale: Locale }) {
     breadcrumb: { "@type": "BreadcrumbList", itemListElement: [
       { "@type": "ListItem", position: 1, name: {tr:"Ana sayfa",en:"Home",de:"Startseite",zh:"首页"}[locale], item: absoluteUrl(pathFor(locale, "home")) },
       { "@type": "ListItem", position: 2, name: t.title, item: url },
-    ] }, description: t.intro, url, inLanguage: languageTag(locale), isPartOf: { "@id": websiteId }, publisher: { "@id": organizationId }, mainEntity: { "@type": "ItemList", itemListElement: newsItems.slice(0, 12).map((item, index) => ({ "@type": "ListItem", position: index + 1, url: item.url, name: editorialNewsNote(item, locale)?.title ?? item.title,
+    ] }, description: t.intro, url, inLanguage: languageTag(locale), isPartOf: { "@id": websiteId }, publisher: { "@id": organizationId }, mainEntity: { "@type": "ItemList", itemListElement: newsItems.slice(0, newsPageSize).map((item, index) => ({ "@type": "ListItem", position: index + 1, url: item.url, name: editorialNewsNote(item, locale)?.title ?? item.title,
     item: { "@type": "CreativeWork", url: item.url, name: item.title, datePublished: item.date, inLanguage: item.sourceLanguage, publisher: { "@type": "Organization", name: item.source } } })) } };
   return <SiteShell locale={locale} alternateHref={pathFor(locale === "tr" ? "en" : "tr", "news")} languageHrefs={{ tr: pathFor("tr", "news"), en: pathFor("en", "news"), de: pathFor("de", "news"), zh: pathFor("zh", "news") }}>
     <SchemaScript data={schema} />
@@ -56,7 +56,7 @@ export function NewsPage({ locale }: { locale: Locale }) {
       <section className="desk-head"><div className="container"><HubArt kind="news" /><div><p className="news-edition">{t.eyebrow}</p><h1>{({tr:"Bilim ve teknoloji gündemi",en:"Science & technology updates",de:"Wissenschaft und Technik",zh:"科技动态"})[locale]}</h1><p>{t.intro}</p></div><div className="news-edition-meta"><strong>{sourceCount} {t.sources} · {newsItems.length} {t.records}</strong><time dateTime={newsGeneratedAt}>{({tr:"Son otomatik akış taraması",en:"Last automated feed scan",de:"Letzter automatischer Feed-Abruf",zh:"最近一次自动抓取"})[locale]}: {new Date(newsGeneratedAt).toLocaleDateString(locale, { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" })}</time></div></div></section>
       <section className="section news-feed-section"><div className="container"><PageChapters locale={locale} page="news" /><NewsFeedClient locale={locale} items={newsItems} /></div></section>
       <details className="lab-more news-reading-example">
-        <summary>{({tr:"İsteğe bağlı rehber: Bir teknoloji iddiası nasıl okunur?",en:"Optional guide: How to read a technology claim",de:"Optionaler Ratgeber: Technikbehauptungen richtig lesen",zh:"可选指南：如何阅读技术主张"})[locale]}</summary>
+        <summary>{({tr:"Örnek analiz · Hatalar %50 azaldıysa başarı ne kadar arttı?",en:"Worked example · If errors fall by 50%, how much does accuracy rise?",de:"Beispiel · Was bedeutet eine halbierte Fehlerzahl für die Trefferquote?",zh:"实例分析 · 错误减少一半，准确率提高了多少？"})[locale]}</summary>
       <article className="container task-reading news-analysis">
         <div className="news-figures">
           <strong>20 → 10</strong>
@@ -67,9 +67,9 @@ export function NewsPage({ locale }: { locale: Locale }) {
         <p>{{tr:"Örnek hesap • 1.000 denemede 20 hata yapan bir sistem güncellemeden sonra 10 hata yapıyor. Göreli azalma %50. Aynı sonucu başarı oranıyla anlatınca %98’den %99’a çıkıyoruz. İki ifade de doğru, fakat günlük 100 işlem yapan biri için beklenen fark yalnızca bir işlem.",en:"Worked example • A system makes 20 mistakes in 1,000 trials and ten after an update. Errors fell 50%, while accuracy rose from 98% to 99%. Both headlines describe the same experiment. For someone running 100 tasks a day the expected difference is one task.",de:"Rechenbeispiel • Von 1.000 Versuchen scheitern erst 20, nach einem Update zehn. Die Fehlerzahl sinkt um 50 %, die Trefferquote steigt von 98 auf 99 %. Bei 100 Vorgängen täglich entspricht das im Mittel einem Fehler weniger.",zh:"演算示例 • 1,000 次测试中，更新前出错 20 次，更新后出错 10 次。错误数下降 50%，准确率则由 98% 上升至 99%。两种标题说的是同一组数据。每天处理 100 次任务，平均只少一次错误。"}[locale]}</p>
         <p>{{tr:"Şimdi ikinci testten en zor 100 örneğin çıkarıldığını düşün. Yeni oranı eskisiyle doğrudan kıyaslayamazsın. Bir duyuruyu açınca önce test kümesinin adını ve sürümünü, ardından kaç örneğin dışarıda bırakıldığını ara. Ortak 900 örnekte eski sonuç açıklanmıyorsa güncellemenin etkisini ayıramazsın.",en:"Now imagine the hardest 100 cases were dropped from the second test. Look for the dataset version and exclusions in the announcement. Without the old score on the same 900 cases, you cannot isolate the effect of the update.",de:"Fehlen im zweiten Test die 100 schwierigsten Fälle? Prüfe Version und Ausschlüsse des Datensatzes. Ohne das frühere Ergebnis für dieselben 900 Fälle bleibt offen, wie viel das Update bewirkt hat.",zh:"假如第二轮剔除了最难的 100 个案例，请先查看公告中的数据集版本和排除条件。没有旧模型在相同 900 个案例上的成绩，就无法判断改进来自更新还是题目变简单。"}[locale]}</p>
         </div>
+        <Link className="text-link" href={postPath(locale, learningGuides[0].slug)}>{learningGuides[0].copy[locale].title} →</Link>
       </article>
       </details>
-      <div className="knowledge-news-reading"><div className="container"><p>{({ tr: "Bir başlıktaki iddiayı, ölçümü ve yorumu ayırmak için: ", en: "To separate a headline's claim, measurement, and interpretation: ", de: "Behauptung, Messung und Interpretation einer Meldung trennen: ", zh: "区分标题中的主张、测量与解读：" })[locale]}<Link href={postPath(locale, learningGuides[0].slug)}>{learningGuides[0].copy[locale].title} →</Link></p></div></div>
       <section className="section news-regional" id="news-sources"><div className="container"><div className="section-heading split-heading"><div><span className="kicker">{({tr:"KAYNAK DİZİNİ",en:"SOURCE DIRECTORY",de:"QUELLENVERZEICHNIS",zh:"来源目录"})[locale]}</span><h2>{t.desk}</h2></div><p>{t.deskIntro}</p></div><div className="news-regional-grid">{regionalSources.map((source) => <a key={source.code} href={source.url} target="_blank" rel="noreferrer noopener"><span>{source.code}</span><div><strong>{source.name}</strong><p>{source.descriptions[locale]}</p></div><b><i aria-hidden="true" className="link-arrow" /></b></a>)}</div></div></section>
       <section className="section news-method" id="news-method"><div className="container"><div><span className="kicker">{({tr:"KAYNAK ŞEFFAFLIĞI",en:"SOURCE TRANSPARENCY",de:"QUELLENTRANSPARENZ",zh:"来源透明度"})[locale]}</span><h2>{t.method}</h2></div><ul>{t.notes.map((note) => <li key={note}>✓ <span>{note}</span></li>)}</ul></div></section>
     </div>

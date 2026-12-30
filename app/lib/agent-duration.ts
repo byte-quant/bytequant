@@ -5,13 +5,14 @@ type Span = { start: string; end: string; pause: number };
 const interval = /^(?:saat |from |von |从)?(\d{1,2}:\d{2})\s*(?:[-–—]|ile|to|bis|到|至|['’]?(?:dan|den|tan|ten))\s*(\d{1,2}:\d{2})(?:['’]?y?[ae])?\s*(?:arasi(?:nda)?|uhr)?\s*(?:ne kadar|kac saat|kac dakika|kac saat kac dakika|kac saat var|kac dakika var|how long|how many minutes|wie lange|多久|多少分钟)?$/u;
 const breakTime = /^(?:peki |and |und |那)?(\d{1,4})\s*(?:dk|dakika|min|minutes?|minuten|分钟)\s*(?:mola(?:yi)?(?: dus| cikar)?|break|pause|休息)$/u;
 const endpoint = /^(baslangic|bitis|start|end|beginn|ende|开始|结束)\s*(\d{1,2}:\d{2})(?: olsun)?$/u;
+const sleep=/^(?:(?:dun |bu )?(?:gece |aksam )?)?(?:saat )?(\d{1,2}:\d{2})['’]?(?:da|de|ta|te) (?:yatip|uyuyup|yattim|uyudum)[., ]+(?:sabah )?(?:saat )?(\d{1,2}:\d{2})['’]?(?:da|de|ta|te) (?:uyandim|kalktim)[., ]+(?:ne kadar|kac saat) (?:uyudum|yattim)$/u;
 function minutes(time: string) {
   const [hours, mins] = time.split(":").map(Number);
   return hours < 24 && mins < 60 ? hours * 60 + mins : NaN;
 }
 function parse(goal: string, previous?: Span): Span | undefined {
   const text = fold(goal.trim()).replace(/[?.!]+$/u,"").trim();
-  const range = text.match(interval);
+  const range = text.match(interval) ?? text.match(sleep);
   if (range) return { start: range[1], end: range[2], pause: 0 };
   if (!previous) return;
   const pause = text.match(breakTime);
@@ -30,7 +31,7 @@ export function durationAnswer(goal: string, locale: Locale, history: readonly {
   const current = parse(goal, span);
   if (!current) return;
   const { start, end, pause } = current;
-  const usedContext = !interval.test(fold(goal.trim()).replace(/[?.!]+$/u,"").trim());
+  const usedContext = !parse(goal);
   const a = minutes(start), b = minutes(end);
   const l = (tr:string,en:string,de:string,zh:string) => ({tr,en,de,zh})[locale];
   if (!Number.isFinite(a+b) || a === b) return {usedContext, answer:l("00:00 ile 23:59 arasında iki farklı saat yazın.", "Enter two different times from 00:00 to 23:59.", "Zwei verschiedene Uhrzeiten von 00:00 bis 23:59 angeben.", "请输入 00:00 至 23:59 之间两个不同的时间。")};

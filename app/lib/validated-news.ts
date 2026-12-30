@@ -43,3 +43,6 @@ export function editorialNews(items: NewsItem[]) {
     !/image-article|image-of-the-day|earth-observatory|beginner.s?-guide|multimedia|\/gallery\//i.test(item.url) &&
     !/^(?:APOD:|Week in images|Podcast:)|beginner.s? guide|full replay/i.test(item.title));
 }
+
+// Keep the initial reading list and its ItemList metadata in sync.
+export const newsPageSize = 8;

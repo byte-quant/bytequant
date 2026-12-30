@@ -50,7 +50,11 @@ for (const slug of frontierToolSlugs) {
     demoRuns += 1;
   }
 }
-assert.deepEqual(guidedCounts, { "key-value": 20, rows: 12, raw: 43 });
+for (const slug of ["accept-language-ayristirici", "http-link-basligi-ayristirici", "sql-parametre-listesi-olusturucu", "html-guvenli-atribut-denetleyici", "cok-degerli-sorgu-json-donusturucu"]) {
+  assert.equal(frontierGuidedInputKind(slug), "raw", slug);
+}
+assert.equal(frontierGuidedInputKind("nakit-pisti-hesaplayici"), "key-value");
+assert.deepEqual(guidedCounts, { "key-value": 15, rows: 12, raw: 48 });
 for (const locale of locales) {
   assert.ok(localizeFrontierError(new Error("Expected key=value: broken"), locale).length >= 24);
   assert.ok(localizeFrontierError(new Error("Invalid JSON"), locale).length >= 24);
@@ -72,11 +76,11 @@ assert.equal(localizedPages, 1368);
 
 const report = `# AdSense remediation — Stage 3 usability report
 
-Generated: 2026-08-09
+Updated 2026-12-30
 
 ## Scope
 
-Stage 3 improves the product itself: input methods, error recovery, result state, mobile layout, and on-device confirmation. Canonical tools remain public and indexable; no tool was removed or hidden.
+Stage 3 covers input methods, error recovery, result state, mobile layout and on-device confirmation. Canonical tools remain public and indexable.
 
 ## Protected advertising identity
 
@@ -100,6 +104,7 @@ Stage 3 improves the product itself: input methods, error recovery, result state
 
 ## Repairs
 
+- The SQL, HTML, query string, Link and Accept-Language editors keep input intact when values contain an equals sign. Each editor shows a format-specific example.
 - Structured settings no longer require visitors to author \`key=value\` syntax. A guided form creates the compatible text contract while retaining an explicit raw mode for advanced users.
 - Record-oriented tools such as shift coverage, package price comparison, cookie inventory, risk records, scheduling, and evidence review now expose labeled editable rows, add/remove controls, responsive mobile stacking, and localized labels.
 - The Local Agent contract remains attached to the underlying input and run controls, so guided editing does not break automation or same-tab handoff.
@@ -108,7 +113,7 @@ Stage 3 improves the product itself: input methods, error recovery, result state
 
 ## Gate result
 
-Repository-verifiable Stage 3 checks: **PASS**. This report demonstrates product and content quality controls; it does not guarantee AdSense approval, which remains Google's decision.
+The Stage 3 checks **passed**. Google makes the final AdSense review decision.
 `;
 
 if (process.argv.includes("--write")) {

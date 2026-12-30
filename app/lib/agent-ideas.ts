@@ -108,14 +108,19 @@ function study(t:string,locale:Locale,prior:string[]):QuickResult|undefined{
 
 function explain(t:string,locale:Locale,prior:string[]):QuickResult|undefined{
   const l=say(locale);
-  const simple=/^(?:bunu |biraz |daha |even |noch |再)*(?:basit(?:ce)? anlat|sadelestir|cocuga anlat|simpler|explain (?:it )?simply|einfacher(?: erklaren)?|简单一点|说简单点)$/u;
+  const simple=/^(?:bunu |biraz |daha |even |noch |再)*(?:basit(?:ce)? anlat|sadelestir|(?:bir )?cocuga anlat(?:ir misin)?|explain (?:it )?to a child|simpler|explain (?:it )?simply|einfacher(?: erklaren)?|简单一点|说简单点)$/u;
   const follow=simple.test(t);
   const s=follow?prior.at(-1)??"":t;
   if(!/nasil|neden|niye|nedir|anlat|acikla|why|how |what |explain|wie |warum|was ist|erklar|怎么|为什么|如何|什么/u.test(s)||
     /yaz|siir|hikaye|fiyat|bugun|weather|today|write|poem|schreib|heute|今天|写|画|\d/u.test(s))return;
   const short=follow||/basit|cocuk|simply|child|einfach|kindern|简单|小朋友/u.test(s);
   let answer="";
-  if(/gokkusagi|gok kusagi|rainbow|regenbogen|彩虹/u.test(s))answer=short?
+  if(short && /yagmur|rain\b|regen\b|雨/u.test(s) && !/rainbow|regenbogen|gokkusagi|彩虹/u.test(s))
+    answer=l("Bulutlar minicik su damlalarıyla doludur. Damlalar birleşip ağırlaşınca hava onları taşıyamaz. Yere düşen damlalara yağmur deriz.",
+      "Tiny drops of water join in clouds. When the air cannot hold them up, they fall as rain.",
+      "Im Wolkenhimmel verbinden sich winzige Tropfen. Werden sie zu schwer für die aufsteigende Luft, fallen sie als Regen.",
+      "云里的小水滴聚在一起，变得越来越重。上升的空气托不住它们时，水滴就落下来，成了雨。");
+  else if(/gokkusagi|gok kusagi|rainbow|regenbogen|彩虹/u.test(s))answer=short?
     l("Güneş ışığında pek çok renk bir aradadır. Yağmur damlaları bu renkleri ayırır. Gözümüze her renkten ışık biraz farklı bir yönden gelir.",
       "Sunlight contains many colors. Raindrops separate them and each color reaches your eyes from a slightly different direction.",
       "Im Sonnenlicht stecken viele Farben. Regentropfen trennen sie. Jede Farbe kommt aus einer etwas anderen Richtung bei dir an.",

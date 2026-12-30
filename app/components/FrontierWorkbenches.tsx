@@ -170,6 +170,11 @@ function localizeGeneratedOutput(output: string, locale: Locale) {
 }
 
 const validationErrors: Record<string, Localized> = {
+  "invalid-language-range": localized(
+    "Her dil için tr-TR veya en;q=0.8 gibi bir değer girin. q, 0 ile 1 arasında ve en fazla üç ondalıklı olmalı.",
+    "Enter ranges like en-US or de;q=0.8. Use q between 0 and 1 with up to three decimal places.",
+    "Sprachen wie de-DE oder en;q=0.8 angeben. Für q Werte von 0 bis 1 mit höchstens drei Nachkommastellen verwenden.",
+    "请输入 zh-CN 或 en;q=0.8 等语言范围。q 应在 0 到 1 之间，最多三位小数。"),
   "empty-records": localized("Başlık ve örnek veri satırı girin.", "Enter a header and a sample row.", "Geben Sie eine Kopfzeile und eine Beispielzeile ein.", "请输入表头和一行示例数据。"),
   "invalid-base-number": localized("from ve to için 2 ile 36 arasında birer tam sayı girin.", "Enter whole numbers from 2 to 36 for both from and to.", "Geben Sie für from und to ganze Zahlen von 2 bis 36 ein.", "from 和 to 都必须是 2 到 36 之间的整数。"),
   "invalid-digits": localized("value alanını doldurun. Yalnızca kaynak tabana uygun rakam ve harfleri kullanın.", "Fill in value using only digits and letters valid in the source base.", "Füllen Sie value mit gültigen Ziffern und Buchstaben der Ausgangsbasis aus.", "请填写 value，只使用源进制允许的数字和字母。"),
@@ -437,7 +442,19 @@ async function runFrontierToolCore(slug: string, input: string, secondary = "", 
   if (slug === "ndjson-toplu-dogrulayici") { const rows = input.split(/\r?\n/u); const findings = rows.map((row, i) => { if (!row.trim()) return [i + 1, "blank", "ignored"]; try { const v = JSON.parse(row); return [i + 1, Array.isArray(v) ? "array" : typeof v, "valid"]; } catch (e) { return [i + 1, "error", e instanceof Error ? e.message : String(e)]; } }); return { output: table([["line", "type", "result"], ...findings]), metrics: [["records", findings.filter((r) => r[1] !== "blank").length], ["errors", findings.filter((r) => r[1] === "error").length]], warning: boundary }; }
   if (slug === "sql-parametre-listesi-olusturucu") { const found = [...input.matchAll(/(?<!:):[A-Za-z_][\w]*|\$\d+|\?/g)].map((m) => m[0]); const unique = [...new Set(found)]; return { output: `${table([["parameter", "uses"], ...unique.map((p) => [p, found.filter((x) => x === p).length])])}\n\nSQL was inspected as text and never executed.`, metrics: [["parameters", unique.length], ["occurrences", found.length]], warning: boundary }; }
   if (slug === "url-yol-segmenti-analizoru") { const url = new URL(input); const segments = url.pathname.split("/").map((raw, i) => { let decoded = ""; try { decoded = decodeURIComponent(raw); } catch { decoded = "INVALID ENCODING"; } const flags = [raw === "" ? "empty" : "", decoded === "." || decoded === ".." ? "dot segment" : "", /%25[0-9a-f]{2}/i.test(raw) ? "possible double encoding" : ""].filter(Boolean).join(", "); return [i, raw, decoded, flags || "—"]; }); return { output: table([["#", "raw", "decoded", "review"], ...segments]), metrics: [["segments", segments.length], ["flagged", segments.filter((r) => r[3] !== "—").length]], warning: boundary }; }
-  if (slug === "accept-language-ayristirici") { const ranges = input.split(",").map((x, i) => { const [tag, ...params] = x.trim().split(";"); const qText = params.find((p) => p.trim().startsWith("q="))?.split("=")[1] ?? "1"; const q = num(qText, "q", 0); if (q > 1) throw new Error("q must be between 0 and 1."); return { tag, q, order: i, specificity: tag === "*" ? 0 : tag.split("-").length }; }).sort((a, b) => b.q - a.q || b.specificity - a.specificity || a.order - b.order); return { output: table([["priority", "range", "q", "specificity"], ...ranges.map((r, i) => [i + 1, r.tag, r.q, r.specificity])]), metrics: [["ranges", ranges.length], ["excluded", ranges.filter((r) => r.q === 0).length]], warning: boundary }; }
+  if (slug === "accept-language-ayristirici") {
+    const ranges = input.split(",").map((entry, order) => {
+      const match = /^(\*|[a-z]{1,8}(?:-[a-z0-9]{1,8})*)(?:[ \t]*;[ \t]*q=(0(?:\.\d{0,3})?|1(?:\.0{0,3})?))?$/iu.exec(entry.trim());
+      if (!match) throw new Error("invalid-language-range");
+      const tag = match[1];
+      return { tag, q: Number(match[2] ?? 1), order, specificity: tag === "*" ? 0 : tag.split("-").length };
+    }).sort((a, b) => b.q - a.q || b.specificity - a.specificity || a.order - b.order);
+    return {
+      output: table([["priority", "range", "q", "specificity"], ...ranges.map((r, i) => [i + 1, r.tag, r.q, r.specificity])]),
+      metrics: [["ranges", ranges.length], ["excluded", ranges.filter(r => r.q === 0).length]],
+      warning: boundary,
+    };
+  }
   if (slug === "etag-karsilastirici") { const norm = (x: string) => ({ weak: /^W\//i.test(x.trim()), value: x.trim().replace(/^W\//i, "") }); const current = norm(input); const rows = lines(secondary).map((x) => { const v = norm(x); return [x, !current.weak && !v.weak && current.value === v.value ? "strong match" : current.value === v.value ? "weak match only" : "no match"]; }); return { output: table([["candidate", "comparison"], ...rows]), metrics: [["candidates", rows.length], ["strong", rows.filter((r) => r[1] === "strong match").length]], warning: boundary }; }
   if (slug === "json-nesne-birlestirme-stratejisi") { const a = safeJson(input) as Record<string, unknown>, b = safeJson(secondary) as Record<string, unknown>; const conflicts: string[] = []; const merge = (x: Record<string, unknown>, y: Record<string, unknown>, path = ""): Record<string, unknown> => Object.fromEntries([...new Set([...Object.keys(x), ...Object.keys(y)])].map((k) => { if (!(k in y)) return [k, x[k]]; if (!(k in x)) return [k, y[k]]; const xv = x[k], yv = y[k]; if (mode === "deep" && xv && yv && typeof xv === "object" && typeof yv === "object" && !Array.isArray(xv) && !Array.isArray(yv)) return [k, merge(xv as Record<string, unknown>, yv as Record<string, unknown>, `${path}.${k}`)]; if ((Array.isArray(xv) ? "array" : typeof xv) !== (Array.isArray(yv) ? "array" : typeof yv)) conflicts.push(`${path}.${k}`); return [k, yv]; })); const result = mode === "shallow" ? { ...a, ...b } : merge(a, b); return { output: `${JSON.stringify(result, null, 2)}\n\nType conflicts: ${conflicts.join(", ") || "none"}`, metrics: [["keys", Object.keys(result).length], ["conflicts", conflicts.length]], warning: boundary }; }
   if (slug === "json-dizi-sayfalama-planlayici") { const arr = safeJson(input); if (!Array.isArray(arr)) throw new Error("Input must be a JSON array."); const c = pairs(secondary), page = Math.floor(num(c.page, "page", 1)), size = Math.floor(num(c.size, "size", 1)), pages = Math.ceil(arr.length / size), start = (page - 1) * size, slice = arr.slice(start, start + size); return { output: `${JSON.stringify(slice, null, 2)}\n\nPage ${page}/${pages || 0}; indexes ${start}–${Math.min(start + size - 1, arr.length - 1)}; empty=${slice.length === 0}`, metrics: [["items", arr.length], ["pages", pages], ["returned", slice.length]], warning: boundary }; }
@@ -620,11 +637,21 @@ function GuidedFrontierInput({ slug, locale, value, template, kind, invalid, lab
   const t = ui[locale];
   const supportsPairs = kind === "key=value";
   const supportsRows = / fields$/u.test(kind);
-  const [guided, setGuided] = useState(supportsPairs || supportsRows);
+  const [preferForm, setGuided] = useState(true);
   const pairFields = supportsPairs ? parseEditablePairs(template, value) : [];
   const columnCount = supportsRows ? Math.max(2, Number.parseInt(kind, 10) || (template.split(/\r?\n/u)[0]?.split("|").length ?? 2)) : 0;
   const placeholders = supportsRows ? (template.split(/\r?\n/u).find((row) => row.trim()) ?? "").split("|").map((cell) => cell.trim()) : [];
-  const currentRows = supportsRows ? lines(value).map((row) => Array.from({ length: columnCount }, (_, index) => row.split("|")[index]?.trim() ?? "")) : [];
+  const rawRows = supportsRows && value ? value.split(/\r?\n/u).filter(row => row.trim()) : [];
+  const currentRows = rawRows.length > 200 ? [] : rawRows.map(row => {
+    const cells = row.split("|");
+    return Array.from({ length: columnCount }, (_, index) => cells[index] ?? "");
+  });
+  // Never discard extra keys, duplicate keys or columns when switching from raw input.
+  const keys = supportsPairs ? lines(value).map(row => row.split("=", 1)[0].trim()) : [];
+  const canEdit = supportsRows
+    ? rawRows.length <= 200 && rawRows.every(row => row.split("|").length <= columnCount)
+    : supportsPairs && new Set(keys).size === keys.length && keys.every(key => pairFields.some(field => field.key === key)) && lines(value).every(row => row.includes("="));
+  const guided = preferForm && canEdit;
   const rowFields = currentRows.length ? currentRows : [Array.from({ length: columnCount }, () => "")];
   const columns = pipeFieldLabels[slug] ?? Array.from({ length: columnCount }, (_, index) => localized(`Alan ${index + 1}`, `Field ${index + 1}`, `Feld ${index + 1}`, `字段 ${index + 1}`));
   const columnStyle = { "--frontier-columns": columnCount } as CSSProperties;
@@ -632,11 +659,11 @@ function GuidedFrontierInput({ slug, locale, value, template, kind, invalid, lab
     const nextFields = pairFields.map((field) => field.key === key ? { ...field, value: next } : field);
     onChange(nextFields.filter((field) => field.value.trim()).map((field) => `${field.key}=${field.value}`).join("\n"));
   };
-  const setRows = (rows: string[][]) => onChange(rows.filter((row) => row.some((cell) => cell.trim())).map((row) => row.map((cell) => cell.trim()).join("|")).join("\n"));
+  const setRows = (rows: string[][]) => onChange(rows.map(row => row.join("|")).join("\n"));
   return <div className="frontier-input-editor" data-guided-input={supportsPairs ? "key-value" : supportsRows ? "rows" : "raw"}>
-    {(supportsPairs || supportsRows) && <div className="frontier-input-switch"><div><strong>{guided ? t.guided : t.raw}</strong><small>{guided ? t.guidedHelp : kind === "key=value" ? t.pairGuide : t.pipeGuide}</small></div><div role="group" aria-label={`${t.guided} / ${t.raw}`}><button type="button" className={guided ? "active" : ""} aria-pressed={guided} onClick={() => setGuided(true)}>{t.guided}</button><button type="button" className={!guided ? "active" : ""} aria-pressed={!guided} onClick={() => setGuided(false)}>{t.raw}</button></div></div>}
+    {(supportsPairs || supportsRows) && <div className="frontier-input-switch"><div><strong>{guided ? t.guided : t.raw}</strong><small>{guided ? t.guidedHelp : kind === "key=value" ? t.pairGuide : t.pipeGuide}</small></div><div role="group" aria-label={`${t.guided} / ${t.raw}`}><button type="button" disabled={!canEdit} className={guided ? "active" : ""} aria-pressed={guided} onClick={() => setGuided(true)}>{t.guided}</button><button type="button" className={!guided ? "active" : ""} aria-pressed={!guided} onClick={() => setGuided(false)}>{t.raw}</button></div></div>}
     {guided && supportsPairs && <div className="frontier-guided-fields">{pairFields.map((field) => <label key={field.key}><span>{friendlyFieldName(field.key, locale)} <code>{field.key}</code></span><input aria-invalid={invalid} aria-describedby={describedBy} value={field.value} placeholder={field.placeholder} onChange={(event) => setPair(field.key, event.target.value)} /></label>)}</div>}
-    {guided && supportsRows && <div className="frontier-row-editor" style={columnStyle}><div className="frontier-row-head">{columns.slice(0, columnCount).map((label, index) => <span key={index}>{label[locale]}</span>)}<span aria-hidden="true" /></div>{rowFields.map((row, rowIndex) => <div className="frontier-editable-row" key={rowIndex}><strong>{t.row} {rowIndex + 1}</strong>{row.map((cell, columnIndex) => <label key={columnIndex}><span>{columns[columnIndex]?.[locale] ?? `${t.row} ${columnIndex + 1}`}</span><input aria-invalid={invalid} aria-describedby={describedBy} value={cell} placeholder={placeholders[columnIndex] ?? ""} onChange={(event) => { const next = rowFields.map((item) => [...item]); next[rowIndex][columnIndex] = event.target.value; setRows(next); }} /></label>)}<button type="button" aria-label={`${t.removeRow} ${rowIndex + 1}`} title={t.removeRow} disabled={rowFields.length === 1} onClick={() => setRows(rowFields.filter((_, index) => index !== rowIndex))}>×</button></div>)}<button type="button" className="frontier-add-row" onClick={() => setRows([...rowFields, Array.from({ length: columnCount }, (_, index) => placeholders[index] ?? "")])}><span aria-hidden="true">+</span>{t.addRow}</button></div>}
+    {guided && supportsRows && <div className="frontier-row-editor" style={columnStyle}><div className="frontier-row-head">{columns.slice(0, columnCount).map((label, index) => <span key={index}>{label[locale]}</span>)}<span aria-hidden="true" /></div>{rowFields.map((row, rowIndex) => <div className="frontier-editable-row" key={rowIndex}><strong>{t.row} {rowIndex + 1}</strong>{row.map((cell, columnIndex) => <label key={columnIndex}><span>{columns[columnIndex]?.[locale] ?? `${t.row} ${columnIndex + 1}`}</span><input aria-invalid={invalid} aria-describedby={describedBy} value={cell} placeholder={placeholders[columnIndex] ?? ""} onChange={(event) => { const next = rowFields.map((item) => [...item]); if (event.target.value.includes("|")) setGuided(false); next[rowIndex][columnIndex] = event.target.value; setRows(next); }} /></label>)}<button type="button" aria-label={`${t.removeRow} ${rowIndex + 1}`} title={t.removeRow} disabled={rowFields.length === 1} onClick={() => setRows(rowFields.filter((_, index) => index !== rowIndex))}>×</button></div>)}<button type="button" className="frontier-add-row" onClick={() => setRows([...rowFields, Array.from({ length: columnCount }, () => "")])}><span aria-hidden="true">+</span>{t.addRow}</button></div>}
     <textarea hidden={guided && (supportsPairs || supportsRows)} aria-labelledby={labelledBy} aria-describedby={describedBy} aria-invalid={invalid} data-agent-input data-agent-key="input" value={value} rows={10} maxLength={200000} onChange={(event) => onChange(event.target.value)} spellCheck={false} />
   </div>;
 }
@@ -646,7 +673,38 @@ function exampleLine(value: string) {
   return line.length > 120 ? `${line.slice(0, 117)}…` : line;
 }
 
-function inputGuide(value: string, t: Record<string, string>) {
+// An equals sign inside SQL, HTML, a header or a query belongs to the input.
+const inputFormats: Record<string, { kind: string; text: Localized }> = {
+  "sql-parametre-listesi-olusturucu": { kind: "SQL", text: localized(
+    "Değerleri gizleyip :tenant, $1 veya ? yer tutucularını bırakın.",
+    "Remove literal values and keep placeholders such as :tenant, $1 or ?.",
+    "Werte entfernen und Platzhalter wie :tenant, $1 oder ? stehen lassen.",
+    "移除实际值，保留 :tenant、$1 或 ? 等占位符。") },
+  "accept-language-ayristirici": { kind: "Accept-Language", text: localized(
+    "Başlık adını atlayın. Dilleri virgülle ayırın ve q için ondalık nokta kullanın.",
+    "Paste the header value only. Separate languages with commas and use a decimal point for q.",
+    "Nur den Headerwert einfügen. Sprachen durch Kommas trennen, für q einen Dezimalpunkt verwenden.",
+    "只粘贴标头值。语言之间用英文逗号分隔，q 值使用小数点。") },
+  "http-link-basligi-ayristirici": { kind: "Link", text: localized(
+    "Link başlığının değerini yapıştırın. Adresin çevresindeki < > işaretlerini ve rel bilgisini koruyun.",
+    "Paste the Link header value, keeping the angle brackets around URLs and the rel parameters.",
+    "Den Wert des Link-Headers mit spitzen Klammern um URLs und den rel-Parametern einfügen.",
+    "粘贴 Link 标头值，保留网址两侧的尖括号和 rel 参数。") },
+  "html-guvenli-atribut-denetleyici": { kind: "HTML", text: localized(
+    "Etiketleri öznitelikleriyle birlikte yapıştırın. Yalnızca sayfadaki görünen metin yeterli olmaz.",
+    "Include tags and their attributes. Visible page text alone leaves out the attributes.",
+    "Tags samt Attributen einfügen. Im sichtbaren Seitentext fehlen die Attribute.",
+    "请连同属性一起粘贴 HTML 标签。页面显示的文字不包含属性。") },
+  "cok-degerli-sorgu-json-donusturucu": { kind: "URL", text: localized(
+    "Adresin ? işaretinden sonraki kısmını girin. Tekrarlanan anahtarları koruyun.",
+    "Paste the part after the question mark, keeping repeated keys.",
+    "Den Teil nach dem Fragezeichen samt wiederholten Schlüsseln einfügen.",
+    "粘贴问号后的查询串，保留重复的键。") },
+};
+
+function inputGuide(value: string, t: Record<string, string>, slug = "", locale: Locale = "en") {
+  const format = inputFormats[slug];
+  if (format) return { text: format.text[locale], kind: format.kind, example: exampleLine(value) };
   const trimmed = value.trim();
   const first = exampleLine(value);
   let json = false;
@@ -664,7 +722,7 @@ function inputGuide(value: string, t: Record<string, string>) {
 }
 
 export function frontierGuidedInputKind(slug: string): "key-value" | "rows" | "raw" {
-  const kind = inputGuide(frontierDemos[slug]?.input ?? "", ui.en).kind;
+  const kind = inputGuide(frontierDemos[slug]?.input ?? "", ui.en, slug).kind;
   if (kind === "key=value") return "key-value";
   if (/ fields$/u.test(kind)) return "rows";
   return "raw";
@@ -704,12 +762,28 @@ export function FrontierWorkbench({ slug, locale }: { slug: string; locale: Loca
   const t = ui[locale], demo = sampleInputs(slug, locale, frontierDemos[slug] ?? { input: "" }), tool = getTool(slug);
   const primaryInputLabelId = `${slug}-input-label`;
   const options = useMemo(() => modeOptions[slug] ?? [], [slug]);
-  const primaryGuide = useMemo(() => inputGuide(demo.input, t), [demo.input, t]);
   const secondaryGuide = useMemo(() => inputGuide(demo.secondary ?? "", t), [demo.secondary, t]);
   const [input, setInput] = useState(""); const [secondary, setSecondary] = useState(""); const [mode, setMode] = useState(options[0]?.[0] ?? "default"); const [output, setOutput] = useState(""); const [metrics, setMetrics] = useState<Array<[string, string | number]>>([]); const [warning, setWarning] = useState(""); const [state, setState] = useState<"idle" | "busy" | "success" | "error">("idle"); const [message, setMessage] = useState("");
+  const primaryGuide = useMemo(() => mode === "json-query"
+    ? inputGuide('{"tag":["privacy","local"],"lang":"tr"}', t)
+    : inputGuide(demo.input, t, slug, locale), [demo.input, t, slug, locale, mode]);
   const resetResult = () => { setOutput(""); setMetrics([]); setWarning(""); setState("idle"); setMessage(""); };
-  const loadDemo = () => { setInput(demo.input); setSecondary(demo.secondary ?? ""); setMode(demo.mode ?? options[0]?.[0] ?? "default"); resetResult(); };
-  async function run() { if (state === "busy") return; setState("busy"); setMessage(t.running); await new Promise<void>((resolve) => requestAnimationFrame(() => resolve())); try { if (!input.trim()) throw new Error(locale === "tr" ? "Önce bir girdi yazın veya örneği yükleyin." : locale === "de" ? "Geben Sie zuerst Daten ein oder laden Sie das Beispiel." : locale === "zh" ? "请先输入数据或加载示例。" : "Enter input or load the example first."); if (dualSlugs.has(slug) && !secondary.trim()) throw new Error(locale === "tr" ? "Bu araç için ikinci alan da gereklidir." : locale === "de" ? "Dieses Werkzeug benötigt auch das zweite Feld." : locale === "zh" ? "此工具还需要填写第二个字段。" : "This tool also requires the second field."); const result = await runFrontierTool(slug, input.slice(0, 200_000), secondary.slice(0, 100_000), mode, locale); setOutput(result.output); setMetrics(result.metrics ?? []); setWarning(result.warning ?? ""); setState("success"); setMessage(t.done); } catch (error) { setOutput(""); setMetrics([]); setWarning(""); setState("error"); setMessage(`${t.error}: ${localizeFrontierError(error, locale)}`); } }
+  const loadDemo = () => { if (mode === "json-query") { setInput(primaryGuide.example); resetResult(); return; } setInput(demo.input); setSecondary(demo.secondary ?? ""); setMode(demo.mode ?? options[0]?.[0] ?? "default"); resetResult(); };
+  async function run() {
+    if (state === "busy") return;
+    setState("busy");
+    setMessage(t.running);
+    await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+    try {
+      const payload = / fields$/u.test(primaryGuide.kind) ? input.split(/\r?\n/u).filter(row => /[^\s|]/u.test(row)).join("\n") : input;
+      if (!payload.trim()) throw new Error(locale === "tr" ? "Önce bir girdi yazın veya örneği yükleyin." : locale === "de" ? "Geben Sie zuerst Daten ein oder laden Sie das Beispiel." : locale === "zh" ? "请先输入数据或加载示例。" : "Enter input or load the example first.");
+      if (dualSlugs.has(slug) && !secondary.trim()) throw new Error(locale === "tr" ? "Bu araç için ikinci alan da gereklidir." : locale === "de" ? "Dieses Werkzeug benötigt auch das zweite Feld." : locale === "zh" ? "此工具还需要填写第二个字段。" : "This tool also requires the second field.");
+      const result = await runFrontierTool(slug, payload.slice(0, 200_000), secondary.slice(0, 100_000), mode, locale);
+      setOutput(result.output); setMetrics(result.metrics ?? []); setWarning(result.warning ?? ""); setState("success"); setMessage(t.done);
+    } catch (error) {
+      setOutput(""); setMetrics([]); setWarning(""); setState("error"); setMessage(`${t.error}: ${localizeFrontierError(error, locale)}`);
+    }
+  }
   async function copy() { if (!output) return; try { await navigator.clipboard.writeText(output); setMessage(t.done); } catch { setState("error"); setMessage(t.error); } }
   function download() {
     if (!output) return;

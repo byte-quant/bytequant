@@ -1,3 +1,7 @@
+import { localNote } from "./agent-notes";
+import { explainConcept } from "./agent-concepts";
+import { practicalTips } from "./agent-advice";
+import { infer } from "./agent-inference";
 import type { Locale } from "./site";
 import { fold } from "./search-text";
 import { showNumber } from "./agent-math";
@@ -124,7 +128,7 @@ function describe(item:Case,locale:Locale):QuickResult|undefined {
 
 // Reuse the existing number-list grammar. Only the operation changes across turns.
 function stats(t:string,locale:Locale,previous:string[]):QuickResult|undefined{
-  const operation=/^(?:peki |and |what about |und |那)?(?:the |der )?(medyani?|median|ortalama(?:si)?|toplami?|minimumu?|maksimumu?|en buyuk|en kucuk|aciklik|acikligi|average|mean|sum|range|maximum|durchschnitt|summe|spannweite|中位数|平均值|最大值|最小值|总和|极差)(?: ne| nedir| kac|呢)?$/u;
+  const operation=/^(?:peki |and |what about |und |那)?(?:the |der )?(modu?|mode|modus|众数|medyani?|median|ortalama(?:si)?|toplami?|minimumu?|maksimumu?|en buyuk|en kucuk|aciklik|acikligi|average|mean|sum|range|maximum|durchschnitt|summe|spannweite|中位数|平均值|最大值|最小值|总和|极差)(?: ne| nedir| kac|呢)?$/u;
   const follow=t.match(operation);
   if(!follow)return;
   let source="";
@@ -139,6 +143,8 @@ function stats(t:string,locale:Locale,previous:string[]):QuickResult|undefined{
 export function quickScenario(input:string,locale:Locale,history:Turn[]):QuickResult|undefined{
   if(input.length>200||!input.trim()||/[\r\n@{}]|https?:|📎|🖼/iu.test(input))return;
   const text=normalize(input);
+  const note=localNote(input,locale,history);
+  if(note)return note;
   const direct=parse(text);
   if(direct)return describe(direct,locale);
   const prior:string[]=[];
@@ -159,5 +165,5 @@ export function quickScenario(input:string,locale:Locale,history:Turn[]):QuickRe
     const summary=stats(text,locale,prior);
     if(summary)return summary;
   }
-  return dailyIdeas(text,locale,prior);
+  return infer(text,locale,prior,input) ?? explainConcept(text,locale,prior) ?? practicalTips(text,locale) ?? dailyIdeas(text,locale,prior);
 }

@@ -11,6 +11,56 @@ export type ToolGuidanceDetails = { input: L; method: L; output: L; verification
 
 const l = (tr: string, en: string, de: string, zh: string): L => ({ tr, en, de, zh });
 const taskLimits: Record<string,L> = {
+  "accept-language-ayristirici": l(
+    "q=0 o dilin istenmediğini belirtir. Örneğin tr, en;q=0 başlığında listenin sonundaki İngilizceyi yedek dil olarak seçmeyin.",
+    "q=0 excludes a language. With tr, en;q=0, English appears last but is excluded as a fallback.",
+    "q=0 schließt eine Sprache aus. Bei tr, en;q=0 ist Englisch trotz des Listeneintrags keine Ausweichsprache.",
+    "q=0 表示排除该语言。对于 tr, en;q=0，英语虽然列在最后，也不能作为备用语言。"),
+  "http-link-basligi-ayristirici": l(
+    "Bir başlıkta birden fazla adres bulunabilir. Sonraki sayfayı almak için sıraya bakmak yerine rel=next olan bağlantıyı bulun. Tırnak içindeki virgül yeni adres başlatmaz.",
+    "Find rel=next to continue paging, even when that link appears last. A comma inside a quoted title belongs to the title.",
+    "Zum Weiterblättern den Link mit rel=next suchen. Ein Komma im zitierten Titel trennt keine Links.",
+    "翻页时查找 rel=next 对应的链接。带引号的标题中的逗号不会分隔链接。"),
+  "sql-parametre-listesi-olusturucu": l(
+    "Tarayıcı soru işaretini tırnak içinde de sayabilir. Metin sabitlerini ve yorumları ayıklayıp kalan listeyi sürücünün beklediği parametrelerle karşılaştırın.",
+    "A question mark in a quoted literal can count as a parameter. Remove literals and comments, then match the list against your driver’s bindings.",
+    "Auch ein Fragezeichen in einem Textliteral kann als Parameter zählen. Literale und Kommentare entfernen, dann die Liste mit den Bindungen des Treibers abgleichen.",
+    "引号内的问号也可能被当成参数。先去掉字符串常量和注释，再与驱动程序实际绑定的参数核对。"),
+  "html-guvenli-atribut-denetleyici": l(
+    "Bir olay özniteliğini silmek diğer bağlantıların hedefini değiştirmez. href ve src adreslerini ayrı inceleyin. Taramadan geçen HTML’yi doğrudan yayımlamayın.",
+    "Removing an event handler leaves link destinations intact. Check href and src separately and sanitize HTML before publication.",
+    "Das Entfernen eines Ereignisattributs ändert keine Linkziele. href und src getrennt prüfen und HTML vor der Veröffentlichung bereinigen.",
+    "移除事件属性不会改变链接目标。请另行检查 href 和 src，并在发布前净化 HTML。"),
+  "cok-degerli-sorgu-json-donusturucu": l(
+    "Aramada C++ yazısını korumak için C%2B%2B kullanın. Düz artı işareti form biçiminde boşluğa dönüşür.",
+    "Encode C++ as C%2B%2B in a search term. In form encoding each bare plus becomes a space.",
+    "C++ als C%2B%2B übertragen. Bei der Formularcodierung wird ein einfaches Pluszeichen zu einem Leerzeichen.",
+    "查找 C++ 时应写成 C%2B%2B。表单编码会将未转义的加号解析为空格。"),
+  "toplanti-maliyeti-hesaplayici": l(
+    "İki kişinin saatlik ücreti aynı olsa bile her birini ayrı satıra yazın. 30 dakikalık toplantı ikisi için toplam bir saatlik emektir.",
+    "Give each participant a separate row even if their rates match. A 30-minute meeting for two takes one person-hour in total.",
+    "Auch bei identischem Stundensatz jede Person einzeln eintragen. Eine halbe Stunde zu zweit ergibt eine Personenstunde.",
+    "即使时薪相同，每位参会者也要单列一行。两人开会 30 分钟合计为 1 人时。"),
+  "nakit-pisti-hesaplayici": l(
+    "Henüz tahsil edilmemiş faturaları kasadaki paraya eklemeyin. Ödeme bir ay gecikirse tamponun ne zaman kullanılacağını ikinci bir hesapla sınayın.",
+    "Leave unpaid invoices out of cash on hand. Recalculate with one month of delayed payments to see when the reserve would be needed.",
+    "Offene Rechnungen nicht als Bargeld zählen. Mit einem Monat Zahlungsverzug erneut rechnen und prüfen, wann die Reserve nötig wird.",
+    "不要将未收款的发票金额计入可用现金。按回款延迟一个月再算一次，查看何时需要动用储备。"),
+  "stok-yeniden-siparis-hesaplayici": l(
+    "Tedarikçi beş iş günü diyorsa aradaki hafta sonunu kontrol edin. Her gün satış yapıyorsanız iki günlük talep eşikten eksik kalabilir.",
+    "Five business days may span a weekend. If you sell every day, omitting the weekend understates the threshold by two days of demand.",
+    "Fünf Werktage können ein Wochenende einschließen. Bei täglichem Verkauf fehlen sonst zwei Tage Bedarf im Bestellpunkt.",
+    "五个工作日可能跨过周末。若每天都销售，忽略周末会让补货阈值少算两天的需求。"),
+  "pomodoro-oturum-planlayici": l(
+    "Odak süresi yalnızca çalışma bloklarını içerir. Bir randevudan önce sığıp sığmadığını görmek için son bloğun bitiş saatini kontrol edin.",
+    "Focus time counts work blocks alone. Check the final block’s end time to see if the plan fits before an appointment.",
+    "Die Fokuszeit zählt nur Arbeitsblöcke. Vor einem Termin die Endzeit des letzten Blocks prüfen.",
+    "专注时长仅包含工作时段。请核对最后一段的结束时间，确认能否赶上下一个预约。"),
+  "guven-araligi-hesaplayici": l(
+    "Aynı kişinin on ölçümü on bağımsız kişi sayılmaz. Tekrarlı ölçümlerde örneklem sayısını artırmak aralığı yanıltıcı biçimde daraltabilir.",
+    "Ten readings from one person are not ten independent participants. Counting repeated readings separately can make the interval misleadingly narrow.",
+    "Zehn Messungen derselben Person sind keine zehn unabhängigen Personen. Mehrfachzählung kann das Intervall irreführend verengen.",
+    "同一个人的十次测量并不代表十名独立样本。把重复测量分别计数可能导致区间过窄。"),
   "gorsel-sikistirici":l(
     "Form 1 MB sınırı koyuyorsa kaliteyi 80 seçmek dosyanın 800 KB olacağı anlamına gelmez. İndirilen kopya hâlâ büyükse en uzun kenarı azaltın. Belge fotoğrafında küçük rakamların okunabildiğini kontrol edin.",
     "For a 1 MB upload limit, quality 80 does not mean 800 KB. If the download is still too large, reduce the longest side. Check that small numbers in a document photo remain legible.",
@@ -280,4 +330,11 @@ export function buildToolGuidance(tool: GuidanceSource) {
 
 export function getToolGuidanceDetails(tool: GuidanceSource) {
   return buildToolGuidance(tool).details;
+}
+
+// Category-level copy is internal fallback metadata. A visible caution should
+// add a concrete decision, or convey a material safety boundary.
+export function hasReadingCaution(category: ToolCategory, guidance: ToolGuidanceDetails) {
+  return guidance.boundary !== boundaries[category] ||
+    ["security", "codeSecurity", "ai", "prompt", "calculation", "research"].includes(category);
 }

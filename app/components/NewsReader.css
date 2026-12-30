@@ -122,3 +122,28 @@
   margin:8px 0 16px; padding:10px 14px; border-inline-start:3px solid var(--news-accent);
   color:var(--text); background:var(--surface); font-size:.94rem; line-height:1.55;
 }
+
+.desk main .news-page .news-console { padding-block:18px; }
+.desk main .news-page .news-grid > article > header { flex-wrap:wrap; gap:6px 12px; }
+.desk main .news-page .news-grid > article .news-meta { margin:10px 0 6px; }
+.desk main .news-page .news-grid > article .news-attribution-note { border:0; margin:6px 0 0; }
+.desk main .news-page .news-grid > article .news-attribution-note summary { min-height:44px; color:var(--teal-dark); padding-inline:0; }
+.desk main .news-page .news-grid > article footer { align-items:center; margin-top:auto; padding-top:12px; border-top:1px solid var(--line); }
+.desk main .news-page .news-grid > article footer > a.news-source-action {
+  min-height:44px; padding-inline:0; background:transparent; border:0; justify-content:flex-start; text-align:start; color:var(--teal-dark);
+}
+.desk main .news-page .news-grid > article footer > a.news-source-action:hover { text-decoration:underline; text-underline-offset:4px; }
+.desk main .news-page .news-grid > article footer > button { margin-inline-start:auto; gap:6px; }
+.desk main .news-page .news-grid > article footer > button[aria-pressed=true] { color:var(--teal-dark); background:var(--teal-soft); }
+.desk main .news-page .news-reading-example { margin-block:24px 0; border-radius:16px; }
+.desk main .news-page .news-analysis .text-link { grid-column:1/-1; min-height:44px; display:inline-flex; align-items:center; }
+.desk main .news-page .news-method .container { align-items:start; gap:24px; }
+.desk main .news-page .news-regional-grid > a { border-radius:16px; }
+@media(max-width:640px) {
+  .desk main .news-page .news-grid > article footer > button { width:44px; height:44px; justify-content:center; }
+  .desk main .news-page .news-grid > article footer > button span { position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden; }
+  .desk main .news-page .news-grid > article footer:not(:has(details[open])) { grid-template-columns:minmax(0,1fr) 44px 44px; }
+  .desk main .news-page .news-grid > article footer > a.news-source-action { grid-column:auto; }
+  .desk main .news-page .news-grid > article footer { gap:6px; }
+  .desk main .news-page .news-regional .section-heading { gap:12px; }
+}

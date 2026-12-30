@@ -13,6 +13,18 @@ export function practicalAnswer(input:string,locale:Locale,now=new Date()) {
   const t=fold(input).trim().replace(/[?!。？！.]+$/u,"");
   const l=(tr:string,en:string,de:string,zh:string)=>({tr,en,de,zh})[locale];
   const fmt=(n:number)=>showNumber(locale,n);
+  if(/gecerli|valid (?:date|calendar)|gultig|有效日期/u.test(t)){
+    const dates=Array.from(t.matchAll(dateToken));
+    if(dates.length!==1 || /\d/u.test(t.replace(dateToken,"")))return;
+    const [,y,m,d,a,b,c]=dates[0];
+    const year=Number(y??c),month=Number(m??b),day=Number(d??a);
+    if(year<1000)return;
+    const date=new Date(Date.UTC(year,month-1,day));
+    if(date.getUTCMonth()!==month-1 || date.getUTCDate()!==day)
+      return l("Geçersiz tarih.","Invalid date.","Ungültiges Datum.","无效日期。")+
+        (month>=1 && month<=12?" "+year+"-"+String(month).padStart(2,"0")+" · "+new Date(Date.UTC(year,month,0)).getUTCDate()+" "+l("gün","days","Tage","天"):"");
+    return l("Geçerli tarih","Valid date","Gültiges Datum","有效日期")+" · "+date.toLocaleDateString(locale,{timeZone:"UTC",dateStyle:"full"});
+  }
   if (/kac gun|gun fark|how many days|days (?:between|until)|wie viele tage|tage (?:bis|zwischen)|相差几天|还有几天|多少天/u.test(t)
     && !/is gun|hafta ici|working|business|workday|weekday|werktag|arbeitstag|工作日|haric|dahil|inclus|einschliess|包含/u.test(t)){
     const dates=Array.from(t.matchAll(dateToken));
@@ -62,7 +74,7 @@ export function practicalAnswer(input:string,locale:Locale,now=new Date()) {
         if (diagonal) parts.push(l("Köşegen","Diagonal","Diagonale","对角线")+" · √("+fmt(a)+"² + "+fmt(b)+"²) ≈ "+fmt(Math.hypot(a,b))+" "+unit);
         return parts.join("\n");
       }
-      if (triangle && !rectangle && area && !perimeter && /taban|base|grundseite|底/u.test(t) && /yukseklik|height|hohe|高/u.test(t))
+      if (triangle && !rectangle && area && !perimeter && /taban|base|grundseite|底/u.test(t) && /yuksekli[kg]|height|hohe|高/u.test(t))
         return fmt(a)+" × "+fmt(b)+" ÷ 2 = "+fmt(a*b/2)+" "+unit+"²";
     }
   }

@@ -20,7 +20,7 @@ import { EditorialExample } from "./EditorialExample";
 import { getEditorialExample } from "../lib/editorial-examples";
 import type { Tool } from "../lib/tools";
 import type { Locale } from "../lib/site";
-import { getToolGuidanceDetails } from "../lib/tool-guidance";
+import { getToolGuidanceDetails, hasReadingCaution } from "../lib/tool-guidance";
 import { getToolDeepDive } from "../lib/tool-deep-dives";
 const copy = {
   tr: { title:"Kullanım kılavuzu", boundary:"Dikkat edilecek nokta", worked:"Çözümlü örnek", situation:"Amaç", fixture:"Örnek girdi", evidence:"Beklenen sonuç", failure:"Bir sorun çıkarsa" },
@@ -41,6 +41,7 @@ export function ToolEditorialReview({ tool, locale, faq, children }: { children:
   const description = tool.description[locale];
   const detail = description.startsWith(summary) ? description.slice(summary.length).trim() : description;
   const guidance = getToolGuidanceDetails(tool);
+  const caution = hasReadingCaution(tool.category, guidance) ? guidance.boundary[locale] : "";
   const deepDive = getToolDeepDive(tool.slug);
   const demo = results[tool.slug]?.[locale];
   const run = guideRuns[tool.slug]?.[locale];
@@ -79,11 +80,11 @@ export function ToolEditorialReview({ tool, locale, faq, children }: { children:
         <summary>{{ tr:"Sık karşılaşılan sorun", en:"Common issue and fix", de:"Häufiges Problem und Lösung", zh:"常见问题与解决办法" }[locale]}</summary>
         <p>{tip}</p>
       </details>}
-      {!tool.steps[locale].some(step=>step.includes(guidance.boundary[locale])) && <aside className="task-limit">
+      {caution && !tool.steps[locale].some(step=>step.includes(caution)) && <aside className="task-limit">
         <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
           <circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.6"/>
         </svg>
-        <div><strong>{t.boundary}</strong>{guidance.boundary[locale]}</div>
+        <div><strong>{t.boundary}</strong>{caution}</div>
       </aside>}
       {children}
       </div>

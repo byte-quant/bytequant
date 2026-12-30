@@ -7,12 +7,12 @@ import { installedModelAPI, promptInstalledModel } from "../lib/agent-browser-mo
 import { AgentIcon } from "./AgentIcon";
 import { AgentOrbit } from "./AgentOrbit";
 import { AgentText } from "./AgentText";
-import { planAnswer, passageHighlights, reviseHighlights, translationInput, translateOnDevice } from "../lib/agent-reasoning";
+import { planAnswer, passageEvidence, passageHighlights, reviseHighlights, translationInput, translateOnDevice } from "../lib/agent-reasoning";
 import { understandQuestion } from "../lib/agent-language";
 import { dialogueAnswer, practicalConversation } from "../lib/agent-dialogue";
 import { currentAnswer, currentQuery, followUpTopic } from "../lib/agent-current";
 import { hasPrivateDetails, comparisonSubjects, containsCredentials, decideSearch, explanationSubject, requestsPapers, searchHelp, searchTopic, safeKeywords } from "../lib/agent-search-intent";
-import { needsLookup } from "../lib/local-ai";
+import { needsLookup, referenceAnswer } from "../lib/local-ai";
 import { conversationKey as historyKey } from "../lib/device-data";
 import { AgentResearch, ResearchBrief, searchPreference, type SearchMode } from "./AgentResearch";
 import { research, reviewAnalysis, briefSummary, copyBrief, researchPrompt, type Findings } from "../lib/agent-research";
@@ -533,6 +533,18 @@ export function AgentConversation({ locale }: { locale: Locale }) {
     const file = attachment ?? (!providedLease && !visualFile ? previousFile : null);
     const fileResult = file ? documentAnswer(text, locale, file) : undefined;
     const locked=!!(file || attachment || visualFile || providedLease);
+    const evidence=!locked && !sensitive && passageEvidence(text,locale);
+    if(evidence){
+      revealReplyRef.current=true;
+      setTurns(compactLocalAIConversationHistory([...turns,{
+        locale,goal:text,answer:evidence,tools:[],transient:true,
+        mode:"fast",intent:"conversation",time:submittedAt
+      }]));
+      setGoal("");setPlan(null);setPreparedInput("");setData("");setShowWorkflowPlan(false);
+      setAutomation(null);setAutomationError("");
+      try{sessionStorage.removeItem(AGENT_SESSION_KEY);}catch{/* optional */}
+      return;
+    }
     // Tool data must not become a search query or a persistent chat message.
     if((!locked||attachment)&&!sensitive){
       const tool=attachment?undefined:requestedTool(text,locale,tools);
@@ -597,14 +609,29 @@ export function AgentConversation({ locale }: { locale: Locale }) {
       if (currentQuery(topic,locale)) return submitLookup(text,topic,stamp);
     }
     if (!sensitive && explicit?.kind==="explicit" && searchMode!=="off") return submitLookup(text,explicit.topic,stamp);
+    const live=!explicit && !sensitive && !locked && !scenario && !move && !dialogue && !practical && !highlights &&
+      !reasoning.personal && safeKeywords(text) && currentQuery(searchTopic(question),locale);
+    const liveHint=live && searchMode!=="auto" ? (searchMode==="off" ?
+      l("Bu yanıt güncel veri gerektiriyor. Web kapalı olduğu için doğrulayamıyorum. Web menüsünden Otomatik’i seçip soruyu yeniden gönderebilirsin.",
+        "This needs current data. Web is off. Select Auto in the Web menu and send the question again.",
+        "Dafür brauche ich aktuelle Daten. Die Websuche ist aus. Wähle Automatisch im Webmenü und sende die Frage erneut.",
+        "需要实时数据。联网已关闭，可在网络菜单中选择自动并重新发送。") :
+      l("Güncel veriyi kontrol etmek için mesajın başına “Araştır” ekle. Henüz bir istek göndermedim.",
+        "Start your message with “Research” to check current data. No request sent yet.",
+        "Beginne die Frage mit „Recherchiere“, um aktuelle Daten abzurufen. Noch wurde nichts gesendet.",
+        "请在问题前加“搜索”查询最新数据。尚未发送请求。")) : "";
     const warning=explicit ? (explicit.kind==="explicit" ?
       l("Web kapalı. Web menüsünden aramayı açabilirsiniz.","Web is off. Turn it on in the Web menu.","Web ist aus. Im Webmenü aktivieren.","联网已关闭，可通过网络菜单启用。") :
-      searchHelp(explicit.kind,locale)) : "";
+      searchHelp(explicit.kind,locale)) : liveHint;
     const candidate:ReturnType<typeof resolveFastAnswer> = warning ? {answer:warning} : highlights ? {answer:highlights,usedContext:!!revision} : scenario ?? move ?? dialogue ?? (practical ? {answer:practical} : fileResult ? { ...fileResult, usedContext: !attachment, siteDestination: undefined } :
-      !providedLease && !attachment && !visualFile ? resolveFastAnswer(question, locale, localTurns) : undefined);
-    const calculated=!!candidate && (/\d/u.test(question) && /[=≈×÷]|\d\s*(?:TL|USD|EUR|%|°)/u.test(candidate.answer));
-    const fixed=!!(warning || highlights || scenario || move?.exact || locked || candidate?.siteDestination || candidate?.tool || calculated || reasoning.protect ||
-      (!move && dialogue && (!reasoning.open || /hatır|remember|erinner|记得/iu.test(question))));
+      !providedLease && !attachment && !visualFile ? resolveFastAnswer(question, locale, localTurns) ?? referenceAnswer(question,locale) : undefined);
+    const calculated=!!candidate && ((/\d/u.test(question) || candidate.usedContext) && /[=≈×÷]|\d\s*(?:TL|USD|EUR|%|°)/u.test(candidate.answer));
+    // Keep reliable local calculations and factual lookups even when a model
+    // is enabled. Never delegate a missing live observation to model memory.
+    const grounded=!!candidate && !move && !needsLookup(locale,question,candidate.answer) && (!reasoning.reference || candidate.usedContext) && !reasoning.target &&
+      reasoning.kind!=="write" && reasoning.shape==="prose" && !/ayrıntılı|ayrintili|detaylı|detayli|in detail|ausfuhrlich|详细/iu.test(question);
+    const fixed=!!(grounded || warning || highlights || scenario || move?.exact || locked || candidate?.siteDestination || candidate?.tool || calculated || reasoning.protect ||
+      (!move && dialogue && (cpuActive || !reasoning.open || /hatır|remember|erinner|记得/iu.test(question))));
     const translation=reasoning.target && !explicit && !file && !visualFile && !reasoning.protect
       ? translationInput(text,turns.at(providedLease?-2:-1),locale) : undefined;
     const native=!fixed && !translation && aiStatus!=="ready" && aiStatus!=="loading" && installedModelAPI();

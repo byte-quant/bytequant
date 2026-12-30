@@ -1,6 +1,6 @@
 import { figurativeOperation, hasInlineSubject, invitesImagination } from "./agent-reasoning";
 import { AGENT_VERSION } from "./agent-session";
-import { fold } from "./search-text";
+import { fold, sentenceCount } from "./search-text";
 import type { LocalAIConversationTurn as Turn } from "./local-ai";
 import type { Locale } from "./site";
 
@@ -59,7 +59,7 @@ function missingRelation(input:string,locale:Locale) {
       "Um Strecke und Zeit zu verbinden, brauche ich die Geschwindigkeit. Bei 5 km/h dauern 2 km 24 Minuten. Wie schnell bist du?",
       "距离和时间需要用速度联系。每小时走 5 公里，2 公里就要 24 分钟。速度是多少？");
   if(pair==="23" && !/su\b|water|wasser|水/u.test(input))
-    return l("Kütleyi hacme çevirmek için maddenin yoğunluğu gerekir. Bir litre yağ ile bir litre bal aynı ağırlıkta değildir. Hangi maddeyi ölçüyorsun?",
+    return l("Kütle ile hacim arasında dönüşüm için yoğunluğu bilmek gerekir.\nKütle (kg) = hacim (L) × yoğunluk (kg/L). Ters yönde kütleyi yoğunluğa böl. Tozlarda sıkışma da sonucu etkiler. Bir litrelik örneği tartıp boş kabın ağırlığını çıkarabilirsin.",
       "Mass and volume are related by density. A litre of oil and a litre of honey weigh different amounts. Which material are you measuring?",
       "Für Masse und Volumen braucht man die Dichte. Ein Liter Öl wiegt weniger als ein Liter Honig. Welchen Stoff meinst du?",
       "质量和体积之间需要密度。一升油与一升蜂蜜的质量不同。你问的是哪种物质？");
@@ -86,10 +86,14 @@ function choices(goal:string,locale:Locale){
 }
 
 function dialogue(goal:string,locale:Locale){
-  const pair=goal.match(/^(?:bir )?(.{2,45}?) (?:ile|ve) (?:bir )?(.{2,45}?) arasında (?:bir )?diyalog/iu)
+  const pair=goal.match(/^(?:bir )?(.{2,45}?) (?:ile|ve) (?:bir )?(.{2,45}?) arasında (?:(?:dört|4) satırlık |bir )?diyalog/iu)
     ??goal.match(/(?:dialogue between|dialog zwischen) (.{2,45}?) (?:and|und) (.{2,45}?)[.?!]?$/iu)
     ??goal.match(/(?:写一段|让)(.{1,20}?)(?:与|和)(.{1,20}?)(?:之间的|的)?对话/u);
   if(!pair) return;
+  if(locale==="tr" && /kalem/u.test(fold(pair[1])) && /defter|kagit|sayfa/u.test(fold(pair[2]))){
+    const [,pen,page]=pair;
+    return [pen+" — Bugün biraz titriyorum.",page+" — Fark ettim. Bütün harfler rüzgârda kalmış.",pen+" — Baştan mı yazsak?",page+" — Dur, şu son satırı deniz yapalım."].join("\n");
+  }
   const lines=say(locale)(
     "Her yere gidebilseydin ilk nereye giderdin?\nBeni kimsenin tanımadığı bir yere.\nNeden oraya?\nÇünkü orada bana ilk defa kim olduğumu sorarlardı.",
     "If you could go anywhere, where would you go first?\nSomewhere nobody knows me.\nWhy there?\nSomeone might finally ask who I am.",
@@ -98,6 +102,46 @@ function dialogue(goal:string,locale:Locale){
   );
   return lines.split("\n").map((line,i)=>pair[1+i%2]+" — "+line).join("\n");
 }
+
+// A local draft still needs to use the user's subject and requested form.
+// Keep the scene in the user language, and let an enabled model propose a
+// richer version. Never put a user-supplied topic into system instructions.
+function shortDraft(input:string,locale:Locale){
+  if(locale!=="tr" || input.length>150 || /[:\n<>@]/u.test(input))return;
+  const t=normalized(input);
+  const idea=t.match(/^(?:bir )?(.+?) icin (bir|iki|uc|dort|bes|[1-5]) (?:farkli )?(?:etkinlik|atolye) (?:fikri|onerisi|fikirleri|onerileri)/u);
+  if(idea && !/ucret|butce|cocuk|\byas|\beris|online|cevrim/u.test(t)){
+    const n=Number(idea[2])||["","bir","iki","uc","dort","bes"].indexOf(idea[2]);
+    const reading=/kutuphane|kitap|okuma|edebiyat/u.test(idea[1]);
+    const art=/resim|sanat|galeri|muze|cizim/u.test(idea[1]);
+    if(!reading&&!art)return;
+    const subject=reading?"kitabı":"eseri";
+    const suggestions=[
+      reading?"Kör randevu. Kitapları kâğıda sarın. Okurlar kapağı görmeden, yalnızca ilk cümleyi okuyarak kitap seçsin.":"Sessiz rehber. Bir esere bir dakika bakın. Sonra arkanızı dönüp aklınızda kalan ayrıntıları çizin.",
+      "İki bakış. Bir "+subject+" iki kişi seçsin. Biri ona hayran olan, diğeri itiraz eden birinin ağzından birer dakikalık konuşma yapsın.",
+      reading?"Sözlü tarih haritası. Mahalle sakinleri eski bir sokağı anlatırken dinleyenler kısa notlar alsın. İzin verilen notları bir haritada birleştirin.":"Renk avı. Küçük gruplar seçtikleri bir rengi farklı eserlerde arasın ve ışığın etkisini karşılaştırsın.",
+      "Başlıksız sergi. Katılımcılar aynı "+subject+" birbirinden habersiz yeniden adlandırsın. Seçimlerini hangi ayrıntıya dayandırdıklarını anlatsınlar.",
+      "Geleceğe mektup. Herkes etkinlikten aklında kalan bir soruyu yazsın. Bir sonraki buluşmayı bu sorulardan biriyle açın."
+    ];
+    return suggestions.slice(0,n).map((s,i)=>(i+1)+". "+s).join("\n");
+  }
+  const object=input.trim().match(/^([\p{L} ’'-]{3,45}) (?:konu alan|anlatan) (?:iki|2) cümlelik (?:bir )?(?:öykü|hik[aâ]ye) yaz[.!?]?$/iu);
+  if(object){
+    const noun=object[1];
+    const first=noun[0].toLocaleUpperCase("tr")+noun.slice(1);
+    if(/pusula|harita|bilet|anahtar|saat/u.test(t))return first+" dedemin cebinden çıkardığımda arkasında kendi el yazımla bir adres buldum. Kapıyı çaldığımda içeriden çocukluğum seslendi.";
+    return first+" çizmek için defterimi açtım. Son sayfada aynı çizim, altında da yarının tarihi vardı.";
+  }
+  if(/gozunden|agzindan/u.test(t) && /(?:iki|2) cumle/u.test(t) && /ruzgar|yel |esinti/u.test(t) && /sahil|kiyi|deniz|liman/u.test(t)){
+    const light=/gece|aksam/u.test(t)?"Son vapur uzaklaşırken":"Güneş doğmadan";
+    return light+" kıyıya süzülüp teknelerin iplerini birer birer titreştirdim. Kumda uyuyan martının tek tüyünü bile kıpırdatmadan geçecektim ama o da benimle uçmak istedi.";
+  }
+  if(/(?:giris|acilis|ilk) cumle/u.test(t) && /masal|oyku|hikaye/u.test(t)){
+    const premise=input.match(/^([\p{L} ’'-]{4,57}?) (?:bir )?(?:masal|öykü|hik[aâ]ye) için/iu)?.[1];
+    if(premise && /[dt][iıuü]ğ[iıuü]$/u.test(premise))return premise+" o gece, saatçi bütün saatleri susturunca duvarın içinden kendi adını duydu.";
+  }
+}
+
 
 export function conversationMove(input:string,locale:Locale,history:Turn[]=[],model?:string):Move|undefined {
   if(!input.trim() || input.length>520 || /[\r\n{}<>@]|https?:|[\x60]/iu.test(input)) return;
@@ -138,6 +182,12 @@ export function conversationMove(input:string,locale:Locale,history:Turn[]=[],mo
   if(premise) return {kind:"premise",answer:l("Soruda iki ayrı iddia var. Önce ilk iddiayı sınayalım, ardından gerçekten bir gizleme girişimi olup olmadığına bakalım. Bunlardan biri doğru olsa bile diğeri kendiliğinden kanıtlanmaz. İlk iddiayı hangi gözleme dayandırıyorsun?","There are two claims here. First establish whether the underlying claim is true, then look for evidence of deliberate concealment. One would not prove the other. What observation led you to the first claim?","Das sind zwei Behauptungen. Zunächst gilt es die erste zu prüfen, dann nach Belegen für eine gezielte Vertuschung zu suchen. Welche Beobachtung spricht für die erste?","这里有两个前提。先检验事情本身是否属实，再看有没有刻意隐瞒的证据。前者不能证明后者。第一个说法基于什么观察？")};
   // Numeric hypotheticals and data transformations have their own context.
   if((/\d/u.test(t) && (!invitesImagination(t) || /^(?:peki|ya|and|what about|und|那)\s*\d/u.test(t) || /[%×÷+*=]|\b(?:tl|usd|eur|kac|percent)\b/u.test(t))) || /\b(?:csv|json|pdf|xml|html|jpeg|base64|url|yaml|jwt)\b/u.test(t)) return;
+  if(/kaynak|atif|citation|source|quelle|来源/u.test(t)&&/uydur|make up|invent|erfind|编造/u.test(t) && !invitesImagination(t))
+    return {kind:"identity",exact:true,answer:l(
+      "Hayır. Bir kaynağı doğrulayamadığımda bunu açıkça belirtmeliyim. Bir atfı kontrol etmek için bağlantıyı açıp yazar, tarih ve ilgili iddiayı asıl metinle karşılaştırabilirsin.",
+      "No. I should say when I cannot verify a source. Check the link, author, date and claim against the original.",
+      "Nein. Wenn ich eine Quelle nicht verifizieren kann, sollte ich das sagen. Prüfe Autor, Datum und Aussage am Original.",
+      "不会。我应当说明无法核实的来源。请打开原文，核对作者、日期和具体说法。")};
   if(/\b(?:uydurur musun|yanilabilir misin|sana guvenebilir miyim|emin olmadigin|can you be wrong|do you make (?:mistakes|things up)|kannst du dich irren)\b|你会出错|会编造/u.test(t))
     return {kind:"identity",exact:true,answer:l(
       "Yanılabilirim, üstelik hatalı bir yanıt kulağa ikna edici gelebilir. Emin olmadığımda bunu belirtmeliyim. Önemli bir bilgi için kaynak bağlantısını açıp iddiayı ve tarihi karşılaştırabilirsin.",
@@ -176,10 +226,21 @@ export function conversationMove(input:string,locale:Locale,history:Turn[]=[],mo
       "先确定自己的底线。答应意味着承担什么，拒绝又会错过什么？这个决定之后还能改变吗？")};
   }
   if(!/^(?:what|who|which|was|wer)\b/u.test(t) && /\b(?:isim|ad|name|namen)\s+(?:oner\w*|bul|uret|for|vorschlagen)\b|取个名字/u.test(t) && !/kulup|kulubu|club|verein|社团/u.test(t)) {
+    if(locale==="tr" && /pastane|firin|tatli|kahve|yemek|kafe|cafe|kitapci|sahaf|cicekci/u.test(t)){
+      const count=t.match(/\b(bir|iki|uc|dort|bes|[1-5]) (?:farkli |yaratici )?(?:isim|ad)/u)?.[1];
+      const n=count?(Number(count)||["","bir","iki","uc","dort","bes"].indexOf(count)):3;
+      const list=/kahve|kafe|cafe/u.test(t)?["Kırk Yudum","Kavruk","Fincan Arası","Köpük Molası","Sabah Demliği"]:
+        /kitapci|sahaf/u.test(t)?["Kenar Notu","Cilt Arası","Sayfa Sonu","İlk Satır","Harf Avlusu"]:
+        /cicekci/u.test(t)?["Yaprak Payı","Tomurcuk","Sarmaşık Avlu","Bahar Dalı","Kır Demeti"]:
+        ["Bir Tutam","Hamur Saati","Tarçın Sokağı","Kırıntı","Fırın Penceresi"];
+      return {kind:"imagine",answer:list.slice(0,n).join("\n")};
+    }
     const water=/ada\w*|deniz|sahil|nehir|gol|island|river|coast|sea|insel|fluss|meer|岛|海/u.test(t);
     const place=/sehr|sehir|kasaba|koy|town|village|city|dorf|stadt|村|城市/u.test(t);
     return {kind:"imagine",answer:water?l("Ayakıyı","Tidemoon","Mondbucht","月汐"):place?l("Kuzeyçam","Northpine","Nordhain","北松"):l("Yankı","Echo","Nachhall","回响")};
   }
+  const draft=shortDraft(input,locale);
+  if(draft)return {kind:"imagine",answer:draft};
   const pick=choices(input,locale);
   if(pick) return {kind:"reflect",answer:pick};
   if(last && decision.test(prior) && /is buldum|teklif|sehir|meslek|calis|kariyer|job|career|angebot|beruf|工作|职业/u.test(t) && t.split(" ").length<18 && !/[?？]$|\d|hesapla|convert|pdf|csv|json/u.test(input))
@@ -280,6 +341,22 @@ export function addsInformation(question:string,answer:string) {
   const request=new Set(terms(question));
   const reply=terms(answer);
   if(!reply.length) return false;
+  // Incomplete display math and code blocks are common when generation
+  // reaches its token budget. Don't replace a useful draft with a fragment.
+  if((answer.match(/\$\$/gu)?.length??0)%2 || (answer.match(/\x60{3}/gu)?.length??0)%2)return false;
+  if(invitesImagination(question)){
+    const normalized=fold(answer);
+    if(/(?:yazmak|anlatmak) icin (?:once|ilk)|ozetleyelim|(?:cumlesi|metni|oykusu|hikayesi) (?:asagidadir|soyledir)|iste .{0,25} (?:oyku|hikaye)|here is (?:a|the) (?:short )?story|to write (?:a|the) story/u.test(normalized))return false;
+    const length=fold(question).match(/\b(tek|bir|iki|uc|[1-3]|one|two|three) (?:cumle|sentence)/u);
+    const count=length && (Number(length[1]) || ({tek:1,bir:1,one:1,iki:2,two:2,uc:3,three:3} as Record<string,number>)[length[1]]);
+    if(count && sentenceCount(answer)!==count)return false;
+    if(/(?:giris|acilis|ilk) cumle|opening sentence|first sentence/u.test(fold(question)) &&
+       (sentenceCount(answer)!==1 || /[:：]\s*\n/u.test(answer)))return false;
+  }
+  if(/^(?:.+? icin )?(?:iki|uc|dort|bes) (?:farkli )?.{0,30}(?:fikri|onerisi)/u.test(fold(question))){
+    const target=fold(question).match(/\b(iki|uc|dort|bes) (?:farkli )?/u)?.[1];
+    if(target && (answer.match(/^\s*(?:[-*•]|\d+[.)])\s/gmu)??[]).length!==["","","iki","uc","dort","bes"].indexOf(target))return false;
+  }
   // Small models can stall in short loops that the sentence-level quality
   // check cannot see. Reject choices that consist of the same phrase twice.
   const options=reply.join(" ");

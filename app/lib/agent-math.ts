@@ -91,6 +91,8 @@ function solve(input: string, locale: Locale): string | { expression: string; va
   let text = fold(input.trim().replaceAll("²","^2").replaceAll("³","^3"))
     .replace(/[?？。]+$/u,"").trim()
     .replace(/^(?:(?:lutfen|please|bitte)\s+)?(?:hesapla|islem|sonucu|coz|calculate|compute|solve|what is|what's|how much is|berechne|wie viel ist|was ist|lose|计算|求解|求)\s*[:：]?\s*/u,"")
+    .replace(/[,;]\s*(?=(?:x kac|find x|solve for x|x nedir|was ist x|求x)$)/u," ")
+    .replace(/(?:solve for x|was ist x|求x)$/u,"")
     .replace(/\s*(?:(?:isleminin )?sonucu\s*)?(?:(?:ise\s+)?x\s+)?(?:kac(?:tir| eder| yapar| olur)?|nedir|esittir|hesapla|coz|denklemini coz|find x|是多少|等于多少|等于几)\s*$/u,"")
     .replace(/\s*=\s*$/,"").trim()
     .replace(/(?<=\d),(?=\d)/g,".").replace(/[−–]/g,"-").replace(/[×·]/g,"*").replace(/÷/g,"/");
