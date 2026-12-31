@@ -1,3 +1,4 @@
+import {predictIntent} from "./agent-intent";
 import {fold} from "./search-text";
 import type {Locale} from "./site";
 import type {QuickResult} from "./agent-scenarios";
@@ -150,8 +151,41 @@ const counts:Record<string,number>={bir:1,iki:2,uc:3,dort:4,bes:5,alti:6,yedi:7,
 const serving=/(?:^|\s)(\d+|bir|iki|uc|dort|bes|alti|yedi|sekiz|one|two|three|four|ein|zwei|drei|vier)\s*(?:kisi\w*|porsiyon\w*|people|servings?|personen|persons?|portionen)|(\d+|[一两二三四])\s*人/u;
 const request=/tarif|yapsam|yapayim|yapabilir|yapalim|yapilis|pisir|nasil yap|hazirla|yapmak|yapimi|yapmayi|yapar|yemek|olcu|malzeme|recipe|cook|make |ingredients|rezept|zubereit|kochen|做法|怎么做|食谱|材料/u;
 const restrictions=/alerj|allerg|gluten|vegan|vejetar|vegetar|lakto|lacto|\w{2,}(?:siz|suz)\b|olmadan|istemiyor|yok|ekleme|without|no |free\b|ohne|frei\b|过敏|素食|不加|无糖/u;
-function identify(t:string):Dish|undefined{
+// Compose a dish from the actual inventory. Keep grain, vegetables, liquid
+// and method separate so a change of portions can re-use the same plan.
+function grainDish(t:string,locale:Locale):Dish|undefined {
+  const rice=/\bpirin[cg]|\brice\b|\breis\b|大米|生米/u.test(t);
+  const bulgur=/\bbulgur|粗布格麦/u.test(t);
+  if(rice===bulgur || /ince bulgur|fine bulgur|pilav tarifi|sutlac|puding|pudding|tatli|dessert|pismis|haslanmis|cooked|leftover|gekocht|剩饭|熟米|sadece|yalnizca|\bonly\b|\bnur\b|只有|不吃|ekleme|haric|kullanma|olmasin|olmaz|degil|except|exclude|kein|nicht|raw meat|tavuk|chicken|kiyma|beef|fleisch|肉|alerj|istemi|vegan/u.test(t))return;
+  const produce=[
+    ["carrot",/\bhavuc|\bcarrots?|\bkarotte|\bmohre|胡萝卜/u],
+    ["squash",/\bkabak|\bkabag|\bzucchini|\bcourgette|西葫芦/u],
+    ["pepper",/\bbiber|\bpeppers?|\bpaprika|甜椒/u],
+    ["tomato",/\bdomates|\btomat|番茄|西红柿/u],
+    ["onion",/\bsogan|\bonion|\bzwiebel|洋葱/u]
+  ] as const;
+  const available=produce.filter(([,re])=>re.test(t)).map(([key])=>key);
+  if(!available.length || predictIntent(t,locale)?.route!=="pantry")return;
+  const base=rice?"rice":"bulgur";
+  const water=(rice?275:320)-(available.includes("tomato")?40:0);
+  const items: Dish["items"]={[base]:150,water,oil:15};
+  for(const key of available)items[key]=key==="onion"?60:90;
+  return {
+    portions:2,items,match:rice?/pirin[cg]/u:/bulgur/u,
+    name:rice?["Sebzeli pirinç pilavı","Vegetable rice","Gemüsereis","蔬菜焖饭"]:["Sebzeli bulgur pilavı","Vegetable bulgur","Gemüsebulgur","蔬菜粗麦饭"],
+    steps:[
+      "Sebzeleri küçük küpler halinde doğra. Zeytinyağında 4 dakika yumuşat. "+(rice?"Yıkayıp süzdüğün pirinci":"Pilavlık bulguru")+" ekleyip bir dakika çevir. Sıcak suyu ekle. Kaynayınca kapağı kapatıp kısık ateşte yaklaşık 15 dakika pişir. Taneler hâlâ sertse az sıcak su ekleyip biraz daha pişir. Ocaktan alıp kapalı olarak 10 dakika dinlendir.",
+      "Dice the vegetables and soften them in olive oil for 4 minutes. Stir in the "+(rice?"rinsed, drained rice":"coarse bulgur")+" for a minute. Add hot water, bring to a boil and simmer covered for about 15 minutes. If still firm, add a splash of hot water and cook a bit longer. Rest off the heat, covered, for 10 minutes.",
+      "Gemüse klein würfeln, in Olivenöl 4 Minuten dünsten. "+(rice?"Gewaschenen und abgetropften Reis":"Groben Bulgur")+" eine Minute mitrösten. Heißes Wasser zufügen, aufkochen und etwa 15 Minuten zugedeckt köcheln. Bei Bedarf mit etwas heißem Wasser nachgaren. Vom Herd nehmen und zugedeckt 10 Minuten ruhen lassen.",
+      "蔬菜切小丁，用橄榄油炒4分钟。加入"+(rice?"洗净沥干的大米":"粗布格麦")+"翻炒1分钟。加热水煮开，盖好用小火煮约15分钟。若米粒偏硬，再添少量热水煮至熟透。离火加盖焖10分钟。"
+    ]
+  };
+}
+
+function identify(t:string,locale:Locale):Dish|undefined{
   if(/cevir|hikaye|siir|translate|story|ubersetzen|翻译|故事/u.test(t)||restrictions.test(t.replace("mayasiz pogaca","pogaca"))||/tarih|kalori|nerede|fiyat|neden|zehir|yenir mi|is it safe|history|calorie|preis|历史|热量/u.test(t))return;
+  const grain=grainDish(t,locale);
+  if(grain)return grain;
   if(/yumurta/u.test(t)&&/domates/u.test(t)&&!/biber/u.test(t)&&/ne pisir|ne yapabil/u.test(t))return {...dishes.find(r=>r.name[0]==="Menemen")!,items:{egg:4,tomato:320,oil:15},steps:["Domatesi rendeleyip bir tutam tuzla yağda suyunu biraz çekene kadar pişir. Yumurtaları ekle, kısık ateşte karıştırarak tamamen pişir.","Simmer grated tomato in oil with salt until thick. Add eggs and stir over low heat until set.","Tomaten reiben und in Öl mit Salz einkochen. Eier zugeben und unter Rühren vollständig stocken lassen.","番茄擦碎，加油和盐煮稠。打入鸡蛋，小火翻拌至熟。"]};
   if(/yumurta/u.test(t)&&/\bsut\b/u.test(t)&&/\bun\b/u.test(t)&&/ne yap|oner/u.test(t))return dishes.find(r=>r.name[0]==="Krep");
   if(/makarna.*sos|pasta sauce|nudelsosse|意面酱/u.test(t)&&!/krema|pesto|cream|sahne|奶油/u.test(t))return {
@@ -193,13 +227,13 @@ export function cook(t:string,locale:Locale,prior:string[]):QuickResult|undefine
       "Bananenporridge · 1 Portion\n\n1 Banane, 40 g Haferflocken, 150 ml Wasser, Zimt\n\nHaferflocken mit Wasser 4–5 Minuten unter Rühren köcheln.\n\nDie halbe Banane zerdrücken und unterrühren. Den Rest in Scheiben mit Zimt daraufgeben.",
       "香蕉燕麦 · 1人份\n\n1根香蕉、40克燕麦片、150毫升水、少许肉桂粉\n\n燕麦加水小火煮4至5分钟，边煮边搅拌。\n\n半根香蕉压泥拌入，剩下切片铺在上面，撒肉桂粉。"][i]};
   }
-  let dish=identify(t);
+  let dish=identify(t,locale);
   const scale=t.match(serving);
   const follow=!dish && scale && t.length<46 && !restrictions.test(t) &&
     /^(?:(?:peki|ya|olsun|icin|yap|ayarla|uyarla|yapsak|olursa|ne kadar|hesapla|yeter mi|for|what about|how about|and|please|fur|und|做|改成|那|呢|份|的)|\s)*$/u.test(t.replace(serving,""));
   if(follow){
     for(const msg of prior.slice().reverse()){
-      dish=identify(msg);
+      dish=identify(msg,locale);
       if(dish || !serving.test(msg))break;
     }
   }

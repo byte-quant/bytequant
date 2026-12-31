@@ -4,6 +4,7 @@ import { localBulletin } from "../lib/agent-bulletin";
 import { acquireCpuEngine, supportsCpu } from "../lib/agent-cpu";
 import { addsInformation, conversationMove } from "../lib/agent-open-talk";
 import { cachedCpuBytes, cpuProfiles, type CpuSize } from "../lib/cpu-profiles";
+import { briefType } from "../lib/agent-brief";
 import { installedModelAPI, promptInstalledModel } from "../lib/agent-browser-model";
 import { AgentIcon } from "./AgentIcon";
 import { AgentOrbit } from "./AgentOrbit";
@@ -692,7 +693,10 @@ export function AgentConversation({ locale }: { locale: Locale }) {
     }
     const reply = new AbortController();
     replyRef.current = reply;
-    activePromptRef.current = text; setBusy(true); setStreamingGoal(displayGoal); setStreamingResponse(""); setAutomation(null); setAutomationError(""); setGoal("");
+    const draft=useModel && move?.kind==="imagine" && !workflow && !submittedAttachment && !providedLease && briefType(text,locale)
+      ? move.answer : "";
+    activePromptRef.current = text; setBusy(true); setStreamingGoal(displayGoal);
+    setStreamingResponse(draft ? l("İlk taslak","First draft","Erster Entwurf","初稿")+" · "+draft : ""); setAutomation(null); setAutomationError(""); setGoal("");
     try {
       const next = request.plan;
       const intent = workflow ? "workflow" : "conversation";
@@ -740,13 +744,13 @@ export function AgentConversation({ locale }: { locale: Locale }) {
           const generated = await streamLocalAI(
             lease.engine,
             buildLocalAIMessages(locale, text, next, conversationContext, workflow, submittedAttachment, lease.profileId,!!lease.cpu),
-            setStreamingResponse,
+            draft ? ()=>{} : setStreamingResponse,
             workflow ? "workflow" : "conversation",
             lease.cpu ? locale+":cpu:"+cpuSize+":lite" : `${locale}:${lease.profileId}`,
             reply.signal,
             undefined,
-            candidate && !providedLease ? 6_000 : undefined,
-            candidate && !providedLease ? 10_000 : undefined,
+            draft ? 9_000 : candidate && !providedLease ? 6_000 : undefined,
+            draft ? 12_000 : candidate && !providedLease ? 10_000 : undefined,
           );
           if (runId !== generationRef.current) return;
           if (generated && (workflow || addsInformation(text,generated))) { answer = generated; mode = "ai"; }

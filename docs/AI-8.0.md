@@ -1,8 +1,30 @@
-# ByteQuant AI 8.4
+# ByteQuant AI 8.5
 
-The application version is independent of the model name. Model settings show the current version. The application also accepts valid 7.6, 7.7, 8.0, 8.0.1, 8.1, 8.2 and 8.3 tool sessions and preserves unfinished input.
+The application version is independent of the model name. Model settings show the current version. The application also accepts valid 7.6, 7.7, 8.0, 8.0.1, 8.1, 8.2, 8.3 and 8.4 tool sessions and preserves unfinished input.
 
-## Conversations and inference in 8.4
+## Stage 1 · Local routing in 8.5
+
+The small classifier under `app/lib/agent-intent.ts` predicts a task or a topic. It has separate parameters for Turkish, English, German and simplified Chinese. Character features tolerate some inflection and typing variation. Out-of-scope examples and a minimum score and margin let the classifier abstain. These scores have no probabilistic interpretation. A topic prediction cannot run a tool, trigger network access, override protected flows or certify factual accuracy.
+
+- Train with `npm run train:agent` after changing the original labelled examples or the feature extractor. Training solves regularized kernel ridge regression, quantizes coefficients in units of 1/4096, then saves JSON. The test suite verifies the artifact against a fresh solve. No training code runs in the browser. Only the current language's projection is computed on first use.
+- Evidence retrieval checks both the subject and the requested effect. A successful match returns a human-authored explanation. The meal planner combines a grain, available vegetables and portions and rescales quantities on follow-up turns. It has limited ingredient coverage and cannot guarantee dietary suitability.
+- Short writing requests can have a local draft while an enabled generator runs. For a supported draft, allow 9 seconds for a readable preview and 12 in total. The UI shows the first draft until the model's final text passes output checks. Unfinished text stays out of history. Other requests retain the limits below. Neither the classifier nor the planner generates unrestricted text. Qwen or an already available local browser model handles generative inference.
+- Evaluation must distinguish intent, answer usefulness, generation attempts, accepted model text, fallback and end-to-end time. Reusing edited prompts measures regressions. Reserve new prompts to measure transfer.
+
+### Commercial-use options reviewed
+
+| Component | Upstream license | Decision |
+| --- | --- | --- |
+| [Qwen3.5 0.8B](https://huggingface.co/Qwen/Qwen3.5-0.8B) and [2B](https://huggingface.co/Qwen/Qwen3.5-2B) | Apache-2.0 | Keep the existing optional CPU profiles. Downloads remain opt-in. |
+| [Multilingual E5 small](https://huggingface.co/intfloat/multilingual-e5-small) | MIT | Candidate for a separate retrieval experiment. About 118M parameters, only worth the extra download if it improves retrieval on held-out examples. |
+| [Multilingual MiniLM L12 v2](https://huggingface.co/sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2) | Apache-2.0 | Alternative sentence encoder for the same experiment. Check the actual converted distribution before adoption. |
+| [SmolLM2 360M Instruct](https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct) | Apache-2.0 | Smaller candidate. No verified four-language quality advantage, so excluded from this release. |
+
+No new pretrained checkpoint, hosted inference endpoint, external training corpus, paid plan or runtime dependency ships with this change. Existing notices and download sources are in THIRD_PARTY_NOTICES.md.
+
+Stage 2 will evaluate local evidence ranking, grounded generation and multi-turn references. Stage 3 will compare engines and device-specific performance with unseen tasks and human review before selecting defaults. Neither stage is enabled by this release.
+
+## Conversation behavior inherited from 8.4
 
 Inference on a ready Qwen engine has a 12 second limit to the first readable preview and a 20 second total budget, including repair. When a candidate answer is already available these drop to 6 and 10 seconds. Optional research synthesis has 8 and 12 seconds. Downloads and model initialization are separate. The app interrupts late generations, discards incomplete text and keeps a useful local response where available. These limits do not guarantee that a device can generate an answer in time.
 

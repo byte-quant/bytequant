@@ -1,3 +1,4 @@
+import { composeBrief } from "./agent-brief";
 import { exampleWord, respectsRequest } from "./agent-answer-shape";
 import { figurativeOperation, hasInlineSubject, invitesImagination } from "./agent-reasoning";
 import { AGENT_VERSION } from "./agent-session";
@@ -288,6 +289,8 @@ export function conversationMove(input:string,locale:Locale,history:Turn[]=[],mo
       "Was ist für dich unverzichtbar? Vergleiche die Verpflichtung bei einer Zusage mit dem, was dir bei einer Absage entgeht. Könntest du die Entscheidung rückgängig machen?",
       "先确定自己的底线。答应意味着承担什么，拒绝又会错过什么？这个决定之后还能改变吗？")};
   }
+  const brief=composeBrief(input,locale);
+  if(brief && respectsRequest(input,brief))return {kind:"imagine",answer:brief};
   if(!/^(?:what|who|which|was|wer)\b/u.test(t) && /\b(?:isim|ad|name|namen)\s+(?:oner\w*|bul|uret|for|vorschlagen)\b|取个名字/u.test(t) && !/kulup|kulubu|club|verein|社团/u.test(t)) {
     if(locale==="tr" && /pastane|firin|tatli|kahve|yemek|kafe|cafe|kitapci|sahaf|cicekci/u.test(t)){
       const count=t.match(/\b(bir|iki|uc|dort|bes|[1-5]) (?:farkli |yaratici )?(?:isim|ad)/u)?.[1];
