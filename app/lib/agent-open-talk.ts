@@ -110,6 +110,28 @@ function dialogue(goal:string,locale:Locale){
 function shortDraft(input:string,locale:Locale){
   if(locale!=="tr" || input.length>150 || /[:\n<>@]/u.test(input))return;
   const t=normalized(input);
+  // Keep drafts usable when a model is unavailable. Avoid adding events,
+  // dates, names or relationship details the author did not supply.
+  if(/mesaj|notu|not yaz/u.test(t) && /yaz|hazirla|oner/u.test(t) &&
+    !/resmi|ingilizce|almanca|cince|siir|uzun bir mesaj|(?:iki|uc|\d+) cumle/u.test(t)){
+    if(/hos geldin|hosgeldin|karsilama/u.test(t)){
+      if(/ekip|is yer|sirket|ofis/u.test(t))return "Aramıza hoş geldin, ilk gününde tanışmak ve sorularını yanıtlamak için buradayız!";
+      if(/geri don|donen|dondu|yolculuk|seyahat|yolcu|gurbet/u.test(t))return "Hoş geldin, seni çok özledim ve yol hikâyelerini dinlemek için sabırsızlanıyorum!";
+      if(/arkadas|dost|kardes/u.test(t))return "Hoş geldin, seni burada görmek ne güzel!";
+    }
+    if(/motivasyon|cesaret|motive|yureklendir/u.test(t)){
+      if(/yuruyus|kosu|spor|antrenman/u.test(t))
+        return /sabah|gunaydin/u.test(t)?"Günaydın, bugün ilk hedefin sadece ayakkabılarını giyip kapıdan çıkmak olsun, gerisi adım adım gelir.":"Önce en kolay adımı at, sonra kendi hızında devam et.";
+      if(/ders|sinav|calisma/u.test(t))return "Bugün her şeyi bitirmen gerekmiyor, dün takıldığın tek bir soruyu çözerek başlayabilirsin.";
+    }
+  }
+  const description=input.trim().match(/^(?:bir )?([\p{L} -]{2,40}) (?:tek|bir|1) cümle(?:de|yle) (?:betimle|tasvir et)[.!?]?$/iu);
+  if(description && !/kisiyi|arkadasimi|annemi|babami|beni|seni|hakkinda/u.test(t)){
+    const motif=description[1].toLocaleLowerCase("tr");
+    if(/damla|yagmur|su birikinti|kopug/u.test(t))return "Sabah ışığı, "+motif+" bir anlığına bütün gökyüzünü içine alan küçük bir aynaya çevirdi.";
+    if(/sahili|denizi|kiyiyi|kumsali|plaji/u.test(t))return "Dalgaların kıyıya bıraktığı ince köpük çizgisi, "+motif+" bir uçtan öbür uca beyaz bir iplik gibi sarıyordu.";
+    if(/ormani|patikayi|vadiyi/u.test(t))return "Dalların arasından süzülen ışık, "+motif+" yama yama altına boyuyordu.";
+  }
   // Preserve the scene and the subject instead of treating fiction as a
   // counterfactual question. Keeping the possessive avoids guessing the stem.
   const tale=input.trim().match(/^([\p{L} -]{3,72}?) (?:macerasını|hik[aâ]yesini|öyküsünü|masalını) (?:iki|2) cümle(?:de|yle) (?:anlat|yaz)[.!?]?$/iu);

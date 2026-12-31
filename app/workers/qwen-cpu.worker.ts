@@ -35,7 +35,8 @@ async function run(task:Task) {
     const signal=current.signal;
     await model.createChatCompletion({
       messages:task.messages, max_tokens:Math.min(224,task.limit),
-      stream:true, chat_template_kwargs:{enable_thinking:false}, temperature:task.temperature??.35, top_p:creative?1:.92, top_k:20, penalty_present:creative?1.5:.25, abortSignal:signal,
+      stream:true, chat_template_kwargs:{enable_thinking:false}, temperature:task.temperature??.35, top_p:creative?1:.92, top_k:20,
+      penalty_repeat:1.1, penalty_freq:.12, penalty_present:creative?.7:.25, abortSignal:signal,
       onData(chunk) {
         const token=chunk.choices[0]?.delta?.content;
         if (!signal.aborted && token) self.postMessage({kind:"token",id,token});
