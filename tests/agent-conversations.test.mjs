@@ -256,3 +256,16 @@ test("CPU single-sentence generation stops after a complete answer and retains t
   assert.equal(result,"Bahçede bir tavşan gördüm.");
   assert.equal(interrupted,1);
 });
+
+test("Short repeated blocks and echoed writing instructions cannot replace useful copy",async()=>{
+  const q="Arkadaşıma kısa bir hoş geldin mesajı yaz.";
+  assert.equal(assessLocalAIResponseQuality("İstediğin mesajı yazıyorum:\nHoş geldin!",q).valid,false);
+  const lines="İlk adımı at.\nBugün de yola çık.\n";
+  assert.equal(assessLocalAIResponseQuality(lines.repeat(2),"Bir spor mesajı yaz.").valid,false);
+  assert.equal(assessLocalAIResponseQuality(lines.repeat(2),"Nakaratı iki defa tekrarla.").valid,true);
+  const {conversationMove}=await import("../app/lib/agent-open-talk.ts");
+  assert.match(conversationMove(q,"tr",[]).answer,/Hoş geldin/u);
+  assert.match(conversationMove("Akşam koşusu için motivasyon mesajı hazırla","tr",[]).answer,/adım/u);
+  assert.match(conversationMove("Yağmur damlasını bir cümlede betimle.","tr",[]).answer,/yağmur damlasını/u);
+  assert.ok(!conversationMove("Çalışma arkadaşımı tek cümlede betimle.","tr",[])?.answer.includes("ayna"));
+});
