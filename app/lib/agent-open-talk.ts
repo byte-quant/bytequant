@@ -1,3 +1,4 @@
+import { exampleWord, respectsRequest } from "./agent-answer-shape";
 import { figurativeOperation, hasInlineSubject, invitesImagination } from "./agent-reasoning";
 import { AGENT_VERSION } from "./agent-session";
 import { fold, sentenceCount } from "./search-text";
@@ -109,7 +110,27 @@ function dialogue(goal:string,locale:Locale){
 function shortDraft(input:string,locale:Locale){
   if(locale!=="tr" || input.length>150 || /[:\n<>@]/u.test(input))return;
   const t=normalized(input);
-  const idea=t.match(/^(?:bir )?(.+?) icin (bir|iki|uc|dort|bes|[1-5]) (?:farkli )?(?:etkinlik|atolye) (?:fikri|onerisi|fikirleri|onerileri)/u);
+  // Preserve the scene and the subject instead of treating fiction as a
+  // counterfactual question. Keeping the possessive avoids guessing the stem.
+  const tale=input.trim().match(/^([\p{L} -]{3,72}?) (?:macerasını|hik[aâ]yesini|öyküsünü|masalını) (?:iki|2) cümle(?:de|yle) (?:anlat|yaz)[.!?]?$/iu);
+  if(tale && /(?:kaybolan|yolunu kaybeden|evden kacan|gezgin|yolculuga cikan)\b/u.test(t)){
+    const hero=tale[1];
+    if(/[ıiuü]n$/u.test(hero)){
+      const start=hero[0].toLocaleUpperCase("tr")+hero.slice(1);
+      if(/kalem|tebesir|firca/u.test(t))return start+" çizdiği oklar birer birer canlanıp patikada koşmaya başladı. Son okun peşinden gittiğinde, onu arayan çocuğun açık defterine kavuştu.";
+      if(/balon|ucurtma/u.test(t))return start+" ipi bir pencerenin pervazına takıldı. İçeriden uzanan küçük eli tanıyınca rüzgâra ilk kez teşekkür etti.";
+      if(/orman|agac|koru/u.test(t))return start+" yardım çağrısını tek bir ateşböceği duydu. Bir anda yüzlerce minik ışık patikanın iki yanına dizildi.";
+      return start+" omzuna küçük bir serçe kondu. Serçe her kavşakta bir adım öne uçarak ona dönüş yolunu gösterdi.";
+    }
+  }
+  const opening=input.trim().match(/^(bugün|yarın|bu hafta sonu|hafta sonu|gelecek hafta|pazartesi|cumartesi|pazar) açılacak (?:olan )?(?:bir )?([\p{L} -]{3,48}) için (?:kısa )?(?:bir )?(?:duyuru|açılış duyurusu) (?:metni )?(?:hazırla|yaz)[.!?]?$/iu);
+  if(opening){
+    const venue=opening[2].trim();
+    const title=venue[0].toLocaleUpperCase("tr")+venue.slice(1);
+    const invite=/kutuphane/u.test(t)?"Koleksiyonu keşfetmek ve ödünç alma koşullarını öğrenmek için":/sergi|galeri/u.test(t)?"Eserleri yakından görmek için":"Yeni mekânımızı tanımak için";
+    return title+" "+opening[1].toLocaleLowerCase("tr")+" kapılarını açıyor! "+invite+" açılışımıza davetlisiniz.\n\nYer · [adres]\nSaat · [başlangıç saati]";
+  }
+  const idea=t.match(/^(?:bir )?(.+?) icin (bir|iki|uc|dort|bes|[1-5]) (?:farkli |yaratici )?(?:(?:etkinlik|atolye) (?:fikri|onerisi|fikirleri|onerileri)|fikir oner)/u);
   if(idea && !/ucret|butce|cocuk|\byas|\beris|online|cevrim/u.test(t)){
     const n=Number(idea[2])||["","bir","iki","uc","dort","bes"].indexOf(idea[2]);
     const reading=/kutuphane|kitap|okuma|edebiyat/u.test(idea[1]);
@@ -150,6 +171,26 @@ export function conversationMove(input:string,locale:Locale,history:Turn[]=[],mo
   const previous=history.at(-1);
   const last=previous?.locale===locale && !previous.web && !previous.lookup && !previous.transient &&
     previous.intent==="conversation" && !/[📎🖼]/u.test(previous.goal)?previous:undefined;
+  if(/^(?:(?:sen |bana )?(?:ne(?:ler)? yapabili(?:rsin|yorsun)|nasil yardim (?:edebilirsin|edersin)|yeteneklerin (?:ne|neler))|what can you do|how can you help|was kannst du|你能做什么)$/u.test(t))
+    return {kind:"chat",exact:true,answer:l(
+      "Bir problemi hesaplayabilir, elindeki malzemelerle tarif önerebilir, metnini düzenleyebilir veya kaynak arayabilirim. Örneğin “İki kişilik krep tarifi” yazıp sonra “Dört kişilik yap” diyebilirsin. Afiş ve fotoğraflar için menüden Görsel Stüdyo’yu aç. Serbest yazı için üst menüdeki model seçeneklerini kullanabilirsin.",
+      "I can calculate, suggest recipes, edit text and look up sources. Try “Pancake recipe for two people” followed by “For four people”. Design Studio opens from the menu for posters and photos. Use the model menu for open-ended writing.",
+      "Ich kann rechnen, Rezepte vorschlagen, Texte bearbeiten und Quellen suchen. Probiere „Rezept für Milchreis“ und dann „Für 6 Personen“. Das Bildstudio im Menü hilft bei Postern und Fotos. Für freies Schreiben gibt es das Modellmenü.",
+      "我能计算、提供食谱、编辑文字和查找资料。可以先问“松饼怎么做”，再说“四人份”。在菜单打开视觉工作室制作海报或编辑照片。自由写作可选顶部菜单的本地模型。")};
+  if(/^(?:benim icin )?hazir misin$|^are you ready$|^bist du bereit$|^准备好了吗$/u.test(t))
+    return {kind:"chat",exact:true,answer:l("Hazırım. Nereden başlayalım?","Ready. What shall we start with?","Bereit. Womit fangen wir an?","准备好了。我们先做什么？")};
+  if(/whatsapp|telegram|instagram|gmail|mesajlarimi|my messages|meine nachrichten|我的消息/u.test(t)&&/gorebili|okuyabili|erisimin|can you (?:read|see|access)|kannst du|你能/u.test(t))
+    return {kind:"chat",exact:true,answer:l("Diğer uygulamalardaki mesajlarına erişimim yok. Buraya yazdığın metni veya seçtiğin dosyayı kullanabilirim. Bir konuşmayı özetlememi istersen adları ve özel bilgileri çıkarıp ilgili bölümü paylaş.",
+      "I cannot read your other apps. I can work with what you enter or attach here. Remove names and personal details before sharing an excerpt.",
+      "Auf andere Apps habe ich keinen Zugriff. Ich kann Eingaben und ausgewählte Dateien hier verarbeiten. Entferne persönliche Angaben, bevor du einen Auszug teilst.",
+      "我无法读取其他应用中的消息。我可以处理你在这里输入或选取的内容。分享片段前请删除姓名和个人信息。")};
+  if(locale==="tr"){
+    const variants=t.match(/^([a-z ]{2,28}) (?:mi|mu) (?:yoksa )?([a-z ]{2,28}) (?:mi|mu)$/u);
+    if(variants && variants[1].replaceAll(" ","")===variants[2].replaceAll(" ","")){
+      const correct=({bircok:"birçok",birkac:"birkaç",hersey:"her şey",birsey:"bir şey",hicbir:"hiçbir",pekcok:"pek çok",bugun:"bugün",herkes:"herkes",biraz:"biraz",heryer:"her yer"} as Record<string,string>)[variants[1].replaceAll(" ","")];
+      if(correct)return {kind:"chat",exact:true,answer:"Doğru yazım “"+correct+"”. "+(correct.includes(" ")?"Sözcükler ayrı yazılır.":"Bitişik yazılır.")};
+    }
+  }
   const prior=last?normalized(last.goal):"";
   if(/^(?:[?？!！.。…\s]+)$/u.test(input)) return {kind:"repair",exact:true,answer:last?
     l("Hangi kısmı açayım? Bir sözcüğü ya da takıldığın adımı söylemen yeterli.","Where did I lose you? Point to a word or step and I’ll unpack it.","Wo habe ich dich verloren? Nenne mir ein Wort oder einen Schritt.","哪一步没说清楚？指出一个词或步骤就行。"):
@@ -233,11 +274,29 @@ export function conversationMove(input:string,locale:Locale,history:Turn[]=[],mo
         /kitapci|sahaf/u.test(t)?["Kenar Notu","Cilt Arası","Sayfa Sonu","İlk Satır","Harf Avlusu"]:
         /cicekci/u.test(t)?["Yaprak Payı","Tomurcuk","Sarmaşık Avlu","Bahar Dalı","Kır Demeti"]:
         ["Bir Tutam","Hamur Saati","Tarçın Sokağı","Kırıntı","Fırın Penceresi"];
-      return {kind:"imagine",answer:list.slice(0,n).join("\n")};
+      // For a simple naming request a complete counted list is ready.
+      // Style, language and other constraints still need generation.
+      const plain=/^(?:bir )?(?:kahve dukkani|pastane|firin|kafe|kitapci|sahaf|cicekci) icin (?:bir|iki|uc|dort|bes|[1-5]) (?:farkli |yaratici )?(?:isim|ad) (?:oner|bul|uret)$/u.test(t);
+      return {kind:"imagine",exact:plain,answer:list.slice(0,n).join("\n")};
     }
     const water=/ada\w*|deniz|sahil|nehir|gol|island|river|coast|sea|insel|fluss|meer|岛|海/u.test(t);
     const place=/sehr|sehir|kasaba|koy|town|village|city|dorf|stadt|村|城市/u.test(t);
     return {kind:"imagine",answer:water?l("Ayakıyı","Tidemoon","Mondbucht","月汐"):place?l("Kuzeyçam","Northpine","Nordhain","北松"):l("Yankı","Echo","Nachhall","回响")};
+  }
+  const term=exampleWord(input);
+  if(term){
+    const word=term.toLocaleLowerCase(locale);
+    const animal=/^(?:kedi|kopek|tavsan|sincap|kus|serce|cat|dog|rabbit|squirrel|bird)$/u.test(fold(word));
+    const answer=animal?l(
+      "Bahçedeki "+word+" en küçük sesi bile duyunca başını çevirdi.",
+      "The "+word+" in the garden turned at the faintest sound.",
+      "Im Bilderbuch fand ich das Wort „"+term+"“ gleich auf der ersten Seite.",
+      "我在故事书的第一页就找到了“"+term+"”这个词。"
+    ):l("Defterimin ilk sayfasında “"+term+"” yazıyordu.",
+      "Someone had written “"+term+"” on the first page of my notebook.",
+      "Auf der ersten Seite meines Hefts stand „"+term+"“.",
+      "我的笔记本第一页写着“"+term+"”。");
+    return {kind:"imagine",answer};
   }
   const draft=shortDraft(input,locale);
   if(draft)return {kind:"imagine",answer:draft};
@@ -340,7 +399,7 @@ export function addsInformation(question:string,answer:string) {
   const terms=(s:string)=>fold(s).match(/[\p{L}\p{N}]+/gu)??[];
   const request=new Set(terms(question));
   const reply=terms(answer);
-  if(!reply.length) return false;
+  if(!reply.length || !respectsRequest(question,answer)) return false;
   // Incomplete display math and code blocks are common when generation
   // reaches its token budget. Don't replace a useful draft with a fragment.
   if((answer.match(/\$\$/gu)?.length??0)%2 || (answer.match(/\x60{3}/gu)?.length??0)%2)return false;

@@ -1,3 +1,10 @@
+import { everydayScience } from "./agent-everyday-science";
+import { atlasAnswer } from "./agent-atlas-tr";
+import { languageHelp } from "./agent-language-tr";
+import { fieldNotes } from "./agent-field-notes-tr";
+import { wordProblem } from "./agent-word-problems";
+import { facts } from "./agent-facts";
+import { cook } from "./agent-kitchen";
 import { localNote } from "./agent-notes";
 import { explainConcept } from "./agent-concepts";
 import { practicalTips } from "./agent-advice";
@@ -165,5 +172,7 @@ export function quickScenario(input:string,locale:Locale,history:Turn[]):QuickRe
     const summary=stats(text,locale,prior);
     if(summary)return summary;
   }
-  return infer(text,locale,prior,input) ?? explainConcept(text,locale,prior) ?? practicalTips(text,locale) ?? dailyIdeas(text,locale,prior);
+  return everydayScience(text,locale) ?? cook(text,locale,prior) ?? wordProblem(text,locale,input) ?? facts(text,locale,input) ??
+    (locale==="tr" ? languageHelp(text,input,prior) ?? atlasAnswer(text) ?? fieldNotes(text) : undefined) ??
+    infer(text,locale,prior,input) ?? explainConcept(text,locale,prior) ?? practicalTips(text,locale) ?? dailyIdeas(text,locale,prior);
 }

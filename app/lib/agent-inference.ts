@@ -70,8 +70,18 @@ function sequence(t:string,x:number[],locale:Locale){
   const rule=linear?(d>=0?" + ":" − ")+f(Math.abs(d)):" × "+f(r);
   const next=linear?last+d:last*r;
   if(Math.abs(next)>Number.MAX_SAFE_INTEGER)return;
+  const more=t.match(/(?:sonraki|next|nachsten|接下来)\s*(iki|uc|dort|bes|two|three|four|five|zwei|drei|vier|funf|[2-5])\b/u);
+  const terms=[next];
+  if(more){
+    const size=Number(more[1])||count(more[1]);
+    for(let i=1;i<size;i++){
+      const last=terms.at(-1)!;
+      terms.push(linear?last+d:last*r);
+    }
+    if(terms.some(v=>!Number.isFinite(v)||Math.abs(v)>Number.MAX_SAFE_INTEGER))return;
+  }
   const l=label(locale);
-  return l("Olası devam","One possible continuation","Eine mögliche Fortsetzung","一种可能的延续")+" · "+f(next)+"\n"+
+  return l("Olası devam","One possible continuation","Eine mögliche Fortsetzung","一种可能的延续")+" · "+terms.map(f).join(", ")+"\n"+
     l("Her adımda","At each step","Pro Schritt","每一步")+rule+" → "+f(last)+rule+" ≈ "+f(next)+".";
 }
 
@@ -149,12 +159,20 @@ function quantities(t:string,locale:Locale){
   if(series)return series;
   const equation=t.match(/^(?:bir )?sayinin (\d+|\p{L}+) katinin (\d+) (fazlasi|eksigi) (\d+)(?: ise)?[., ]+(?:bu )?sayi kac(?:tir)?$/u);
   if(equation && count(equation[1]))return mathAnswer(count(equation[1])+"x "+(equation[3]==="fazlasi"?"+":"-")+" "+equation[2]+" = "+equation[4],locale);
-  if(x.length===2 && x.every(integer) && /ebob|ekok|ortak bolen|ortak kat|gcd|lcm|greatest common (?:divisor|factor)|least common multiple|ggt|kgv|最大公因数|最小公倍数/u.test(t)){
+  if(x.length===2 && x.every(integer) && /ebob|ekok|ortak bolen|ortak kat|common divisors|gemeinsame teiler|公因数|gcd|lcm|greatest common (?:divisor|factor)|least common multiple|ggt|kgv|最大公因数|最小公倍数/u.test(t)){
     let m=Math.max(a,b),n=Math.min(a,b);
     const steps=[];
     while(n){
       steps.push(m+" = "+Math.floor(m/n)+" × "+n+" + "+(m%n));
       [m,n]=[n,m%n];
+    }
+    if(m<=1e9 && /ortak bolenler|common divisors|gemeinsame teiler|公因数/u.test(t) && !/en buyuk|greatest|grosst|最大|ebob|ekok/u.test(t)){
+      const factors=[];
+      for(let d=1;d*d<=m;d++)if(m%d===0){
+        factors.push(d);
+        if(d*d!==m)factors.push(m/d);
+      }
+      return l("Ortak bölenler","Common divisors","Gemeinsame Teiler","公因数")+" · "+factors.sort((p,q)=>p-q).join(", ");
     }
     const multiple=/ekok|ortak kat|lcm|least common multiple|kgv|最小公倍数/u.test(t);
     if(multiple&&!integer(a/m*b))return;

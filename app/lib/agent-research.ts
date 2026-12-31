@@ -4,7 +4,7 @@ import { fold } from "./search-text";
 import { topicAnswer } from "./agent-topics";
 
 export type Source = { title:string; subject?:string; provider?:string; fact?:string; href:string; excerpt?:string; history?:string; year?:number; journal?:string };
-export type Findings = { topic:string; synthesis?:string; subjects?:[string,string]; background?:string; academic?:boolean; reading?:{answer:string;detail:string;kind:"weather"|"rate"|"quakes"}; checkedAt?:number; providers?:string[]; articles:Source[]; papers:Source[]; failed:string[] };
+export type Findings = { topic:string; synthesis?:string; subjects?:[string,string]; background?:string; academic?:boolean; reading?:{answer:string;detail:string;kind:"weather"|"rate"|"quakes"|"bulletin"}; checkedAt?:number; providers?:string[]; articles:Source[]; papers:Source[]; failed:string[] };
 const clean = (text:unknown) => typeof text === "string"
   ? text.replace(/<[^>]{0,200}>|[\u202a-\u202e\u2066-\u2069]/gu,"").replaceAll("&amp;","&").replaceAll("&quot;",'"').replaceAll("&#39;","'").replaceAll("&nbsp;"," ").replace(/\s+/gu," ").trim() : "";
 
@@ -275,14 +275,18 @@ async function developerReferences(topic:string,signal:AbortSignal):Promise<Sour
 function terms(text:string) {
   return Array.from(new Set(fold(text).match(/[\p{Script=Latin}\d]{2,}|[\p{Script=Han}]/gu)??[]));
 }
-function matchScore(title:string,topic:string) {
-  const keys=terms(topic);
+// Interrogative words are not evidence that two subjects match. Do not
+// award "why does ..." two matches when not one subject word is present.
+const questionWords=/^(?:neden|nasil|olur|oluyor|olusur|hangi|ne|icin|nedir|kim|bir|ve|mi|mu|why|does|did|what|how|are|is|when|where|the|of|and|to|do|can|happen|work|warum|wie|ist|sind|und|der|das|die|funktioniert|entsteht)$/u;
+export function matchScore(title:string,topic:string) {
+  const keys=terms(topic).filter(t=>!questionWords.test(t));
   if (fold(title)===fold(topic)) return 2;
   if (!keys.length) return 0;
   const words=terms(title);
+  if(keys.some(key=>/^\d{4}$/u.test(key) && !words.includes(key)))return 0;
   // MediaWiki often resolves a plural search to a singular page title.
   return keys.filter(key=>words.some(w=>key===w ||
-    (w.length>=6 && ["s","en","er","e"].some(suffix=>key===w+suffix)))).length/keys.length;
+    (w.length>=4 && ["s","en","er","e","ler","lar"].some(suffix=>key===w+suffix)))).length/keys.length;
 }
 function selectResults(rows:Source[],topic:string,limit:number) {
   const seen=new Set<string>();
@@ -512,6 +516,7 @@ export function publicationOverview(papers:Source[],locale:Locale){
 }
 
 export function briefSummary(result: Findings, locale:Locale) {
+  if(result.reading?.kind==="bulletin")return result.reading.answer;
   if (result.reading) return result.reading.answer+" [1]";
   if (result.subjects) return result.subjects.map(subject=>{
     const record=result.articles.find(s=>fold(s.subject??s.title)===fold(subject));

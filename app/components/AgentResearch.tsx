@@ -85,9 +85,10 @@ export function ResearchBrief({locale,result,retry,interpret}:Props) {
         <figcaption><a href={cited.history} target="_blank" rel="noopener noreferrer">{l("Wikipedia yazarları","Wikipedia contributors","Wikipedia-Autoren","维基百科贡献者")}</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></figcaption>
       </figure>)}
     </div>;
+  const bulletin=result.reading?.kind==="bulletin";
   return <section className="source-brief" aria-label={result.topic}>
-    <div className="brief-head"><span>{l("Web araştırması","Web research","Webrecherche","联网研究")}</span>
-      <time dateTime={new Date(result.checkedAt!).toISOString()}>{new Date(result.checkedAt!).toLocaleTimeString(locale,{hour:"2-digit",minute:"2-digit"})}</time>
+    <div className="brief-head"><span>{bulletin?l("Gündem arşivi","News archive","Nachrichtenarchiv","新闻存档"):l("Web araştırması","Web research","Webrecherche","联网研究")}</span>
+      <time dateTime={new Date(result.checkedAt!).toISOString()}>{bulletin?new Date(result.checkedAt!).toLocaleDateString(locale):new Date(result.checkedAt!).toLocaleTimeString(locale,{hour:"2-digit",minute:"2-digit"})}</time>
     </div>
     {!result.subjects && <h3>{result.topic}</h3>}
     {display && (result.subjects ? <div className="brief-compare">{display.split("\n").map((row,i)=>{
@@ -116,7 +117,7 @@ export function ResearchBrief({locale,result,retry,interpret}:Props) {
     <div className="brief-actions">
       {working?<button type="button" onClick={()=>pending.current?.abort()}>{l("Yorumu durdur","Stop analysis","Analyse stoppen","停止分析")}</button>
         : interpret && !result.synthesis && quotes.length>0 && <button type="button" onClick={()=>void analyze()}>{l("Qwen ile yorumla","Analyze with Qwen","Mit Qwen auswerten","用 Qwen 解读")}</button>}
-      {!working && retry && (!all.length || !!result.failed.length || !!result.reading) && <button type="button" onClick={retry}>{l("Tekrar ara","Search again","Erneut suchen","重新搜索")}</button>}
+      {!working && !bulletin && retry && (!all.length || !!result.failed.length || !!result.reading) && <button type="button" onClick={retry}>{l("Tekrar ara","Search again","Erneut suchen","重新搜索")}</button>}
     </div>
   </section>;
 }
