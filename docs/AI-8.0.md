@@ -1,6 +1,18 @@
-# ByteQuant AI 8.3
+# ByteQuant AI 8.4
 
-The application version is independent of the model name. Model settings show the current version. The application also accepts valid 7.6, 7.7, 8.0, 8.0.1, 8.1 and 8.2 tool sessions and preserves unfinished input.
+The application version is independent of the model name. Model settings show the current version. The application also accepts valid 7.6, 7.7, 8.0, 8.0.1, 8.1, 8.2 and 8.3 tool sessions and preserves unfinished input.
+
+## Conversations and inference in 8.4
+
+Inference on a ready Qwen engine has a 12 second limit to the first readable preview and a 20 second total budget, including repair. When a candidate answer is already available these drop to 6 and 10 seconds. Optional research synthesis has 8 and 12 seconds. Downloads and model initialization are separate. The app interrupts late generations, discards incomplete text and keeps a useful local response where available. These limits do not guarantee that a device can generate an answer in time.
+
+Recent chats groups exchanges under the first eligible question. Starting or switching chats stores up to twelve inactive conversations per language in the tab, within a 480,000-character archive. Each restored chat passes the existing conversation limits. Deleting a chat asks for confirmation. Private turns, attachments and web briefs stay out of the archive. With Web off, new turns remain in memory only. The device data controls also clear the archive.
+
+The Studio entry below the composer and the sidebar shortcut launch the same editor. Local kitchen replies scale ingredient amounts and keep cooking times fixed. Changing the subject ends the scaling context. Short factual lookups use local tables and browser locale data. Unsupported questions may require research or a generative model. Topic matching discounts question words and rejects a conflicting year.
+
+For CPU inference, short plain requests can use a smaller prompt. Complete sentences can appear before the final response. Output checks catch several repetition and instruction leaks but cannot prove a claim. Slow rejected generations do not trigger a second full wait. The WebAssembly runtime uses one thread unless cross-origin isolation is available. Hardware WebGPU and larger models depend on device support and explicit user activation.
+
+The engine and checkpoint licenses are documented in THIRD_PARTY_NOTICES.md. Model sampling was checked against the [Qwen model card](https://huggingface.co/Qwen/Qwen3.5-0.8B) and the [Wllama runtime documentation](https://github.com/ngxson/wllama). This release adds no network provider or paid inference dependency.
 
 ## Reasoning and conversation in 8.3
 

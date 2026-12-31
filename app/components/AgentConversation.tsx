@@ -1,5 +1,6 @@
 "use client";
 
+import { localBulletin } from "../lib/agent-bulletin";
 import { acquireCpuEngine, supportsCpu } from "../lib/agent-cpu";
 import { addsInformation, conversationMove } from "../lib/agent-open-talk";
 import { cachedCpuBytes, cpuProfiles, type CpuSize } from "../lib/cpu-profiles";
@@ -12,8 +13,9 @@ import { understandQuestion } from "../lib/agent-language";
 import { dialogueAnswer, practicalConversation } from "../lib/agent-dialogue";
 import { currentAnswer, currentQuery, followUpTopic } from "../lib/agent-current";
 import { hasPrivateDetails, comparisonSubjects, containsCredentials, decideSearch, explanationSubject, requestsPapers, searchHelp, searchTopic, safeKeywords } from "../lib/agent-search-intent";
-import { needsLookup, referenceAnswer } from "../lib/local-ai";
-import { conversationKey as historyKey } from "../lib/device-data";
+import { briefExchange, needsLookup, referenceAnswer } from "../lib/local-ai";
+import { localMessages, readThreads, switchThreads } from "../lib/agent-threads";
+import { threadKey, conversationKey as historyKey } from "../lib/device-data";
 import { AgentResearch, ResearchBrief, searchPreference, type SearchMode } from "./AgentResearch";
 import { research, reviewAnalysis, briefSummary, copyBrief, researchPrompt, type Findings } from "../lib/agent-research";
 import { documentAnswer, documentPrompts } from "../lib/agent-document";
@@ -129,6 +131,7 @@ export function AgentConversation({ locale }: { locale: Locale }) {
   const calculations=sampleTab==="math";
   const [goal, setGoal] = useState("");
   const [plan, setPlan] = useState<AgentPlan | null>(null);
+  const [archive,setArchive] = useState<Turn[][]>([]);
   const [turns, setTurns] = useState<Turn[]>([]);
   const [busy, setBusy] = useState(false);
   const [preferredSearch,setSearchMode]=useState<SearchMode>("auto");
@@ -351,6 +354,7 @@ export function AgentConversation({ locale }: { locale: Locale }) {
           setPreparedInput(session.preparedInput ?? "");
           setData(session.preparedInput ?? "");
         }
+        setArchive(readThreads(sessionStorage.getItem(threadKey(locale)),locale));
         setTurns(readLocalAIConversationHistory(sessionStorage.getItem(historyKey(locale)), locale));
       } catch { /* memory is optional */ }
     });
@@ -486,7 +490,7 @@ export function AgentConversation({ locale }: { locale: Locale }) {
         // when the user already enabled a model. The base answer survives any
         // model failure or citation check, with the original links intact.
         const complete=!web.subjects || web.subjects.every(q=>web!.articles.some(a=>(a.subject??a.title).toLowerCase()===q.toLowerCase()));
-        if(aiStatus==="ready" && complete && !web.reading && !web.academic && !web.background &&
+        if(aiStatus==="ready" && !cpuActive && complete && !web.reading && !web.academic && !web.background &&
            web.articles.some(a=>a.excerpt) && !web.articles.some(a=>a.fact?.includes(" · ") && a.href.includes("#P"))){
           setStreamingResponse(l("Kaynakları karşılaştırıyorum…","Reviewing sources…","Quellen werden geprüft…","正在综合来源…"));
           try {
@@ -584,6 +588,18 @@ export function AgentConversation({ locale }: { locale: Locale }) {
       try{sessionStorage.removeItem(AGENT_SESSION_KEY);} catch { /* storage disabled */ }
       return;
     }
+    const bulletin=locked || sensitive?undefined:localBulletin(text,locale);
+    if(bulletin){
+      revealReplyRef.current=true;
+      setTurns(compactLocalAIConversationHistory([...turns,{
+        locale,goal:text,answer:briefSummary(bulletin,locale),time:submittedAt,tools:[],
+        intent:"conversation",mode:"fast",web:bulletin,transient:true
+      }]));
+      setPreviousFile(null);setGoal("");setPlan(null);setPreparedInput("");setData("");
+      setShowWorkflowPlan(false);setAutomation(null);setAutomationError("");
+      try{sessionStorage.removeItem(AGENT_SESSION_KEY);}catch{ /* storage unavailable */ }
+      return;
+    }
     const explicit=decideSearch(text,false,locked);
     // Keep the user's message intact for history, file operations and tools.
     // Only the local Q&A and public-topic parsers use spelling suggestions.
@@ -595,13 +611,13 @@ export function AgentConversation({ locale }: { locale: Locale }) {
       quickScenario(text,locale,localTurns) ?? (text!==question?quickScenario(question,locale,localTurns):undefined);
     const move=locked || explicit || highlights || reasoning.protect || scenario?undefined:
       conversationMove(text,locale,turns,aiStatus==="ready" ? cpuActive?cpuLabel:"Qwen3.5 · "+activeModelLabel : undefined);
-    const dialogue=locked || explicit?undefined:dialogueAnswer(question,locale,turns);
+    const dialogue=locked || explicit?undefined:briefExchange(question,locale,localTurns.length>0) ?? dialogueAnswer(question,locale,turns);
     const practical=locked || explicit?undefined:practicalConversation(question,locale);
     if (!scenario && !locked && !move && !highlights && !sensitive && !reasoning.personal && !dialogue && !practical && searchMode!=="off" && (searchMode==="auto" || explicit?.kind==="live") && safeKeywords(text.replace(/([A-Za-z]{3})\/(?=[A-Za-z]{3}\b)/gu,"$1 "))) {
       const prior=turns.at(-1)?.web;
       const continued=followUpTopic(text,prior,locale) ?? followUpTopic(question,prior,locale);
       if (continued) return submitLookup(text,continued,stamp,false,turns.at(-1)?.web);
-      if(searchMode==="auto" && !explicit && (requestsPapers(question) || comparisonSubjects(question) || (!reasoning.reference && explanationSubject(question)))){
+      if(searchMode==="auto" && !explicit && (requestsPapers(question) || comparisonSubjects(question) || (aiStatus!=="ready" && !reasoning.reference && explanationSubject(question)))){
         const papers=decideSearch(question,true);
         if(papers?.kind==="unknown") return submitLookup(text,papers.topic,stamp);
       }
@@ -624,7 +640,7 @@ export function AgentConversation({ locale }: { locale: Locale }) {
       l("Web kapalı. Web menüsünden aramayı açabilirsiniz.","Web is off. Turn it on in the Web menu.","Web ist aus. Im Webmenü aktivieren.","联网已关闭，可通过网络菜单启用。") :
       searchHelp(explicit.kind,locale)) : liveHint;
     const candidate:ReturnType<typeof resolveFastAnswer> = warning ? {answer:warning} : highlights ? {answer:highlights,usedContext:!!revision} : scenario ?? move ?? dialogue ?? (practical ? {answer:practical} : fileResult ? { ...fileResult, usedContext: !attachment, siteDestination: undefined } :
-      !providedLease && !attachment && !visualFile ? resolveFastAnswer(question, locale, localTurns) ?? referenceAnswer(question,locale) : undefined);
+      !providedLease && !attachment && !visualFile ? resolveFastAnswer(text, locale, localTurns) ?? referenceAnswer(text,locale) ?? (text!==question ? resolveFastAnswer(question, locale, localTurns) ?? referenceAnswer(question,locale) : undefined) : undefined);
     const calculated=!!candidate && ((/\d/u.test(question) || candidate.usedContext) && /[=≈×÷]|\d\s*(?:TL|USD|EUR|%|°)/u.test(candidate.answer));
     // Keep reliable local calculations and factual lookups even when a model
     // is enabled. Never delegate a missing live observation to model memory.
@@ -658,9 +674,10 @@ export function AgentConversation({ locale }: { locale: Locale }) {
     }
     const request = resolveAgentRequest(text, tools, locale, plan, !preparedInput || Boolean(automationError), Boolean(submittedAttachment));
     const workflow = request.workflow && !move && !highlights && !translation && !providedLease &&
-      !((useModel || reasoning.open) && !request.payload && !request.inheritInput && !submittedAttachment && request.plan.matchQuality!=="strong");
+      !(!request.payload && !request.inheritInput && !submittedAttachment && /[?？]$|(?:nedir|nasil|neden|yollar[iı]|ne yap|how |why |warum |wie |怎么|为什么)/iu.test(text) && request.plan.matchQuality!=="strong") &&
+      !((useModel || reasoning.open || text.split(/\s+/u).length>=5) && !request.payload && !request.inheritInput && !submittedAttachment && request.plan.matchQuality!=="strong");
     const fastAnswer=workflow ? request.plan.response : (candidate?.answer ?? createFastConversationResponse(locale,question,localTurns));
-    if (!sensitive && !workflow && !locked && !move && !reasoning.local && (text===question || safeKeywords(text)) && searchMode!=="off" && needsLookup(locale,question,fastAnswer)) {
+    if (!(useModel && reasoning.open) && !sensitive && !workflow && !locked && !move && !reasoning.local && (text===question || safeKeywords(text)) && searchMode!=="off" && needsLookup(locale,question,fastAnswer)) {
       const lookup=decideSearch(question,true);
       if (lookup?.kind==="unknown" && (searchMode==="auto" || aiStatus!=="ready")) {
         return submitLookup(text,lookup.topic,stamp,searchMode!=="auto");
@@ -715,26 +732,38 @@ export function AgentConversation({ locale }: { locale: Locale }) {
         try {
           const generated = await streamLocalAI(
             lease.engine,
-            buildLocalAIMessages(locale, text, next, conversationContext, workflow, submittedAttachment, lease.profileId),
-            move ? ()=>{} : setStreamingResponse,
+            buildLocalAIMessages(locale, text, next, conversationContext, workflow, submittedAttachment, lease.profileId,!!lease.cpu),
+            setStreamingResponse,
             workflow ? "workflow" : "conversation",
             lease.cpu ? locale+":cpu:"+cpuSize+":lite" : `${locale}:${lease.profileId}`,
             reply.signal,
             undefined,
-            aiEnvironment?.softwareGPU && !lease.cpu ? 60_000 : undefined,
+            candidate && !providedLease ? 6_000 : undefined,
+            candidate && !providedLease ? 10_000 : undefined,
           );
           if (runId !== generationRef.current) return;
           if (generated && (workflow || addsInformation(text,generated))) { answer = generated; mode = "ai"; }
         } catch (error) {
           if (runId !== generationRef.current) return;
-          const issue = explainLocalAIError(error, locale);
-          setAIError(error instanceof Error ? error.message : typeof error === "string" ? error : ai.failed);
-          if (issue.code !== "quality") {
-            aiLeaseRef.current = null;
-            lease.release();
-            void disposePooledLocalAIEngine();
-            try { sessionStorage.removeItem(localAIOptInKey); } catch { /* avoid repeated failing warm-up */ }
-            setCpuActive(false); setActiveProfile(null); setAIStatus("error");
+          if (error instanceof Error && error.message==="inference-budget") {
+            // A slow but healthy engine can serve the next request. Do not
+            // evict its weights or store an unfinished response in history.
+            if (!workflow && needsLookup(locale,question,answer)) answer=l(
+              "Cihazdaki model zamanında yanıt üretemedi. Bu soruya güvenilir bir yerel yanıt bulamadım. Soruyu tek bir noktaya indirmeyi veya daha küçük modeli deneyebilirsin.",
+              "The on-device model ran out of time. I couldn't verify a local answer. Try a shorter question or a smaller model.",
+              "Das lokale Modell brauchte zu lange. Ich konnte keine zuverlässige Antwort prüfen. Versuche eine kürzere Frage oder ein kleineres Modell.",
+              "本机模型响应超时，我没有找到可靠的本地答案。请试试更简短的问题或更小的模型。"
+            );
+          } else {
+            const issue = explainLocalAIError(error, locale);
+            setAIError(error instanceof Error ? error.message : typeof error === "string" ? error : ai.failed);
+            if (issue.code !== "quality") {
+              aiLeaseRef.current = null;
+              lease.release();
+              void disposePooledLocalAIEngine();
+              try { sessionStorage.removeItem(localAIOptInKey); } catch { /* avoid repeated failing warm-up */ }
+              setCpuActive(false); setActiveProfile(null); setAIStatus("error");
+            }
           }
         }
       }
@@ -829,7 +858,19 @@ export function AgentConversation({ locale }: { locale: Locale }) {
     });
   }
 
-  function reset() {
+  function saveArchive(chats:Turn[][]) {
+    setArchive(chats);
+    try {
+      if(chats.length) sessionStorage.setItem(threadKey(locale),JSON.stringify(chats));
+      else sessionStorage.removeItem(threadKey(locale));
+    } catch { /* Private mode may only allow in-memory access. */ }
+  }
+
+  function reset(open?:number,discard=false) {
+    const chat=switchThreads(discard?[]:turns,archive,open);
+    saveArchive(chat.archive);
+    readingHistory.current=false;
+    setShowLatest(false);
     setCopiedTurn(null);
     setResearching(false);
     generationRef.current += 1;
@@ -850,8 +891,13 @@ export function AgentConversation({ locale }: { locale: Locale }) {
     setVoice("idle");
     window.speechSynthesis?.cancel();
     revealReplyRef.current = false; activePromptRef.current = ""; setBusy(false); setShowWorkflowPlan(false);
-    setGoal(""); setPlan(null); setTurns([]); setVisibleTurnCount(8); setData(""); setPreparedInput(""); setAutomation(null); setAutomationError(""); setAutomationBusy(false); setInputInherited(false); setStreamingGoal(""); setStreamingResponse(""); setAttachment(null); setVisualFile(null); setVisualRequest(null); setAttachmentError("");
-    try { sessionStorage.removeItem(historyKey(locale)); sessionStorage.removeItem(AGENT_SESSION_KEY); sessionStorage.removeItem(AGENT_AUTO_PREPARE_KEY); } catch { /* optional */ }
+    setGoal(""); setPlan(null); setTurns(chat.next); setVisibleTurnCount(8); setData(""); setPreparedInput(""); setAutomation(null); setAutomationError(""); setAutomationBusy(false); setInputInherited(false); setStreamingGoal(""); setStreamingResponse(""); setAttachment(null); setVisualFile(null); setVisualRequest(null); setAttachmentError("");
+    try {
+      sessionStorage.removeItem(AGENT_SESSION_KEY);
+      sessionStorage.removeItem(AGENT_AUTO_PREPARE_KEY);
+      sessionStorage.removeItem(historyKey(locale));
+      if(chat.next.length) sessionStorage.setItem(historyKey(locale),JSON.stringify(chat.next));
+    } catch { /* optional */ }
     inputRef.current?.focus();
   }
 
@@ -907,7 +953,7 @@ export function AgentConversation({ locale }: { locale: Locale }) {
       return await streamLocalAI(
         lease.engine, researchPrompt(results, locale, question), () => {}, "conversation",
         locale + (cpu?":cpu:"+cpuSize+":research:":":research:") + lease.profileId, signal,
-        undefined,aiEnvironment?.softwareGPU && !cpu?60_000:undefined,
+        undefined, 8_000, 12_000,
       );
     } finally {
       if (!cpu) lease.release();
@@ -925,19 +971,34 @@ export function AgentConversation({ locale }: { locale: Locale }) {
     tools:l("Dosya, görsel ve 342 araç","Files, images and 342 tools","Dateien, Bilder und 342 Werkzeuge","文件、图片与 342 个工具"),
     nav:l("Menü","Menu","Menü","菜单")
   };
+  const activeMessages=localMessages(turns);
+  const titleFor=(thread:Turn[])=>thread[0].goal.split("\n")[0].trim().slice(0,100) || t.newChat;
+  const erase=l("Sohbeti sil","Delete chat","Chat löschen","删除对话");
+  function threadRow(thread:Turn[],index?:number) {
+    const title=titleFor(thread);
+    const active=index===undefined;
+    return <div className="thread-row" key={active?"active":index} data-current={active}>
+      <button type="button" title={title} aria-current={active?"page":undefined} onClick={()=>{
+        panelRef.current?.close();
+        if(!active) reset(index);
+        inputRef.current?.focus();
+      }}><span>{title}</span><small>{thread.length}</small></button>
+      <button type="button" aria-label={erase+" · "+title} title={erase} onClick={()=>{
+        if(!window.confirm(erase+"?\n"+title))return;
+        if(active) reset(undefined,true);
+        else saveArchive(archive.filter((_,i)=>i!==index));
+      }}><svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" fill="none" strokeWidth="1.7" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg></button>
+    </div>;
+  }
   const rail=<nav aria-label={panelTitles.nav} className="agent-rail">
     <button type="button" className="rail-new" onClick={()=>{panelRef.current?.close();reset();inputRef.current?.focus();}}><AgentIcon name="new"/>{t.newChat}</button>
+    <button type="button" className="rail-studio" onClick={openStudio}><AgentIcon name="image"/>{studioTitle}</button>
     <button type="button" onClick={()=>openPanel("examples")}><AgentIcon name="examples"/>{panelTitles.examples}</button>
     <button type="button" onClick={()=>openPanel("tools")}><AgentIcon name="tools"/>{l("Araç bul","Find a tool","Werkzeug suchen","查找工具")}</button>
-    {(!design||previousFile)&&turns.length>0&&<button type="button" onClick={openStudio}><AgentIcon name="image"/>{studioTitle}</button>}
-    {turns.length>0 && <div className="rail-turns">
-      <small>{l("Bu sohbette","In this chat","In diesem Chat","当前对话")}</small>
-      {turns.slice(-6).reverse().map((turn,i)=><button type="button" key={turn.time+"-"+i} onClick={()=>{
-        panelRef.current?.close();
-        const replies=chatStreamRef.current?.querySelectorAll<HTMLElement>(".agent-turn:not(.current)");
-        const row=replies?.[replies.length-i-1];
-        row?.focus({preventScroll:true});row?.scrollIntoView({block:"nearest"});
-      }}>{turn.goal.split("\n")[0]}</button>)}
+    {(activeMessages.length>0 || archive.length>0) && <div className="thread-list">
+      <strong>{l("Son sohbetler","Recent chats","Letzte Chats","最近对话")}</strong>
+      {activeMessages.length>0 && threadRow(activeMessages)}
+      {archive.map((chat,index)=>threadRow(chat,index))}
     </div>}
     <div className="rail-help">
       <a href="#agent-manual" onClick={()=>panelRef.current?.close()}><AgentIcon name="guide"/>{l("Ajan rehberi","Agent guide","Agenten-Leitfaden","智能助手指南")}</a>
@@ -973,7 +1034,7 @@ export function AgentConversation({ locale }: { locale: Locale }) {
           : [];
         return <div className="agent-turn" tabIndex={-1} key={turn.time}><article className="agent-message user"><div><p>{turn.goal}</p></div></article><article className="agent-message assistant"><span className="agent-avatar" aria-hidden="true"><AgentIcon name="sparkle"/></span><div>{turn.web?<ResearchBrief result={turn.web} locale={locale}
           retry={latest && searchMode!=="off" && !busy && !readingFile && !attachment && !visualFile && !goal.trim()?()=>runLookup(turn):undefined}
-          interpret={latest && !busy && aiStatus==="ready"?interpretResults:undefined} />:<><small className={`agent-response-mode ${turn.mode === "ai" ? "local" : "instant"}`}><i />{turn.mode === "ai" ? modeText.local : modeText.instant}{turn.usedContext && <span className="agent-context-mark" title={t.previous} aria-label={t.previous}>↳</span>}</small>{turn.toolOutput?<pre className="agent-tool-result" dir="auto" tabIndex={0}>{turn.toolOutput}</pre>:
+          interpret={latest && !busy && aiStatus==="ready"?interpretResults:undefined} />:<><small className={`agent-response-mode ${turn.mode === "ai" ? "local" : "instant"}`}><i />{turn.mode === "ai" ? modeText.local : modeText.instant}{turn.usedContext && <span className="agent-context-mark" title={t.previous} aria-label={t.previous}><svg width="15" height="15" viewBox="0 0 20 20" stroke="currentColor" strokeWidth="1.6" fill="none" aria-hidden="true"><path d="M4 3v6q0 4 4 4h8m-4-4 4 4-4 4"/></svg></span>}</small>{turn.toolOutput?<pre className="agent-tool-result" dir="auto" tabIndex={0}>{turn.toolOutput}</pre>:
             <AgentText text={turn.answer} locale={locale} fast={turn.mode!=="ai"}/>}</>}
           {turn.lookup && latest && searchMode!=="off" && !busy && !attachment && !visualFile && !goal.trim() && <div className="search-offer">
             <p>{l("Arama konusu ve IP adresi Wikipedia, Wikidata, Crossref ve ilgili dizine gider. Dosya ve geçmiş eklenmez.",
@@ -1004,7 +1065,7 @@ export function AgentConversation({ locale }: { locale: Locale }) {
             const utterance = new SpeechSynthesisUtterance([turn.answer,turn.web?.synthesis].filter(Boolean).join("\n"));
             utterance.lang = tags[locale]; window.speechSynthesis.speak(utterance);
           }}><AgentIcon name="voice"/></button>
-          {latest && !turn.web && !turn.lookup && turn.intent === "conversation" && !turn.transient && !related && !turn.answer.includes("÷") && !/\d\s*[=≈]\s*\d/u.test(turn.answer) && !turn.answer.includes("\n• ") && (turn.mode!=="ai" || aiStatus==="ready") && (aiStatus==="ready" || needsLookup(locale,turn.goal,turn.answer) || turnRequest.open || (action && !action.exact)) && !turn.goal.includes("📎") && !turnRequest.protect && !action?.exact && !(turnRequest.target && cpuSize==="small" && (cpuActive || (recommendCPU && aiStatus!=="ready")) && (locale==="tr" || turnRequest.target==="Turkish")) && <button type="button" className="agent-upgrade-answer" disabled={busy || readingFile || !!goal.trim() || !!attachment || !!visualFile || aiStatus === "loading" || (offline && aiStatus!=="ready" && !(recommendCPU?cpuReady:selectedIsCached)) || (aiStatus === "unsupported" && !recommendCPU)} onClick={() => void answerAgainWithLocalAI(turn)}>{turn.mode === "ai" ? message.retry : aiStatus!=="ready" && recommendCPU ? l("CPU modeliyle yanıtla","Answer with CPU model","Mit CPU-Modell antworten","用 CPU 模型回答")+(cpuReady?"":" · "+cpuDownload) : message.upgrade}{aiStatus === "idle" && !recommendCPU && !selectedIsCached ? " · "+selectedModel.downloadLabel : ""}</button>}</nav></div></article></div>;
+          {latest && !turn.web && !turn.lookup && turn.intent === "conversation" && (!turn.transient || (searchMode==="off" && !turnRequest.personal && !turn.goal.includes("🖼") && !hasPrivateDetails(turn.goal) && !containsCredentials(turn.goal))) && !related && !turn.answer.includes("÷") && !/\d\s*[=≈]\s*\d/u.test(turn.answer) && !turn.answer.includes("\n• ") && (turn.mode!=="ai" || aiStatus==="ready") && (aiStatus==="ready" || needsLookup(locale,turn.goal,turn.answer) || turnRequest.open || (action && !action.exact)) && !turn.goal.includes("📎") && !turnRequest.protect && !action?.exact && !(turnRequest.target && cpuSize==="small" && (cpuActive || (recommendCPU && aiStatus!=="ready")) && (locale==="tr" || turnRequest.target==="Turkish")) && <button type="button" className="agent-upgrade-answer" disabled={busy || readingFile || !!goal.trim() || !!attachment || !!visualFile || aiStatus === "loading" || (offline && aiStatus!=="ready" && !(recommendCPU?cpuReady:selectedIsCached)) || (aiStatus === "unsupported" && !recommendCPU)} onClick={() => void answerAgainWithLocalAI(turn)}>{turn.mode === "ai" ? message.retry : aiStatus!=="ready" && recommendCPU ? l("CPU modeliyle yanıtla","Answer with CPU model","Mit CPU-Modell antworten","用 CPU 模型回答")+(cpuReady?"":" · "+cpuDownload) : message.upgrade}{aiStatus === "idle" && !recommendCPU && !selectedIsCached ? " · "+selectedModel.downloadLabel : ""}</button>}</nav></div></article></div>;
       })}
       {busy && <div className="agent-turn current"><article className="agent-message user"><div><p>{streamingGoal}</p></div></article><article className="agent-message assistant thinking"><span className="agent-avatar" aria-hidden="true"><AgentIcon name="sparkle"/></span><div><p>{streamingResponse || (aiStatus === "ready" ? ai.generating : t.thinking)}</p>{!streamingResponse && <i />}</div></article></div>}
 
@@ -1085,7 +1146,16 @@ export function AgentConversation({ locale }: { locale: Locale }) {
     </div>}
     {!busy && !turns.length && !attachment && !visualFile && <div className="agent-conversation-welcome">
       {!design && <button type="button" className="ai-design-start" title={studioTitle} aria-label={studioTitle} onClick={openStudio}>
-        <AgentIcon name="image"/>{l("Tasarla","Design","Gestalten","设计")}
+        <svg viewBox="0 0 84 54" width="84" height="54" aria-hidden="true">
+          <rect x="10" y="8" width="54" height="40" rx="6" transform="rotate(-10 37 28)" fill="#9c8cfa"/>
+          <rect x="23" y="5" width="54" height="42" rx="6" fill="#2c356d"/>
+          <circle cx="60" cy="18" r="7" fill="#ffd27a"/>
+          <path d="M23 37Q32 13 51 31T77 29V41Q77 47 71 47H29Q23 47 23 41Z" fill="#64d6cf"/>
+          <path d="M23 40Q37 46 54 34T77 26V41Q77 47 71 47H29Q23 47 23 41Z" fill="#5977ea"/>
+          <path d="M12 6v16M4 14h16" stroke="#9068df" strokeWidth="3" strokeLinecap="round"/>
+        </svg>
+        <span><strong>{studioTitle}</strong><small>{l("Afiş tasarla, fotoğraf düzenle","Create a poster or edit a photo","Poster gestalten, Fotos bearbeiten","设计海报或编辑照片")}</small></span>
+        <span aria-hidden="true">→</span>
       </button>}
       {(["search","math","files"] as const).map((tab,i)=><button type="button" key={tab} onClick={()=>{setSampleTab(tab);openPanel("examples");}}>
         <AgentIcon name={tab==="search"?"research":tab}/>{[l("Araştır","Research","Recherche","研究"),l("Hesapla","Calculate","Rechnen","计算"),l("Metin ve veri","Text & data","Text & Daten","文本与数据")][i]}

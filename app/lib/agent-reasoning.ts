@@ -63,7 +63,7 @@ export function invitesImagination(input:string){
      /\b(?:tart\w*|cebine|weigh|wiegen)\b|称重/u.test(text)) return true;
   if(!/\d/u.test(text) && /\b\w{3,}(?:sak|sek) (?:da |de )?(?:ne |nasil |kim |nerede |hangi |\w+ ne )/u.test(text)) return true;
   if(/\b(?:\w+(?:saydi|seydi)\w*|olsam|hayal (?:et|edelim)|varsayalim|farz et|diyelim ki|what if|imagine|suppose|if .{1,56} (?:were|could)|was ware wenn|stell dir vor)\b|假如|如果|想象/u.test(text)) return true;
-  return /\b(?:masal\w*|hikaye\w*|oyku\w*|gozunden|diyalog\w*|siir\w*|story|tale|poem|dialogue|geschichte|marchen|gedicht|dialog)\b|童话|故事|诗|对话/u.test(text) &&
+  return /\b(?:masal\w*|hikaye\w*|oyku\w*|macera\w*|adventure\w*|abenteuer\w*|gozunden|diyalog\w*|siir\w*|story|tale|poem|dialogue|geschichte|marchen|gedicht|dialog)\b|童话|故事|诗|对话/u.test(text) &&
     /\b(?:yaz\w*|anlat\w*|donustur\w*|cevir\w*|uydur\w*|kur|olustur\w*|write|make|create|tell|turn|compose|schreib\w*|erzahl\w*|verfass\w*|mach\w*)\b|写|讲|编|改成|让/u.test(text);
 }
 

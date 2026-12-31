@@ -73,6 +73,7 @@ export function searchTopic(text:string) {
     .replace(/\s+(?:(?:hakkında|konusunda|ile ilgili) )?(?:(?:bilimsel|akademik) )?(?:makale(?:ler)?[iı]?|yayınlar)$/iu,"")
     .replace(/(?:的)?(?:学术论文|学术文献|研究论文)$/u,"")
     .replace(/\s+(?:kaç yaşında öldü|hangi yıl öldü|ne zaman öldü)$/iu,"")
+    .replace(/\s+(?:neden|nasıl|niçin)\s+(?:olur|oluyor|oluşur|meydana gelir|gerçekleşir|ortaya çıkar)$/iu,"")
     .replace(/^(?:neden|nasıl|nas[ıi]l oluyor da)\s+(.+?)\s+(?:oluşur|meydana gelir|gerçekleşir|çalışır|ortaya çıkar)$/iu,"$1")
     .replace(/^(?:why|how) (?:does|do) (?:the |an? )?(.+?) (?:form|occur|happen|work|appear)$/iu,"$1")
     .replace(/^(?:warum|wie) (?:entsteht|entstehen|funktioniert|erscheint) (?:ein |eine |der |die |das )?(.+)$/iu,"$1")

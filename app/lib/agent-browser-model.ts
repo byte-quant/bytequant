@@ -19,7 +19,7 @@ export function installedModelAPI():BuiltInModel|undefined {
 // Prompt API inference is an opportunistic local capability. Do not fall
 // back to a hosted API or initialize a model that would require downloading.
 export async function promptInstalledModel(messages:Message[],locale:Locale,signal:AbortSignal,
-  api=installedModelAPI(),timeoutMs=24000){
+  api=installedModelAPI(),timeoutMs=12000){
   const request=messages.at(-1);
   if(!api || !request || request.role!=="user" || signal.aborted) return;
   const options:Capabilities={

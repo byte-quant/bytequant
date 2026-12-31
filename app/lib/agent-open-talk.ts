@@ -150,6 +150,26 @@ export function conversationMove(input:string,locale:Locale,history:Turn[]=[],mo
   const previous=history.at(-1);
   const last=previous?.locale===locale && !previous.web && !previous.lookup && !previous.transient &&
     previous.intent==="conversation" && !/[📎🖼]/u.test(previous.goal)?previous:undefined;
+  if(/^(?:(?:sen |bana )?(?:ne(?:ler)? yapabili(?:rsin|yorsun)|nasil yardim (?:edebilirsin|edersin)|yeteneklerin (?:ne|neler))|what can you do|how can you help|was kannst du|你能做什么)$/u.test(t))
+    return {kind:"chat",exact:true,answer:l(
+      "Bir problemi hesaplayabilir, elindeki malzemelerle tarif önerebilir, metnini düzenleyebilir veya kaynak arayabilirim. Örneğin “İki kişilik krep tarifi” yazıp sonra “Dört kişilik yap” diyebilirsin. Afiş ve fotoğraflar için menüden Görsel Stüdyo’yu aç. Serbest yazı için üst menüdeki model seçeneklerini kullanabilirsin.",
+      "I can calculate, suggest recipes, edit text and look up sources. Try “Pancake recipe for two people” followed by “For four people”. Design Studio opens from the menu for posters and photos. Use the model menu for open-ended writing.",
+      "Ich kann rechnen, Rezepte vorschlagen, Texte bearbeiten und Quellen suchen. Probiere „Rezept für Milchreis“ und dann „Für 6 Personen“. Das Bildstudio im Menü hilft bei Postern und Fotos. Für freies Schreiben gibt es das Modellmenü.",
+      "我能计算、提供食谱、编辑文字和查找资料。可以先问“松饼怎么做”，再说“四人份”。在菜单打开视觉工作室制作海报或编辑照片。自由写作可选顶部菜单的本地模型。")};
+  if(/^(?:benim icin )?hazir misin$|^are you ready$|^bist du bereit$|^准备好了吗$/u.test(t))
+    return {kind:"chat",exact:true,answer:l("Hazırım. Nereden başlayalım?","Ready. What shall we start with?","Bereit. Womit fangen wir an?","准备好了。我们先做什么？")};
+  if(/whatsapp|telegram|instagram|gmail|mesajlarimi|my messages|meine nachrichten|我的消息/u.test(t)&&/gorebili|okuyabili|erisimin|can you (?:read|see|access)|kannst du|你能/u.test(t))
+    return {kind:"chat",exact:true,answer:l("Diğer uygulamalardaki mesajlarına erişimim yok. Buraya yazdığın metni veya seçtiğin dosyayı kullanabilirim. Bir konuşmayı özetlememi istersen adları ve özel bilgileri çıkarıp ilgili bölümü paylaş.",
+      "I cannot read your other apps. I can work with what you enter or attach here. Remove names and personal details before sharing an excerpt.",
+      "Auf andere Apps habe ich keinen Zugriff. Ich kann Eingaben und ausgewählte Dateien hier verarbeiten. Entferne persönliche Angaben, bevor du einen Auszug teilst.",
+      "我无法读取其他应用中的消息。我可以处理你在这里输入或选取的内容。分享片段前请删除姓名和个人信息。")};
+  if(locale==="tr"){
+    const variants=t.match(/^([a-z ]{2,28}) (?:mi|mu) (?:yoksa )?([a-z ]{2,28}) (?:mi|mu)$/u);
+    if(variants && variants[1].replaceAll(" ","")===variants[2].replaceAll(" ","")){
+      const correct=({bircok:"birçok",birkac:"birkaç",hersey:"her şey",birsey:"bir şey",hicbir:"hiçbir",pekcok:"pek çok",bugun:"bugün",herkes:"herkes",biraz:"biraz",heryer:"her yer"} as Record<string,string>)[variants[1].replaceAll(" ","")];
+      if(correct)return {kind:"chat",exact:true,answer:"Doğru yazım “"+correct+"”. "+(correct.includes(" ")?"Sözcükler ayrı yazılır.":"Bitişik yazılır.")};
+    }
+  }
   const prior=last?normalized(last.goal):"";
   if(/^(?:[?？!！.。…\s]+)$/u.test(input)) return {kind:"repair",exact:true,answer:last?
     l("Hangi kısmı açayım? Bir sözcüğü ya da takıldığın adımı söylemen yeterli.","Where did I lose you? Point to a word or step and I’ll unpack it.","Wo habe ich dich verloren? Nenne mir ein Wort oder einen Schritt.","哪一步没说清楚？指出一个词或步骤就行。"):
@@ -233,7 +253,10 @@ export function conversationMove(input:string,locale:Locale,history:Turn[]=[],mo
         /kitapci|sahaf/u.test(t)?["Kenar Notu","Cilt Arası","Sayfa Sonu","İlk Satır","Harf Avlusu"]:
         /cicekci/u.test(t)?["Yaprak Payı","Tomurcuk","Sarmaşık Avlu","Bahar Dalı","Kır Demeti"]:
         ["Bir Tutam","Hamur Saati","Tarçın Sokağı","Kırıntı","Fırın Penceresi"];
-      return {kind:"imagine",answer:list.slice(0,n).join("\n")};
+      // For a simple naming request a complete counted list is ready.
+      // Style, language and other constraints still need generation.
+      const plain=/^(?:bir )?(?:kahve dukkani|pastane|firin|kafe|kitapci|sahaf|cicekci) icin (?:bir|iki|uc|dort|bes|[1-5]) (?:farkli |yaratici )?(?:isim|ad) (?:oner|bul|uret)$/u.test(t);
+      return {kind:"imagine",exact:plain,answer:list.slice(0,n).join("\n")};
     }
     const water=/ada\w*|deniz|sahil|nehir|gol|island|river|coast|sea|insel|fluss|meer|岛|海/u.test(t);
     const place=/sehr|sehir|kasaba|koy|town|village|city|dorf|stadt|村|城市/u.test(t);

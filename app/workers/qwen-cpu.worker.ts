@@ -17,24 +17,29 @@ async function run(task:Task) {
       self.postMessage({kind:"progress",fraction:.94});
       model=new Wllama({default:new URL("/qwen-cpu/wllama-4.1.0.wasm",self.location.origin).href});
       await model.loadModel([weights],{
-        n_threads:1,n_gpu_layers:0,n_ctx:3072,n_batch:128,n_ubatch:64,
+        n_threads:self.crossOriginIsolated ? Math.max(1,Math.min(4,(navigator.hardwareConcurrency||2)-1)) : 1,
+        n_gpu_layers:0,n_ctx:3072,n_batch:128,n_ubatch:64,
         offload_kqv:false,reasoning:false,default_template_kwargs:{enable_thinking:false}
       });
       self.postMessage({kind:"ready"});
       return;
     }
     current=new AbortController();
-    const stream=await model.createChatCompletion({
+    const creative=(task.temperature??0)>.7;
+    // Await the callback-based API so cancellation is caught in this task.
+    // The iterator adapter can leave a rejected producer after an early exit.
+    const signal=current.signal;
+    await model.createChatCompletion({
       messages:task.messages, max_tokens:Math.min(224,task.limit),
-      stream:true, chat_template_kwargs:{enable_thinking:false}, temperature:task.temperature??.35, top_p:.92, abortSignal:current.signal
+      stream:true, chat_template_kwargs:{enable_thinking:false}, temperature:task.temperature??.35, top_p:creative?1:.92, top_k:20, penalty_present:creative?1.5:.25, abortSignal:signal,
+      onData(chunk) {
+        const token=chunk.choices[0]?.delta?.content;
+        if (!signal.aborted && token) self.postMessage({kind:"token",id,token});
+      }
     });
-    for await (const chunk of stream) {
-      if (current.signal.aborted) break;
-      const token=chunk.choices[0]?.delta?.content;
-      if (token) self.postMessage({kind:"token",id,token});
-    }
     self.postMessage({kind:"done",id});
   } catch (error) {
+    if (current?.signal.aborted) return;
     // Keep any inference error details (which can contain input) in the worker.
     self.postMessage({kind:"failed",id,message:task.kind==="init" && error instanceof Error ? error.message.slice(0,160) : "cpu-inference-failed"});
   } finally { current=undefined; }

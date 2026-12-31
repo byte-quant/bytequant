@@ -1,3 +1,4 @@
+import { applied } from "./agent-applied";
 import { quickScenario } from "./agent-scenarios";
 import { percentageFollowUp } from "./agent-worked-answers";
 import { practicalAnswer } from "./agent-practical";
@@ -300,7 +301,7 @@ export function resolveFastAnswer(input: string, locale: Locale, history: Contex
   if (duration) return duration;
   const answer = mathAnswer(input, locale) ?? scienceAnswer(input, locale) ?? everydayAnswer(input, locale) ?? topicAnswer(input,locale);
   if (answer) return { answer };
-  return directAnswer(input,locale,previous && !continuation.test(text) ? previous : undefined);
+  return applied(text,locale) ?? directAnswer(input,locale,previous && !continuation.test(text) ? previous : undefined);
 }
 
 export function contextSuggestions(history: ContextTurn[], locale: Locale): string[] {

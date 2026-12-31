@@ -34,6 +34,10 @@ const bullet=/^\s*(?:[-*•]|\d{1,3}[.)])\s+(.+)/u;
 export function AgentText({text,locale,fast=false}:{text:string;locale:Locale;fast?:boolean}){
   if(fast && text.length<1800 && text.includes("\n")){
     const lines=text.split("\n");
+    const [heading,amounts,...steps]=text.split("\n\n");
+    if (/ · \d+\s*(?:kişilik|servings?|Portionen?|人份)$/u.test(heading) && amounts && steps.length)
+      return <div className="ai-recipe"><strong>{heading}</strong><p>{amounts}</p>
+        <ol>{steps.map((step,i)=><li key={i}>{step}</li>)}</ol></div>;
     const schedule=lines.map(line=>line.match(/^(\d{1,3}–\d{1,3} (?:dk|min|Min\.|分钟)) · (.+)$/u));
     if(schedule.every(row=>row!==null))return <ol className="ai-time-plan">{schedule.map((row,i)=>
       <li key={i}><b>{row[1]}</b><span>{row[2]}</span></li>)}</ol>;

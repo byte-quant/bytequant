@@ -2,6 +2,7 @@ import { favoritesStorageKey, usageStorageKey } from "./consent";
 import { locales } from "./site";
 import { AGENT_AUTO_PREPARE_KEY, AGENT_SESSION_KEY } from "./agent-session";
 
+export const threadKey = (locale: string) => "bytequant:agent-threads:v1:" + locale;
 export const conversationKey = (locale: string) => "bytequant:local-agent-conversation:v7:" + locale;
 export const readingKey = (locale: string) => "bytequant:reading-list:" + locale;
 export const savedCommunityKey = "bytequant:nostr-saved:v1";
@@ -14,7 +15,7 @@ const groups = {
   news: [newsFavoritesKey, newsReviewedKey],
   guides: locales.map(readingKey),
   community: [savedCommunityKey],
-  chat: [...locales.map(conversationKey), AGENT_SESSION_KEY, AGENT_AUTO_PREPARE_KEY],
+  chat: [...locales.map(conversationKey), ...locales.map(threadKey), AGENT_SESSION_KEY, AGENT_AUTO_PREPARE_KEY],
 };
 export type DataGroup = keyof typeof groups;
 export const dataGroups = Object.keys(groups) as DataGroup[];

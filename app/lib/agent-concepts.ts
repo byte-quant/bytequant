@@ -6,6 +6,28 @@ import type {QuickResult} from "./agent-scenarios";
 type Text=[string,string,string,string];
 type Concept=[RegExp,RegExp,Text,Text];
 const concepts:Concept[]=[
+  [/deprem|earthquake|erdbeben|地震/u,/olus|neden|sebep|nicin|why|cause|happen|occur|entsteh|warum|原因|发生/u,
+    ["Levhalar hareket ederken bir fayın iki yanı sürtünmeyle bir süre kilitlenebilir. Gerilim sürtünmeyi aştığında kayalar aniden kayar. Açığa çıkan enerji sismik dalgalarla yayılır ve zemini sarsar.",
+    "As plates move, friction can lock the sides of a fault together. When stress overcomes friction the rocks slip suddenly, releasing energy as seismic waves that shake the ground.",
+    "Bewegen sich Platten, kann Reibung die Seiten einer Verwerfung blockieren. Übersteigt die Spannung die Reibung, gleitet das Gestein ruckartig. Seismische Wellen erschüttern den Boden.",
+    "板块运动时，断层两侧可能因摩擦而卡住。应力超过摩擦阻力时，岩石突然滑动，释放的能量以地震波传播，引起地面震动。"],
+    ["Bir silgiyi masaya bastırıp yavaşça it. Önce esner, sonra birden kayar. Fayda da benzer biçimde gerilim birikir.","Push an eraser slowly against a desk. It flexes before slipping, much as stress accumulates near a fault.","Drücke einen Radiergummi langsam über den Tisch. Er verformt sich kurz, bevor er rutscht.","慢推压在桌上的橡皮，它会先变形再突然滑动。"]],
+  [/isik yil|light.year|lichtjahr|光年/u,/zaman|mesafe|uzaklik|nedir|time|distance|what|zeit|entfernung|was |时间|距离|什么/u,
+    ["Işık yılı bir uzaklık birimidir. Işık boşlukta bir yılda yaklaşık 9,46 trilyon kilometre yol alır.","A light-year measures distance. Light in a vacuum travels about 9.46 trillion kilometres in one year.","Ein Lichtjahr ist eine Entfernung. Licht legt im Vakuum in einem Jahr rund 9,46 Billionen Kilometer zurück.","光年是距离单位，光在真空中一年约走9.46万亿公里。"],
+    ["Dört ışık yılı uzaktaki bir yıldızı yaklaşık dört yıl önceki hâliyle görürüz.","A star four light-years away looks as it did about four years ago.","Einen Stern in vier Lichtjahren Entfernung sehen wir etwa so, wie er vor vier Jahren war.","我们看到四光年外的恒星约四年前的样子。"]],
+  [/gunes|sunset|sonnenuntergang|日落|夕阳/u,/kizil|kirmizi|turuncu|red|orange|rot|红|橙/u,
+    ["Güneş ufka yaklaşınca ışığı atmosferde daha uzun yol alır. Kısa dalga boylu mavi ışığın daha büyük kısmı görüş hattımızdan saçılır. Doğrudan gelen ışıkta kırmızı ve turuncu ağır basar.","At sunset light crosses more air. Shorter blue wavelengths scatter out of our line of sight more readily, leaving more orange and red in the direct light.","Am Abend legt das Licht einen längeren Weg durch die Luft zurück. Blau wird stärker aus der Blickrichtung gestreut, Rot und Orange überwiegen.","日落时阳光穿过更厚的大气层，短波蓝光更容易散射出去，直射光中红橙色占比增加。"],
+    ["Güneş doğarken de aynı etki görülür.","Sunrise shows the same effect.","Das gilt auch beim Sonnenaufgang.","日出时也有同样现象。"]],
+  [/simsek|yildirim|lightning|blitz|闪电/u,/gurultu|ses|thunder|donner|雷声/u,
+    ["Şimşek havayı hızla ısıtır. Hava aniden genişler ve gök gürültüsünü oluşturan basınç dalgası yayılır. Işık sesten çok hızlı ilerlediği için önce parlamayı görürüz.","Lightning heats air so quickly that it expands, sending out the pressure wave we hear as thunder. Light reaches us much faster than sound.","Blitze erhitzen Luft schlagartig. Die rasche Ausdehnung erzeugt Donner. Licht erreicht uns viel schneller als Schall.","闪电使空气骤热膨胀，形成雷声。光速远高于声速，所以先见闪电再听见雷声。"],
+    ["Yaklaşık 3 saniye fark, sesin kabaca 1 km yol aldığı anlamına gelir. Gök gürültüsü duyarsan kapalı bir binaya sığın.","A gap of about three seconds corresponds to roughly one kilometre. Seek indoor shelter if you hear thunder.","Drei Sekunden Abstand entsprechen etwa einem Kilometer. Suche bei Donner Schutz in einem Gebäude.","间隔约三秒相当于一公里。听到雷声时请进入室内避雷。"]],
+  [/surtunme|friction|reibung|摩擦/u,/nedir|ise yar|neden|what|why|wozu|was |作用|什么/u,
+    ["Sürtünme, birbirine temas eden yüzeylerin göreli kaymasına veya kayma eğilimine karşı koyar. Hareketi yavaşlatabilir veya ilerlemek için tutuş sağlayabilir.","Friction opposes relative sliding or the tendency to slide between surfaces. It can slow motion or supply traction.","Reibung wirkt dem Gleiten zweier Oberflächen entgegen. Sie kann bremsen oder Halt geben.","摩擦力阻碍接触面之间的相对滑动或滑动趋势，可以减速，也可以提供抓地力。"],
+    ["Yürürken ayağın zemini geriye iter. Zeminin ayağına uyguladığı sürtünme seni ileri taşır.","Your foot pushes back on the ground. Friction from the ground pushes you forward.","Beim Gehen drückt der Fuß nach hinten. Die Reibung am Boden schiebt dich nach vorn.","走路时脚向后蹬地，地面的摩擦力推动人向前。"]],
+  [/kirmizi|red\b|rot\b|红色/u,/\bkan(?:in)?\b|blood|blut|血/u,
+    ["Alyuvarlardaki hemoglobin ışığın bazı renklerini daha çok soğurur. Gözümüze ulaşan ışıkta kırmızı baskındır.","Haemoglobin in red blood cells absorbs certain wavelengths more strongly. The light reaching our eyes is mostly red.","Hämoglobin in roten Blutkörperchen absorbiert bestimmte Wellenlängen besonders stark. Das sichtbare Licht wirkt rot.","红细胞中的血红蛋白对不同波长的光吸收不同，进入眼睛的光以红色为主。"],
+    ["Oksijence zengin kan parlak kırmızı, daha az oksijen taşıyan kan koyu kırmızıdır.","Oxygen-rich blood is bright red. Blood carrying less oxygen is dark red.","Sauerstoffreiches Blut ist hellrot, sauerstoffarmes dunkelrot.","富氧血鲜红，含氧较少的血呈暗红色。"]],
+
   [/yere|yercekimi|kutlecekim|gravity|ground|schwerkraft|boden|地面|重力/u,/duser|dusuyor|fall|fallt|fallen|落下/u,
     ["Dünya’nın kütleçekimi serbest kalan cismi merkezine doğru hızlandırır. Yüzeye yakın yerlerde hava direncini ihmal edersek her saniye aşağı yönlü hız yaklaşık 9,8 m/s artar.",
      "Earth’s gravity accelerates a freely falling object toward its centre. Near the surface, ignoring air resistance, its downward speed increases by about 9.8 m/s each second.",
@@ -95,7 +117,7 @@ const edit=/^(?:peki |bunu |bir |daha |biraz |even |noch |再)*(?:basit(?:ce)? a
 export function explainConcept(t:string,locale:Locale,prior:string[]):QuickResult|undefined{
   const follow=edit.test(t);
   const subject=follow?prior.findLast(p=>!edit.test(p))??"":t;
-  if(!/nasil|neden|niye|fark|nedir|neye|kac|anlat|acikla|\bmi\b|\bmu\b|why|how|what|explain|does|can |wie |warum|was |erklar|unterschied|怎么|为什么|如何|什么|区别|吗/u.test(subject)||
+  if(!/nasil|neden|niye|fark|nedir|neye|kac|anlat|acikla|\bmi(?:dir)?\b|\bmu(?:dur)?\b|why|how|what|explain|does|can |wie |warum|was |erklar|unterschied|怎么|为什么|如何|什么|区别|吗/u.test(subject)||
     /[\d:=%]|yaz|siir|hikaye|bugun|weather|today|write|poem|schreib|heute|今天|写|画|hesapla|orbit.{0,10}period|kac (?:gun|yil|saat)|how (?:long|fast|many)/u.test(subject))return;
   const matches=concepts.filter(([a,b])=>a.test(subject)&&b.test(subject));
   if(matches.length!==1)return;
