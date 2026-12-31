@@ -219,3 +219,40 @@ test("Short narrative and activity drafts preserve the subject, count and unknow
   assert.match(quickScenario("Gölge boyu neden değişir?","tr",[]).answer,/Güneş/u);
   assert.match(quickScenario("Porselen kupa neden tercih edilir?","tr",[]).answer,/Metale/u);
 });
+
+test("Everyday facts distinguish light from paint and keep unsupported mixtures out",()=>{
+  const answer=(s,lang="tr")=>quickScenario(s,lang,[])?.answer;
+  assert.match(answer("Mavi ve kırmızı boya karışımı hangi renk?"),/mor/u);
+  assert.match(answer("Kırmızı ve mavi ışık karışımı hangi renk?"),/macenta/u);
+  assert.match(answer("What color do blue and yellow paint make when mixed?","en"),/green/u);
+  assert.match(answer("Rot und Grün als Licht mischen","de"),/Gelb/u);
+  assert.match(answer("红色和黄色颜料混合是什么颜色？","zh"),/橙色/u);
+  assert.equal(answer("Siyah, sarı ve mavi boyayı karıştırınca hangi renk çıkar?"),undefined);
+  assert.equal(answer("Tek kelimeyle yanıtla. Balı hangi hayvan yapar?"),"Arı");
+  assert.match(answer("Sıcak kahvemi nasıl soğutabilirim?"),/buharlaşma/u);
+});
+
+test("Free-form examples and one-word replies must meet explicit user constraints",async()=>{
+  const {respectsRequest}=await import("../app/lib/agent-answer-shape.ts");
+  const {conversationMove}=await import("../app/lib/agent-open-talk.ts");
+  const prompt="Tavşan sözcüğünü bir cümlede kullan.";
+  assert.equal(respectsRequest(prompt,"Ormanda bir tilki vardı."),false);
+  assert.equal(respectsRequest(prompt,"Küçük tavşan hızla uzaklaştı. Peşinden gittik."),false);
+  assert.ok(respectsRequest(prompt,conversationMove(prompt,"tr",[]).answer));
+  assert.equal(respectsRequest("Answer in one word. What is 2 + 2?","It is four."),false);
+  assert.equal(respectsRequest("Tek kelimeyle cevapla. Hangi mevsim?","Yaz."),true);
+  assert.equal(respectsRequest("Bir kelime için iki örnek ver.","Yağmur yağdı. Yağmur başladı."),true);
+});
+
+test("CPU single-sentence generation stops after a complete answer and retains the right subject",async()=>{
+  clearLocalAIResponseCache();
+  let interrupted=0;
+  const engine={interruptGenerate(){interrupted++},chat:{completions:{create:async()=> (async function*(){
+    for(const content of ["Bahçede bir tavşan"," gördüm."," Gereksiz ek bilgi."]){
+      yield {choices:[{delta:{content}}]};
+    }
+  })()}}};
+  const result=await streamLocalAI(engine,[{role:"user",content:"Tavşan sözcüğünü bir cümlede kullan."}],()=>{},"conversation","tr:cpu:small:lite");
+  assert.equal(result,"Bahçede bir tavşan gördüm.");
+  assert.equal(interrupted,1);
+});

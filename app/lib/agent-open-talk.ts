@@ -1,3 +1,4 @@
+import { exampleWord, respectsRequest } from "./agent-answer-shape";
 import { figurativeOperation, hasInlineSubject, invitesImagination } from "./agent-reasoning";
 import { AGENT_VERSION } from "./agent-session";
 import { fold, sentenceCount } from "./search-text";
@@ -282,6 +283,21 @@ export function conversationMove(input:string,locale:Locale,history:Turn[]=[],mo
     const place=/sehr|sehir|kasaba|koy|town|village|city|dorf|stadt|村|城市/u.test(t);
     return {kind:"imagine",answer:water?l("Ayakıyı","Tidemoon","Mondbucht","月汐"):place?l("Kuzeyçam","Northpine","Nordhain","北松"):l("Yankı","Echo","Nachhall","回响")};
   }
+  const term=exampleWord(input);
+  if(term){
+    const word=term.toLocaleLowerCase(locale);
+    const animal=/^(?:kedi|kopek|tavsan|sincap|kus|serce|cat|dog|rabbit|squirrel|bird)$/u.test(fold(word));
+    const answer=animal?l(
+      "Bahçedeki "+word+" en küçük sesi bile duyunca başını çevirdi.",
+      "The "+word+" in the garden turned at the faintest sound.",
+      "Im Bilderbuch fand ich das Wort „"+term+"“ gleich auf der ersten Seite.",
+      "我在故事书的第一页就找到了“"+term+"”这个词。"
+    ):l("Defterimin ilk sayfasında “"+term+"” yazıyordu.",
+      "Someone had written “"+term+"” on the first page of my notebook.",
+      "Auf der ersten Seite meines Hefts stand „"+term+"“.",
+      "我的笔记本第一页写着“"+term+"”。");
+    return {kind:"imagine",answer};
+  }
   const draft=shortDraft(input,locale);
   if(draft)return {kind:"imagine",answer:draft};
   const pick=choices(input,locale);
@@ -383,7 +399,7 @@ export function addsInformation(question:string,answer:string) {
   const terms=(s:string)=>fold(s).match(/[\p{L}\p{N}]+/gu)??[];
   const request=new Set(terms(question));
   const reply=terms(answer);
-  if(!reply.length) return false;
+  if(!reply.length || !respectsRequest(question,answer)) return false;
   // Incomplete display math and code blocks are common when generation
   // reaches its token budget. Don't replace a useful draft with a fragment.
   if((answer.match(/\$\$/gu)?.length??0)%2 || (answer.match(/\x60{3}/gu)?.length??0)%2)return false;

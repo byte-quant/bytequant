@@ -154,6 +154,7 @@ export function AgentConversation({ locale }: { locale: Locale }) {
   const [aiStatus, setAIStatus] = useState<AIStatus>("idle");
   const [aiProgress, setAIProgress] = useState({ progress: 0, text: "" });
   const [aiError, setAIError] = useState("");
+  const [unchangedTurn,setUnchangedTurn] = useState<number>();
   const [aiEnvironment, setAIEnvironment] = useState<LocalAIEnvironment | null>(null);
   const [selectedProfile, setSelectedProfile] = useState<LocalAIProfileId>("lite");
   const [cpuActive,setCpuActive]=useState(false);
@@ -532,6 +533,7 @@ export function AgentConversation({ locale }: { locale: Locale }) {
     setAutomationBusy(false);
     setVisualRequest(null);
     setAttachmentError("");
+    setUnchangedTurn(undefined);
     if (aiStatus === "ready") setAIError("");
     try { sessionStorage.removeItem(AGENT_AUTO_PREPARE_KEY); } catch { /* optional */ }
     const file = attachment ?? (!providedLease && !visualFile ? previousFile : null);
@@ -677,7 +679,12 @@ export function AgentConversation({ locale }: { locale: Locale }) {
       !(!request.payload && !request.inheritInput && !submittedAttachment && /[?？]$|(?:nedir|nasil|neden|yollar[iı]|ne yap|how |why |warum |wie |怎么|为什么)/iu.test(text) && request.plan.matchQuality!=="strong") &&
       !((useModel || reasoning.open || text.split(/\s+/u).length>=5) && !request.payload && !request.inheritInput && !submittedAttachment && request.plan.matchQuality!=="strong");
     const fastAnswer=workflow ? request.plan.response : (candidate?.answer ?? createFastConversationResponse(locale,question,localTurns));
-    if (!(useModel && reasoning.open) && !sensitive && !workflow && !locked && !move && !reasoning.local && (text===question || safeKeywords(text)) && searchMode!=="off" && needsLookup(locale,question,fastAnswer)) {
+    // A ready language model should not suppress verification of an
+    // unanswered public fact. Private and creative requests stay local.
+    const publicFact=searchMode==="auto" && !reasoning.personal && !reasoning.reference &&
+      !reasoning.target && /^(?:explain|general)$/u.test(reasoning.kind) &&
+      !/\b(?:benim|bana|bizi|bizim|my|mine|me|our|mein|mir|uns)\b|我/u.test(text.toLowerCase());
+    if ((publicFact || !(useModel && reasoning.open)) && !sensitive && !workflow && !locked && !move && !reasoning.local && (text===question || safeKeywords(text)) && searchMode!=="off" && needsLookup(locale,question,fastAnswer)) {
       const lookup=decideSearch(question,true);
       if (lookup?.kind==="unknown" && (searchMode==="auto" || aiStatus!=="ready")) {
         return submitLookup(text,lookup.topic,stamp,searchMode!=="auto");
@@ -770,6 +777,7 @@ export function AgentConversation({ locale }: { locale: Locale }) {
       if (runId !== generationRef.current) return;
       if (aiLeaseRef.current) scheduleLeaseIdleRelease();
       if (providedLease && mode!=="ai" && !translated) {
+        setUnchangedTurn(turns.at(-1)?.time);
         setStreamingGoal(""); setStreamingResponse(""); setBusy(false);
         return;
       }
@@ -1035,7 +1043,13 @@ export function AgentConversation({ locale }: { locale: Locale }) {
         return <div className="agent-turn" tabIndex={-1} key={turn.time}><article className="agent-message user"><div><p>{turn.goal}</p></div></article><article className="agent-message assistant"><span className="agent-avatar" aria-hidden="true"><AgentIcon name="sparkle"/></span><div>{turn.web?<ResearchBrief result={turn.web} locale={locale}
           retry={latest && searchMode!=="off" && !busy && !readingFile && !attachment && !visualFile && !goal.trim()?()=>runLookup(turn):undefined}
           interpret={latest && !busy && aiStatus==="ready"?interpretResults:undefined} />:<><small className={`agent-response-mode ${turn.mode === "ai" ? "local" : "instant"}`}><i />{turn.mode === "ai" ? modeText.local : modeText.instant}{turn.usedContext && <span className="agent-context-mark" title={t.previous} aria-label={t.previous}><svg width="15" height="15" viewBox="0 0 20 20" stroke="currentColor" strokeWidth="1.6" fill="none" aria-hidden="true"><path d="M4 3v6q0 4 4 4h8m-4-4 4 4-4 4"/></svg></span>}</small>{turn.toolOutput?<pre className="agent-tool-result" dir="auto" tabIndex={0}>{turn.toolOutput}</pre>:
-            <AgentText text={turn.answer} locale={locale} fast={turn.mode!=="ai"}/>}</>}
+            <AgentText text={turn.answer} locale={locale} fast={turn.mode!=="ai"}/>}
+            {latest && !busy && unchangedTurn===turn.time && <small role="status" className="agent-response-mode">{l(
+              "Model bu kez kullanılabilir bir yanıt üretemedi. Önceki yanıtı korudum.",
+              "The model did not return a usable reply. Your previous answer is still here.",
+              "Das Modell lieferte keine brauchbare Antwort. Die vorige Antwort bleibt erhalten.",
+              "模型这次未生成可用回复，已保留原回答。"
+            )}</small>}</>}
           {turn.lookup && latest && searchMode!=="off" && !busy && !attachment && !visualFile && !goal.trim() && <div className="search-offer">
             <p>{l("Arama konusu ve IP adresi Wikipedia, Wikidata, Crossref ve ilgili dizine gider. Dosya ve geçmiş eklenmez.",
               "The topic and IP go to Wikipedia, Wikidata, Crossref and a relevant index. No files or history.",

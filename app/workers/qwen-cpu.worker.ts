@@ -7,10 +7,14 @@ import { cpuWeights } from "../lib/model-download";
 let model:Wllama;
 let current:AbortController|undefined;
 let chain=Promise.resolve();
+let cancelledThrough=0;
 
 type Task={profile?:CpuSize;temperature?:number;kind:"init"|"stop"|"generate";id:number;messages:{role:"system"|"assistant"|"user";content:string}[];limit:number};
 async function run(task:Task) {
   const id=task.id;
+  // A new turn may time out while the previous call unwinds inside WASM.
+  // Never spend another decode on a request the page has already cancelled.
+  if (task.kind==="generate" && id<=cancelledThrough) return;
   try {
     if (task.kind==="init") {
       const weights=await cpuWeights(fraction=>self.postMessage({kind:"progress",fraction:fraction*.9}),task.profile);
@@ -45,6 +49,9 @@ async function run(task:Task) {
   } finally { current=undefined; }
 }
 self.onmessage=({data}:MessageEvent<Task>)=>{
-  if (data.kind==="stop") current?.abort();
+  if (data.kind==="stop") {
+    cancelledThrough=Math.max(cancelledThrough,data.id);
+    current?.abort();
+  }
   else chain=chain.then(()=>run(data));
 };
