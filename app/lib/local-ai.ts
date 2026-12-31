@@ -1811,7 +1811,10 @@ export async function streamLocalAI(
       const now = performance.now();
       const remaining = Math.min(finishBy, preview ? Infinity : previewBy) - now;
       const idle = receivedToken ? stallMs : firstTokenMs;
-      const reason = receivedToken && remaining <= idle ? "inference-budget" : "inference-stalled";
+      // CPU prefill can exhaust a turn before it emits any token. This is
+      // not evidence that the loaded worker is broken.
+      const expired = remaining <= idle && (receivedToken || cacheScope.includes(":cpu:"));
+      const reason = expired ? "inference-budget" : "inference-stalled";
       timer = setTimeout(() => reject(new Error(reason)), Math.max(0, Math.min(idle, remaining)));
     };
     watch();

@@ -3,6 +3,10 @@
 // yield to the general conversation and research paths.
 type Note=readonly [subject:RegExp,intent:RegExp,answer:string];
 const science:Note[]=[
+  [/golge/u,/gun icinde|gunes.*(?:uzun|kisa)|yon.*degis|boyu.*degis/u,
+    "Dünya döndükçe Güneş’in gökyüzünde görünen konumu değişir. Gölge, cisimden başlayıp Güneş’in tersine uzandığı için yönü de değişir. Güneş ufka yakınken gölge uzar, gökyüzünde yükseldikçe kısalır. Düz zeminde bir çubuğun gölge ucunu sabah ve öğleden sonra işaretleyip farkı görebilirsin."],
+  [/(?:fincan|kupa|bardak|tabak).*?(?:seramik|porselen)|(?:seramik|porselen).*?(?:fincan|kupa|bardak|tabak)/u,/neden|nicin|ne avantaj|tercih sebebi/u,
+    "Gıdaya uygun, sağlam sırlı seramik gözeneksiz bir yüzey sunar. Bu yüzden kolay temizlenir ve içeceğin kokusunu kolayca tutmaz. Metale göre ısıyı daha yavaş iletir. Kalın, soğuk bir fincan ilk anda içeceğin ısısını alabilir. Sıcak servis için fincanı ılık suyla önceden ısıtabilirsin. Seramik darbede kırılabilir."],
   [/gunes sistem|gezegen/u,/kac gezegen|gezegen sayisi|en buyuk gezegen|gezegenlerin en buyu|gezegenleri sirala/u,
     "Güneş Sistemi’nde 8 gezegen var. En büyükleri Jüpiter. Güneş’e yakınlık sırasıyla Merkür, Venüs, Dünya, Mars, Jüpiter, Satürn, Uranüs ve Neptün. Plüton cüce gezegen olarak sınıflandırılıyor."],
   [/\byildiz/u,/en yakin|yildiz.*yakin/u,

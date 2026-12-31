@@ -109,7 +109,27 @@ function dialogue(goal:string,locale:Locale){
 function shortDraft(input:string,locale:Locale){
   if(locale!=="tr" || input.length>150 || /[:\n<>@]/u.test(input))return;
   const t=normalized(input);
-  const idea=t.match(/^(?:bir )?(.+?) icin (bir|iki|uc|dort|bes|[1-5]) (?:farkli )?(?:etkinlik|atolye) (?:fikri|onerisi|fikirleri|onerileri)/u);
+  // Preserve the scene and the subject instead of treating fiction as a
+  // counterfactual question. Keeping the possessive avoids guessing the stem.
+  const tale=input.trim().match(/^([\p{L} -]{3,72}?) (?:macerasını|hik[aâ]yesini|öyküsünü|masalını) (?:iki|2) cümle(?:de|yle) (?:anlat|yaz)[.!?]?$/iu);
+  if(tale && /(?:kaybolan|yolunu kaybeden|evden kacan|gezgin|yolculuga cikan)\b/u.test(t)){
+    const hero=tale[1];
+    if(/[ıiuü]n$/u.test(hero)){
+      const start=hero[0].toLocaleUpperCase("tr")+hero.slice(1);
+      if(/kalem|tebesir|firca/u.test(t))return start+" çizdiği oklar birer birer canlanıp patikada koşmaya başladı. Son okun peşinden gittiğinde, onu arayan çocuğun açık defterine kavuştu.";
+      if(/balon|ucurtma/u.test(t))return start+" ipi bir pencerenin pervazına takıldı. İçeriden uzanan küçük eli tanıyınca rüzgâra ilk kez teşekkür etti.";
+      if(/orman|agac|koru/u.test(t))return start+" yardım çağrısını tek bir ateşböceği duydu. Bir anda yüzlerce minik ışık patikanın iki yanına dizildi.";
+      return start+" omzuna küçük bir serçe kondu. Serçe her kavşakta bir adım öne uçarak ona dönüş yolunu gösterdi.";
+    }
+  }
+  const opening=input.trim().match(/^(bugün|yarın|bu hafta sonu|hafta sonu|gelecek hafta|pazartesi|cumartesi|pazar) açılacak (?:olan )?(?:bir )?([\p{L} -]{3,48}) için (?:kısa )?(?:bir )?(?:duyuru|açılış duyurusu) (?:metni )?(?:hazırla|yaz)[.!?]?$/iu);
+  if(opening){
+    const venue=opening[2].trim();
+    const title=venue[0].toLocaleUpperCase("tr")+venue.slice(1);
+    const invite=/kutuphane/u.test(t)?"Koleksiyonu keşfetmek ve ödünç alma koşullarını öğrenmek için":/sergi|galeri/u.test(t)?"Eserleri yakından görmek için":"Yeni mekânımızı tanımak için";
+    return title+" "+opening[1].toLocaleLowerCase("tr")+" kapılarını açıyor! "+invite+" açılışımıza davetlisiniz.\n\nYer · [adres]\nSaat · [başlangıç saati]";
+  }
+  const idea=t.match(/^(?:bir )?(.+?) icin (bir|iki|uc|dort|bes|[1-5]) (?:farkli |yaratici )?(?:(?:etkinlik|atolye) (?:fikri|onerisi|fikirleri|onerileri)|fikir oner)/u);
   if(idea && !/ucret|butce|cocuk|\byas|\beris|online|cevrim/u.test(t)){
     const n=Number(idea[2])||["","bir","iki","uc","dort","bes"].indexOf(idea[2]);
     const reading=/kutuphane|kitap|okuma|edebiyat/u.test(idea[1]);

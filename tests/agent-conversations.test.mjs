@@ -192,3 +192,30 @@ test("Even an active CPU stream is bounded before and after a readable preview",
     assert.equal(getLocalAIResponseCacheSize(),0);
   }
 });
+
+test("Budgeting a slow CPU prefill leaves the worker available on the following turn",async()=>{
+  clearLocalAIResponseCache();
+  let calls=0, stops=0;
+  const engine={interruptGenerate(){stops++},chat:{completions:{create:async()=>{
+    if(!calls++)return new Promise(()=>{});
+    return [{choices:[{delta:{content:"Bir sonraki istek bu modelde tamamlandı."}}]}];
+  }}}};
+  const run=()=>streamLocalAI(engine,[],()=>{},"conversation","tr:cpu:large:lite",undefined,1000,40,500);
+  await assert.rejects(run(),/inference-budget/);
+  assert.match(await run(),/sonraki/u);
+  assert.equal(stops,1);
+});
+
+test("Short narrative and activity drafts preserve the subject, count and unknown event details",async()=>{
+  const {conversationMove}=await import("../app/lib/agent-open-talk.ts");
+  const draft=q=>conversationMove(q,"tr",[])?.answer;
+  const story=draft("Dağda kaybolan kırmızı balonun öyküsünü iki cümleyle anlat.");
+  assert.match(story,/kırmızı balonun ipi/u);
+  assert.equal(story.split(".").length,3);
+  assert.equal(draft("Mahalle müzesini canlandırmak için üç yaratıcı fikir öner").split("\n").length,3);
+  const invite=draft("Yarın açılacak bir sergi için duyuru yaz");
+  assert.match(invite,/Sergi yarın/u);
+  assert.doesNotMatch(invite,/\d/u);
+  assert.match(quickScenario("Gölge boyu neden değişir?","tr",[]).answer,/Güneş/u);
+  assert.match(quickScenario("Porselen kupa neden tercih edilir?","tr",[]).answer,/Metale/u);
+});
