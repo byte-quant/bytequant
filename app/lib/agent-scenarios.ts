@@ -1,3 +1,4 @@
+import { findEvidence } from "./agent-evidence";
 import { everydayScience } from "./agent-everyday-science";
 import { atlasAnswer } from "./agent-atlas-tr";
 import { languageHelp } from "./agent-language-tr";
@@ -174,5 +175,5 @@ export function quickScenario(input:string,locale:Locale,history:Turn[]):QuickRe
   }
   return everydayScience(text,locale) ?? cook(text,locale,prior) ?? wordProblem(text,locale,input) ?? facts(text,locale,input) ??
     (locale==="tr" ? languageHelp(text,input,prior) ?? atlasAnswer(text) ?? fieldNotes(text) : undefined) ??
-    infer(text,locale,prior,input) ?? explainConcept(text,locale,prior) ?? practicalTips(text,locale) ?? dailyIdeas(text,locale,prior);
+    infer(text,locale,prior,input) ?? explainConcept(text,locale,prior) ?? practicalTips(text,locale) ?? findEvidence(text,locale) ?? dailyIdeas(text,locale,prior);
 }

@@ -12,6 +12,7 @@
     "build:sites": "node scripts/prepare-local-runtime.mjs && node --experimental-strip-types --import ./tests/register-ts-loader.mjs scripts/tool-examples.mjs && vinext build",
     "start": "vinext start",
     "test": "node --experimental-strip-types --import ./tests/register-ts-loader.mjs --test tests/*.test.mjs",
+    "train:agent": "node --experimental-strip-types --import ./tests/register-ts-loader.mjs scripts/train-agent.mjs",
     "sync:news": "node scripts/sync-news.mjs",
     "audit:static": "node scripts/audit-static.mjs",
     "audit:ads-live": "node scripts/audit-ads-live.mjs",

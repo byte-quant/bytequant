@@ -1,3 +1,4 @@
+import { briefType } from "./agent-brief";
 import { requestedShape, respectsRequest } from "./agent-answer-shape";
 import { hasInlineSubject, invitesImagination, planAnswer, revisionChain } from "./agent-reasoning";
 import { clubNameDraft } from "./agent-dialogue";
@@ -1303,7 +1304,13 @@ export function buildLocalAIMessages(
     (shape || (request.shape==="prose" && !request.count)) && goal.length<420 && !/[<>\n]/u.test(goal);
   const story=cpu && !attachment && !workflow && !request.target && invitesImagination(goal);
   const single=cpu && (shortChat || story) && shape && !/[<>\n]/u.test(goal);
-  const prompt=single ? (shape==="word" ? {
+  const brief=cpu && !workflow && !attachment && !request.target && !request.reference && !request.count && !/[<>\n]/u.test(goal)
+    ? briefType(goal,locale):undefined;
+  const prompt=brief && shape!=="word" ? ({
+    heading: {tr:"Tek bir Türkçe başlık yaz.",en:"One English headline only.",de:"Nur eine deutsche Überschrift.",zh:"只写一个中文标题。"},
+    naming: {tr:"Sadece özgün bir Türkçe isim yaz.",en:"Give just one original name.",de:"Nur einen neuen Namen.",zh:"只给一个新名字。"},
+    message: {tr:"Tek cümlelik doğal bir Türkçe mesaj yaz.",en:"Write the message in one sentence.",de:"Schreibe die Nachricht in einem Satz.",zh:"只写一句中文消息。"}
+  })[brief][locale] : single ? (shape==="word" ? {
     tr:"Yalnızca tek sözcük yaz.",en:"Answer with one word.",de:"Antworte mit einem Wort.",zh:"只回答一个词。"
   } : {
     tr:"Yalnızca istenen cümleyi yaz. Giriş ekleme.",en:"Write just one sentence in English.",de:"Schreibe nur einen deutschen Satz.",zh:"只写一句中文。"
@@ -1334,7 +1341,7 @@ export function buildLocalAIMessages(
     : system;
   const fixedTokens = estimateLocalAITokens(prompt) + 24;
   const latestBudget = Math.max(1, tokenBudget - fixedTokens);
-  const compactLatest = (shortChat || story) && !/[<>\n]/u.test(goal)
+  const compactLatest = (brief || shortChat || story) && !/[<>\n]/u.test(goal)
     ? truncateToTokenBudget(escapePromptData(goal.trim()),latestBudget,true)
     : latestUserMessage(goal, latestBudget, attachment);
   let remaining = tokenBudget - fixedTokens - estimateLocalAITokens(compactLatest);
@@ -1881,7 +1888,8 @@ async function generateLocalResponse(
   const profile = LOCAL_AI_PROFILES[profileId];
   const instruction=mode==="conversation" && !research ? messages.at(-1)?.content : undefined;
   const creative=cpuChat && !!instruction && invitesImagination(instruction);
-  const shortForm=cpuChat && instruction ? requestedShape(instruction) : undefined;
+  const brief=cpuChat && instruction && !/[<>\n]/u.test(instruction) ? briefType(instruction,locale):undefined;
+  const shortForm=cpuChat && instruction ? requestedShape(instruction) ?? brief : undefined;
   const started=Date.now();
   const concise=cpuChat && !creative && instruction && instruction.length<420 &&
     !/detay|uzun|adim|madd|tarif|kod |liste|hikaye|detailed|steps|recipe|story|ausfuhr|rezept|详细|步骤|故事|食谱|\d{2,}/u.test(fold(instruction));
@@ -1889,7 +1897,7 @@ async function generateLocalResponse(
     const stream = await engine.chat.completions.create({
       messages: requestMessages,
       stream: true,
-      max_tokens: research ? 175 : mode === "workflow" ? Math.min(440, profile.maxOutputTokens) : profile.maxOutputTokens,
+      max_tokens: research ? 175 : brief ? (brief==="message"?64:40) : mode === "workflow" ? Math.min(440, profile.maxOutputTokens) : profile.maxOutputTokens,
       temperature: research || mode === "workflow" ? 0.18 : creative ? .85 : attempt === 0 ? 0.38 : 0.24,
       top_p: mode === "workflow" ? 0.78 : 0.86,
       repetition_penalty: attempt === 0 ? 1.07 : 1.12,
@@ -1907,7 +1915,7 @@ async function generateLocalResponse(
       output += token;
       const now = typeof performance === "undefined" ? Date.now() : performance.now();
       chunks++;
-      if(cpuChat && shortForm && /[.!?。！？][”’"]?\s*$/u.test(output)){
+      if(cpuChat && shortForm && (/[.!?。！？][”’"]?\s*$/u.test(output) || (brief && /\n/u.test(token) && output.trim().length>=4))){
         const sentence=sanitizeLocalAIOutput(output);
         if(sentence && instruction && respectsRequest(instruction,sentence) &&
            assessLocalAIResponseQuality(sentence,instruction).valid && !/\b(?:Dr|Mr|Mrs|Prof|vs|vb|örn|\d+)\.$/iu.test(sentence)){

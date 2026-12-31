@@ -1,0 +1,15 @@
+lid|Reçelin kapağını açamadım bana yardım eder misin|Any tips for a lid that's stuck fast|Der Schraubdeckel klemmt und geht nicht auf|果酱瓶盖子很紧怎么拧开
+absorption|Dışarıda kar varken niye gürültü azalıyor|Why is everything so quiet after a snowfall|Dämpft Schnee auf der Straße den Schall|雪落下来后外面怎么这么安静
+echo|Büyük salonda sürekli bir yankı var|What would reduce the echo in a living room|Echo in meiner Wohnung verringern|大房间里说话有回声要怎么办
+dew|Duş aldığımda aynada buğu oluyor|What causes glass to fog when I walk indoors|Wieso beschlagen meine Fenster|冬天戴眼镜起雾有什么办法
+thermal|Metal masa niye tahtadan soğuk hissediliyor|Metal is colder to the touch than wood, why|Warum wirkt Stahl so kalt beim Berühren|为什么金属比木头摸着凉
+static|Kazağımı giydiğim anda çıtırtı oluyor|Why do I get a static shock taking off my sweater|Elektrische Aufladung beim Ausziehen eines Pullovers|为什么衣服会起静电
+pantry|Evde pirinç ve kabak buldum nasıl bir şey pişirsem|What can I cook for two with peppers and rice|Reis und Zucchini, was kann ich damit kochen|我有番茄和大米可以煮什么
+heading|Ormanda bir kış günü konulu başlık önerebilir misin|Make a headline about an old harbour|Schlag mir einen Titel für die Herbstreise vor|能给周末郊游的照片写个标题吗
+message|Arkadaşıma iyiliği için bir teşekkür mesajı hazırla|Please write an encouraging message for our team|Eine Nachricht als Dank an meine Kollegen schreiben|给伙伴们写一句加油的话
+naming|Çocuklar için masal podcastine isim bulur musun|Suggest a catchy name for a music show|Was wäre ein schöner Name für ein Kinderradio|为儿童广播取一个好听的名字
+other|Karın rengi neden beyaz|Does an empty jar weigh anything|Wann fällt hier der erste Schnee|雪花为什么是白色的
+other|Başlık nedir|Who is the author of this book|Was bedeutet das Wort Überschrift|解释一下标题的含义
+other|Kabaktan yapılan bir müzik aleti var mı|Is rice gluten free|Wie viel kostet ein Kilo Reis|米饭能冷冻吗
+other|Takımımız bu sezon kaç gol attı|Can you recall my name|Erinnerst du dich an meinen Namen|你知道我的名字吗
+other|Bir radyonun gözünden masal anlat|Compose a fairy tale about a glass bottle|Schreibe ein Gedicht über eine Schneeflocke|请讲一个关于雪人的故事
