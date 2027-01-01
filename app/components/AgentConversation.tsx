@@ -17,7 +17,7 @@ import { planAnswer, passageHighlights, reviseHighlights, translationInput, tran
 import { understandQuestion } from "../lib/agent-language";
 import { dialogueAnswer, practicalConversation } from "../lib/agent-dialogue";
 import { currentAnswer, currentQuery, followUpTopic } from "../lib/agent-current";
-import { hasPrivateDetails, comparisonSubjects, containsCredentials, decideSearch, explanationSubject, requestsPapers, searchHelp, searchTopic, safeKeywords } from "../lib/agent-search-intent";
+import { hasPrivateDetails, comparisonSubjects, containsCredentials, decideSearch, explicitSubject, explanationSubject, requestsPapers, searchHelp, searchTopic, safeKeywords } from "../lib/agent-search-intent";
 import { briefExchange, needsLookup, referenceAnswer } from "../lib/local-ai";
 import { localMessages, readThreads, switchThreads } from "../lib/agent-threads";
 import { threadKey, conversationKey as historyKey } from "../lib/device-data";
@@ -660,7 +660,7 @@ export function AgentConversation({ locale }: { locale: Locale }) {
       const topic=searchTopic(question);
       if (currentQuery(topic,locale)) return submitLookup(text,topic,stamp);
     }
-    if (!sensitive && explicit?.kind==="explicit" && searchMode!=="off") return submitLookup(text,explicit.topic,stamp);
+    if (!sensitive && explicit?.kind==="explicit" && searchMode!=="off") return submitLookup(text,explicitSubject(explicit.topic,locale),stamp);
     const live=!explicit && !sensitive && !locked && !scenario && !move && !dialogue && !practical && !highlights &&
       !reasoning.personal && safeKeywords(text) && currentQuery(searchTopic(question),locale);
     const liveHint=live && searchMode!=="auto" ? (searchMode==="off" ?
@@ -1069,7 +1069,7 @@ export function AgentConversation({ locale }: { locale: Locale }) {
   return <>
     <AgentAppBar locale={locale} rail={rail} newLabel={t.newChat}
       settingsLabel={panelTitles.settings} settings={()=>openPanel("settings")} newChat={()=>{reset();inputRef.current?.focus();}}
-      model={aiStatus==="ready"?activeModelLabel:aiStatus==="loading"?ai.loading:l("Hızlı mod","Fast mode","Schnellmodus","快速模式")}/>
+      model={aiStatus==="ready"?(cpuActive?"Qwen · "+currentCpu.label:activeModelLabel):aiStatus==="loading"?ai.loading:l("Hızlı mod","Fast mode","Schnellmodus","快速模式")}/>
     <div className="agent-workspace">
     <aside className="agent-side">{rail}</aside>
     <div className="agent-main">
@@ -1280,7 +1280,14 @@ export function AgentConversation({ locale }: { locale: Locale }) {
     ] as const).map(sample => sample[locale]), ...t.examples].map(([title, prompt]) => <button type="button" key={title} disabled={!!goal.trim() || !!attachment || !!visualFile || busy} onClick={()=>selectPrompt(prompt)}>{prompt}</button>)}</div></details>
       </div>
 
-    <div hidden={panel!=="settings"}><p className="agent-model-version">{AGENT_VERSION} · {l(
+    <div hidden={panel!=="settings"}>
+      <div className="agent-mode-status">
+        <strong>{aiStatus==="ready"?activeModelLabel:aiStatus==="loading"?ai.loading:l("Hızlı mod","Fast mode","Schnellmodus","快速模式")}</strong>
+        <span>{AGENT_VERSION}</span>
+      </div>
+      <p className="agent-model-version">{aiStatus==="ready"
+        ? l("Hızlı moda dönmek için modeli durdur.","Stop the model to return to Fast mode.","Stoppe das Modell für den Schnellmodus.","停止模型即可返回快速模式。")
+        : l(
       "Hızlı mod, varsa tarayıcıdaki modeli kullanır. Yaratıcı sohbet için Qwen’i açabilirsin. Yanıtlar hatalı olabilir.",
       "Fast mode can use an installed browser model. Enable Qwen for creative work. Answers can be inaccurate.",
       "Der Schnellmodus kann ein installiertes Browsermodell nutzen. Für kreative Aufgaben aktiviere Qwen. Antworten können Fehler enthalten.",
@@ -1313,7 +1320,7 @@ export function AgentConversation({ locale }: { locale: Locale }) {
             const detail=id==="small"?l("Daha az bellek","Less memory","Weniger Speicher","占用更少内存"):
               l("Daha fazla bellek, daha uzun bekleme","More memory, longer wait","Mehr Speicher, längere Wartezeit","内存占用更高，耗时更长");
             return <label key={id}><input type="radio" name="cpu-size" value={id} checked={cpuSize===id} onChange={()=>{revisionRef.current++;setCpuSize(id);chooseEngine("cpu");}}/>
-              <span><strong>{option.label}</strong> · {detail}<small>{!device.fits(id)?l("Alan yetersiz","Insufficient space","Zu wenig Speicher","存储空间不足"):saved===option.bytes?
+              <span className="cpu-choice"><strong>{option.label}</strong><span>{detail}</span><small>{!device.fits(id)?l("Alan yetersiz","Insufficient space","Zu wenig Speicher","存储空间不足"):saved===option.bytes?
                 l("Cihazda kayıtlı","Saved locally","Lokal gespeichert","已保存在设备上"):
                 saved?Math.floor(saved*100/option.bytes)+"% · "+size:size}</small></span>
             </label>;
