@@ -117,6 +117,20 @@ export function dialogueAnswer(input:string,locale:Locale,turns:Turn[]){
     return {answer:l("İyi akşamlar! Günün nasıl geçti?","Good evening! How was your day?","Guten Abend! Wie war dein Tag?","晚上好！今天过得怎么样？")};
   if(/^(?:merhaba|selam|hey|hello|hi|hallo|你好)[, !]*(?:nasilsin|naber|how are you|wie geht.s|你好吗)?$/u.test(t))
     return {answer:l(/nasilsin|naber/u.test(t)?"İyiyim, teşekkür ederim. Sen nasılsın, günün nasıl geçiyor?":"Merhaba! Günün nasıl geçiyor?","Hi! How’s your day going?","Hallo! Wie läuft dein Tag?","你好！今天过得怎么样？")};
+  // A reply to our own check-in is not a standalone fact question.
+  // Require the adjacent invitation and a whole reply. Never consume a
+  // new task just because it starts with a greeting or acknowledgement.
+  if(last && !last.web && !last.tools?.length && /gunun nasil|gune nasil|sen nasilsin|how.s your day|how was your day|wie (?:lauft|war) dein tag|今天过得怎么样/u.test(fold(last.answer))){
+    const reply=t.replace(/[\p{Extended_Pictographic}\uFE0F,，!?.。？！]+/gu," ").replace(/\s+/gu," ").trim();
+    const mood=reply.replace(/^(?:ben de|benim de|bugun|gunum|ben|today) /u,"")
+      .replace(/(?:\s+(?:sag ?ol(?:asin)?|tesekkur(?:ler| ederim)?|cok sukur|sukur(?:ler olsun)?|eyvallah|thanks|thank you|danke|sen nasilsin|ya sen|sen|and you|und dir)|谢谢|你呢)+$/u,"")
+      .replace(/^(?:cok sukur|sukur|thanks|danke) /u,"");
+    const positive=/^(?:(?:gayet|cok|oldukca|baya) )?(?:iyi(?:yim|dir|yiz)?|guzel|harika|super|keyifli|mukemmel|fena degil|yolunda|great|good|fine|pretty good|very well|i.m good|i am fine|gut|sehr gut|mir geht.s gut|很好|挺好|还不错)(?: (?:gidiyor|geciyor|gecti|basladi|simdilik))?$/u;
+    if(positive.test(mood)||/^(?:cok sukur|sukur|iyidir) (?:sag ?ol|tesekkurler)$/u.test(reply))
+      return {answer:l("Sevindim! Bugün seni en çok ne mutlu etti?","Glad to hear it! What’s been the best part of your day?","Das freut mich! Was war heute besonders schön?","真好！今天最让你开心的是什么？"),usedContext:true};
+    if(/^(?:pek |hic |cok |biraz )?(?:iyi degil(?:im)?|kotu(?:yum)?|yorgun(?:um)?|idare eder|eh iste|zor|berbat|not (?:so )?(?:good|great|well)|tired|rough|nicht so gut|schlecht|mude|不太好|很累)(?: (?:gidiyor|geciyor|gecti))?$/u.test(mood))
+      return {answer:l("Bugün seni en çok ne zorladı? İstersen anlat, dinliyorum.","What’s been the hardest part of today? I’m here if you’d like to talk.","Was war heute besonders schwer? Wenn du magst, erzähl mir davon.","今天最难的是什么？愿意的话可以和我说说。"),usedContext:true};
+  }
   if(last && /^(?:iyiyim|fena degil|guzel|idare eder|i.m fine|pretty good|mir geht.s gut|还不错)[, !]*(?:tesekkurler|tesekkur ederim|sag ol|thanks|danke|谢谢)?$/u.test(t))
     return {answer:l("Sevindim. Bugün aklında ne var?","Glad to hear it. What’s on your mind?","Das freut mich. Was beschäftigt dich heute?","真好！今天想聊什么？"),usedContext:true};
 

@@ -1,6 +1,10 @@
-# ByteQuant AI 8.8
+# ByteQuant AI 8.8.1
 
-The application version is independent of the model name. Model settings show the current version. The application also accepts valid 7.6, 7.7, 8.0, 8.0.1, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.6.1, 8.7 and 8.7.1 tool sessions and preserves unfinished input.
+The application version is independent of the model name. Model settings show the current version. The application also accepts valid 7.6, 7.7, 8.0, 8.0.1, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.6.1, 8.7, 8.7.1 and 8.8 tool sessions and preserves unfinished input.
+
+## 8.8.1 · Section revisions
+
+For known wordy phrases the editor can preview a local simplification without a model. When a model response is too close to the input, a change to a number, or a detected negation reversal, it keeps the input or labels the local fallback. The user decides which edits to apply.
 
 ## 8.8 · Local retrieval, editing and offline use
 

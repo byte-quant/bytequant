@@ -55,6 +55,14 @@ export function shorterPart(text:string,subject:string,locale:Locale) {
 
 export function validRewrite(before:string,part:string){
   const numbers=(s:string)=>(s.match(/\d+(?:[.,]\d+)?/gu)??[]).sort().join("|");
+  const words=(v:string)=>fold(v).match(/[\p{L}\d]+/gu)??[];
+  const a=words(before),b=words(part);
+  // A lone changed suffix or typo is not a useful rewrite.
+  if(a.length===b.length && a.every((w,i)=>w===b[i] ||
+    (Math.min(w.length,b[i].length)>=4 && (w.startsWith(b[i]) || b[i].startsWith(w) ||
+      (a.length>2 && w.length<=8 && b[i].length<=8 && w.slice(0,4)===b[i].slice(0,4))))))return false;
+  if(/\b(?:not|never|nicht|kein|degil|yok)\b|[不没]/u.test(fold(before)) !==
+    /\b(?:not|never|nicht|kein|degil|yok)\b|[不没]/u.test(fold(part)))return false;
   return part.trim().length>=Math.max(2,before.length*.4) && part.trim()!==before.trim() && part.length<=700 && !/[\r\n<>{}]|\x60{3}|https?:\/\//iu.test(part) &&
     !privateOrInstruction(part) && numbers(before)===numbers(part);
 }
@@ -72,4 +80,45 @@ export function validStructure(text:string) {
       rows.every(row=>row.startsWith("|")&&row.endsWith("|")&&row.split("|").length===rows[0].split("|").length);
   }
   return true;
+}
+
+// A small, explicit plain-language pass. Preserve names, figures, negatives
+// and quoted material. If no phrase applies, leave the section as written.
+const concise:Record<Locale,[RegExp,string][]>={
+  tr:[
+    [/en kısa süre (?:içerisinde|içinde)/giu,"en kısa sürede"],
+    [/en kısa sürede/giu,"bir an önce"],[/geri dönüş sağlamanız gerekiyor/giu,"yanıt vermeniz gerekiyor"],
+    [/lütfen bir an önce yanıt vermeniz gerekiyor/giu,"lütfen bir an önce yanıt verin"],
+    [/geri dönüş yapabilir misiniz/giu,"yanıt verebilir misiniz"],
+    [/bu sebepten dolayı/giu,"bu yüzden"],[/bu nedenle/giu,"bu yüzden"],
+    [/şu (?:an itibarıyla|anda)/giu,"şimdi"],[/ilk olarak/giu,"önce"],
+    [/daha sonrasında/giu,"sonra"],
+    [/gerekli olan/giu,"gerekli"],[/mümkün olduğu kadar/giu,"olabildiğince"],
+    [/kontrol ettiğinizden emin olun/giu,"kontrol edin"],[/bir araya getirin/giu,"birleştirin"],
+    [/gerçekten çok/giu,"çok"],[/söz konusu olan/giu,"söz konusu"]
+  ],
+  en:[
+    [/\bin order to\b/giu,"to"],[/\bat this point in time\b/giu,"now"],[/\bdue to the fact that\b/giu,"because"],
+    [/\bin the event that\b/giu,"if"],[/\bprior to\b/giu,"before"],[/\bmake use of\b/giu,"use"],
+    [/\bhas the ability to\b/giu,"can"],
+    [/\bwith regard to\b/giu,"about"],[/\bon a daily basis\b/giu,"daily"]
+  ],
+  de:[
+    [/\bzum jetzigen Zeitpunkt\b/giu,"jetzt"],[/\baus diesem Grund\b/giu,"deshalb"],
+    [/\bim Hinblick auf\b/giu,"für"],[/\bin der Lage ist\b/giu,"fähig ist"],
+    [/\baufgrund der Tatsache, dass\b/giu,"weil"],[/\bim Anschluss daran\b/giu,"danach"]
+  ],
+  zh:[[/在目前这个阶段/gu,"目前"],[/由于这个原因/gu,"因此"],[/在此之后/gu,"之后"],[/在这种情况下/gu,"此时"],[/有能力进行/gu,"能进行"]]
+};
+
+export function plainSection(text:string,locale:Locale) {
+  if(!text || text.length>700 || /[\n\r"“”«»<>{}\x60]|https?:/iu.test(text) || privateOrInstruction(text))return;
+  let value=text;
+  for(const [pattern,word] of concise[locale]){
+    value=value.replace(pattern,(found,offset)=>{
+      if(locale!=="zh" && (/\p{L}/u.test(value[offset-1]??"") || /\p{L}/u.test(value[offset+found.length]??"")))return found;
+      return /^\p{Lu}/u.test(found)?word[0].toLocaleUpperCase(locale)+word.slice(1):word;
+    });
+  }
+  return value===text?undefined:value;
 }

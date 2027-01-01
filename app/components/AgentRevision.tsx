@@ -2,7 +2,7 @@
 
 import {useEffect,useRef,useState} from "react";
 import type {Locale} from "../lib/site";
-import {formatAnswer,replacePart,shorterPart,validRewrite,validStructure} from "../lib/agent-revision";
+import {plainSection,formatAnswer,replacePart,shorterPart,validRewrite,validStructure} from "../lib/agent-revision";
 import {privateOrInstruction} from "../lib/agent-guard";
 
 export function AgentRevision({text,locale,goal,apply,rewrite}:{
@@ -22,7 +22,10 @@ export function AgentRevision({text,locale,goal,apply,rewrite}:{
   const lines=draft.split("\n");
   const current=lines[index]??"";
   const core=current.replace(/^\s*(?:[-*•]|\d{1,3}[.)])\s+/u,"");
+  const simple=plainSection(core,locale);
+  const shortened=shorterPart(core,goal,locale);
   const structured=/^\s*\||\x60{3}/mu.test(draft);
+  const fallback=l("Model yerine yerel sadeleştirme önerisi gösteriliyor.","Showing a local simplification because the model did not improve the text.","Lokaler Vereinfachungsvorschlag, da das Modell keine Verbesserung lieferte.","模型未给出合适的改写，当前显示本地简化建议。");
   const unchanged=l("Uygun bir değişiklik bulunamadı. Metni korudum.","No suitable change. Text kept.","Keine passende Änderung. Text beibehalten.","未找到合适的改写，原文已保留。");
   function change(next?:string) {
     if(!next || next===draft || next.length>3000){setNotice(unchanged);return;}
@@ -34,8 +37,17 @@ export function AgentRevision({text,locale,goal,apply,rewrite}:{
     task.current=controller;setPending(true);setNotice("");
     try {
       const part=(await rewrite(core,controller.signal)).trim();
-      if(!controller.signal.aborted)change(validRewrite(core,part)?replacePart(draft,index,part):undefined);
-    } catch {if(!controller.signal.aborted)setNotice(unchanged);}
+      if(!controller.signal.aborted){
+        const proposal=validRewrite(core,part)?part:simple;
+        change(proposal?replacePart(draft,index,proposal):undefined);
+        if(proposal===simple && simple)setNotice(fallback);
+      }
+    } catch {
+      if(!controller.signal.aborted){
+        if(simple)change(replacePart(draft,index,simple));
+        setNotice(simple?fallback:unchanged);
+      }
+    }
     finally{if(task.current===controller){task.current=null;setPending(false);}}
   }
   function close(){
@@ -60,10 +72,12 @@ export function AgentRevision({text,locale,goal,apply,rewrite}:{
       <textarea aria-label={edit} dir="auto" rows={6} maxLength={3000} value={draft} onChange={e=>{setDraft(e.target.value);setNotice("");setIndex(0);}}/>
       {!structured && draft.trim() && <div>
         <select value={index} aria-label={l("Bölüm","Section","Abschnitt","段落")} onChange={e=>{setIndex(Number(e.target.value));setNotice("");}}>
-          {lines.map((line,i)=>line.trim()?<option key={i} value={i}>{i+1} · {line.slice(0,48)}</option>:null)}
+          {lines.map((line,i)=>line.trim()?<option key={i} value={i}>{i+1} · {line.replace(/^\s*(?:[-*•]|\d{1,3}[.)])\s+/u,"").slice(0,48)}</option>:null)}
         </select>
-        <button type="button" disabled={!shorterPart(core,goal,locale)} onClick={()=>change(replacePart(draft,index,shorterPart(core,goal,locale)??""))}>
-          {l("Bölümü kısalt","Shorten section","Abschnitt kürzen","缩短此段")}</button>
+        {simple && <button type="button" onClick={()=>change(replacePart(draft,index,simple))}>
+          {l("Sadeleştir","Simplify","Vereinfachen","简化")}</button>}
+        {shortened && <button type="button" onClick={()=>change(replacePart(draft,index,shortened))}>
+          {l("Bölümü kısalt","Shorten section","Abschnitt kürzen","缩短此段")}</button>}
         {rewrite && <button type="button" disabled={!core || core.length>700 || privateOrInstruction(core)} onClick={()=>void regenerate()}>
           {l("Qwen ile yenile","Rewrite with Qwen","Mit Qwen umformulieren","用 Qwen 改写")}</button>}
       </div>}
