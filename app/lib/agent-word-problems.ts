@@ -31,6 +31,42 @@ function hands(t:string,lang:Locale){
     "30° × "+h+" + 0.5° × "+m+" = "+f(hour)+"°\n6° × "+m+" = "+f(minute)+"°";
 }
 
+// Angular distance travelled by one hand (not the smaller angle between
+// two hands). Keep complete turns, including elapsed times over 12 hours.
+function rotation(t:string,lang:Locale){
+  if(/\d{6}|[+*=%]|\d\s*\/\s*\d/u.test(t) || !/derece|degrees?|grad\b|度/u.test(t) || !/don|ilerle|turn|rotat|mov|dreh|转|走/u.test(t))return;
+  const hands=[/akrep|akreb|hour hand|stundenzeiger|时针/u,/yelkovan|minute hand|minutenzeiger|分针/u,/saniye ibresi|second hand|sekundenzeiger|秒针/u];
+  const rates=[30,360,21600];
+  const found=hands.map((r,i)=>r.test(t)?rates[i]:0).filter(Boolean);
+  if(found.length!==1 || /arasind|between|zwischen|夹角|[-−:]|eksi |minus |negative |negativ|负/u.test(t))return;
+  const hours:Record<string,number>={bir:1,iki:2,uc:3,dort:4,bes:5,alti:6,yedi:7,sekiz:8,dokuz:9,on:10,one:1,two:2,three:3,vier:4,zwei:2,drei:3};
+  const spans=[...t.matchAll(/(\d{1,5}(?:[.,]\d{1,6})?|\b(?:bir|iki|uc|dort|bes|alti|yedi|sekiz|dokuz|on|one|two|three|vier|zwei|drei))\s*(bucuk |and a half )?(saat(?:te)?\b|dakika(?:da)?\b|saniye(?:de)?\b|hours?\b|minutes?\b|seconds?\b|stunden?\b|minuten?\b|sekunden?\b|小时|分钟|秒)/gu)];
+  if(spans.length!==1)return;
+  const duration=spans[0];
+  if(/\d|(?:bucuk|yarim|half)\b/u.test(t.replace(duration[0],"")))return;
+  const unit=duration[3],n=(hours[duration[1]]??Number(duration[1].replace(",",".")))+(duration[2] ? .5:0);
+  const divisor=/saat|hour|stunde|小时/u.test(unit)?1:/dakika|minute|分钟/u.test(unit)?60:3600;
+  const f=(value:number)=>showNumber(lang,value);
+  return f(n)+" × "+f(found[0])+(divisor===1?"":" ÷ "+divisor)+" = "+f(n*found[0]/divisor)+"°";
+}
+
+function spokenPercent(t:string,lang:Locale){
+  const f=(value:number)=>showNumber(lang,value);
+  const fraction=t.match(/^(?:(?:was|wie viel) (?:ist|sind) |berechne )?(\d{1,6}(?:[.,]\d+)?)\s*(?:prozent|%) von (\d{1,10}(?:[.,]\d+)?)$/u);
+  if(fraction){
+    const rate=Number(fraction[1].replace(",",".")),base=Number(fraction[2].replace(",","."));
+    return f(base)+" × "+f(rate)+" ÷ 100 = "+f(base*rate/100);
+  }
+  // Chinese retail shorthand specifies the share retained, e.g. 八五折 = 85%.
+  const zh=t.match(/^(?:这件|一件|一个)?(?:商品|物品|衣服|产品)?(?:的)?(?:原价|价格|售价)?(?:为|是)?(\d{1,9}(?:\.\d{1,2})?)元?[,， ]?打?([一二三四五六七八九0-9]{1,2}|[1-9]\.[0-9])折(?:后|之后)?(?:的)?(?:价格|售价|现价|要付)?(?:是|为)?(?:多少|多少钱|多少元|几元)?$/u);
+  if(zh){
+    const v=zh[2].replace(/[一二三四五六七八九]/gu,c=>String("零一二三四五六七八九".indexOf(c)));
+    const factor=Number(v)/(v.length===2?100:10);
+    if(factor<=0 || factor>=1)return;
+    return f(Number(zh[1]))+" × "+f(factor)+" = "+f(Number(zh[1])*factor)+" 元";
+  }
+}
+
 function everyday(t:string,lang:Locale){
   if(!/\d/u.test(t)||t.length>160||/[-−]|(?:^|\s)eksi |negativ|https|(?:\d{10})/u.test(t))return;
   const fixed=fractions(t)??hands(t,lang);
@@ -69,12 +105,12 @@ function everyday(t:string,lang:Locale){
   }
   // Apply each percentage to the new balance (and keep the original for comparison).
   if(x.length===3&&/^\d+(?:[.,]\d+)?\s*(?:lira|tl|₺)/u.test(t)){
-    const rates=[...t.matchAll(/(?:yuzde\s*|%\s*)(\d+(?:[.,]\d+)?)\s*(zam|art|yuksel|indirim|dus|azal)/gu)];
+    const rates=[...t.matchAll(/(?:yuzde\s*|%\s*)(\d+(?:[.,]\d+)?)\s*(zam|art|yuksel|pahali|indirim|ucuzla|dus|azal)/gu)];
     if(rates.length!==2)return;
     let value=a;
     const work=[];
     for(const [,num,verb]of rates){
-      const factor=1+Number(num.replace(",","."))*(/zam|art|yuksel/u.test(verb)?1:-1)/100;
+      const factor=1+Number(num.replace(",","."))*(/zam|art|yuksel|pahali/u.test(verb)?1:-1)/100;
       if(factor<0||!Number.isSafeInteger(Math.round(value*100)))return;
       const updated=value*factor;
       work.push(f(value)+" × "+f(factor)+" = "+f(updated)+" TL");
@@ -85,7 +121,7 @@ function everyday(t:string,lang:Locale){
 }
 
 export function wordProblem(t:string,locale:Locale,raw:string){
-  const answer=everyday(t,locale);
+  const answer=t.length<=160 ? rotation(t,locale) ?? spokenPercent(t,locale) ?? everyday(t,locale):undefined;
   if(answer)return {answer};
   if(locale!=="tr")return;
   const [premise,ask,...rest]=t.split(/[.]\s*/u);

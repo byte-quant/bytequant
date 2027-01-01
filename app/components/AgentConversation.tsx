@@ -1,6 +1,7 @@
 "use client";
 
 import { localBulletin } from "../lib/agent-bulletin";
+import { devicePlan, startDraftTimer } from "../lib/agent-device";
 import { acquireCpuEngine, supportsCpu } from "../lib/agent-cpu";
 import { preferCandidate } from "../lib/agent-candidate";
 import { exactWords, respectsRequest } from "../lib/agent-answer-shape";
@@ -161,15 +162,19 @@ export function AgentConversation({ locale }: { locale: Locale }) {
   const [aiError, setAIError] = useState("");
   const [unchangedTurn,setUnchangedTurn] = useState<number>();
   const [aiEnvironment, setAIEnvironment] = useState<LocalAIEnvironment | null>(null);
-  const [selectedProfile, setSelectedProfile] = useState<LocalAIProfileId>("lite");
+  const [chosenProfile, setSelectedProfile] = useState<LocalAIProfileId>();
   const [cpuActive,setCpuActive]=useState(false);
-  const [cpuSize,setCpuSize]=useState<CpuSize>("small");
+  const [offline,setOffline]=useState(false);
+  const [preferredCPU,setCpuSize]=useState<CpuSize>();
+  const [chosenEngine,chooseEngine]=useState<"cpu"|"gpu">();
   const [cpuStored,setCpuStored]=useState({small:0,large:0});
+  const device=devicePlan(aiEnvironment,cpuStored,!!aiEnvironment && supportsCpu(),offline);
+  const cpuSize=preferredCPU??device.cpuSize;
+  const selectedProfile=chosenProfile??device.profile;
   const currentCpu=cpuProfiles[cpuSize];
   const cpuDownload=cpuSize==="small"?"533 MB":"1.28 GB";
   const cpuReady=cpuStored[cpuSize]===currentCpu.bytes;
   const cpuLabel="Qwen3.5 · "+currentCpu.label+" · CPU";
-  const [offline,setOffline]=useState(false);
   const searchMode=offline?"off":preferredSearch;
   const [activeProfile, setActiveProfile] = useState<LocalAIProfileId | null>(null);
   const [streamingResponse, setStreamingResponse] = useState("");
@@ -180,7 +185,7 @@ export function AgentConversation({ locale }: { locale: Locale }) {
   const [visualRequest, setVisualRequest] = useState<{ id: number; command: string; file: File | null; revision?:DesignRevision } | null>(null);
   const [design,setDesign]=useState<StudioDraft|null>(null);
   const studioTitle=l("Görsel Stüdyo","Design Studio","Bildstudio","视觉工作室");
-  const openStudio=useCallback(()=>setVisualRequest({id:Date.now(),command:"",file:null}),[]);
+  const openStudio=useCallback(()=>setVisualRequest({id:Date.now(),command:"",file:null}),[setVisualRequest]);
   useEffect(()=>{
     function fromLink(){
       const transfer=takeTransfer("agent","studio");
@@ -223,6 +228,9 @@ export function AgentConversation({ locale }: { locale: Locale }) {
   const aiInitAbortRef = useRef<AbortController | null>(null);
   const aiLeaseIdleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const readingRef=useRef<ReadingSession|null>(null);
+  const draftPerformance=useRef({attempts:0,slow:0});
+  const [offerDraft,setOfferDraft]=useState(false);
+  const acceptedDraft=useRef<AbortController|null>(null);
   const replyRef = useRef<AbortController | null>(null);
   const revisionRef = useRef(0);
   const fileReadRef = useRef(0);
@@ -300,7 +308,9 @@ export function AgentConversation({ locale }: { locale: Locale }) {
     const stopTimer = () => clearTimeout(timer);
     controller.signal.addEventListener("abort", stopTimer, { once: true });
     watch();
+    if(cpu)setCpuSize(cpuSize);
     setCpuActive(cpu);
+    draftPerformance.current={attempts:0,slow:0};
     setAIStatus("loading"); setAIError(""); setAIProgress({ progress: 0, text: ai.loading });
     try {
       const update=(progress:typeof aiProgress)=>{ watch(); setAIProgress(progress); };
@@ -310,7 +320,7 @@ export function AgentConversation({ locale }: { locale: Locale }) {
       setActiveProfile(lease.profileId);
       // Do not infer cache persistence from an engine running in memory.
       void inspectLocalAIEnvironment().then(environment => {
-        if (aiLeaseRef.current === lease && environment.supported) setAIEnvironment(environment);
+        if (aiLeaseRef.current === lease) setAIEnvironment(environment);
       }).catch(() => { /* storage may be unavailable in private browsing */ });
       setAIStatus("ready"); setAIProgress({ progress: 1, text: ai.enabled });
       scheduleLeaseIdleRelease();
@@ -376,7 +386,6 @@ export function AgentConversation({ locale }: { locale: Locale }) {
         if (disposed) return;
         setAIEnvironment(environment);
         if (revision !== revisionRef.current) return;
-        if (!aiInitAbortRef.current && !aiLeaseRef.current) setSelectedProfile(environment.recommendedProfile);
         if (!environment.supported) { setAIStatus("unsupported"); return; }
         let preferred: LocalAIProfileId | null = null;
         try {
@@ -384,7 +393,7 @@ export function AgentConversation({ locale }: { locale: Locale }) {
           if (stored === "lite" || stored === "balanced" || stored === "advanced") preferred = stored;
           else if (stored === LOCAL_AI_MODEL_ID) preferred = "lite";
         } catch { /* preference is optional */ }
-        if (!environment.softwareGPU && preferred && environment.cachedProfiles.includes(preferred) && !aiInitAbortRef.current && !aiLeaseRef.current) {
+        if (!environment.softwareGPU && !environment.saveData && preferred && environment.cachedProfiles.includes(preferred) && !aiInitAbortRef.current && !aiLeaseRef.current) {
           setSelectedProfile(preferred);
           void enableLocalAI(preferred);
         }
@@ -457,7 +466,15 @@ export function AgentConversation({ locale }: { locale: Locale }) {
     setCpuActive(false); setActiveProfile(null); setAIStatus(supportsLocalAI().supported ? "idle" : "unsupported"); setAIProgress({ progress: 0, text: "" }); setStreamingResponse(""); setBusy(false);
   }
 
+  function keepFirstDraft() {
+    if(!offerDraft || !replyRef.current)return;
+    acceptedDraft.current=replyRef.current;
+    setOfferDraft(false);
+    replyRef.current.abort();
+  }
+
   function stopGeneration() {
+    setOfferDraft(false);
     setResearching(false);
     generationRef.current += 1;
     replyRef.current?.abort();
@@ -473,6 +490,7 @@ export function AgentConversation({ locale }: { locale: Locale }) {
   }
 
   async function submitLookup(text:string, topic:string, {runId,submittedAt}:ReturnType<typeof beginRequest>, offer=false, previous?:Findings) {
+    setOfferDraft(false);
     const controller=new AbortController();
     replyRef.current=controller;
     activePromptRef.current=text;
@@ -532,6 +550,7 @@ export function AgentConversation({ locale }: { locale: Locale }) {
     if (!text || busy || readingFile) return;
     readingHistory.current = false;
     setShowLatest(false);
+    setOfferDraft(false); acceptedDraft.current=null;
     const stamp=beginRequest(generationRef);
     const {runId,submittedAt}=stamp;
     const sensitive = containsCredentials(text) || hasPrivateDetails(text);
@@ -709,6 +728,7 @@ export function AgentConversation({ locale }: { locale: Locale }) {
     replyRef.current = reply;
     const draft=useModel && move?.kind==="imagine" && !workflow && !submittedAttachment && !providedLease && move.draft
       ? move.answer : "";
+    setOfferDraft(!!draft && !!aiLeaseRef.current);
     activePromptRef.current = text; setBusy(true); setStreamingGoal(displayGoal);
     setStreamingResponse(draft ? l("İlk taslak","First draft","Erster Entwurf","初稿")+" · "+draft : ""); setAutomation(null); setAutomationError(""); setGoal("");
     try {
@@ -754,23 +774,27 @@ export function AgentConversation({ locale }: { locale: Locale }) {
         if (aiLeaseIdleTimerRef.current !== null) clearTimeout(aiLeaseIdleTimerRef.current);
       }
       if (!translated && !limited && lease && (aiStatus === "ready" || Boolean(providedLease))) {
+        const timer=lease.cpu && draft ? startDraftTimer(draftPerformance.current,device.limited) : undefined;
+        const budget=timer?.limit;
         try {
           const generated = await streamLocalAI(
             lease.engine,
             buildLocalAIMessages(locale, text, next, conversationContext, workflow, submittedAttachment, lease.profileId,!!lease.cpu),
             draft ? ()=>{} : setStreamingResponse,
             workflow ? "workflow" : "conversation",
-            lease.cpu ? locale+":cpu:"+cpuSize+":lite" : `${locale}:${lease.profileId}`,
+            [locale,...(lease.cpu?["cpu",cpuSize]:[]),...(providedLease?["retry"]:draft&&lease.cpu?["draft"]:[]),lease.profileId].join(":"),
             reply.signal,
             undefined,
-            draft ? 9_000 : candidate && !providedLease ? 6_000 : undefined,
-            draft ? 12_000 : candidate && !providedLease ? 10_000 : undefined,
+            budget ?? (draft ? 9_000 : candidate && !providedLease ? 6_000 : undefined),
+            budget ?? (draft ? 12_000 : candidate && !providedLease ? 10_000 : undefined),
           );
           if (runId !== generationRef.current) return;
-          if (generated && (workflow || preferCandidate(text,locale,generated,draft))) { answer = generated; mode = "ai"; }
+          if (!reply.signal.aborted && generated && (!providedLease || generated.trim()!==turns.at(-1)?.answer.trim()) && (workflow || preferCandidate(text,locale,generated,draft))) { answer = generated; mode = "ai"; }
         } catch (error) {
           if (runId !== generationRef.current) return;
-          if (error instanceof Error && error.message==="inference-budget") {
+          if (draft && acceptedDraft.current===reply) {
+            answer=draft;
+          } else if (error instanceof Error && error.message==="inference-budget") {
             // A slow but healthy engine can serve the next request. Do not
             // evict its weights or store an unfinished response in history.
             if (!draft && !workflow && needsLookup(locale,question,answer)) answer=l(
@@ -789,6 +813,11 @@ export function AgentConversation({ locale }: { locale: Locale }) {
               try { sessionStorage.removeItem(localAIOptInKey); } catch { /* avoid repeated failing warm-up */ }
               setCpuActive(false); setActiveProfile(null); setAIStatus("error");
             }
+          }
+        } finally {
+          if(runId===generationRef.current){
+            setOfferDraft(false);
+            if(!reply.signal.aborted)timer?.finish(mode==="ai");
           }
         }
       }
@@ -970,7 +999,9 @@ export function AgentConversation({ locale }: { locale: Locale }) {
 
   const prompts = useMemo(() => contextSuggestions(localTurns,locale), [localTurns,locale]);
   const selectedModel = LOCAL_AI_PROFILES[selectedProfile];
-  const recommendCPU=!!aiEnvironment && (!aiEnvironment.supported || aiEnvironment.softwareGPU===true) && supportsCpu();
+  const recommendCPU=chosenEngine?chosenEngine==="cpu":device.useCPU;
+  const cpuFits=device.fits(cpuSize);
+  const canUseCpu=cpuFits && (!offline || cpuReady);
   const selectedIsCached = aiEnvironment?.cachedProfiles.includes(selectedProfile) ?? false;
   async function interpretResults(results:Findings, signal:AbortSignal, question=turns.at(-1)?.goal) {
     if (!activeProfile || signal.aborted) return "";
@@ -1108,9 +1139,9 @@ export function AgentConversation({ locale }: { locale: Locale }) {
             const utterance = new SpeechSynthesisUtterance([turn.answer,turn.web?.synthesis].filter(Boolean).join("\n"));
             utterance.lang = tags[locale]; window.speechSynthesis.speak(utterance);
           }}><AgentIcon name="voice"/></button>
-          {latest && !turn.passage && !turn.citation && !turn.web && !turn.lookup && turn.intent === "conversation" && (!turn.transient || (searchMode==="off" && !turnRequest.personal && !turn.goal.includes("🖼") && !hasPrivateDetails(turn.goal) && !containsCredentials(turn.goal))) && !related && !turn.answer.includes("÷") && !/\d\s*[=≈]\s*\d/u.test(turn.answer) && !turn.answer.includes("\n• ") && (turn.mode!=="ai" || aiStatus==="ready") && (aiStatus==="ready" || needsLookup(locale,turn.goal,turn.answer) || turnRequest.open || (action && !action.exact)) && !turn.goal.includes("📎") && !turnRequest.protect && !action?.exact && !(turnRequest.target && cpuSize==="small" && (cpuActive || (recommendCPU && aiStatus!=="ready")) && (locale==="tr" || turnRequest.target==="Turkish")) && <button type="button" className="agent-upgrade-answer" disabled={busy || readingFile || !!goal.trim() || !!attachment || !!visualFile || aiStatus === "loading" || (offline && aiStatus!=="ready" && !(recommendCPU?cpuReady:selectedIsCached)) || (aiStatus === "unsupported" && !recommendCPU)} onClick={() => void answerAgainWithLocalAI(turn)}>{turn.mode === "ai" ? message.retry : aiStatus!=="ready" && recommendCPU ? l("CPU modeliyle yanıtla","Answer with CPU model","Mit CPU-Modell antworten","用 CPU 模型回答")+(cpuReady?"":" · "+cpuDownload) : message.upgrade}{aiStatus === "idle" && !recommendCPU && !selectedIsCached ? " · "+selectedModel.downloadLabel : ""}</button>}</nav></div></article></div>;
+          {latest && !turn.passage && !turn.citation && !turn.web && !turn.lookup && turn.intent === "conversation" && (!turn.transient || (searchMode==="off" && !turnRequest.personal && !turn.goal.includes("🖼") && !hasPrivateDetails(turn.goal) && !containsCredentials(turn.goal))) && !related && !turn.answer.includes("÷") && !/\d\s*[=≈]\s*\d/u.test(turn.answer) && !turn.answer.includes("\n• ") && (turn.mode!=="ai" || aiStatus==="ready") && (aiStatus==="ready" || needsLookup(locale,turn.goal,turn.answer) || turnRequest.open || (action && !action.exact)) && !turn.goal.includes("📎") && !turnRequest.protect && !action?.exact && !(turnRequest.target && cpuSize==="small" && (cpuActive || (recommendCPU && aiStatus!=="ready")) && (locale==="tr" || turnRequest.target==="Turkish")) && <button type="button" className="agent-upgrade-answer" disabled={busy || readingFile || !!goal.trim() || !!attachment || !!visualFile || aiStatus === "loading" || (aiStatus!=="ready" && (recommendCPU?!canUseCpu:(offline && !selectedIsCached))) || (aiStatus === "unsupported" && !recommendCPU)} onClick={() => void answerAgainWithLocalAI(turn)}>{turn.mode === "ai" ? message.retry : aiStatus!=="ready" && recommendCPU ? l("CPU modeliyle yanıtla","Answer with CPU model","Mit CPU-Modell antworten","用 CPU 模型回答")+(cpuReady?"":" · "+cpuDownload) : message.upgrade}{aiStatus === "idle" && !recommendCPU && !selectedIsCached ? " · "+selectedModel.downloadLabel : ""}</button>}</nav></div></article></div>;
       })}
-      {busy && <div className="agent-turn current"><article className="agent-message user"><div><p>{streamingGoal}</p></div></article><article className="agent-message assistant thinking"><span className="agent-avatar" aria-hidden="true"><AgentIcon name="sparkle"/></span><div><p>{streamingResponse || (aiStatus === "ready" ? ai.generating : t.thinking)}</p>{!streamingResponse && <i />}</div></article></div>}
+      {busy && <div className="agent-turn current"><article className="agent-message user"><div><p>{streamingGoal}</p></div></article><article className="agent-message assistant thinking"><span className="agent-avatar" aria-hidden="true"><AgentIcon name="sparkle"/></span><div><p>{streamingResponse || (aiStatus === "ready" ? ai.generating : t.thinking)}</p>{!streamingResponse && <i />}{offerDraft && <button type="button" className="agent-keep-draft" onClick={keepFirstDraft}>{l("Bu taslağı kullan","Use this draft","Entwurf übernehmen","使用此草稿")}</button>}</div></article></div>}
 
       {plan && !busy && showWorkflowPlan && <article className="agent-answer-card">
         <header><div><span>✓</span><div><small>{t.plan}</small><h2>{plan.conversation.intentSummary}</h2></div></div><strong>{Math.round(plan.confidence * 100)}%</strong></header>
@@ -1165,7 +1196,7 @@ export function AgentConversation({ locale }: { locale: Locale }) {
       <AgentResearch locale={locale} disabled={offline || busy} mode={searchMode} change={chooseMode} />
       <button type="button" disabled={busy} onClick={() => fileRef.current?.click()} aria-label={ai.attach} title={ai.attach}>＋ <span>{ai.attach}</span></button><button type="button" onClick={() => void beginVoice()} disabled={busy || voice === "listening"} aria-label={voice==="listening"?t.listening:t.voice} title={t.voice}>
         <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8" fill="none"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3"/></svg>
-        <span>{voice==="listening"?t.listening:t.voice}</span></button>{busy ? <button type="button" className="agent-stop-button" aria-label={ai.stop} onClick={stopGeneration}>■ <span>{ai.stop}</span></button> : <button type="button" className="primary-button" aria-label={busy?t.thinking:t.send} title={t.send} onClick={() => void submit()} disabled={!goal.trim() || busy || readingFile}><AgentIcon name="send"/></button>}</div></div>
+        <span>{voice==="listening"?t.listening:t.voice}</span></button>{busy ? <button type="button" className="agent-stop-button" aria-label={ai.stop} title={ai.stop} onClick={stopGeneration}><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22"><rect x="4" y="4" width="16" height="16" rx="3" fill="currentColor"/></svg></button> : <button type="button" className="primary-button" aria-label={busy?t.thinking:t.send} title={t.send} onClick={() => void submit()} disabled={!goal.trim() || busy || readingFile}><AgentIcon name="send"/></button>}</div></div>
     {!offline && searchMode==="off" && <p className="search-disclosure">{l("Web kapalı. Yeni mesajlar sekme geçmişine kaydedilmez.","Web off. New messages stay out of tab history.","Web aus. Neue Nachrichten bleiben außerhalb des Tabverlaufs.","联网已关闭。新消息不会保存到此标签页的历史记录中。")}</p>}
     {searchMode!=="off" && <p className="search-disclosure">
       {searchMode==="auto" ? l("Gerektiğinde web’de ararım. Özel bilgi yazmayın.","I search the web when needed. Avoid private details.","Websuche bei Bedarf aktiv. Keine privaten Daten eingeben.","需要时会自动搜索。请勿输入隐私信息。") :
@@ -1258,13 +1289,19 @@ export function AgentConversation({ locale }: { locale: Locale }) {
       <summary><span aria-hidden="true">✦</span><div><strong>{aiStatus === "ready" ? message.active : ai.automatic}</strong><small>{aiStatus === "ready" ? `${activeModelLabel} · ${ai.enabled}` : ({tr:"Qwen · GPU veya CPU · İlk indirme yaklaşık 0,45–2,4 GB",en:"Qwen · GPU or CPU · First download about 0.45–2.4 GB",de:"Qwen · GPU oder CPU · Erster Download ca. 0,45–2,4 GB",zh:"Qwen · GPU 或 CPU · 首次下载约 0.45–2.4 GB"})[locale]}</small></div><b>{aiStatus === "ready" ? "✓" : "+"}</b></summary>
     <section className={`agent-local-ai-panel agent-ai-auto ${aiStatus}`} aria-label={ai.automatic} aria-live="polite">
       {!supportsCpu() && aiStatus==="unsupported" && <p>{ai.unsupported}</p>}
-      {aiEnvironment?.softwareGPU && !cpuActive && aiStatus !== "ready" && <p role="note">{{
-        tr: "Tarayıcı yazılımsal grafik kullanıyor. Önce Hızlı modu veya CPU seçeneğini deneyin. Qwen 3.5 bu cihazda çok yavaş çalışabilir. İlk çıktı 60 saniyede gelmezse durdurulur.",
-        en: "Your browser is using software graphics. Try Instant mode or the CPU option first. Qwen 3.5 may be very slow here. It stops if there is no initial output in 60 seconds.",
-        de: "Der Browser nutzt Softwaregrafik. Probiere zuerst den Schnellmodus oder die CPU-Option. Qwen 3.5 kann hier sehr langsam sein und stoppt nach 60 Sekunden ohne erste Ausgabe.",
-        zh: "浏览器正在使用软件图形加速。建议先使用快速模式或 CPU 选项。Qwen 3.5 在此设备上可能很慢，若 60 秒内没有首次输出则停止。"
-      }[locale]}</p>}
-      {aiStatus === "loading" ? <><section className="agent-ai-progress" role="status"><span><i style={{ width: `${Math.round(aiProgress.progress * 100)}%` }} /></span><small>{Math.round(aiProgress.progress * 100)}% · {progressLabel}</small></section><button type="button" onClick={disableLocalAI}>{ai.cancelLoad}</button></> : aiStatus === "ready" ? <span className="agent-ai-ready-badge">{activeModelLabel} · {ai.enabled}</span> : aiEnvironment?.supported && !(aiEnvironment.softwareGPU && supportsCpu()) && aiStatus !== "unsupported" ? <button type="button" onClick={() => void enableLocalAI(selectedProfile)}>{ai.improve} · {selectedIsCached ? ai.cached : selectedModel.downloadLabel}</button> : null}
+      {aiEnvironment && aiStatus!=="ready" && aiStatus!=="loading" && (aiEnvironment.supported || supportsCpu()) &&
+        <p className="agent-device-advice" role="note">
+          <strong>{l("Cihaz önerisi","Device recommendation","Empfehlung","设备建议")} · {device.reason==="offline" || device.reason==="space"
+            ? l("Hızlı mod","Fast mode","Schnellmodus","快速模式")
+            : device.useCPU ? "CPU "+cpuProfiles[device.cpuSize].label : "WebGPU "+(device.profile==="lite"?"0.8B":device.profile==="balanced"?"2B":"4B")}</strong>
+          {device.reason==="offline"?l("Çevrimdışısın. Kayıtlı bir modeli seçebilir veya indirmeden devam edebilirsin.","Offline. Choose a saved model or continue without a download.","Offline. Nutze ein gespeichertes Modell oder arbeite ohne Download weiter.","当前离线。可用已保存模型或免下载继续。"):
+          device.reason==="space"?l("Model indirmek için yeterli boş alan yok.","There is not enough storage for the download.","Für den Download fehlt Speicherplatz.","可用空间不足。"):
+          device.reason==="saved"?l("Yeniden indirmeden açabilirsin.","Already saved on this device.","Bereits auf diesem Gerät gespeichert.","模型已保存在此设备。"):
+          device.reason==="light"?l("Küçük model daha az bellek ve veri kullanır.","The smaller model needs less memory and data.","Das kleine Modell benötigt weniger Speicher und Daten.","小模型更节省内存与流量。"):
+          device.reason==="gpu"?l("Tarayıcın grafik hızlandırmayı destekliyor.","Graphics acceleration is available.","Grafikbeschleunigung ist verfügbar.","浏览器可用图形加速。"):
+          l("Donanım hızlandırması olmadan işlemcini kullanabilirsin.","Use your CPU without graphics acceleration.","Die CPU läuft ohne Grafikbeschleunigung.","无需图形加速即可使用 CPU。")}
+        </p>}
+      {aiStatus === "loading" ? <><section className="agent-ai-progress" role="status"><span><i style={{ width: `${Math.round(aiProgress.progress * 100)}%` }} /></span><small>{Math.round(aiProgress.progress * 100)}% · {progressLabel}</small></section><button type="button" onClick={disableLocalAI}>{ai.cancelLoad}</button></> : aiStatus === "ready" ? <span className="agent-ai-ready-badge">{activeModelLabel} · {ai.enabled}</span> : aiEnvironment?.supported && !(aiEnvironment.softwareGPU && supportsCpu()) && aiStatus !== "unsupported" ? <button type="button" disabled={busy || (offline && !selectedIsCached)} onClick={() => {chooseEngine("gpu");void enableLocalAI(selectedProfile);}}>{ai.improve} · {selectedIsCached ? ai.cached : selectedModel.downloadLabel}</button> : null}
       {aiStatus==="ready" && <button type="button" className="agent-ai-stop-model" onClick={disableLocalAI}>{ai.stopModel}</button>}
       {aiEnvironment && supportsCpu() && aiStatus!=="loading" && aiStatus!=="ready" && <section className="cpu-option">
         <fieldset className="cpu-sizes">
@@ -1274,20 +1311,21 @@ export function AgentConversation({ locale }: { locale: Locale }) {
             const size=id==="small"?"533 MB":"1.28 GB";
             const saved=cpuStored[id];
             const detail=id==="small"?l("Daha az bellek","Less memory","Weniger Speicher","占用更少内存"):
-              l("Daha güçlü, daha yavaş","More capable, slower","Leistungsfähiger, langsamer","能力更强，速度较慢");
-            return <label key={id}><input type="radio" name="cpu-size" value={id} checked={cpuSize===id} onChange={()=>setCpuSize(id)}/>
-              <span><strong>{option.label}</strong> · {detail}<small>{saved===option.bytes?
+              l("Daha fazla bellek, daha uzun bekleme","More memory, longer wait","Mehr Speicher, längere Wartezeit","内存占用更高，耗时更长");
+            return <label key={id}><input type="radio" name="cpu-size" value={id} checked={cpuSize===id} onChange={()=>{revisionRef.current++;setCpuSize(id);chooseEngine("cpu");}}/>
+              <span><strong>{option.label}</strong> · {detail}<small>{!device.fits(id)?l("Alan yetersiz","Insufficient space","Zu wenig Speicher","存储空间不足"):saved===option.bytes?
                 l("Cihazda kayıtlı","Saved locally","Lokal gespeichert","已保存在设备上"):
                 saved?Math.floor(saved*100/option.bytes)+"% · "+size:size}</small></span>
             </label>;
           })}
         </fieldset>
-        <p>{l("WebGPU gerekmez. Yanıt süresi belleğe ve işlemcine bağlıdır.","No WebGPU needed. Speed depends on CPU and memory.","Kein WebGPU nötig. Tempo hängt von CPU und Speicher ab.","无需 WebGPU。速度取决于处理器与内存。")}</p>
-        <button type="button" disabled={busy || (offline && !cpuReady)} onClick={()=>{ revisionRef.current++;void enableLocalAI("lite",true); }}>
+        <p>{cpuReady?l("Açılış süresi cihazına bağlıdır.","Startup time depends on your device.","Die Startzeit hängt vom Gerät ab.","启动时间取决于设备。"):
+          l("Modeli bir kez indirip çevrimdışı kullanabilirsin. Web araştırması bağlantı gerektirir.","Download once to use the model offline. Web research requires a connection.","Nach dem Download läuft das Modell offline. Die Websuche braucht Internet.","模型下载后可离线使用，网络搜索需要联网。")}</p>
+        <button type="button" disabled={busy || !canUseCpu} onClick={()=>{ revisionRef.current++;chooseEngine("cpu");void enableLocalAI("lite",true); }}>
           {cpuReady?l("Cihazdan aç","Start locally","Lokal starten","从本机启动"):cpuStored[cpuSize]?l("İndirmeye devam et","Resume download","Download fortsetzen","继续下载"):
             l("İndir ve aç","Download and start","Laden und starten","下载并启动")+" · "+cpuDownload}</button>
       </section>}
-        {aiIssue && aiStatus === "error" && <section className="agent-ai-friendly-error" role="alert"><strong>{aiIssue.title}</strong><p>{aiIssue.message}</p><small>{aiIssue.action}</small><button type="button" onClick={() => void enableLocalAI(selectedProfile,cpuActive)}>{modeText.retry}</button><details><summary>{locale === "tr" ? "Teknik ayrıntı" : locale === "de" ? "Technisches Detail" : locale === "zh" ? "技术详情" : "Technical detail"}</summary><code title={aiError}>{aiError.slice(0, 240)}</code></details></section>}
+        {aiIssue && aiStatus === "error" && <section className="agent-ai-friendly-error" role="alert"><strong>{aiIssue.title}</strong><p>{aiIssue.message}</p><small>{aiIssue.action}</small><button type="button" disabled={busy || (cpuActive?!canUseCpu:offline && !selectedIsCached)} onClick={() => void enableLocalAI(selectedProfile,cpuActive)}>{modeText.retry}</button><details><summary>{locale === "tr" ? "Teknik ayrıntı" : locale === "de" ? "Technisches Detail" : locale === "zh" ? "技术详情" : "Technical detail"}</summary><code title={aiError}>{aiError.slice(0, 240)}</code></details></section>}
       {aiEnvironment?.supported && !cpuActive && <details className="agent-ai-settings"><summary>{ai.settings}<span>+</span></summary><div>
         <div className="agent-ai-profile-grid">
           {(["lite", "balanced", "advanced"] as LocalAIProfileId[]).map((profileId) => {
@@ -1295,12 +1333,12 @@ export function AgentConversation({ locale }: { locale: Locale }) {
             const profileLabel = profileId === "advanced" ? ai.advanced : profileId === "balanced" ? ai.balanced : ai.lite;
             const profileText = profileId === "advanced" ? ai.advancedText : profileId === "balanced" ? ai.balancedText : ai.liteText;
             const advancedWarning = profileId === "advanced" && aiEnvironment && !aiEnvironment.advancedEligible && !aiEnvironment.cachedProfiles.includes("advanced");
-            return <button type="button" key={profileId} className={`${selectedProfile === profileId ? "selected" : ""}${advancedWarning ? " device-warning" : ""}`} aria-pressed={selectedProfile === profileId} disabled={aiStatus === "loading" || aiStatus === "ready"} onClick={() => { revisionRef.current++; setSelectedProfile(profileId); }}><span><strong>{profileLabel}</strong><small>{profileText} · {aiEnvironment?.fp16 === false ? "FP32" : "FP16"} · ~{Math.ceil(profile.vramRequiredMB)} MB GPU</small></span><b>{profile.downloadLabel}</b>{aiEnvironment?.recommendedProfile === profileId && <em>{ai.recommended}</em>}{aiEnvironment?.cachedProfiles.includes(profileId) && <em>{ai.cached}</em>}{advancedWarning && <em>{ai.unavailableProfile}</em>}</button>;
+            return <button type="button" key={profileId} className={`${selectedProfile === profileId ? "selected" : ""}${advancedWarning ? " device-warning" : ""}`} aria-pressed={selectedProfile === profileId} disabled={aiStatus === "loading" || aiStatus === "ready"} onClick={() => { revisionRef.current++; chooseEngine("gpu");setSelectedProfile(profileId); }}><span><strong>{profileLabel}</strong><small>{profileText} · {aiEnvironment?.fp16 === false ? "FP32" : "FP16"} · ~{Math.ceil(profile.vramRequiredMB)} MB GPU</small></span><b>{profile.downloadLabel}</b>{aiEnvironment?.recommendedProfile === profileId && <em>{ai.recommended}</em>}{aiEnvironment?.cachedProfiles.includes(profileId) && <em>{ai.cached}</em>}{advancedWarning && <em>{ai.unavailableProfile}</em>}</button>;
           })}
         </div>
         <p>ⓘ {ai.download} {selectedIsCached ? ai.cached : selectedModel.downloadLabel}</p>
         {aiEnvironment.softwareGPU && supportsCpu() && aiStatus!=="loading" && aiStatus!=="ready" &&
-          <div className="cpu-option"><button type="button" disabled={busy} onClick={()=>void enableLocalAI(selectedProfile)}>
+          <div className="cpu-option"><button type="button" disabled={busy || (offline && !selectedIsCached)} onClick={()=>{chooseEngine("gpu");void enableLocalAI(selectedProfile);}}>
             {l("WebGPU ile dene","Try WebGPU","WebGPU testen","尝试 WebGPU")} · {selectedIsCached?ai.cached:selectedModel.downloadLabel}
           </button></div>}
         <small className="agent-ai-disclosure">{ai.disclosure}</small>

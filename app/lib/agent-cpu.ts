@@ -64,7 +64,7 @@ export async function acquireCpuEngine(onProgress:(p:LocalAIProgress)=>void,sign
       if (closed || (pending && !pending.done)) throw new Error("cpu-busy");
       const output:Pending={id:++id,tokens:[],done:false};
       pending=output;
-      worker.postMessage({kind:"generate",id:output.id,messages:request.messages,limit:request.max_tokens,temperature:request.temperature});
+      worker.postMessage({kind:"generate",id:output.id,messages:request.messages,grammar:request.grammar,limit:request.max_tokens,temperature:request.temperature});
       return (async function*() {
         try {
           while (true) {

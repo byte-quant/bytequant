@@ -580,3 +580,47 @@ body:has(.app-rail) #local-agent .ai-site-links {display:none}
 .desk #local-agent .agent-evidence-response p { white-space: pre-wrap; line-height: 1.65; }
 .desk #local-agent .agent-evidence-response small { line-height: 1.55; font-size: .84rem; }
 .desk #local-agent .agent-evidence-response a { text-decoration: underline; text-underline-offset: .2em; }
+
+#agent-visual #local-agent .agent-device-advice {
+  display: grid;
+  gap: .3rem;
+  border-inline-start: 3px solid var(--agent-accent, #4d63d7);
+  padding: 6px 12px;
+  line-height: 1.55;
+  margin: 0 0 8px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+#agent-visual #local-agent .agent-device-advice strong {color:var(--text);font-size:.94rem;}
+#agent-visual #local-agent .agent-message .agent-keep-draft {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 9px 16px;
+  margin-top: 12px;
+  border: 1px solid currentColor;
+  border-radius: 14px;
+  background: transparent;
+  font-size: .9rem;
+  line-height: 1.4;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--agent-accent, #4651c6);
+}
+#agent-visual #local-agent .agent-message .agent-keep-draft:hover { background: var(--agent-tint); }
+#agent-visual #local-agent .agent-keep-draft:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+
+#agent-visual #local-agent .agent-composer button.agent-stop-button {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  padding: 0;
+  border-radius: 50%;
+  color: #fff !important;
+  background: #bd3c2e !important;
+  border-color: #bd3c2e !important;
+}
+#agent-visual #local-agent .agent-composer button.agent-stop-button svg { display: block; width: 22px; height: 22px; }
