@@ -272,6 +272,7 @@ test("Short repeated blocks and echoed writing instructions cannot replace usefu
 
 test("grammatical overlap cannot stand in for the subject of a research question",()=>{
   for(const [topic,other,correct] of [
+    ["Does a volcano produce lightning", "Lightning on the Volcano", "Can a volcano produce lightning?"],
     ["Does a dolphin recognise its own voice", "Does a parrot recognise its own voice?", "A dolphin can recognise its own voice"],
     ["Can the cactus store its own water","How to store water in your own garden","Cactus water storage: how a cactus can store water"],
     ["Warum baut ein Biber seinen eigenen Damm","Warum baut ein Vogel seinen eigenen Nistplatz","Biber baut Damm"],

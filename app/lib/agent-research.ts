@@ -310,7 +310,11 @@ export function matchScore(title:string,topic:string) {
   // auxiliary. Other keywords must not outvote a missing subject.
   const subject=/^(?:(?:why|how|when|where) )?(?:does|did|do|can) (?:the |an? )?([a-z]{2,})\b/u.exec(query)?.[1];
   if(subject && subject===keys[0] && !matches(subject))return 0;
-  return keys.filter(matches).length/keys.length;
+  const coverage=keys.filter(matches).length/keys.length;
+  // A yes/no question needs evidence of the relationship too. A title
+  // containing only the two nouns can be a namesake (e.g. a film). Keep
+  // partial matches below the cutoff until the lead supports the question.
+  return subject && subject===keys[0] && coverage<.75 ? Math.min(coverage,.5) : coverage;
 }
 // Search encyclopedic articles by content words. Keep the full question
 // for passage selection and for the separate relevance checks below.
