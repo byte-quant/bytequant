@@ -106,6 +106,7 @@ export function ResearchBrief({locale,result,retry,interpret}:Props) {
       <details className="brief-list" open={result.academic || (!quotes.length && !record && !result.reading)}>
         <summary>{l("Kaynaklar","Sources","Quellen","来源")} · {all.length}{providers.size>1 && <span className="brief-indexes">{Array.from(providers).join(" · ")}</span>}</summary>
         {compareWithFacts && evidence}
+        {!result.reading && <small>{l("Sohbete [1] yazarak ilk kaydı yeniden inceleyebilirsin.","Type [1] in the chat to inspect the first record.","Gib im Chat [1] ein, um den ersten Eintrag zu prüfen.","在对话中输入 [1] 即可查看第一条记录。")}</small>}
         <ol>{all.map((entry,i)=><li key={entry.href}><a href={entry.href} target="_blank" rel="noopener noreferrer">
           <b>{i+1}</b><span>{entry.title}<small>{[entry.provider,entry.journal,entry.year].filter(Boolean).join(" · ")}</small></span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.65"><path d="M4 16 16 4M5 4h11v11"/></svg>
         </a></li>)}</ol>

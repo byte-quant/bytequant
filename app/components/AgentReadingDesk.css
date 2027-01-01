@@ -570,3 +570,13 @@ body:has(.app-rail) #local-agent .ai-site-links {display:none}
   #agent-visual #local-agent .agent-chat-app.has-turns>.agent-composer>textarea { min-height:44px; padding-block:3px; line-height:1.35; }
   #agent-visual #local-agent .agent-chat-app.has-turns>.agent-composer { padding-block:8px; gap:6px; }
 }
+
+.desk #local-agent .agent-evidence-response {
+  display: grid;
+  gap: .7rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.desk #local-agent .agent-evidence-response p { white-space: pre-wrap; line-height: 1.65; }
+.desk #local-agent .agent-evidence-response small { line-height: 1.55; font-size: .84rem; }
+.desk #local-agent .agent-evidence-response a { text-decoration: underline; text-underline-offset: .2em; }
