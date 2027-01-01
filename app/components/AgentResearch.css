@@ -58,5 +58,21 @@
 .desk #local-agent .cpu-sizes input { accent-color:var(--agent-accent); width:18px; height:18px; flex:none; margin:0; }
 .desk #local-agent .cpu-sizes label:has(:checked) { border-color:var(--agent-accent); background:var(--agent-tint); }
 .desk #local-agent .cpu-sizes label:focus-within { outline:2px solid var(--agent-accent); outline-offset:2px; }
-.desk #local-agent .cpu-sizes small { display:block; font-size:.83rem; color:var(--muted); }
+.desk #local-agent .agent-mode-status {
+  display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap;
+  gap:4px 12px; margin:6px 0; font-size:.94rem; color:var(--agent-accent);
+}
+.desk #local-agent .agent-mode-status span { color:var(--muted); font-size:.81rem; }
+.desk #local-agent .cpu-sizes label { min-width:0; cursor:pointer; }
+.desk #local-agent .cpu-choice {
+  display:grid; flex:1; min-width:0; grid-template-columns:auto minmax(0,1fr); align-items:baseline;
+  gap:3px 8px; line-height:1.4; overflow-wrap:anywhere;
+}
+.desk #local-agent .cpu-choice>span { grid-column:1/-1; color:var(--muted); font-size:.84rem; }
+.desk #local-agent .cpu-choice small { grid-area:1/2; justify-self:end; color:var(--muted); font-size:.81rem; }
+@media(min-width:620px) {
+  .desk #local-agent .cpu-sizes { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .desk #local-agent .cpu-sizes label { align-items:flex-start; }
+  .desk #local-agent .cpu-sizes input { margin-top:2px; }
+}
 .desk #local-agent .cpu-option>button { background:#4147ba; color:#fff; border-radius:14px; min-height:44px; width:100%; }

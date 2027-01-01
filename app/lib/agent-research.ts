@@ -88,7 +88,7 @@ async function wikipedia(topic:string, lang:Locale, signal:AbortSignal,question=
   const root="https://"+lang+".wikipedia.org";
   const process=/\b(?:neden|nasil|how|why|wie|warum)\b|为什么|如何|怎么/u.test(fold(question));
   const data=await read(root+"/w/api.php",{
-    action:"query",format:"json",origin:"*",generator:"search",gsrsearch:topic,gsrlimit:"3",
+    action:"query",format:"json",origin:"*",generator:"search",gsrsearch:articleQuery(topic),gsrlimit:"3",
     prop:"extracts",exintro:"1",explaintext:"1",exchars:process?"1100":"420",exlimit:"3",formatversion:"2"
   },signal);
   if (!data?.batchcomplete || data.error) throw new Error("search-unavailable");
@@ -289,19 +289,47 @@ function terms(text:string) {
 // Interrogative words are not evidence that two subjects match. Do not
 // award "why does ..." two matches when not one subject word is present.
 const questionWords=/^(?:neden|nasil|olur|oluyor|olusur|hangi|ne|icin|nedir|kim|bir|ve|mi|mu|why|does|did|what|how|are|is|when|where|the|of|and|to|do|can|happen|work|warum|wie|ist|sind|und|der|das|die|funktioniert|entsteht)$/u;
+// Possessives and articles can make two questions sound identical even
+// when their subjects differ. Only strip them inside questions so ordinary
+// names and titles (e.g. "Sein und Zeit") keep their distinguishing words.
+const questionGlue=/^(?:you|we|they|its|own|their|his|hers?|our|your|an?|ein(?:e|em|es|en|er)?|sein(?:e|em|es|en|er)?|ihr(?:e|em|es|en|er)?|eigen(?:e|em|es|en|er)|kendi(?:si|sine|sinin)?|onun|onlarin)$/u;
 export function matchScore(title:string,topic:string) {
-  const keys=terms(topic).filter(t=>!questionWords.test(t));
-  if (fold(title)===fold(topic)) return 2;
+  const query=fold(topic);
+  if (fold(title)===query) return 2;
+  // Count the topic, not the individual characters of a question prefix.
+  const stripped=query.replace(/^(?:为什么|为何|怎么|如何)(?:会有|会|有)?/u,"");
+  const question=/[?？]|\b(?:why|what|how|when|where|does|did|do|can|warum|wie|wieso|neden|nasil|niye|mi|mu)\b/u.test(query);
+  const keys=terms(stripped).filter(t=>!questionWords.test(t) && !(question && questionGlue.test(t)));
   if (!keys.length) return 0;
   const words=terms(title);
   if(keys.some(key=>/^\d{4}$/u.test(key) && !words.includes(key)))return 0;
   // MediaWiki often resolves a plural search to a singular page title.
-  return keys.filter(key=>words.some(w=>key===w ||
-    (w.length>=4 && ["s","en","er","e","ler","lar"].some(suffix=>key===w+suffix)))).length/keys.length;
+  const matches=(key:string)=>words.some(w=>key===w ||
+    (w.length>=4 && ["s","en","er","e","ler","lar"].some(suffix=>key===w+suffix)));
+  // A direct English question often starts with the subject after the
+  // auxiliary. Other keywords must not outvote a missing subject.
+  const subject=/^(?:(?:why|how|when|where) )?(?:does|did|do|can) (?:the |an? )?([a-z]{2,})\b/u.exec(query)?.[1];
+  if(subject && subject===keys[0] && !matches(subject))return 0;
+  return keys.filter(matches).length/keys.length;
 }
+// Search encyclopedic articles by content words. Keep the full question
+// for passage selection and for the separate relevance checks below.
+export function articleQuery(topic:string) {
+  if(!/^(?:(?:why|how|where|when) )?(?:does|do|did|can) |^(?:wie|warum) |\b(?:neden|nasil)\b/u.test(fold(topic)))return topic;
+  const terms=topic.split(/\s+/u).filter(word=>!questionWords.test(fold(word)) && !questionGlue.test(fold(word)));
+  return terms.length>=2 ? terms.join(" ") : topic;
+}
+
 function selectResults(rows:Source[],topic:string,limit:number) {
   const seen=new Set<string>();
-  return rows.map(item=>({item,score:matchScore(item.title,topic)})).filter(row=>row.score>=0.6)
+  return rows.map(item=>{
+    const score=matchScore(item.title,topic);
+    // A short encyclopedia title may identify the subject while the lead
+    // contains the requested detail. Never apply this to citation metadata.
+    if(score>0 && score<.6 && item.provider==="Wikipedia" && item.excerpt && articleQuery(topic)!==topic &&
+      matchScore(item.title+" "+item.excerpt,topic)>=.75)return {item,score:.6};
+    return {item,score};
+  }).filter(row=>row.score>=0.6)
     .sort((a,b)=>b.score-a.score).flatMap(({item})=>{
       const title=fold(item.title).replace(/[^\p{L}\d]/gu,"");
       if (!title || seen.has(title) || seen.has(item.href)) return [];

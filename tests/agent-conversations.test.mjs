@@ -269,3 +269,22 @@ test("Short repeated blocks and echoed writing instructions cannot replace usefu
   assert.match(conversationMove("Yağmur damlasını bir cümlede betimle.","tr",[]).answer,/yağmur damlasını/u);
   assert.ok(!conversationMove("Çalışma arkadaşımı tek cümlede betimle.","tr",[])?.answer.includes("ayna"));
 });
+
+test("grammatical overlap cannot stand in for the subject of a research question",()=>{
+  for(const [topic,other,correct] of [
+    ["Does a dolphin recognise its own voice", "Does a parrot recognise its own voice?", "A dolphin can recognise its own voice"],
+    ["Can the cactus store its own water","How to store water in your own garden","Cactus water storage: how a cactus can store water"],
+    ["Warum baut ein Biber seinen eigenen Damm","Warum baut ein Vogel seinen eigenen Nistplatz","Biber baut Damm"],
+    ["Bir arı kendi evini nasıl yapar","Bir kuş kendi yuvasını nasıl yapar","Arı evini nasıl yapar"],
+    ["为什么会有潮汐","为什么会有风","潮汐的成因"],
+  ]) {
+    assert.ok(matchScore(other,topic)<.6,topic);
+    assert.ok(matchScore(correct,topic)>=.6,correct);
+  }
+  for (const title of ["IT security","Her","Own","Sein und Zeit","为什么"]) assert.equal(matchScore(title,title),2);
+  assert.ok(matchScore("Solar panels","Can you explain solar panels")>=.6);
+  assert.ok(matchScore("Plant growth","How do plants grow")>0);
+  assert.ok(matchScore("IT security basics","IT security")>=.6);
+  assert.ok(matchScore("My first book","My first book review")>=.6);
+  assert.equal(matchScore("Costs in 2023","What are the costs in 2024"),0);
+});

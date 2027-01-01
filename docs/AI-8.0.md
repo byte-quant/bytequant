@@ -1,6 +1,14 @@
-# ByteQuant AI 8.7
+# ByteQuant AI 8.7.1
 
-The application version is independent of the model name. Model settings show the current version. The application also accepts valid 7.6, 7.7, 8.0, 8.0.1, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6 and 8.6.1 tool sessions and preserves unfinished input.
+The application version is independent of the model name. Model settings show the current version. The application also accepts valid 7.6, 7.7, 8.0, 8.0.1, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.6.1 and 8.7 tool sessions and preserves unfinished input.
+
+## 8.7.1 · Question interpretation and source relevance
+
+Question wording alone can match a misleading publication title. The title scorer now discounts possessives and articles in questions and ignores common Chinese question prefixes. Direct English questions with a leading auxiliary also check the first subject word. These are lexical safeguards. They may reject useful paraphrases and cannot establish a publication’s findings.
+
+Short questions can use a corrected spelling, including two missing internal letters in an unambiguous long vocabulary word. Short inverted questions are reordered only for supported patterns. The original text still drives permission checks, tools, and the user’s message in chat. An explicit search uses a corrected public subject only after the raw command passes the existing privacy checks. A spelling guess cannot turn a message into an explicit search command.
+
+For some questions, the encyclopedia search omits filler words. A short title with a subject match can be supported by the selected passage. This does not add providers or extra requests. The settings panel identifies the current mode separately from the app version and the selected model size.
 
 ## Stage 3 · Device selection and output checks in 8.7
 

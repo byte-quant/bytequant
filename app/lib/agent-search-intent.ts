@@ -1,3 +1,4 @@
+import { understandQuestion } from "./agent-language";
 import { fold } from "./search-text";
 import type { Locale } from "./site";
 
@@ -80,6 +81,7 @@ export function searchTopic(text:string) {
     .replace(/^(?:为什么会出现|为什么会有|如何形成)(.+)$/u,"$1")
     .replace(/^(?:who wrote|wer schrieb|in welchem land liegt|which country is)\s+/iu,"")
     .replace(/^(?:(?:what (?:is|are|was)|who (?:is|was)|where is|how (?:does|do|is|are)|what's|tell me about|explain|was (?:ist|sind)|wer (?:ist|war)|wie funktioniert|wie entsteht|wo liegt|erkläre)\s+(?:(?:the|an?|ein|eine|der|die|das)\s+)?)/iu,"")
+    .replace(/\s+(?:hakkında\s+)?(?:(?:kısaca|biraz)\s+)?(?:anlatabilir|açıklayabilir|bilgi verebilir)\s+misin$/iu,"")
     .replace(/\s+(?:nedir|kimdir|kimdi|ne demek|ne zaman doğdu|ne zaman öldü|ne zaman kuruldu|nerede doğdu|nerededir|nasıl çalışır|ne işe yarar|nasıl yapılır|doğum tarihi|ölüm tarihi|hakkında (?:bilgi(?: ver| verir misin)?|ne biliyorsun)|nasıl oluşur|neden oluşur|nasıl meydana gelir|nasıl gerçekleşir|nerede|anlatır mısın|açıklar mısın|work|formed|produced|born|founded|geboren|located|gestorben|died|gegründet)$/iu,"")
     .replace(/\s+(?:(?:(?:romanını|romanının|kitabını|kitabının|eserini|eserinin) )?(?:kim yazdı|yazarı kim(?:dir)?)|hangi ülkede(?:dir)?|located in)$/iu,"")
     .replace(/(?:是如何形成的|是怎么形成的|怎么形成|是什么|是谁|有哪些|如何工作|的资料|有什么作用|是怎么回事)$/u,"")
@@ -129,6 +131,16 @@ export function decideSearch(text:string,unanswered:boolean,hasInput=false):Sear
       || topic.length>110 || topic.split(/\s+/u).length>12 || (!explicit && ((t.match(/\d/gu)?.length??0)>=5 || /[“”"]|\b(?:yaz|write|edit|rewrite|correct|schreibe|translate|cevir|duzelt|hazirla|kaydet|sil|ekle|gonder|bende|bana ait|calculate|hesapla|could you|can you)\b|写一|翻译/u.test(t)))) return explicit?{kind:"private",topic:""}:undefined;
   if (/\b(?:anlik|bugunku fiyat|hava durumu|son dakika|dolar kuru|canli skor|weather|current price|breaking news|live score|stock price|wetter|aktienkurs|wechselkurs)\b|天气|实时价格|实时比分/u.test(t)) return {kind:"live",topic:""};
   return {kind:explicit?"explicit":"unknown",topic};
+}
+
+// Called only after the original command passes consent and privacy checks.
+// Reparse its public topic separately, including commands followed by a colon.
+export function explicitSubject(topic:string,locale:Locale) {
+  if(!safeKeywords(topic) || comparisonSubjects(topic)) return topic;
+  const fixed=understandQuestion(topic,locale);
+  if(fixed===topic || !safeKeywords(fixed))return topic;
+  const candidate=searchTopic(fixed);
+  return candidate.length>=2 && candidate.length<=110 && safeKeywords(candidate) ? candidate : topic;
 }
 
 export function searchHelp(kind:SearchDecision["kind"],locale:Locale) {

@@ -3,9 +3,9 @@ import assert from "node:assert/strict";
 import {understandQuestion} from "../app/lib/agent-language.ts";
 import {dialogueAnswer,recallAnswer} from "../app/lib/agent-dialogue.ts";
 import {resolveFastAnswer} from "../app/lib/agent-direct.ts";
-import {searchTopic,decideSearch} from "../app/lib/agent-search-intent.ts";
+import {searchTopic,decideSearch,explicitSubject} from "../app/lib/agent-search-intent.ts";
 import {currentQuery,currentAnswer,followUpTopic} from "../app/lib/agent-current.ts";
-import {research,briefSummary} from "../app/lib/agent-research.ts";
+import {research,briefSummary,articleQuery} from "../app/lib/agent-research.ts";
 import {createFastConversationResponse,explainLocalAIError,compactLocalAIConversationHistory, selectLocalAIConversationContext, buildLocalAIMessages,estimateLocalAITokens,LOCAL_AI_PROFILES} from "../app/lib/local-ai.ts";
 
 const signal=new AbortController().signal;
@@ -162,4 +162,46 @@ test("time-of-day greetings stay local without swallowing requests containing a 
       assert.equal(dialogueAnswer(greeting+", 3 × 7?",locale,[]),undefined);
     }
   }
+});
+
+test("noisy questions keep the subject through spelling and search routing",()=>{
+  for(const [lang,raw,subject] of [
+    ["tr","nasl olusr gökkuşağı?","gökkuşağı"],["tr","nedr fotsntez?","fotosentez"],
+    ["tr","fotosenteznedir","fotosentez"],["tr","yapay zeka çalışır nasıl?","yapay zeka"],
+    ["en","whta is atmsphre?","atmosphere"],["en","ecosystm what is?","ecosystem"],
+    ["de","wie ensteht ein Regnbogen?","Regenbogen"],["de","Fotosythese was ist?","Fotosynthese"],
+    ["zh","为什莫会有彩虹？","彩虹"]
+  ]){
+    const q=understandQuestion(raw,lang);
+    assert.equal(decideSearch(q,true)?.topic,subject,raw);
+    assert.equal(decideSearch(raw,false),undefined);
+  }
+  const command=decideSearch("Araştır: fotsntez nedir?",false);
+  assert.equal(command.kind,"explicit");
+  assert.equal(explicitSubject(command.topic,"tr"),"fotosentez");
+  assert.equal(decideSearch("Araştr fotsntez",false),undefined);
+  assert.equal(decideSearch("Araştır: parolam fotsntez",false)?.kind,"private");
+  for(const value of ["x=Fotsntez","fotsntez@example.org","'fotsntez'","fotsntez42","Fotsntez metni düzelt","Fotsntez değil","sifre: fotsntez"])
+    assert.equal(understandQuestion(value,"tr"),value);
+  assert.equal(articleQuery("Does the dolphin recognise its own voice"),"dolphin recognise voice");
+  assert.equal(articleQuery("My Own Private Idaho"),"My Own Private Idaho");
+});
+
+test("a matching article passage can support a short title but a different subject cannot",async t=>{
+  const topic="Does a dolphin recognise its own voice";
+  let searched="";
+  t.mock.method(globalThis,"fetch",async url=>{
+    const q=new URL(url).searchParams;
+    if(q.has("gsrsearch")){
+      searched=q.get("gsrsearch");
+      return Response.json({batchcomplete:true,query:{pages:[
+        {index:1,pageid:1,title:"Dolphin",extract:"A dolphin can recognise its own voice."},
+        {index:2,pageid:2,title:"Parrot",extract:"A parrot may recognise its own voice like a dolphin."}
+      ]}});
+    }
+    return Response.json({message:{items:[]},search:[],docs:[]});
+  });
+  const result=await research(topic,"en",new AbortController().signal,{question:topic});
+  assert.equal(searched,"dolphin recognise voice");
+  assert.deepEqual(result.articles.map(r=>r.title),["Dolphin"]);
 });
