@@ -6,7 +6,6 @@ import { preferCandidate } from "../lib/agent-candidate";
 import { exactWords, respectsRequest } from "../lib/agent-answer-shape";
 import { conversationMove } from "../lib/agent-open-talk";
 import { cachedCpuBytes, cpuProfiles, type CpuSize } from "../lib/cpu-profiles";
-import { briefType } from "../lib/agent-brief";
 import { installedModelAPI, promptInstalledModel } from "../lib/agent-browser-model";
 import { AgentIcon } from "./AgentIcon";
 import { AgentOrbit } from "./AgentOrbit";
@@ -708,7 +707,7 @@ export function AgentConversation({ locale }: { locale: Locale }) {
     }
     const reply = new AbortController();
     replyRef.current = reply;
-    const draft=useModel && move?.kind==="imagine" && !workflow && !submittedAttachment && !providedLease && briefType(text,locale)
+    const draft=useModel && move?.kind==="imagine" && !workflow && !submittedAttachment && !providedLease && move.draft
       ? move.answer : "";
     activePromptRef.current = text; setBusy(true); setStreamingGoal(displayGoal);
     setStreamingResponse(draft ? l("İlk taslak","First draft","Erster Entwurf","初稿")+" · "+draft : ""); setAutomation(null); setAutomationError(""); setGoal("");
@@ -774,7 +773,7 @@ export function AgentConversation({ locale }: { locale: Locale }) {
           if (error instanceof Error && error.message==="inference-budget") {
             // A slow but healthy engine can serve the next request. Do not
             // evict its weights or store an unfinished response in history.
-            if (!workflow && needsLookup(locale,question,answer)) answer=l(
+            if (!draft && !workflow && needsLookup(locale,question,answer)) answer=l(
               "Cihazdaki model zamanında yanıt üretemedi. Bu soruya güvenilir bir yerel yanıt bulamadım. Soruyu tek bir noktaya indirmeyi veya daha küçük modeli deneyebilirsin.",
               "The on-device model ran out of time. I couldn't verify a local answer. Try a shorter question or a smaller model.",
               "Das lokale Modell brauchte zu lange. Ich konnte keine zuverlässige Antwort prüfen. Versuche eine kürzere Frage oder ein kleineres Modell.",

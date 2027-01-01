@@ -1,3 +1,4 @@
+import { miniature } from "./agent-miniature";
 import { composeBrief } from "./agent-brief";
 import { exampleWord, respectsRequest } from "./agent-answer-shape";
 import { figurativeOperation, hasInlineSubject, invitesImagination } from "./agent-reasoning";
@@ -11,6 +12,7 @@ type Move = {
   answer:string;
   usedContext?:boolean;
   exact?:boolean;
+  draft?:boolean;
 };
 const say=(locale:Locale)=>(tr:string,en:string,de:string,zh:string)=>({tr,en,de,zh})[locale];
 const normalized=(input:string)=>fold(input.trim()).replace(/[?!.。！？]+$/u,"").trim();
@@ -289,8 +291,8 @@ export function conversationMove(input:string,locale:Locale,history:Turn[]=[],mo
       "Was ist für dich unverzichtbar? Vergleiche die Verpflichtung bei einer Zusage mit dem, was dir bei einer Absage entgeht. Könntest du die Entscheidung rückgängig machen?",
       "先确定自己的底线。答应意味着承担什么，拒绝又会错过什么？这个决定之后还能改变吗？")};
   }
-  const brief=composeBrief(input,locale);
-  if(brief && respectsRequest(input,brief))return {kind:"imagine",answer:brief};
+  const brief=composeBrief(input,locale) ?? miniature(input,locale);
+  if(brief && respectsRequest(input,brief))return {kind:"imagine",answer:brief,draft:true};
   if(!/^(?:what|who|which|was|wer)\b/u.test(t) && /\b(?:isim|ad|name|namen)\s+(?:oner\w*|bul|uret|for|vorschlagen)\b|取个名字/u.test(t) && !/kulup|kulubu|club|verein|社团/u.test(t)) {
     if(locale==="tr" && /pastane|firin|tatli|kahve|yemek|kafe|cafe|kitapci|sahaf|cicekci/u.test(t)){
       const count=t.match(/\b(bir|iki|uc|dort|bes|[1-5]) (?:farkli |yaratici )?(?:isim|ad)/u)?.[1];
