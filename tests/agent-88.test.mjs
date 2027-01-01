@@ -145,3 +145,22 @@ test("offline simplification offers an actual wording change without damaging da
   assert.equal(validRewrite("Do not enter.","Enter the room."),false);
   assert.equal(validRewrite("The sun is setting.","Daylight is fading."),true);
 });
+
+test("short replies answer the assistant's own check-in without swallowing a new request",async()=>{
+  const {briefExchange}=await import("../app/lib/local-ai.ts");
+  const {dialogueAnswer}=await import("../app/lib/agent-dialogue.ts");
+  const opening="merhaba nasılsın";
+  const previous=[turn(opening,briefExchange(opening,"tr",false).answer)];
+  for(const text of ["iyi çok şükür sağol","iyiyim çok şükür, sağ ol","Ben de iyiyim, teşekkür ederim 😊","gayet iyi gidiyor ya sen?"]){
+    const result=dialogueAnswer(text,"tr",previous);
+    assert.ok(result?.usedContext,text);
+    assert.match(result.answer,/Sevindim/u);
+  }
+  assert.match(dialogueAnswer("pek iyi değilim","tr",previous).answer,/zorladı/u);
+  assert.doesNotMatch(dialogueAnswer("iyi, 24 ile 8'i çarp","tr",previous)?.answer??"",/Sevindim/u);
+  assert.equal(dialogueAnswer("iyi çok şükür sağol","tr",[turn("5*5","25")]),undefined);
+  for(const [locale,question,reply] of [["en","How are you?","good thanks"],["de","Wie geht es dir?","gut danke"],["zh","你好吗","很好谢谢"]]){
+    const greeting=briefExchange(question,locale,false);
+    assert.ok(dialogueAnswer(reply,locale,[{...turn(question,greeting.answer),locale}])?.usedContext);
+  }
+});
