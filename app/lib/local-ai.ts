@@ -1,5 +1,7 @@
+import {rankSentences} from "./agent-retrieval";
+import type {Citation} from "./agent-source-context";
 import { briefType } from "./agent-brief";
-import { requestedShape, respectsRequest } from "./agent-answer-shape";
+import { exactWords, requestedShape, respectsRequest } from "./agent-answer-shape";
 import { hasInlineSubject, invitesImagination, planAnswer, revisionChain } from "./agent-reasoning";
 import { clubNameDraft } from "./agent-dialogue";
 import type { Findings } from "./agent-research";
@@ -125,6 +127,8 @@ export type LocalAIConversationTurn = {
   usedContext?: boolean;
   siteDestination?: AgentSiteDestination;
   web?: Findings;
+  passage?: boolean;
+  citation?: Citation;
   transient?: boolean;
   toolOutput?: string;
   lookup?: string;
@@ -1306,7 +1310,13 @@ export function buildLocalAIMessages(
   const single=cpu && (shortChat || story) && shape && !/[<>\n]/u.test(goal);
   const brief=cpu && !workflow && !attachment && !request.target && !request.reference && !request.count && !/[<>\n]/u.test(goal)
     ? briefType(goal,locale):undefined;
-  const prompt=brief && shape!=="word" ? ({
+  const words=cpu && !attachment && !workflow && !request.target ? exactWords(goal):undefined;
+  const prompt=words && words>1 ? ({
+    tr:"Sadece "+words+" Türkçe kelime yaz. Açıklama ekleme.",
+    en:"Return exactly "+words+" English words. No explanation.",
+    de:"Schreibe genau "+words+" deutsche Wörter. Keine Erklärung.",
+    zh:"只写"+words+"个中文词语，用空格分开。"
+  })[locale] : brief && shape!=="word" ? ({
     heading: {tr:"Tek bir Türkçe başlık yaz.",en:"One English headline only.",de:"Nur eine deutsche Überschrift.",zh:"只写一个中文标题。"},
     naming: {tr:"Sadece özgün bir Türkçe isim yaz.",en:"Give just one original name.",de:"Nur einen neuen Namen.",zh:"只给一个新名字。"},
     message: {tr:"Tek cümlelik doğal bir Türkçe mesaj yaz.",en:"Write the message in one sentence.",de:"Schreibe die Nachricht in einem Satz.",zh:"只写一句中文消息。"}
@@ -1341,7 +1351,7 @@ export function buildLocalAIMessages(
     : system;
   const fixedTokens = estimateLocalAITokens(prompt) + 24;
   const latestBudget = Math.max(1, tokenBudget - fixedTokens);
-  const compactLatest = (brief || shortChat || story) && !/[<>\n]/u.test(goal)
+  const compactLatest = (words || brief || shortChat || story) && !/[<>\n]/u.test(goal)
     ? truncateToTokenBudget(escapePromptData(goal.trim()),latestBudget,true)
     : latestUserMessage(goal, latestBudget, attachment);
   let remaining = tokenBudget - fixedTokens - estimateLocalAITokens(compactLatest);
@@ -1376,10 +1386,13 @@ export function selectLocalAIConversationContext(
   latestGoal: string,
   intent: LocalAIMode,
 ): LocalAIMessage[] {
+  // A source or document inspection is a boundary, never a training example
+  // or a prompt to pass to the next ordinary chat request.
+  turns=turns.slice(turns.findLastIndex(t=>!!(t.passage||t.citation))+1);
   const chain=revisionChain(turns,locale,latestGoal);
   const explicitReference = referencesLocalAIHistory(latestGoal) || !!chain.length;
   const sameLocale = turns.filter((turn) => turn.locale === locale && turn.goal.trim() && turn.answer.trim() &&
-    !turn.lookup && !/[📎🖼]/u.test(turn.goal) && (!turn.web || (explicitReference && turn.web.articles.length)));
+    !turn.lookup && !turn.passage && !turn.citation && !/[📎🖼]/u.test(turn.goal) && (!turn.web || (explicitReference && turn.web.articles.length)));
   const matchingIntent = sameLocale.filter((turn) => (turn.intent ?? (turn.tools.length ? "workflow" : "conversation")) === intent);
   const tokenSet = (value: string) => {
     const normalized = fold(value);
@@ -1399,7 +1412,14 @@ export function selectLocalAIConversationContext(
     return overlap / Math.max(1, Math.min(latestTokens.size, previousTokens.size));
   };
   // Rank for inclusion, then restore chronology so corrections follow their originals.
-  const ranked = matchingIntent.map((turn,index) => ({ index, score: relevance(turn) }))
+  const recall=explicitReference && latestTokens.size ? rankSentences(
+    matchingIntent.map(turn=>turn.goal+" "+turn.answer.slice(0,4000)),latestGoal,locale
+  ):[];
+  const ranked = matchingIntent.map((turn,index) => {
+    const row=recall.find(x=>x.i===index);
+    const score=relevance(turn);
+    return {index,score:row && !row.missingNumber && row.hits>=2 ? Math.max(score,row.coverage)+Math.min(.35,row.score*.05) : score};
+  })
     .filter(item => item.score >= .18)
     .sort((a,b) => b.score - a.score || b.index - a.index)
     .slice(0,5);
@@ -1417,9 +1437,17 @@ export function selectLocalAIConversationContext(
     if(preference) candidates.add(preference);
   }
   const selected=sameLocale.filter(turn=>candidates.has(turn));
+  const contextAnswer=(turn:LocalAIConversationTurn)=>{
+    const content=[turn.answer,turn.web?.reading?.detail,turn.web?.background,turn.web?.synthesis].filter(Boolean).join("\n");
+    if(!explicitReference || content.length<=900 || turn.web || turn.intent==="workflow")return content;
+    const sentences=content.split(/(?<=[.!?])\s+|(?<=[。！？])|\n+/u).filter(Boolean);
+    const relevant=rankSentences(sentences,latestGoal,locale)
+      .filter(r=>!r.missingNumber && r.hits>=2).slice(0,3).sort((a,b)=>a.i-b.i);
+    return relevant.length?relevant.map(r=>sentences[r.i]).join("\n"):content;
+  };
   return selected.flatMap((turn) => [
     { role: "user" as const, content: `[previous user message]\n${escapePromptData(sliceAtBoundary(turn.goal, 1_200))}` },
-    { role: "assistant" as const, content: `[previous assistant answer]\n${escapePromptData(sliceAtBoundary([turn.answer,turn.web?.reading?.detail,turn.web?.background,turn.web?.synthesis].filter(Boolean).join("\n"), 1_200))}` },
+    { role: "assistant" as const, content: `[previous assistant answer]\n${escapePromptData(sliceAtBoundary(contextAnswer(turn), 1_200))}` },
   ]);
 }
 
@@ -1444,7 +1472,7 @@ export function readLocalAIConversationHistory(raw: string | null, locale: Local
     return parsed.filter((item): item is LocalAIConversationTurn => {
       if (!item || typeof item !== "object") return false;
       const turn = item as LocalAIConversationTurn;
-      return !turn.web && !turn.lookup && !turn.transient && turn.locale === locale
+      return !turn.web && !turn.lookup && !turn.transient && !turn.citation && !turn.passage && turn.locale === locale
         && typeof turn.goal === "string" && turn.goal.length <= LOCAL_AI_HISTORY_GOAL_LIMIT
         && typeof turn.answer === "string" && turn.answer.length <= LOCAL_AI_HISTORY_ANSWER_LIMIT
         && Array.isArray(turn.tools) && turn.tools.length <= 6 && turn.tools.every((tool) => typeof tool === "string" && tool.length <= 180)
@@ -1889,7 +1917,8 @@ async function generateLocalResponse(
   const instruction=mode==="conversation" && !research ? messages.at(-1)?.content : undefined;
   const creative=cpuChat && !!instruction && invitesImagination(instruction);
   const brief=cpuChat && instruction && !/[<>\n]/u.test(instruction) ? briefType(instruction,locale):undefined;
-  const shortForm=cpuChat && instruction ? requestedShape(instruction) ?? brief : undefined;
+  const words=cpuChat && instruction ? exactWords(instruction):undefined;
+  const shortForm=cpuChat && instruction ? requestedShape(instruction) ?? words ?? brief : undefined;
   const started=Date.now();
   const concise=cpuChat && !creative && instruction && instruction.length<420 &&
     !/detay|uzun|adim|madd|tarif|kod |liste|hikaye|detailed|steps|recipe|story|ausfuhr|rezept|详细|步骤|故事|食谱|\d{2,}/u.test(fold(instruction));
@@ -1897,7 +1926,7 @@ async function generateLocalResponse(
     const stream = await engine.chat.completions.create({
       messages: requestMessages,
       stream: true,
-      max_tokens: research ? 175 : brief ? (brief==="message"?64:40) : mode === "workflow" ? Math.min(440, profile.maxOutputTokens) : profile.maxOutputTokens,
+      max_tokens: research ? 175 : words ? Math.min(112,words*6+8) : brief ? (brief==="message"?64:40) : mode === "workflow" ? Math.min(440, profile.maxOutputTokens) : profile.maxOutputTokens,
       temperature: research || mode === "workflow" ? 0.18 : creative ? .85 : attempt === 0 ? 0.38 : 0.24,
       top_p: mode === "workflow" ? 0.78 : 0.86,
       repetition_penalty: attempt === 0 ? 1.07 : 1.12,
@@ -1985,6 +2014,7 @@ async function generateLocalResponse(
     if (!repairedQuality.valid) throw new Error(`local-ai-response-quality-${repairedQuality.reason}`);
   }
   check();
+  if (instruction && !respectsRequest(instruction,finalOutput)) throw new Error("local-ai-response-quality-constraint");
   if (!research) rememberLocalAIResponse(cacheKey, finalOutput);
   onText(finalOutput);
   return finalOutput;

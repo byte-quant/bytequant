@@ -1,6 +1,15 @@
-# ByteQuant AI 8.5
+# ByteQuant AI 8.6
 
-The application version is independent of the model name. Model settings show the current version. The application also accepts valid 7.6, 7.7, 8.0, 8.0.1, 8.1, 8.2, 8.3 and 8.4 tool sessions and preserves unfinished input.
+The application version is independent of the model name. Model settings show the current version. The application also accepts valid 7.6, 7.7, 8.0, 8.0.1, 8.1, 8.2, 8.3, 8.4 and 8.5 tool sessions and preserves unfinished input.
+
+## Stage 2 · Evidence and follow-up questions in 8.6
+
+- Paste a question and a short passage in one turn, for example “According to the text, what was the 2024 budget? The 2024 budget was £35. The 2025 budget was £80.” Try “What about 2025?” and then “[1]”. The reader ranks the original sentences again, keeps their numbers and requires an exact match for numeric identifiers. It quotes the matching text. It cannot infer facts absent from the passage.
+- The reader accepts up to 20,000 characters, 160 sentences and 700 characters per sentence. It keeps the working text in memory for consecutive reading turns. A change of topic or thread ends the reading session. The document and the source inspection turns stay out of saved history and subsequent chat prompts.
+- Immediately after a research result, enter a source number such as “[2]” or “Second source”. The answer uses the displayed records without sending another query. Wikipedia excerpts keep a link to attribution and the license. A bibliographic record alone cannot establish a study's findings.
+- Research synthesis ranks evidence before prompting a ready model. It checks numbers and vocabulary against the records attached to each claim, rejects dangling references and keeps the underlying records if the model fails. These checks cannot prove factual accuracy or detect every reversed or misleading claim.
+- Short writing requests now check explicit word counts. For supported briefs, a model reply is compared with the local draft before display. A very short acknowledgement or a heading that drops the entire topic can be discarded. The checks are heuristics and can miss low-quality replies.
+- Run `node --experimental-strip-types --import ./tests/register-ts-loader.mjs tests/agent-grounding.test.mjs` for the four-language regression cases.
 
 ## Stage 1 · Local routing in 8.5
 
@@ -22,7 +31,7 @@ The small classifier under `app/lib/agent-intent.ts` predicts a task or a topic.
 
 No new pretrained checkpoint, hosted inference endpoint, external training corpus, paid plan or runtime dependency ships with this change. Existing notices and download sources are in THIRD_PARTY_NOTICES.md.
 
-Stage 2 will evaluate local evidence ranking, grounded generation and multi-turn references. Stage 3 will compare engines and device-specific performance with unseen tasks and human review before selecting defaults. Neither stage is enabled by this release.
+Stage 3 will compare engines and device-specific performance with unseen tasks and human review before selecting defaults. Device selection is unchanged in 8.6.
 
 ## Conversation behavior inherited from 8.4
 

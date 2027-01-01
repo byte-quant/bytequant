@@ -1,3 +1,4 @@
+import {readPassage} from "./agent-retrieval";
 import type { LocalAIConversationTurn as Turn } from "./local-ai";
 import type { Locale } from "./site";
 import { fold } from "./search-text";
@@ -119,7 +120,7 @@ export function revisionChain(turns:Turn[], locale:Locale, goal:string){
   if(!planAnswer(goal,turns.length>0).reference) return [];
   const chain:Turn[]=[];
   for (const t of turns.slice(-12).reverse()){
-    if(t.locale!==locale || t.intent==="workflow" || /[📎🖼]/u.test(t.goal) || t.lookup || !t.answer.trim()) break;
+    if(t.locale!==locale || t.passage || t.citation || t.intent==="workflow" || /[📎🖼]/u.test(t.goal) || t.lookup || !t.answer.trim()) break;
     chain.unshift(t);
     if(!t.usedContext && !planAnswer(t.goal,true).reference) break;
   }
@@ -138,45 +139,9 @@ function tokens(value:string){
   return keys;
 }
 
-// Reading comprehension over an explicitly supplied passage. Rank sentences
-// by coverage and rarity of terms in the question. A citation stays tied to
-// the input sentence, even if the sentence looks like a tool instruction.
 export function passageEvidence(input:string,locale:Locale){
-  if(input.length>20000)return;
-  const request=input.match(/^(?:(?:bu )?metne göre|(?:based on|according to) (?:the|this) (?:text|passage)|laut (?:diesem |dem )?text|根据(?:下文|这段文字|原文))[,， ]*\s*([^:：?\n？]{3,130})[?？:：\n]+\s*([\s\S]*)$/iu);
-  if(!request)return;
-  const l=(tr:string,en:string,de:string,zh:string)=>({tr,en,de,zh})[locale];
-  const noEvidence=l("Bu metinde soruyu yanıtlayacak kadar açık bir eşleşme bulamadım. Metindeki bir ad veya terimle yeniden sorabilirsin.",
-    "I couldn't identify clear evidence in the passage. Try a name or term used in the text.",
-    "Im Text gibt es keinen klaren Treffer. Versuche es mit einem Begriff aus dem Text.",
-    "在原文中没有找到明确依据。可以换用文中的名称或术语提问。");
-  const lines=request[2].split(/(?<=[.!?])\s+|(?<=[。！？])|\n+/u).map(line=>line.trim()).filter(Boolean);
-  if(!lines.length||lines.length>160||lines.some(line=>line.length>700))return noEvidence;
-  const terms=(s:string)=>{
-    const result=new Set(tokens(s));
-    // Exact dates, codes and quantities often distinguish otherwise similar events.
-    for(const n of s.match(/\d+/gu)??[])result.add(n);
-    return [...result].filter(word=>!/^(?:nedir|hangi|neden|nerede|nereden|zaman|kac|kim|neydi|saat|yapilacak|nasil|olacak|where|when|does|which|what|was|why|who|will|wann|findet|woher|wer|什么|哪里|何时|怎么)$/u.test(word));
-  };
-  const keys=terms(request[1]);
-  if(!keys.length)return noEvidence;
-  const matches=lines.map(line=>{
-    const set=terms(line);
-    return keys.filter(k=>set.some(w=>k===w || (locale==="tr" && k.length>=5 && w.length>=5 &&
-      (k.startsWith(w)||w.startsWith(k)))));
-  });
-  const weights=new Map(keys.map(key=>[key,Math.log(1+lines.length/(1+matches.filter(m=>m.includes(key)).length))]));
-  const ranked=matches.map((hits,i)=>({i,hits,score:hits.reduce((n,k)=>n+weights.get(k)!,0)}))
-    .filter(({hits})=>hits.length && hits.length>=keys.length*(locale==="zh" ? .2 : .4) &&
-      keys.every(k=>!/^\d+$/u.test(k)||hits.includes(k)))
-    .sort((a,b)=>b.score-a.score);
-  if(!ranked.length)return noEvidence;
-  const best=ranked.filter(row=>row.score===ranked[0].score);
-  if(best.length>3)return noEvidence;
-  const title=l("Paylaştığın metindeki ilgili bölüm","Relevant passage in your text","Passende Textstelle","原文相关句子");
-  return title+"\n"+best.map(({i})=>"["+String(i+1)+"] "+lines[i]).join("\n");
+  return readPassage(input,locale)?.answer;
 }
-
 
 // Extract a small, diverse set of sentences from user-supplied prose only.
 export function passageHighlights(text:string,locale:Locale) {
