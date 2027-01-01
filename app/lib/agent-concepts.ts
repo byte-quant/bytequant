@@ -6,6 +6,24 @@ import type {QuickResult} from "./agent-scenarios";
 type Text=[string,string,string,string];
 type Concept=[RegExp,RegExp,Text,Text];
 const concepts:Concept[]=[
+  [/meyve|\bmuz\b|\belma\b|fruit|banana|obst|frucht|banane|水果|香蕉/u,/tatlan|tatli|sweet|suss|变甜/u,
+    ["Olgunlaşırken birçok meyvede enzimler nişastayı daha küçük, tatlı şekerlere ayırır. Asit miktarının düşmesi de tatlılığı daha belirgin kılabilir.",
+     "In many ripening fruits, enzymes break starch into smaller sugars that taste sweet. Falling acidity can also make sweetness stand out.",
+     "Bei vielen Früchten bauen Enzyme während der Reifung Stärke zu Zucker ab. Wenn gleichzeitig der Säuregehalt sinkt, schmeckt die Frucht noch süßer.",
+     "很多水果成熟时，酶会把淀粉分解成有甜味的糖。酸度降低也会让甜味更明显。"],
+    ["Yeşil muzla sarı muzu karşılaştır. Bu değişimin büyüklüğü meyve türüne bağlıdır.","Compare a green banana with a yellow one. The amount of change depends on the fruit.","Vergleiche eine grüne mit einer gelben Banane. Der Effekt hängt von der Obstart ab.","可以对比青香蕉和黄香蕉。变化幅度因水果种类而异。"]],
+  [/gemi|tekne|ship\b|ships\b|boat|schiff|boot\b|轮船|船只|钢船/u,/yuz|batm|kaldirma kuvvet|float|sink|schwimm|untergeh|auftrieb|浮|不沉/u,
+    ["Gövdenin suya batan kısmı suyu yerinden eder. Bu suyun ağırlığı kadar bir kaldırma kuvveti oluşur. İçi boş gövde, gemi tamamen batmadan önce kendi ağırlığı kadar suyu yerinden edebilir.",
+     "The submerged hull displaces water. The water pushes up with a force equal to the weight of the displaced water. A hollow hull can displace its own weight of water before it is fully submerged.",
+     "Der Rumpf verdrängt Wasser. Die Auftriebskraft entspricht dem Gewicht des verdrängten Wassers. Durch den Hohlraum kann selbst ein Schiff aus Stahl genug Wasser verdrängen, bevor es ganz eintaucht.",
+     "船体浸入水中会排开水，浮力等于排开的水所受的重力。中空船体让钢船在完全没入水中之前就能排开足够多的水。"],
+    ["Aynı miktar oyun hamurunu önce top, sonra içi boş bir kayık biçiminde dene.","Try the same piece of clay as a ball and then as a hollow boat.","Forme ein Stück Knete erst zu einer Kugel, dann zu einem hohlen Boot.","试着把同一块橡皮泥先搓成球，再捏成小船。"]],
+  [/kulak|kulag|\bear(?:s)?\b|ohr|耳朵|耳压/u,/ucak|ucus|irtifa|inis|kalkis|airplane|flight|flying|landing|altitude|flug|landung|fliegen|飞机|起飞|降落/u,
+    ["Uçak yükselirken veya alçalırken kabin basıncı değişir. Orta kulaktaki hava basıncı hemen eşitlenmezse kulak zarının iki yanında fark oluşur.",
+     "Cabin pressure changes during climb and descent. If the air pressure in the middle ear lags behind, a pressure difference builds across the eardrum.",
+     "Beim Steigflug und im Sinkflug ändert sich der Kabinendruck. Der Druck im Mittelohr passt sich manchmal langsamer an. Dann entsteht ein Druckunterschied am Trommelfell.",
+     "飞机起降时，客舱气压变化，中耳的气压有时跟不上，鼓膜两侧就出现压力差。"],
+    ["Yutkununca östaki borusu kısa süre açılabilir. Duyduğun çıt sesi basıncın eşitlenmesine eşlik edebilir.","When you swallow, the Eustachian tube can briefly open. The pop can be the sound of the pressure equalizing.","Beim Schlucken öffnet sich die Ohrtrompete kurz. Beim Druckausgleich kann es im Ohr knacken.","吞咽时咽鼓管会短暂打开。压力平衡时可能听到轻轻的响声。"]],
   [/deprem|earthquake|erdbeben|地震/u,/olus|neden|sebep|nicin|why|cause|happen|occur|entsteh|warum|原因|发生/u,
     ["Levhalar hareket ederken bir fayın iki yanı sürtünmeyle bir süre kilitlenebilir. Gerilim sürtünmeyi aştığında kayalar aniden kayar. Açığa çıkan enerji sismik dalgalarla yayılır ve zemini sarsar.",
     "As plates move, friction can lock the sides of a fault together. When stress overcomes friction the rocks slip suddenly, releasing energy as seismic waves that shake the ground.",
@@ -117,8 +135,28 @@ const edit=/^(?:peki |bunu |bir |daha |biraz |even |noch |再)*(?:basit(?:ce)? a
 export function explainConcept(t:string,locale:Locale,prior:string[]):QuickResult|undefined{
   const follow=edit.test(t);
   const subject=follow?prior.findLast(p=>!edit.test(p))??"":t;
-  if(!/nasil|neden|niye|fark|nedir|neye|kac|anlat|acikla|\bmi(?:dir)?\b|\bmu(?:dur)?\b|why|how|what|explain|does|can |wie |warum|was |erklar|unterschied|怎么|为什么|如何|什么|区别|吗/u.test(subject)||
+  if(!/nasil|neden|niye|fark|nedir|neye|kac|anlat|acikla|\bmi(?:dir)?\b|\bmu(?:dur)?\b|why|how|what|explain|does|can |wie |warum|wieso|was |erklar|unterschied|怎么|为什么|如何|什么|区别|吗/u.test(subject)||
     /[\d:=%]|yaz|siir|hikaye|bugun|weather|today|write|poem|schreib|heute|今天|写|画|hesapla|orbit.{0,10}period|kac (?:gun|yil|saat)|how (?:long|fast|many)/u.test(subject))return;
+  const sky=/gokyuz|\bsky\b|himmel|天空|夜空/u.test(subject);
+  const warm=/kizil|kirmizi|turuncu|pembe|orange|pink|reddish|\bred\b|rotlich|\brot\b|红|橙/u.test(subject);
+  if(sky && warm && !/mars|gezegen|planet|yangin|wildfire|feuer|火星|火灾/u.test(subject)){
+    const night=/gece|night|nacht|夜/u.test(subject);
+    const day=/gun ?bat|gunes|sunset|sunrise|sonnen|日落|日出/u.test(subject);
+    const sun={
+      tr:"Güneş ufka yaklaştığında ışık atmosferde daha uzun yol alır. Mavi ışık daha çok saçıldığı için gözümüze ulaşan doğrudan ışıkta kırmızı ve turuncu tonlar baskınlaşır.",
+      en:"When the Sun is low, its light travels through more air. More blue light scatters out of the direct beam, leaving orange and red tones.",
+      de:"Tief stehendes Sonnenlicht legt einen längeren Weg durch die Luft zurück. Blaues Licht wird stärker gestreut, im direkten Licht überwiegen Rot und Orange.",
+      zh:"日出日落时，阳光穿过的大气层更厚。蓝光更容易被散射，直射光中的红色和橙色就更明显。"
+    };
+    const city={
+      tr:"Gece şehir ışıkları alçak bulutlardan geri saçılabilir. Sarı ve turuncu sokak lambaları bu tonu güçlendirir. Karla kaplı zemin de göğe daha çok ışık yansıtır.",
+      en:"At night, low clouds can scatter city lights back down. Amber streetlights give the glow a warm tint, and snow reflects more light upward.",
+      de:"Nachts streuen tiefe Wolken Licht aus der Stadt zurück. Gelbliche Straßenlampen färben den Himmel, Schnee reflektiert zusätzliches Licht nach oben.",
+      zh:"夜里，低云会把城市灯光散射回地面。暖色路灯让天空泛橙光，积雪还会向上反射更多光。"
+    };
+    return {answer:night?city[locale]:day?sun[locale]:sun[locale]+"\n\n"+city[locale],usedContext:follow};
+  }
+  if(/kulak|kulag|\bear(?:s)?\b|ohr|耳/u.test(subject) && /agri|kanama|tedavi|pain|bleed|medicine|schmerz|blutung|疼|痛|出血/u.test(subject))return;
   const matches=concepts.filter(([a,b])=>a.test(subject)&&b.test(subject));
   if(matches.length!==1)return;
   const index={tr:0,en:1,de:2,zh:3}[locale];

@@ -9,7 +9,7 @@ let current:AbortController|undefined;
 let chain=Promise.resolve();
 let cancelledThrough=0;
 
-type Task={profile?:CpuSize;temperature?:number;kind:"init"|"stop"|"generate";id:number;messages:{role:"system"|"assistant"|"user";content:string}[];limit:number};
+type Task={grammar?:string;profile?:CpuSize;temperature?:number;kind:"init"|"stop"|"generate";id:number;messages:{role:"system"|"assistant"|"user";content:string}[];limit:number};
 async function run(task:Task) {
   const id=task.id;
   // A new turn may time out while the previous call unwinds inside WASM.
@@ -34,7 +34,7 @@ async function run(task:Task) {
     // The iterator adapter can leave a rejected producer after an early exit.
     const signal=current.signal;
     await model.createChatCompletion({
-      messages:task.messages, max_tokens:Math.min(224,task.limit),
+      messages:task.messages, ...(task.grammar?{grammar:task.grammar}:{}), max_tokens:Math.min(224,task.limit),
       stream:true, chat_template_kwargs:{enable_thinking:false}, temperature:task.temperature??.35, top_p:creative?1:.92, top_k:20,
       penalty_repeat:1.1, penalty_freq:.12, penalty_present:creative?.7:.25, abortSignal:signal,
       onData(chunk) {

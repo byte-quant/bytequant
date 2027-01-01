@@ -21,6 +21,11 @@ export function exactWords(request:string){
 }
 
 export function wordTotal(answer:string){
+  // In a requested list, explicit spaces delimit entries. ICU dictionaries
+  // differ on compounds such as 娇嫩 and 鲜活. Still segment ordinary prose.
+  const list=answer.trim().replace(/[。！？.!?]$/u,"");
+  if(/^\p{Script=Han}{1,4}(?:[,，]?\s+\p{Script=Han}{1,4})+$/u.test(list))
+    return list.split(/\s+/u).length;
   if(/\p{Script=Han}/u.test(answer)&&typeof Intl.Segmenter==="function"){
     return [...new Intl.Segmenter("zh",{granularity:"word"}).segment(answer)].filter(w=>w.isWordLike).length;
   }
@@ -41,7 +46,19 @@ export function exampleWord(question:string){
     ??question.trim().match(/^use (?:the word )?[“"‘']?([\p{L}-]{2,30})[”"’']? in (?:a|one) sentence[.?!]?$/iu)?.[1];
 }
 
+export function requiredStoryWord(question:string){
+  const q=question.trim().replace(/[?!。！？.]+$/u,"");
+  if(q.length>160)return;
+  return q.match(/^(?:[iİ]çinde |[iİ]çerisinde )?[“"]?([\p{L}-]{2,32})[”"]? (?:kelimesi |sözcüğü )?geçen (?:tek|bir|1) cümlelik (?:bir )?(?:masal|öykü|hik[aâ]ye) (?:yaz|anlat|uydur)$/iu)?.[1]
+    ??q.match(/^(?:write|tell)(?: me)? a (?:one[- ]sentence|single[- ]sentence) (?:story|tale) (?:using|with|containing) the word ["“]?([\p{L}-]{2,32})["”]?$/iu)?.[1]
+    ??q.match(/^schreibe? eine Geschichte in einem Satz mit dem Wort ["„]?([\p{L}-]{2,32})["“]?$/iu)?.[1]
+    ??q.match(/^用一句话写一个包含[“"]?(\p{Script=Han}{1,12})[”"]?的故事$/u)?.[1];
+}
+
 export function respectsRequest(question:string,answer:string) {
+  const required=requiredStoryWord(question);
+  if(required && (/\p{Script=Han}/u.test(required) ? !answer.includes(required) :
+    !(fold(answer).match(/[\p{L}-]+/gu)??[] as string[]).includes(fold(required))))return false;
   const n=exactWords(question);
   if(n && wordTotal(answer)!==n)return false;
   const shape=requestedShape(question);

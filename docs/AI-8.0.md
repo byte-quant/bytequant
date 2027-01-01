@@ -1,6 +1,18 @@
-# ByteQuant AI 8.6.1
+# ByteQuant AI 8.7
 
-The application version is independent of the model name. Model settings show the current version. The application also accepts valid 7.6, 7.7, 8.0, 8.0.1, 8.1, 8.2, 8.3, 8.4, 8.5 and 8.6 tool sessions and preserves unfinished input.
+The application version is independent of the model name. Model settings show the current version. The application also accepts valid 7.6, 7.7, 8.0, 8.0.1, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6 and 8.6.1 tool sessions and preserves unfinished input.
+
+## Stage 3 · Device selection and output checks in 8.7
+
+Device recommendations use the available adapter, installed profiles, browser memory and core hints, remaining storage, network availability and the optional data-saver signal. Some browsers withhold these values. The recommendation prefers a compatible cached profile over another large download and avoids automatically selecting advanced GPU weights on a limited device. A CPU-only browser can still read the storage estimate. A cached profile must pass the existing load-time integrity checks. A recommendation never starts a new download. The user can select another profile.
+
+Short writing requests with a complete draft let the user accept it without waiting for generation. This interrupts the worker while keeping the accepted text. The separate stop button cancels the turn and returns the original request to the composer. The two actions must remain distinct.
+
+When a local draft already exists, CPU refinement has a 7 second allowance, or 5.5 seconds on devices reporting at most four GB of RAM or two logical processors. Two consecutive slow unsuccessful attempts reduce the allowance to 3.5 seconds. A successful answer restores the original budget. Closing or reloading the model clears these counters. Explicitly accepting the draft does not count as a slow response. CPU refinement skips the second generation attempt for an already usable draft. These limits do not apply to downloading, loading, or requests that lack a local draft.
+
+For explicit requests of two to twelve words, the CPU worker uses a bounded grammar from the existing Wllama runtime. Only trusted grammar fragments, an optional small vocabulary for supported descriptive topics and a validated word count shape decoding. For these topics, including libraries and cities, the model selects words from authored groups. Other requests use an open vocabulary. Explicit retries bypass the ordinary answer cache. A separate output check still counts words in the language of the answer. Short title candidates are checked for repeated halves before replacing an initial draft. Stronger claims about correctness, quality or speed require independent measurements on the intended hardware.
+
+No extra checkpoint or dependency was added. See `tests/agent-adaptive.test.mjs` for the profile, timing, output and conversation cases. Test language quality separately from format and time. Count local drafts, model calls and accepted generations separately. The 0.8B and 2B CPU runs in a Chromium instance are not physical mobile or GPU benchmarks.
 
 ## Stage 2 · Evidence and follow-up questions in 8.6
 
@@ -32,8 +44,6 @@ The small classifier under `app/lib/agent-intent.ts` predicts a task or a topic.
 | [SmolLM2 360M Instruct](https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct) | Apache-2.0 | Smaller candidate. No verified four-language quality advantage, so excluded from this release. |
 
 No new pretrained checkpoint, hosted inference endpoint, external training corpus, paid plan or runtime dependency ships with this change. Existing notices and download sources are in THIRD_PARTY_NOTICES.md.
-
-Stage 3 will compare engines and device-specific performance with unseen tasks and human review before selecting defaults. Device selection is unchanged in 8.6.
 
 ## Conversation behavior inherited from 8.4
 

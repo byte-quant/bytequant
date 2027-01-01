@@ -1,3 +1,4 @@
+import { wordGrammar } from "./agent-decoding";
 import {rankSentences} from "./agent-retrieval";
 import type {Citation} from "./agent-source-context";
 import { briefType } from "./agent-brief";
@@ -144,6 +145,7 @@ export type LocalAIEngine = {
         temperature: number;
         top_p: number;
         repetition_penalty: number;
+        grammar?:string;
         extra_body: { enable_thinking: false };
       }): Promise<AsyncIterable<{ choices: Array<{ delta?: { content?: string | null } }> }>>;
     };
@@ -162,6 +164,8 @@ export type LocalAIEnvironment = {
   fp16?: boolean;
   softwareGPU?: boolean;
   deviceMemoryGB?: number;
+  cores?:number;
+  saveData?:boolean;
   storageAvailableMB?: number;
   advancedEligible: boolean;
 };
@@ -218,15 +222,19 @@ export function supportsLocalAI() {
 
 export async function inspectLocalAIEnvironment(): Promise<LocalAIEnvironment> {
   const capability = supportsLocalAI();
-  if (!capability.supported) return { ...capability, recommendedProfile: "lite", cachedProfiles: [], advancedEligible: false };
-  const nav = navigator as Navigator & { deviceMemory?: number };
-  const gpu = await detectLocalGPU();
-  if (!gpu) return { supported: false, reason: "webgpu", recommendedProfile: "lite", cachedProfiles: [], advancedEligible: false };
-  const storage = await navigator.storage?.estimate?.().catch(() => undefined);
+  const fallback={...capability,recommendedProfile:"lite" as const,cachedProfiles:[],advancedEligible:false};
+  if(typeof window==="undefined" || typeof navigator==="undefined") return fallback;
+  const nav=navigator as Navigator & {deviceMemory?:number;connection?:{saveData?:boolean}};
+  const [storage,gpu]=await Promise.all([
+    navigator.storage?.estimate?.().catch(()=>undefined),
+    capability.supported?detectLocalGPU():null
+  ]);
   const storageAvailableMB = storage?.quota === undefined
     ? undefined
-    : Math.max(0, storage.quota - (storage.usage ?? 0)) / 1024 / 1024;
-  const recommendedProfile: LocalAIProfileId = gpu.fp16 && !gpu.softwareGPU && (nav.deviceMemory ?? 0) >= 8
+    : Math.max(0,storage.quota-(storage.usage??0))/1024/1024;
+  const device={deviceMemoryGB:nav.deviceMemory,cores:nav.hardwareConcurrency,saveData:nav.connection?.saveData,storageAvailableMB};
+  if(!gpu)return {...fallback,...device,supported:false,reason:capability.supported?"webgpu":capability.reason};
+  const recommendedProfile: LocalAIProfileId = gpu.fp16 && !gpu.softwareGPU && !device.saveData && (nav.deviceMemory ?? 0) >= 8
     && gpu.bufferMB >= 128
     && (storageAvailableMB === undefined || storageAvailableMB >= 1800)
     ? "balanced"
@@ -245,12 +253,11 @@ export async function inspectLocalAIEnvironment(): Promise<LocalAIEnvironment> {
       fp16: gpu.fp16,
       softwareGPU: gpu.softwareGPU,
       cachedProfiles: cached.filter((value): value is LocalAIProfileId => value !== null),
-      deviceMemoryGB: nav.deviceMemory,
-      storageAvailableMB,
+      ...device,
       advancedEligible,
     };
   } catch {
-    return { supported: true, reason: "ready", recommendedProfile, fp16: gpu.fp16, softwareGPU: gpu.softwareGPU, cachedProfiles: [], deviceMemoryGB: nav.deviceMemory, storageAvailableMB, advancedEligible };
+    return { supported: true, reason: "ready", recommendedProfile, fp16: gpu.fp16, softwareGPU: gpu.softwareGPU, cachedProfiles: [], ...device, advancedEligible };
   }
 }
 
@@ -1046,7 +1053,7 @@ export function createFastConversationResponse(locale: Locale, goal: string, his
   if (safetyBounded) return safetyBounded;
   if (/(seo|hreflang|canonical|arama motor|search engine|suchmaschine|搜索引擎|索引|indexing)/i.test(text)) return copy.seo;
   if (/(gizlilik|privacy|datenschutz|隐私|kvkk|gdpr|kişisel veri|personal data)/i.test(text)) return copy.privacy;
-  if (/(planla|plan yap|yol haritası|roadmap|make a plan|plane|fahrplan|计划|路线图)/i.test(text)) return copy.plan;
+  if (/(planla|plan yap|yol haritası|roadmap|make a plan|fahrplan|计划|路线图)/i.test(text) || (locale==="de" && /^(?:bitte )?plane\b/iu.test(text))) return copy.plan;
   if (/(?:kim yazdı|yazarı kim|who wrote|author of|wer schrieb|autor von|作者是谁|谁写)/iu.test(text)) return copy.explain;
   if (/(?:\byaz(?:ar mısın|abilir misin|mam|alım)?\b|taslak|metin oluştur|write|draft|compose|schreib|entwurf|撰写|草稿|写一)/i.test(text)) return copy.write;
   if (/(karar|seçenek|hangisini|decid|choose|option|entscheid|wahl|决定|选择)/i.test(text)) return copy.decide;
@@ -1312,12 +1319,12 @@ export function buildLocalAIMessages(
     ? briefType(goal,locale):undefined;
   const words=cpu && !attachment && !workflow && !request.target ? exactWords(goal):undefined;
   const prompt=words && words>1 ? ({
-    tr:"Sadece "+words+" Türkçe kelime yaz. Açıklama ekleme.",
+    tr:"Yalnızca "+words+" Türkçe sözcük. Virgülle ayır.",
     en:"Return exactly "+words+" English words. No explanation.",
     de:"Schreibe genau "+words+" deutsche Wörter. Keine Erklärung.",
     zh:"只写"+words+"个中文词语，用空格分开。"
   })[locale] : brief && shape!=="word" ? ({
-    heading: {tr:"Tek bir Türkçe başlık yaz.",en:"One English headline only.",de:"Nur eine deutsche Überschrift.",zh:"只写一个中文标题。"},
+    heading: {tr:"Tek bir özgün Türkçe başlık yaz. Konuyu tekrarlama.",en:"One English headline only.",de:"Nur eine deutsche Überschrift.",zh:"只写一个中文标题。"},
     naming: {tr:"Sadece özgün bir Türkçe isim yaz.",en:"Give just one original name.",de:"Nur einen neuen Namen.",zh:"只给一个新名字。"},
     message: {tr:"Tek cümlelik doğal bir Türkçe mesaj yaz.",en:"Write the message in one sentence.",de:"Schreibe die Nachricht in einem Satz.",zh:"只写一句中文消息。"}
   })[brief][locale] : single ? (shape==="word" ? {
@@ -1908,7 +1915,10 @@ async function generateLocalResponse(
   const cacheKey = responseCacheKey(messages, mode, cacheScope);
   const research = cacheScope.includes(":research:");
   const cpuChat=cacheScope.includes(":cpu:") && mode==="conversation" && !research;
-  const cached = research ? "" : readCachedLocalAIResponse(cacheKey);
+  // An explicit retry asks for a fresh sample. Never replay an answer the
+  // user just declined, or overwrite the ordinary response cache with it.
+  const cacheable=!research && !cacheScope.includes(":retry:");
+  const cached = cacheable ? readCachedLocalAIResponse(cacheKey) : "";
   if (cached) { onText(cached); return cached; }
   const profileId = profileFromCacheScope(cacheScope);
   const localeCandidate = cacheScope.split(":")[0];
@@ -1918,6 +1928,7 @@ async function generateLocalResponse(
   const creative=cpuChat && !!instruction && invitesImagination(instruction);
   const brief=cpuChat && instruction && !/[<>\n]/u.test(instruction) ? briefType(instruction,locale):undefined;
   const words=cpuChat && instruction ? exactWords(instruction):undefined;
+  const grammar=words && instruction ? wordGrammar(instruction,locale):undefined;
   const shortForm=cpuChat && instruction ? requestedShape(instruction) ?? words ?? brief : undefined;
   const started=Date.now();
   const concise=cpuChat && !creative && instruction && instruction.length<420 &&
@@ -1925,6 +1936,7 @@ async function generateLocalResponse(
   const generate = async (requestMessages: typeof messages, attempt: number) => {
     const stream = await engine.chat.completions.create({
       messages: requestMessages,
+      ...(grammar ? {grammar}:{}),
       stream: true,
       max_tokens: research ? 175 : words ? Math.min(112,words*6+8) : brief ? (brief==="message"?64:40) : mode === "workflow" ? Math.min(440, profile.maxOutputTokens) : profile.maxOutputTokens,
       temperature: research || mode === "workflow" ? 0.18 : creative ? .85 : attempt === 0 ? 0.38 : 0.24,
@@ -1992,7 +2004,7 @@ async function generateLocalResponse(
   const firstQuality = assessLocalAIResponseQuality(finalOutput,instruction);
   if (!firstQuality.valid) {
     onText("");
-    if (cpuChat && Date.now()-started>15_000) throw new Error("local-ai-response-quality-"+firstQuality.reason);
+    if (cpuChat && (cacheScope.includes(":draft:") || Date.now()-started>15_000)) throw new Error("local-ai-response-quality-"+firstQuality.reason);
     // Never append a full failed generation to a full prompt. Reserve the
     // output allowance and preserve the request, not the failed draft.
     const remaining=profile.contextTokenBudget-messages.reduce((n,m)=>n+estimateLocalAITokens(m.content)+12,0)
@@ -2015,7 +2027,7 @@ async function generateLocalResponse(
   }
   check();
   if (instruction && !respectsRequest(instruction,finalOutput)) throw new Error("local-ai-response-quality-constraint");
-  if (!research) rememberLocalAIResponse(cacheKey, finalOutput);
+  if (cacheable) rememberLocalAIResponse(cacheKey, finalOutput);
   onText(finalOutput);
   return finalOutput;
 }
