@@ -360,6 +360,9 @@
 .desk #local-agent .agent-equation p+p { margin-top:6px; font-size:.93rem; color:var(--muted); white-space:pre-wrap; }
 .desk #local-agent .response-text :is(p,li) { text-wrap:pretty; }
 .desk #local-agent .response-text :is(ul,ol) { display:grid; gap:8px; padding-inline-start:1.4rem; }
+.desk #local-agent .response-text li { display:list-item; margin:0; padding:0; }
+.desk #local-agent .response-text ol>li { list-style:decimal outside; }
+.desk #local-agent .response-text ul>li { list-style:disc outside; }
 .desk #local-agent .response-text li::marker { color:var(--agent-accent); font-weight:650; }
 .desk #local-agent .agent-code { min-width:0; background:var(--agent-tint); border-radius:15px; overflow:hidden; }
 .desk #local-agent .agent-code>div { display:flex; align-items:center; justify-content:space-between; padding:3px 10px 3px 15px; color:var(--muted); font-size:.84rem; border-bottom:1px solid var(--line); }
@@ -624,3 +627,21 @@ body:has(.app-rail) #local-agent .ai-site-links {display:none}
   border-color: #bd3c2e !important;
 }
 #agent-visual #local-agent .agent-composer button.agent-stop-button svg { display: block; width: 22px; height: 22px; }
+
+/* Local answer editing stays inside the message column. */
+.desk #local-agent .bq-revise { margin-block:10px; min-width:0; color:var(--text); }
+.desk #local-agent .bq-revise summary { width:fit-content; color:var(--agent-accent); font-size:.88rem; font-weight:600; cursor:pointer; padding-block:10px; }
+.desk #local-agent .bq-revise[open] { border:1px solid var(--line); border-radius:16px; padding:4px 12px 12px; background:var(--surface); }
+.desk #local-agent .bq-revise fieldset { border:0; margin:0; padding:0; min-width:0; }
+.desk #local-agent .bq-revise fieldset>div { display:flex; flex-wrap:wrap; gap:6px; margin-block:8px; }
+.desk #local-agent .bq-revise :is(select,textarea,button),.desk #local-agent .bq-history-search {
+  min-width:0; max-width:100%; min-height:44px; border:1px solid var(--line); padding:8px 12px;
+  font:inherit; line-height:1.45; background:var(--surface); color:var(--text); border-radius:11px;
+}
+.desk #local-agent .bq-revise :is(textarea,select),.desk #local-agent .bq-history-search { display:block; width:100%; font-size:1rem; }
+.desk #local-agent .bq-revise textarea { resize:vertical; min-height:120px; }
+.desk #local-agent .bq-revise button { cursor:pointer; font-size:.86rem; font-weight:600; }
+.desk #local-agent .bq-revise button.save-part { color:white; background:#4147ba; }
+.desk #local-agent .bq-revise :disabled { opacity:.58; cursor:default; }
+.desk #local-agent .bq-revise small:not(:empty){ display:block; margin-top:8px; }
+.desk #local-agent .bq-history-search { margin:6px 0; }

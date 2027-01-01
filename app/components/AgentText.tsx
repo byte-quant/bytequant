@@ -55,7 +55,7 @@ export function AgentText({text,locale,fast=false}:{text:string;locale:Locale;fa
     return <div className="agent-equation"><p>{equation[1].trim()} {equation[2]} <strong>{equation[3]}</strong></p>
       {note && <p>{note}</p>}</div>;
   }
-  if(fast && !/^\s*(?:[-*•]|\d{1,3}[.)])\s+/mu.test(text)) return <p>{text}</p>;
+  if(fast && !/^\s*(?:\x60{3}|\||#{1,4} )/mu.test(text) && !/^\s*(?:[-*•]|\d{1,3}[.)])\s+/mu.test(text)) return <p>{text}</p>;
   const lines=text.split("\n");
   const blocks=[];
   for(let i=0;i<lines.length;i++){

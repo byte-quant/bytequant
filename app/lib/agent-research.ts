@@ -1,3 +1,4 @@
+import {safeRecord} from "./agent-guard";
 import {rankSentences} from "./agent-retrieval";
 import type { Locale } from "./site";
 import { safeKeywords, comparisonSubjects } from "./agent-search-intent";
@@ -389,7 +390,7 @@ export async function research(query:string,locale:Locale,signal:AbortSignal,opt
         const abort=()=>controller.abort();
         const timeout=setTimeout(abort,8500);
         signal.addEventListener("abort",abort,{once:true});
-        try {signal.throwIfAborted();return await load(controller.signal);}
+        try {signal.throwIfAborted();return (await load(controller.signal)).filter(safeRecord);}
         catch {failures.add(providers[index]);return [];}
         finally {
           clearTimeout(timeout);
@@ -421,6 +422,8 @@ export async function research(query:string,locale:Locale,signal:AbortSignal,opt
       providers.push(["Stack Overflow",s=>developerReferences(topic,s)]);
     else if (/biyoloji|hucre|hastalik|bagisiklik|protein|genetik|fotosentez|tip |kanser|virus|vitamin|disease|cancer|health|medical|photosynth|genetic|biology|zelle|krankheit|gesundheit|medizin|biologie|医学|细胞|疾病|光合作用|生物/u.test(text))
       providers.push(["Europe PMC",s=>publications(topic,s)]);
+    else if(!academic && /\b(?:astronom\w*|astrofi\w*|quantum|kuantum|quanten\w*|jeoloji|geology|geologie|iklim|climate|klima\w*|astrophysics|volcan\w*|vulkan\w*)\b|天文|量子|气候|地质/u.test(text))
+      providers.push(["OpenAlex",s=>openAlex(topic,s)]);
     else providers.push(["Open Library",s=>books(topic,s)]);
     if (academic)
       providers.push(["OpenAlex",s=>openAlex(topic,s)]);
@@ -435,7 +438,7 @@ export async function research(query:string,locale:Locale,signal:AbortSignal,opt
     signal.addEventListener("abort",cancel,{once:true});
     try {
       signal.throwIfAborted();
-      return {name,rows:await load(controller.signal),failed:false};
+      return {name,rows:(await load(controller.signal)).filter(safeRecord),failed:false};
     } catch { return {name,rows:[],failed:true}; }
     finally {
       clearTimeout(timer);signal.removeEventListener("abort",cancel);
@@ -529,7 +532,7 @@ export function researchPrompt(result:Findings,locale:Locale,question=result.top
   const language={tr:"Turkish",en:"English",de:"German",zh:"Simplified Chinese"}[locale];
   // Keep the original indices even when a record cannot support a claim.
   const records=result.articles.slice(0,4);
-  const texts=records.map(s=>[s.fact,s.excerpt].filter(Boolean).join(" · ").slice(0,300));
+  const texts=records.map(s=>!safeRecord(s)?"":[s.fact,s.excerpt].filter(Boolean).join(" · ").slice(0,300));
   const ranked=rankSentences(texts,question,locale);
   const order=records.map((s,i)=>({s,i,relevance:ranked.find(r=>r.i===i)}))
     .filter(({i})=>texts[i])

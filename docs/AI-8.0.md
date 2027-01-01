@@ -1,6 +1,15 @@
-# ByteQuant AI 8.7.1
+# ByteQuant AI 8.8
 
-The application version is independent of the model name. Model settings show the current version. The application also accepts valid 7.6, 7.7, 8.0, 8.0.1, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.6.1 and 8.7 tool sessions and preserves unfinished input.
+The application version is independent of the model name. Model settings show the current version. The application also accepts valid 7.6, 7.7, 8.0, 8.0.1, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.6.1, 8.7 and 8.7.1 tool sessions and preserves unfinished input.
+
+## 8.8 · Local retrieval, editing and offline use
+
+- The assistant can search the local thread list and, on explicit request, quote an earlier user question, retrieve its answer or show short excerpts from the last chat. The existing 12-thread, 48-turn and storage limits still apply. These local recalls stay out of the next model prompt. There is no account-level, cross-device memory.
+- A short question about a text attachment uses sentence and paragraph chunks, ranked locally with BM25. Extractive answers preserve reference indices for the current reading session. Very long rows are split at word boundaries. For a two-year comparison both observations must be unique, refer to the requested field and use the same unit. File import still reads only the bounded prefix and reports truncation.
+- Recognizable role delimiters, instruction overrides, secret requests and private records are filtered from retrieval, research and history. Screening is a second layer on top of prompt escaping, existing input limits and host-controlled actions. It cannot guarantee detection of every paraphrase.
+- The last eligible plain answer can be edited, shortened by section or converted to a list, Markdown table or JSON. With Qwen loaded, single-section generation sends only the selected line to the local model. Applying is explicit and undo is available in the current editor. Manually changing a generated answer does not rerun a tool, publish content or rewrite any source.
+- Public science questions can use the OpenAlex CC0 metadata catalog in place of book lookup. Original local explanations link to independent background reading in English at NASA, EIA, NHTSA and NOAA/NWS. No article body, logo, illustration, paid model or new third-party package was imported.
+- On an offline navigation fallback the user can ask the worker to enumerate up to twelve previously visited tools and guides in their language whose entry HTML and linked bundles are available. The worker does not inspect answers, form inputs or model storage. Shell navigations without a query may use the cached entry after 3.5 seconds on a stalled network.
 
 ## 8.7.1 · Question interpretation and source relevance
 

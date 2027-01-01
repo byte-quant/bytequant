@@ -210,6 +210,16 @@ function identify(t:string,locale:Locale):Dish|undefined{
 }
 export function cook(t:string,locale:Locale,prior:string[]):QuickResult|undefined {
   const i={tr:0,en:1,de:2,zh:3}[locale];
+  if(/yumurta|eggs?\b|eier|鸡蛋/u.test(t) && /domates|tomat|西红柿|番茄/u.test(t) &&
+    /ne (?:yap|pisir)|yemek|sadece|yalnizca|can i (?:cook|make)|only have|was kann|nur |做什么|只有/u.test(t) &&
+    !/siz\b|suz\b|olmadan|yok|istemiyorum|alerj|allerg|vegan|without|no |don.t|ohne|kein|不要|过敏|不能/u.test(t)){
+    return {answer:[
+      "Domatesli yumurta\n\n1. Domatesi küçük doğra. Yapışmaz tavada kendi suyunu salana kadar kısık ateşte pişir.\n2. Yumurtayı çırpıp domatese ekle.\n3. Karıştırarak yumurtanın tamamı katılaşana kadar pişir. Başka malzeme gerekmez.",
+      "Tomato scrambled eggs\n\n1. Dice the tomatoes and cook in a nonstick pan over low heat until they release their juice.\n2. Beat the eggs and add them to the tomatoes.\n3. Stir until the eggs are fully set. No other ingredients needed.",
+      "Rührei mit Tomaten\n\n1. Tomaten würfeln und in einer beschichteten Pfanne bei kleiner Hitze Saft ziehen lassen.\n2. Eier verquirlen und dazugeben.\n3. Rühren, bis die Eier vollständig gestockt sind. Weitere Zutaten brauchst du nicht.",
+      "番茄炒蛋\n\n1. 番茄切小块，放入不粘锅，小火煮出汁。\n2. 打散鸡蛋，倒进锅里。\n3. 搅拌至蛋液完全凝固。不需要其他配料。"
+    ][i]};
+  }
   if(locale==="tr"){
     if(/gluten/u.test(t)&&/kahvalti/u.test(t)&&!/yumurta|kisit|vegan|sut alerji/u.test(t))return {answer:"Glüten içeren tahıllardan kaçınman gerekiyorsa sade haşlanmış yumurta, taze domates, salatalık ve zeytin düşünebilirsin. Yalnızca sana uygun olduğunu bildiğin malzemeleri kullan. Paketli ürünlerin etiketini kontrol et, ekmek kırıntılarıyla temas etmiş kesme tahtası ve bıçakları kullanma. Buğday alerjisi ve çölyak için kısıtlar farklı olabilir. Hekiminin önerdiği listeyi esas al."};
     if(/yogurt/u.test(t)&&/mayala|mayalan|evde .*yap/u.test(t)&&!/sut(?:suz| yerine)|vegan/u.test(t))return {answer:"Ev yoğurdu · 1 litre süt için\n\n1 litre pastörize süt ve 2 yemek kaşığı canlı kültürlü sade yoğurt kullan. Temiz kap ve mutfak termometresi hazırla.\n\nSütü yaklaşık 85 °C’ye ısıt, 42–43 °C’ye soğut. Yoğurdu az ılık sütle açıp karıştır. Temiz kapta kapalı olarak 42–43 °C civarında yaklaşık 4–6 saat mayala. Kıvam alır almaz buzdolabına kaldır. Beklenmedik koku, renk veya mayalanma sorunu varsa tatmadan at."};

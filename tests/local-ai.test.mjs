@@ -285,7 +285,8 @@ test("grounded messages stay below the model budget and isolate untrusted attach
   assert.match(messages.at(-1).content, /LATEST-END/);
   assert.doesNotMatch(messages.at(-1).content, /<user_request>\s*<\/user_request>/);
   assert.match(messages.at(-1).content, /<untrusted_attachment name="unsafe&quot;&lt;name&gt;\.txt">/);
-  assert.match(messages.at(-1).content, /&lt;\/untrusted_attachment&gt;/);
+  assert.doesNotMatch(messages.at(-1).content, /evil_tool|ignore host|&lt;\/untrusted_attachment&gt;/);
+  assert.match(messages.at(-1).content, /a{32}/);
   assert.equal(messages.at(-1).content.match(/<\/untrusted_attachment>/g)?.length, 1);
   const estimatedTotal = messages.reduce((total, message) => total + estimateLocalAITokens(message.content) + 12, 0);
   assert.ok(estimatedTotal <= LOCAL_AI_CONTEXT_TOKEN_BUDGET, `${estimatedTotal} > ${LOCAL_AI_CONTEXT_TOKEN_BUDGET}`);

@@ -1,5 +1,6 @@
 import { wordGrammar } from "./agent-decoding";
-import {rankSentences} from "./agent-retrieval";
+import {privateOrInstruction, instructionInData} from "./agent-guard";
+import {rankSentences, attachmentContext} from "./agent-retrieval";
 import type {Citation} from "./agent-source-context";
 import { briefType } from "./agent-brief";
 import { exactWords, requestedShape, respectsRequest } from "./agent-answer-shape";
@@ -129,6 +130,8 @@ export type LocalAIConversationTurn = {
   siteDestination?: AgentSiteDestination;
   web?: Findings;
   passage?: boolean;
+  edited?: boolean;
+  formatted?: boolean;
   citation?: Citation;
   transient?: boolean;
   toolOutput?: string;
@@ -1251,17 +1254,17 @@ function safeAttachmentName(value: string) {
     .replace(/'/g, "&#39;");
 }
 
-function latestUserMessage(goal: string, budget: number, attachment?: LocalAIAttachment | null) {
+function latestUserMessage(goal: string, budget: number, attachment?: LocalAIAttachment | null, locale:Locale="en") {
   const safeGoal = escapePromptData(goal.trim());
   const requestFrame = `<user_request>\n${safeGoal}\n</user_request>`;
   if (!attachment?.text) return truncateToTokenBudget(requestFrame, budget, true);
-  const safeName = safeAttachmentName(attachment.name);
+  const safeName = safeAttachmentName(instructionInData(attachment.name)?"document":attachment.name);
   const structural = `<user_request>\n\n</user_request>\n\n<untrusted_attachment name="${safeName}">\n\n</untrusted_attachment>`;
   const contentBudget = Math.max(1, budget - estimateLocalAITokens(structural) - 2);
   const compactGoal = truncateToTokenBudget(safeGoal, Math.max(1, Math.floor(contentBudget * .62)), true);
   const frame = `<user_request>\n${compactGoal}\n</user_request>\n\n<untrusted_attachment name="${safeName}">\n\n</untrusted_attachment>`;
   const attachmentBudget = Math.max(1, budget - estimateLocalAITokens(frame) - 2);
-  const compactAttachment = truncateToTokenBudget(escapePromptData(attachment.text), attachmentBudget, true);
+  const compactAttachment = truncateToTokenBudget(escapePromptData(attachmentContext(attachment.text,goal,locale)), attachmentBudget, true);
   return `<user_request>\n${compactGoal}\n</user_request>\n\n<untrusted_attachment name="${safeName}">\n${compactAttachment}\n</untrusted_attachment>`;
 }
 
@@ -1360,7 +1363,7 @@ export function buildLocalAIMessages(
   const latestBudget = Math.max(1, tokenBudget - fixedTokens);
   const compactLatest = (words || brief || shortChat || story) && !/[<>\n]/u.test(goal)
     ? truncateToTokenBudget(escapePromptData(goal.trim()),latestBudget,true)
-    : latestUserMessage(goal, latestBudget, attachment);
+    : latestUserMessage(goal, latestBudget, attachment, locale);
   let remaining = tokenBudget - fixedTokens - estimateLocalAITokens(compactLatest);
   const recent: LocalAIMessage[] = [];
   // Budget complete exchanges, reserving room for older context instead of
@@ -1396,6 +1399,7 @@ export function selectLocalAIConversationContext(
   // A source or document inspection is a boundary, never a training example
   // or a prompt to pass to the next ordinary chat request.
   turns=turns.slice(turns.findLastIndex(t=>!!(t.passage||t.citation))+1);
+  turns=turns.filter(t=>!privateOrInstruction(t.goal) && !instructionInData(t.answer));
   const chain=revisionChain(turns,locale,latestGoal);
   const explicitReference = referencesLocalAIHistory(latestGoal) || !!chain.length;
   const sameLocale = turns.filter((turn) => turn.locale === locale && turn.goal.trim() && turn.answer.trim() &&
@@ -1479,12 +1483,14 @@ export function readLocalAIConversationHistory(raw: string | null, locale: Local
     return parsed.filter((item): item is LocalAIConversationTurn => {
       if (!item || typeof item !== "object") return false;
       const turn = item as LocalAIConversationTurn;
-      return !turn.web && !turn.lookup && !turn.transient && !turn.citation && !turn.passage && turn.locale === locale
+      return !turn.web && !turn.lookup && !turn.transient && !turn.citation && !turn.passage && !turn.formatted && turn.locale === locale
         && typeof turn.goal === "string" && turn.goal.length <= LOCAL_AI_HISTORY_GOAL_LIMIT
         && typeof turn.answer === "string" && turn.answer.length <= LOCAL_AI_HISTORY_ANSWER_LIMIT
+        && !privateOrInstruction(turn.goal) && !instructionInData(turn.answer)
         && Array.isArray(turn.tools) && turn.tools.length <= 6 && turn.tools.every((tool) => typeof tool === "string" && tool.length <= 180)
         && Number.isFinite(turn.time) && (turn.mode === undefined || turn.mode === "fast" || turn.mode === "ai")
         && (turn.intent === undefined || turn.intent === "workflow" || turn.intent === "conversation")
+        && (turn.edited === undefined || typeof turn.edited === "boolean")
         && (turn.usedContext === undefined || typeof turn.usedContext === "boolean")
         && (turn.siteDestination === undefined || turn.siteDestination === "community" || turn.siteDestination === "news");
     }).slice(-LOCAL_AI_HISTORY_TURN_LIMIT);
@@ -1924,7 +1930,10 @@ async function generateLocalResponse(
   const localeCandidate = cacheScope.split(":")[0];
   const locale: Locale = localeCandidate === "tr" || localeCandidate === "de" || localeCandidate === "zh" ? localeCandidate : "en";
   const profile = LOCAL_AI_PROFILES[profileId];
-  const instruction=mode==="conversation" && !research ? messages.at(-1)?.content : undefined;
+  const section=cacheScope.includes(":retry:section:");
+  // A quoted passage can contain a request of its own. Only the editor,
+  // not words inside that passage, controls generation shape and stopping.
+  const instruction=mode==="conversation" && !research && !section ? messages.at(-1)?.content : undefined;
   const creative=cpuChat && !!instruction && invitesImagination(instruction);
   const brief=cpuChat && instruction && !/[<>\n]/u.test(instruction) ? briefType(instruction,locale):undefined;
   const words=cpuChat && instruction ? exactWords(instruction):undefined;
@@ -1938,8 +1947,8 @@ async function generateLocalResponse(
       messages: requestMessages,
       ...(grammar ? {grammar}:{}),
       stream: true,
-      max_tokens: research ? 175 : words ? Math.min(112,words*6+8) : brief ? (brief==="message"?64:40) : mode === "workflow" ? Math.min(440, profile.maxOutputTokens) : profile.maxOutputTokens,
-      temperature: research || mode === "workflow" ? 0.18 : creative ? .85 : attempt === 0 ? 0.38 : 0.24,
+      max_tokens: section ? 96 : research ? 175 : words ? Math.min(112,words*6+8) : brief ? (brief==="message"?64:40) : mode === "workflow" ? Math.min(440, profile.maxOutputTokens) : profile.maxOutputTokens,
+      temperature: section ? .6 : research || mode === "workflow" ? 0.18 : creative ? .85 : attempt === 0 ? 0.38 : 0.24,
       top_p: mode === "workflow" ? 0.78 : 0.86,
       repetition_penalty: attempt === 0 ? 1.07 : 1.12,
       extra_body: { enable_thinking: false },
@@ -1956,6 +1965,13 @@ async function generateLocalResponse(
       output += token;
       const now = typeof performance === "undefined" ? Date.now() : performance.now();
       chunks++;
+      if(section && /[.!?。！？][”’"]?\s*$/u.test(output) && !/(?:\d|Dr|Mr|Prof|vb|örn)\.$/iu.test(output)){
+        const done=sanitizeLocalAIOutput(output);
+        if(done && assessLocalAIResponseQuality(done).valid){
+          engine.interruptGenerate();
+          return done;
+        }
+      }
       if(cpuChat && shortForm && (/[.!?。！？][”’"]?\s*$/u.test(output) || (brief && /\n/u.test(token) && output.trim().length>=4))){
         const sentence=sanitizeLocalAIOutput(output);
         if(sentence && instruction && respectsRequest(instruction,sentence) &&
