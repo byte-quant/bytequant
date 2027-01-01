@@ -1,3 +1,4 @@
+import {passageChunks} from "./agent-retrieval";
 import type { Locale } from "./site";
 import type { LocalAIAttachment } from "./local-ai";
 import { fold } from "./search-text";
@@ -34,9 +35,10 @@ export function documentAnswer(request: string, locale: Locale, file: LocalAIAtt
   const raw = file.text;
   if (kind === "summary") {
     const count = Number(request.match(/([1-5])\s*(?:cümle|cumle|sentences?|Sätz|sätz|句)/iu)?.[1] ?? 3);
+    const cleaned=passageChunks(raw).filter(Boolean).join("\n");
     const segments = typeof Intl.Segmenter === "function"
-      ? Array.from(new Intl.Segmenter(locale,{granularity:"sentence"}).segment(raw), x=>x.segment.trim()).filter(Boolean)
-      : raw.split(/(?<=[.!?])\s+|(?<=[。！？])\s*|[\r\n]+/u).filter(Boolean);
+      ? Array.from(new Intl.Segmenter(locale,{granularity:"sentence"}).segment(cleaned), x=>x.segment.trim()).filter(Boolean)
+      : cleaned.split(/(?<=[.!?])\s+|(?<=[。！？])\s*|[\r\n]+/u).filter(Boolean);
     const scores = new Map<string, number>();
     const tokenized = segments.map(s=>words(s,locale).filter(t=>t.length>2 || locale==="zh"));
     for (const list of tokenized) for (const word of new Set(list)) scores.set(word,1+(scores.get(word)??0));

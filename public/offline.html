@@ -11,6 +11,9 @@
   <style>
     :root{color-scheme:light dark;font-family:system-ui,-apple-system,sans-serif}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#10141b;color:#f5f7fb}.card{width:min(560px,calc(100% - 40px));padding:40px;border:1px solid #384150;border-radius:24px;background:#171d27}.brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:22px}.mark{width:36px;height:36px;border-radius:10px;background:linear-gradient(90deg,#f2f3f5 0 48%,#3657ff 48%)}h1{font-size:clamp(30px,7vw,48px);line-height:1.05;margin:32px 0 16px}p{color:#bcc6d5;line-height:1.65}button{margin-top:18px;border:0;border-radius:12px;padding:13px 18px;background:#3657ff;color:white;font-weight:700;cursor:pointer}
     [hidden]{display:none}nav{display:flex;align-items:center;flex-wrap:wrap;gap:14px}a{color:inherit;text-underline-offset:.2em}a:focus-visible,button:focus-visible{outline:3px solid currentColor;outline-offset:5px}
+    .saved:not(:empty){display:grid;gap:8px;margin-top:14px;max-height:32dvh;overflow:auto}
+    .saved a{justify-content:flex-start;overflow-wrap:anywhere;white-space:normal;height:auto}
+    main.card{margin-block:auto}body{overflow-y:auto}button:focus-visible,a:focus-visible{outline:3px solid currentColor;outline-offset:3px}
   </style>
 </head>
 <body>

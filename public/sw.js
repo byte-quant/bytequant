@@ -88,9 +88,40 @@ async function status(clear) {
   }
   return {ready, count:clear ? 0 : optional.length};
 }
+// Only include public, query-free pages from the current release. Check
+// referenced bundles as well, so an interrupted visit isn't a false promise.
+async function savedPages(locale) {
+  const cache=await caches.open(CACHE);
+  const keys=await cache.keys();
+  const stored=new Set(keys.map(k=>k.url));
+  const pages=[];
+  for(const key of keys.reverse()){
+    const url=new URL(key.url);
+    const path=url.pathname;
+    const lang=path.match(/^\/(en|de|zh)\//u)?.[1]??"tr";
+    if(lang!==locale || url.origin!==self.location.origin || url.search || url.hash ||
+      !/^\/(?:en\/|de\/|zh\/)?(?:araclar|tools|blog|werkzeuge|rehber|guides)\/[a-z0-9-]+\/$/u.test(path))continue;
+    const cached=await cache.match(key);
+    if(!cached || !mayStore(cached))continue;
+    const html=await cached.text();
+    const parts=dependencies(html);
+    if(!parts.some(x=>x.includes(".js")) || !parts.some(x=>x.includes(".css")) ||
+       !parts.every(x=>stored.has(new URL(x,url.origin).href)))continue;
+    const title=html.match(/<title>([^<]+)<\/title>/iu)?.[1];
+    if(title)pages.push({path,title:title.replace(/\s*[·|–-]\s*ByteQuant.*$/u,"").slice(0,115)});
+    if(pages.length===12)break;
+  }
+  return pages;
+}
+
+
 self.addEventListener("message", event=>{
   if (event.origin && event.origin !== self.location.origin) return;
   const port = event.ports[0];
+  if(port && typeof event.data==="string" && /^pages:(tr|de|zh|en)$/u.test(event.data)){
+    event.waitUntil(savedPages(event.data.slice(6)).then(pages=>port.postMessage(pages)).catch(()=>port.postMessage([])));
+    return;
+  }
   if (!port || !["status","clear-pages","repair"].includes(event.data)) return;
   event.waitUntil((async () => {
     try {
@@ -125,7 +156,13 @@ self.addEventListener("fetch", (event) => {
       const cache=await caches.open(CACHE).catch(()=>null);
       const fallback=async()=>await cache?.match(pageKey) || await cache?.match("/offline.html") || Response.error();
       try {
-        const response=await fetch(request);
+        // A stalled connection should not block the installed shell.
+        // Never time out to a cached document for a query-bearing URL.
+        const local=cache && !url.search && SHELL.includes(pageKey) ? await cache.match(pageKey) : null;
+        let timer;
+        const response=local ? await Promise.race([
+          fetch(request),new Promise(resolve=>{timer=setTimeout(()=>resolve(local),3500);})
+        ]).finally(()=>clearTimeout(timer)) : await fetch(request);
         if(response.status>=500 || (response.ok && response.headers.get("Content-Length")==="0")) return fallback();
         // Do not persist query-bearing responses or a redirect under the wrong page.
         if(cache && !url.search && !SHELL.includes(pageKey) && !response.redirected &&

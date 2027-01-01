@@ -6,7 +6,7 @@
 
 ByteQuant is a browser-based workshop for everyday file and data tasks. The tools do the work; the guides explain how to check the result. The site is available in Turkish, English, German and Simplified Chinese.
 
-The catalogue lists 342 distinct browser tools. The local assistant is ByteQuant AI 8.7.1.
+The catalogue lists 342 distinct browser tools. The local assistant is ByteQuant AI 8.8.
 
 ## Start with a task
 
