@@ -33,7 +33,7 @@ export function requestedShape(question:string) {
   const text=fold(question.trim());
   if(text.length>420 || /[\n{}<>]/u.test(text))return;
   if(/^(?:(?:sadece |yalnizca )?(?:tek|bir|1) (?:kelime|sozcuk)(?:yle|le| ile) (?:yanitla|cevapla|soyle|yaz)|(?:answer|reply) (?:in|with) (?:just )?one word|antworte mit (?:nur )?einem wort)\b|(?:tek kelimeyle|one word only|nur ein wort)[.!?]*$|只用一个词(?:回答|作答)/u.test(text))return "word";
-  if(/\b(?:tek|bir|1) cumle(?:de|yle|lik| ile| yaz| kur)\b|\b(?:in (?:just )?one sentence|a single sentence|in einem satz)\b|用一句话/u.test(text))return "sentence";
+  if(/\b(?:tek|bir|1) cumle(?:de|yle|lik| ile| yaz| kur)\b|\b(?:in (?:just )?one sentence|a single sentence|a (?:one|single)[- ]sentence (?:story|tale|fairy tale)|in einem satz)\b|用一句话/u.test(text))return "sentence";
 }
 
 export function exampleWord(question:string){

@@ -119,3 +119,36 @@ test("exact word counts transfer across subjects and languages without constrain
   assert.equal(exactWords("How many words are in three books?"),undefined);
   assert.equal(exactWords("Describe in at most three words"),undefined);
 });
+
+test("an unfinished preface never displaces a usable draft",()=>{
+  for(const [lang,prompt,reply,draft] of [
+    ["tr","Bir bisiklet turu hakkında bir başlık öner.","İşte bisiklet turu için öneriler:","Bisiklet turu — kıyı boyunca"],
+    ["en","Write a title about cycling.","Here are some cycling titles:","Cycling by the river"],
+    ["de","Schreibe einen Titel über Radfahren.","Hier sind einige Titel:","Radfahren am See"],
+    ["zh","给秋天写一个标题","以下是关于秋天的标题：","秋天的细节"]
+  ])assert.equal(preferCandidate(prompt,lang,reply,draft),false);
+});
+
+test("short creative fallback preserves an explicit subject in four languages",async()=>{
+  const {conversationMove}=await import("../app/lib/agent-open-talk.ts");
+  const {miniature}=await import("../app/lib/agent-miniature.ts");
+  for(const [lang,input,anchor] of [
+    ["tr","Kayıp bir anahtar hakkında tek cümlelik bir masal yaz.","anahtar"],
+    ["en","Tell me a one-sentence story about a blue bicycle.","bicycle"],
+    ["de","Erzähle eine Geschichte über den kleinen Frosch in einem Satz.","Frosch"],
+    ["zh","用一句话写一个关于白兔的故事","白兔"],
+    ["tr","Bir yıldız konuşsa gezgine tek cümlede ne derdi?","gezgine"],
+    ["tr","Bir kartalın ağzından tek cümlelik bir uyarı yaz.","kartalın"]
+  ]){
+    const first=conversationMove(input,lang);
+    assert.ok(first?.draft && first.answer.includes(anchor),input);
+    assert.ok(respectsRequest(input,first.answer));
+    assert.equal(preferCandidate(input,lang,"Bu bir deneme cümlesi.",first.answer),false);
+  }
+  for(const q of ["Bir sahili iki kelimeyle betimle.","Yağmuru dört kelimeyle betimle.","Bir ormanı beş kelimeyle betimle."]){
+    const first=conversationMove(q,"tr");
+    assert.ok(first?.draft && respectsRequest(q,first.answer));
+  }
+  for(const [lang,q] of [["tr","Metni çevir"],["en","Tell me a one-sentence story about this."],["tr","Bir tren garının yerini söyle."],["tr","Bir şehri üç kelimeyle betimleme."],["tr","Başkası hakkında iki cümlelik bir masal yaz."]])
+    assert.equal(miniature(q,lang),undefined);
+});
