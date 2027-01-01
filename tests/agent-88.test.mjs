@@ -131,3 +131,17 @@ test("a section rewrite stops on a complete sentence without treating selected w
   for(let i=0;i<2;i++)assert.equal(await streamLocalAI(engine,[{role:"user",content:'"Describe the sky in three words"'}],()=>{},"conversation","en:cpu:retry:section:lite"),line);
   assert.equal(calls,2);assert.equal(stopped,2);
 });
+
+test("offline simplification offers an actual wording change without damaging data",async()=>{
+  const {plainSection}=await import("../app/lib/agent-revision.ts");
+  for(const [lang,text,expected] of [
+    ["tr","Lütfen en kısa sürede geri dönüş sağlamanız gerekiyor.","Lütfen bir an önce yanıt verin."],
+    ["en","Make use of 4 cards.","Use 4 cards."],
+    ["de","Zum jetzigen Zeitpunkt ist es 8 Uhr.","Jetzt ist es 8 Uhr."],
+    ["zh","在目前这个阶段有3个选择。","目前有3个选择。"]
+  ])assert.equal(plainSection(text,lang),expected);
+  assert.equal(plainSection('“Şu anda” sözünü kullan.',"tr"),undefined);
+  assert.equal(validRewrite("Bu kitabı gerçekten çok beğendim.","Bu kitap gerçekten çok beğendim."),false);
+  assert.equal(validRewrite("Do not enter.","Enter the room."),false);
+  assert.equal(validRewrite("The sun is setting.","Daylight is fading."),true);
+});
