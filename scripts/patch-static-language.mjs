@@ -20,6 +20,16 @@ function orderPolicies(html) {
   return head.replace(policy, "").replace(start, tag => tag + tags.join("")) + html.slice(end);
 }
 
+// Cloudflare otherwise replaces the public publisher address with a placeholder
+// and an online-only decoder. Keep the SSR link intact for offline hydration.
+// Match only our own rendered anchors, never escaped RSC data or other emails.
+function preservePublisherLinks(html) {
+  return html.replace(
+    /(?<!<!--email_off-->)(<a\b[^>]*\shref="mailto:bytequant@yahoo\.com(?:\?[^"]*)?"[^>]*>[\s\S]*?<\/a>)/gu,
+    "<!--email_off-->$1<!--/email_off-->"
+  );
+}
+
 async function patchDirectory(directory, language) {
   const entries = await readdir(directory, { withFileTypes: true });
   for (const entry of entries) {
@@ -34,7 +44,7 @@ async function patchDirectory(directory, language) {
     const localized = language && language !== "tr"
       ? html.replace(/(<html\b[^>]*?\s)lang="tr"/i, `$1lang="${language}"`)
       : html;
-    const result = orderPolicies(localized);
+    const result = preservePublisherLinks(orderPolicies(localized));
     if (result !== html) await writeFile(path, result, "utf8");
   }
 }

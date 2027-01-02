@@ -13,6 +13,11 @@ for (const lang of ["tr", "en", "de", "zh"]) {
 
   test(lang + " installation keeps the app identity and launches in the selected language", () => {
     const app = JSON.parse(read(manifest));
+    for(const path of [root,flow,tools,app.file_handlers[0].action]){
+      const html=read(path+"index.html");
+      assert.ok(html.includes('<!--email_off--><a href="mailto:bytequant@yahoo.com">bytequant@yahoo.com</a><!--/email_off-->'));
+      assert.ok(!html.includes("<!--email_off--><!--email_off-->"));
+    }
     assert.equal(app.id, "/");
     assert.equal(app.scope, "/");
     assert.equal(app.display, "standalone");
