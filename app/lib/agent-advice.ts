@@ -117,7 +117,7 @@ function advice(t:string,locale:Locale){
       "Am Vorabend\n□ Wetter prüfen und Kleidung auswählen.\n□ Schlüssel, Karte und Tasche bereitlegen.\n□ Erinnerung fünf Minuten vor dem Aufbruch stellen.\n\nMorgens\n□ Fertig machen, frühstücken und Wasser mitnehmen.\n□ Handy, Schlüssel und Tasche prüfen.",
       "前一晚\n□ 看天气，备好衣服。\n□ 把钥匙、卡和包放在门边。\n□ 提前五分钟设出门提醒。\n\n早晨\n□ 洗漱、吃早饭、装水。\n□ 检查手机、钥匙和包。");
   if(/dogum gun|birthday|geburtstag|生日/u.test(t)&&/arkadas|dost|friend|freund|朋友/u.test(t)&&/mesaj|yaz|message|write|schreib|祝福|写/u.test(t)&& !/resmi|formal|komik|funny|siir|poem|lustig|幽默/u.test(t))
-    return l("İyi ki doğdun! Seninle en sıradan günün bile anlatacak güzel bir hikâyesi oluyor. Bu yıl bol bol buluşalım, gülelim ve yeni anılar biriktirelim. İyi ki varsın.",
+    return l("İyi ki doğdun! Seninle en sıradan günün bile anlatacak güzel bir hikâyesi oluyor. Yeni yaşında bol bol buluşalım, gülelim ve yeni anılar biriktirelim. İyi ki varsın.",
       "Happy birthday! Even an ordinary day with you turns into a story worth telling. Here’s to more long talks, terrible jokes and time together this year.",
       "Alles Gute zum Geburtstag! Mit dir wird selbst ein ganz normaler Tag zu einer Geschichte, die ich gern erzähle. Auf viele gemeinsame Stunden und noch mehr Gründe zum Lachen!",
       "生日快乐！和你在一起，连平常的一天都能变成值得回味的故事。愿新的一岁我们常见面，多欢笑，攒下更多好回忆。");

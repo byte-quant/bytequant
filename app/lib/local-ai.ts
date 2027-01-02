@@ -1,3 +1,5 @@
+import {libraryAnswer} from "./agent-library";
+import {exactReply} from "./agent-exact";
 import {understandQuestion} from "./agent-language";
 import {answersPrevious,solveParts,taskBody} from "./agent-turn";
 import { wordGrammar } from "./agent-decoding";
@@ -136,6 +138,8 @@ export type LocalAIConversationTurn = {
   formatted?: boolean;
   citation?: Citation;
   transient?: boolean;
+  // In-memory writing with web disabled may be revised locally but never archived.
+  offlineDraft?: boolean;
   toolOutput?: string;
   lookup?: string;
 };
@@ -515,7 +519,7 @@ function createFastKnowledgeResponse(locale: Locale, goal: string) {
 }
 
 function createLocalClockResponse(locale: Locale, goal: string) {
-  if (/\d\s*saat kaç/iu.test(goal)) return null;
+  if (/(?:\d|\/)\s*saat kaç/iu.test(goal)) return null;
   if (!/(?:saat kaç|bugün tarih|tarih ne|what time|what(?:'s| is) the date|uhrzeit|welches datum|几点|日期)/iu.test(goal)) return null;
   const now = new Date();
   const tag = locale === "zh" ? "zh-CN" : locale === "tr" ? "tr-TR" : locale === "de" ? "de-DE" : "en-US";
@@ -956,8 +960,8 @@ function createFastActionableFallback(locale: Locale, goal: string) {
 export function composeFastReply(goal:string, locale:Locale){
   return solveParts(goal,locale,part=>{
     const question=understandQuestion(part,locale);
-    const direct=resolveFastAnswer(question,locale,[]);
-    if(direct?.tool || direct?.siteDestination)return;
+    const direct=exactReply(question,locale,[]) ?? resolveFastAnswer(question,locale,[]) ?? (privateOrInstruction(part)?undefined:libraryAnswer(part,locale));
+    if((direct && "tool" in direct && direct.tool) || (direct && "siteDestination" in direct && direct.siteDestination))return;
     const answer=direct?.answer ?? referenceAnswer(question,locale)?.answer ?? singleResponse(locale,question,[]);
     if(!needsLookup(locale,question,answer))return answer;
   });
@@ -967,6 +971,8 @@ export function createFastConversationResponse(locale: Locale, goal: string, his
   const combined=composeFastReply(goal,locale);
   if(combined)return combined.answer;
   const body=taskBody(goal);
+  const exchange=briefExchange(body,locale,history.length>0);
+  if(exchange)return exchange.answer;
   if(body!==goal){
     const direct=singleResponse(locale,body,history);
     if(!needsLookup(locale,body,direct))return direct;
@@ -980,6 +986,8 @@ function singleResponse(locale: Locale, goal: string, history: LocalAIConversati
   const previous = [...history].reverse().find((turn) => turn.locale === locale && turn.answer.trim());
   const matched = resolveFastAnswer(goal, locale, history);
   if (matched) return matched.answer;
+  const precise=exactReply(goal,locale,history) ?? (privateOrInstruction(goal)?undefined:libraryAnswer(goal,locale));
+  if(precise)return precise.answer;
   const draft=clubNameDraft(goal,locale,previous);
   if (draft) return draft;
   const workedAnswer = workedExampleAnswer(locale, goal, previous?.goal);
@@ -1423,6 +1431,7 @@ export function selectLocalAIConversationContext(
   // A source or document inspection is a boundary, never a training example
   // or a prompt to pass to the next ordinary chat request.
   turns=turns.slice(turns.findLastIndex(t=>!!(t.passage||t.citation))+1);
+  const timeline=turns;
   turns=turns.filter(t=>!privateOrInstruction(t.goal) && !instructionInData(t.answer));
   const chain=revisionChain(turns,locale,latestGoal);
   const explicitReference = referencesLocalAIHistory(latestGoal) || !!chain.length;
@@ -1447,13 +1456,15 @@ export function selectLocalAIConversationContext(
     return overlap / Math.max(1, Math.min(latestTokens.size, previousTokens.size));
   };
   // Rank for inclusion, then restore chronology so corrections follow their originals.
-  const recall=explicitReference && latestTokens.size ? rankSentences(
+  // Overlapping inflections and multi-word topics may resume a thread
+  // without a pronoun. Require two independent content words when implicit.
+  const recall=(explicitReference ? latestTokens.size>0 : latestTokens.size>=2) ? rankSentences(
     matchingIntent.map(turn=>turn.goal+" "+turn.answer.slice(0,4000)),latestGoal,locale
   ):[];
   const ranked = matchingIntent.map((turn,index) => {
     const row=recall.find(x=>x.i===index);
     const score=relevance(turn);
-    return {index,score:row && !row.missingNumber && row.hits>=2 ? Math.max(score,row.coverage)+Math.min(.35,row.score*.05) : score};
+    return {index,score:row && !row.missingNumber && row.hits>=2 && (explicitReference || (row.coverage>=.5 && !row.onlyDigits && !turn.transient)) ? Math.max(score,row.coverage)+Math.min(.35,row.score*.05) : score};
   })
     .filter(item => item.score >= .18)
     .sort((a,b) => b.score - a.score || b.index - a.index)
@@ -1471,6 +1482,21 @@ export function selectLocalAIConversationContext(
     const preference=matchingIntent.findLast(t=>!t.web && !t.transient &&
       /\b(?:sevdigim|seviyorum|tercih\w*|hoslan\w*|prefer\w*|favou?rite|i like|mag|lieblings\w*|bevorzuge)\b|我喜欢|我偏好/u.test(fold(t.goal)));
     if(preference) candidates.add(preference);
+  }
+  // A retrieved revision such as "make that four" only makes sense
+  // beside its parent. Walk actual adjacent turns, without hopping across
+  // filtered private inputs, tools, searches or a language change.
+  for(const item of [...candidates]){
+    let row=item;
+    for(let depth=0;row.usedContext && depth<3;depth++){
+      const i=timeline.indexOf(row);
+      const parent=timeline[i-1];
+      if(!parent || !matchingIntent.includes(parent) || row.transient || row.web ||
+        parent.transient || parent.web || row.tools?.length || parent.tools?.length ||
+        privateOrInstruction(parent.answer) || (row.time && parent.time && row.time-parent.time>30*60_000))break;
+      candidates.add(parent);
+      row=parent;
+    }
   }
   const selected=sameLocale.filter(turn=>candidates.has(turn));
   const contextAnswer=(turn:LocalAIConversationTurn)=>{

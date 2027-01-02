@@ -13,7 +13,7 @@ const moods=[
   ["good", /^(?:fena degil(?:im|di)?|kotu degil(?:im)?|iyi(?:yim|yiz|dir|ydi|m|im)?|iy(?:ym|yim|im|iym)|guzel(?:di)?|harika(?:ydi)?|super|keyifli(?:yim|ydi)?|mukemmel|mutlu(?:yum)?|keyfim yerinde|(?:her sey )?yolunda|great|good|fine|well|happy|not (?:too )?bad|gut|prima|nicht schlecht)(?= |$)|^(?:很好|很开心|挺好的?|还不错|不错)/u],
   ["thanks", /^(?:sag? ?ol(?:asin|un)?|tesekkur(?:ler| ederim)?|tesekurler|tsk(?:ler)?|eyvallah|sukur(?:ler olsun)?|tesekkur ediyorum|elhamdulillah|thanks|thank you|thx|danke(?: schon)?)(?= |$)|^谢谢(?:你)?/u],
   ["return", /^(?:ya sen|sen(?: nasilsin)?|senden (?:ne haber|naber)|how about you|and you|und dir)(?= |$)|^你呢/u],
-  ["filler", /^(?:benim de|ben de|bende|ben|kendimi|de|da|bugun|gunum|sabah|okul|isler|is|biraz|bir tik|cok|gayet|pek|hic|baya(?:gi)?|oldukca|yani|aslinda|simdilik|valla|ya|ama|ve|fakat|gidiyor|geciyor|gecti|basladi|hissediyorum|today|i m|im|i am|doing|i feel|a bit|pretty|very|really|and|but|heute|mir geht(?: es| s|s)?|ich bin|sehr|etwas|aber|und)(?= |$)|^(?:我|今天|但是|不过)/u],
+  ["filler", /^(?:benim de|ben de|bende|ben|kendimi|de|da|bugun|gunum|sabah|okul|isler|is|biraz|bir tik|cok|gayet|pek|hic|baya(?:gi)?|oldukca|yani|aslinda|simdilik|valla|ya|ama|ve|fakat|gidiyor|geciyor|gecti|basladi|hissediyorum|today|i m|im|i am|doing|i feel|a bit|pretty|very|really|and|but|heute|mir geht(?: es| s|s)?|ich bin|sehr|ziemlich|etwas|aber|und)(?= |$)|^(?:我|今天|但是|不过)/u],
 ] as const;
 
 export function checkInReply(input:string, previous:string, locale:Locale) {

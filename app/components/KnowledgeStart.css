@@ -555,3 +555,10 @@
 }
 .home-hero .home-install:hover {background:white}
 .home-hero .home-install span {font-size:1.2rem;line-height:1}
+
+.home-redesign .desk-start-routes .desk-agent {
+  color:var(--home-accent);
+  background:color-mix(in srgb,var(--home-accent) 9%,transparent);
+  border-radius:14px;
+}
+.home-redesign .desk-agent .desk-route-icon { color:var(--home-accent); }

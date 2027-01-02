@@ -20,6 +20,7 @@ function elapsed(t:string,locale:Locale){
 }
 
 function calendar(t:string,locale:Locale){
+  t=t.replace(/年2月/u,"年二月").replace("多少天","几天");
   if(/artik yil|leap year|schaltjahr|闰年|subat|februar|二月/u.test(t)){
     const year=t.match(/\b(1[6-9]\d\d|[2-9]\d{3})\b/u);
     if(!year||t.replace(year[1],"").match(/\d/u)||!/(?:kac gun|artik yil|leap year|how many days|schaltjahr|wie viele tage|闰年|几天)/u.test(t))return;
@@ -28,7 +29,12 @@ function calendar(t:string,locale:Locale){
     return ({tr:y+(leap?" artık yıldır.":" artık yıl değildir.")+" Şubat "+(leap?29:28)+" gün sürer.",
       en:y+(leap?" is a leap year.":" is not a leap year.")+" February has "+(leap?29:28)+" days.",
       de:y+(leap?" ist ein Schaltjahr.":" ist kein Schaltjahr.")+" Der Februar hat "+(leap?29:28)+" Tage.",
-      zh:y+(leap?" 年是闰年，二月有29天。":" 年是平年，二月有28天。")})[locale];
+      zh:y+(leap?" 年是闰年，二月有29天。":" 年是平年，二月有28天。")})[locale]+" "+({
+        tr:"4’e bölünen yıllar artık yıldır. Yüzyıl başlarında 400’e de bölünmek gerekir.",
+        en:"Leap years are divisible by 4. Century years must also be divisible by 400.",
+        de:"Durch 4 teilbare Jahre sind Schaltjahre. Volle Jahrhunderte müssen auch durch 400 teilbar sein.",
+        zh:"年份能被4整除，整百年还须能被400整除。"
+      })[locale];
   }
   if(!/hangi gun|what day|welcher tag|星期几/u.test(t)||/is gun|workday|werktag|工作日/u.test(t))return;
   const matches=days[locale].split(" ").map((name,i)=>({name,i})).filter(({name})=>t.includes(name) && !(name==="pazar" && t.includes("pazartesi")) && !(name==="cuma" && t.includes("cumartesi")));

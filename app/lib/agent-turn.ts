@@ -15,6 +15,10 @@ export function taskBody(input:string){
       key[0]===token[0] && oneEdit(token,key))?.replace("gunaydin","günaydın").replace("tesekkurler","teşekkürler")??word;
   });
   const main=cleaned.replace(/^(?:(?:selam(?:lar)?|merhaba(?:lar)?|günaydın|teşekkürler|sağ ol|hello|hi|hey|thanks|thank you|hallo|danke|你好|谢谢)[,!，！.\s]+)+/iu,"");
+  // Keep intensifiers and time adjuncts attached to short social turns.
+  // Otherwise "how are you today" would leave a topic of just "today".
+  if(/^(?:nasilsin(?: bugun)?|bugun nasilsin|ne haber|how are you(?: today)?|wie geht(?: es)? dir(?: heute)?|你好吗|(?:vielen )?dank(?:e)?(?: schon)?|(?:thank you|thanks)(?: very much)?|谢谢你)[.!?？。！\s]*$/u.test(fold(main)))return main;
+  if(/^(?:danke schon|thank you very much|thanks very much|谢谢你)[.!?？。！\s]*$/u.test(fold(cleaned)))return cleaned;
   const text=main.replace(/^(?:nasılsın|ne haber|how are you|wie geht es dir|你好吗)[?？!,，\s]+/iu,"")
     .replace(/^(?:lütfen|please|bitte)[, ]+|^请问[， ]*/iu,"")
     .replace(/[,!， ]+(?:lütfen|teşekkürler|sağ ol|please|thanks|thank you|bitte|danke|谢谢)[.!。！]*$/iu,"").trim();

@@ -40,12 +40,21 @@ test("both conversion suggestions work successively and expire when the conversa
   }
 });
 
+test("compound speed units retain their denominators across languages and follow-ups", () => {
+  assert.match(ask("1 km/h to m/s","en"),/^1 km\/h = 0\.2777777\d* m\/s$/);
+  assert.equal(ask("72 km/saat kaç m/s?"),"72 km/h = 20 m/s");
+  assert.equal(ask("Peki 36?", "tr", [turn("72 km/saat kaç m/s?")]),"36 km/h = 10 m/s");
+  assert.equal(ask("36 公里/小时等于多少米/秒","zh"),"36 km/h = 10 m/s");
+  assert.match(ask("1 mph in m/s","de"),/0,44704 m\/s/);
+  assert.match(ask("1 mph to kg","en"),/different/);
+});
+
 test("incompatible, ambiguous and incomplete inputs never yield an invented measurement", () => {
   assert.match(ask("1 litre kaç kg?"),/yoğunlu/);
   assert.match(ask("1 min to cm","en"),/different/);
   assert.match(ask("-1 K to °F","en"),/absolute zero/);
   assert.match(ask("1,000 m to km","en"),/thousands/);
-  for (const input of ["1 kg + 5 kg + to g","1 kg + 5 m to g","1 kg + 5 kg + 2 to g","1 metre kaç cm ve mm","1 km/h to m/s","1 m² to cm²","100 tl kaç kg","2 kg to g\n1 kg to g","10,,20 ortalaması","average of 2, , 4","average speed for 120 km in 2 hours","2 km to"]) {
+  for (const input of ["1 kg + 5 kg + to g","1 kg + 5 m to g","1 kg + 5 kg + 2 to g","1 metre kaç cm ve mm","1 km/h to m/","1 m² to cm²","100 tl kaç kg","2 kg to g\n1 kg to g","10,,20 ortalaması","average of 2, , 4","average speed for 120 km in 2 hours","2 km to"]) {
     assert.equal(quantityAnswer(input,"tr",[]),undefined,input);
   }
 });

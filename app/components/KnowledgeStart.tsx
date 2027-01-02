@@ -60,7 +60,7 @@ export function KnowledgeStart({ locale, tools, guides, children, studioHref }: 
       <nav className="desk-start-routes" aria-labelledby="desk-start-title">
         <h2 id="desk-start-title" className="sr-only">{l("ByteQuant bölümleri", "Explore ByteQuant", "ByteQuant erkunden", "探索 ByteQuant")}</h2>
         <ul>{starts.map(({ path, title, description }) => <li key={path}>
-          <Link prefetch={false} href={pathFor(locale, path)}>
+          <Link prefetch={false} className={path==="agent"?"desk-agent":undefined} href={pathFor(locale, path)}>
             <svg className="desk-route-icon" width="22" height="22" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d={routeIcons[path]} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
             <span className="desk-route-copy"><strong>{title}</strong><strong className="desk-route-short">{compactTitles[path]}</strong><small>{description}</small></span><span className="home-route-go" aria-hidden="true"><Arrow /></span>
           </Link>

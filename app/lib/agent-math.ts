@@ -169,6 +169,9 @@ const followUps = {
 
 function nextStep(input: string) {
   const text = fold(input.trim()).replace(/[?？.。]+$/u,"").replace(/(?<=\d),(?=\d)/gu,".");
+  const short=text.match(/^(?:(add|subtract|multiply by|divide by|plus|minus|mal|geteilt durch|加|减去?|乘以?|除以?)\s*(-?\d+(?:\.\d+)?)|(-?\d+(?:\.\d+)?)\s*(?:ile |['’]?(?:ye|ya) )?(carp|bol|ekle|cikar))$/u);
+  if(short)return {n:Number(short[2]??short[3]),op:short[4]??(/^(?:add|plus|加)/u.test(text)?"ekle":/^(?:subtract|minus|减)/u.test(text)?"cikar":/^(?:mal|multiply|乘)/u.test(text)?"carp":"bol")};
+  if(/^(?:ikiyle|iki ile) carp$/u.test(text))return {n:2,op:"carp"};
   const match = text.match(/^(?:bunu|sonuc[au]|sonuctan)\s+(-?\d+(?:\.\d+)?)['’]?(?:yi|yu|ye|ya|e|a|le|la| ile)?\s*(carp|bol|ekle|cikar)$/u);
   if (match) return { n:Number(match[1]), op:match[2] };
   const other = text.match(/^(multiply (?:it|that|the result) by |divide (?:it|that|the result) by |multipliziere das mit |teile das durch |结果乘以|结果除以|结果加|结果减)(-?\d+(?:\.\d+)?)$/u);

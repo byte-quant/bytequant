@@ -48,7 +48,7 @@ export function rankSentences(lines:string[],query:string,locale:Locale){
   }).sort((a,b)=>b.score-a.score||a.i-b.i);
 }
 
-const prefix=/^(?:(?:bu )?metne göre|(?:based on|according to) (?:the|this) (?:text|passage)|laut (?:diesem |dem )?text|根据(?:下文|这段文字|原文))[,， ]*\s*/iu;
+const prefix=/^(?:(?:bu )?metne göre|(?:based on|according to) (?:the|this) (?:text|passage)|laut (?:diesem |dem )?text|(?:根据|依据)(?:下文|下列文字|以下内容|这段文字|(?:这段|以下|给定的?)?文本|原文|材料|文章))[,， ]*\s*/iu;
 const continuation=/^(?:peki|ya|aynı metinde|metinde|bu metinde|and|how about|what about|in the text|und|wie sieht es mit|im text)\s+|^(?:那|那么|文中)/iu;
 const field=/^(?:nerede|ne zaman|hangi tarihte|kim|hangi gün|saat kaçta|when|where|who|wann|wo|wer|在哪里|何时|谁)$/iu;
 const ordinals:Record<string,number>={
@@ -119,7 +119,7 @@ function comparison(lines:string[],query:string,locale:Locale) {
   const q=fold(query);
   const total=/toplam|sum\b|total|zusammen|summe|合计|总和/u.test(q);
   if(!total && !/fark|difference|differenz|差额|相差/u.test(q))return;
-  const keys=terms(query).filter(k=>!/^\d+$|^toplam|^fark|^arasi|^ile$|^difference$|^between$|^total$|^sum$|^differenz$|^zusammen$|^summe$|^zwischen$|^und$|^years?$|^yil|^the$|^beiden$|^betragt$|相差|多少|差额|合计|总和/u.test(k));
+  const keys=terms(query.replace(/(\d{4})[’\x27](?:ten|tan|den|dan|e|a)\b/giu,"$1")).filter(k=>!/^\d+$|^toplam|^fark|^arasi|^ile$|^difference$|^between$|^total$|^sum$|^differenz$|^zusammen$|^summe$|^zwischen$|^und$|^years?$|^yil|^the$|^beiden$|^betragt$|相差|多少|差额|合计|总和/u.test(k));
   const observations=years.map(year=>lines.flatMap((line,i)=>{
     if(!line.includes(year) || line.match(/\d+/gu)?.length!==2 || /[−-]\s*\d|\d[.,]\d/u.test(line))return [];
     const amount=line.replace(year,"").match(/(\d{1,9})\s*(TL|TRY|EUR|USD|kg|km|euro[s]?|pounds?|dollars?|元|公斤|千米)(?!\p{Script=Latin})/iu);
@@ -154,10 +154,10 @@ export function readPassage(text:string,locale:Locale,previous?:Reading) {
     lines=passageChunks(initial[2]);
   } else {
     if(!prior || text.length>150 || /[\n\r@{}<>]|https?:/iu.test(text))return;
-    const q=body.replace(continuation,"").replace(/[?？.!。]+$/u,"").trim();
+    const q=body.replace(continuation,"").replace(/[?？.!。]+$/u,"").trim().replace(/^(\d{4}) (?:için|icin)$/iu,"$1");
     const ref=sentenceNumber(q);
     const more=/^(?:başka hangi cümle|sıradaki cümle|sonraki cümle|next sentence|nächster satz|下一句)$/iu.test(q);
-    if(!prefixed&&ref===undefined&&!more&&!field.test(q)&&!continuation.test(body)&&!(/呢$/u.test(q)&&locale==="zh"))return;
+    if(!prefixed&&ref===undefined&&!more&&!/^\d{4}$/u.test(q)&&!field.test(q)&&!continuation.test(body)&&!(/呢$/u.test(q)&&locale==="zh"))return;
     lines=prior.lines;
     if(ref!==undefined||more){
       const n=ref!==undefined?ref-1:(prior.selected.at(-1)??lines.length)+1;

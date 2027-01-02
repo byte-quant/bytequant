@@ -18,6 +18,9 @@ import { understandQuestion } from "../lib/agent-language";
 import { dialogueAnswer, practicalConversation } from "../lib/agent-dialogue";
 import { currentAnswer, currentQuery, followUpTopic } from "../lib/agent-current";
 import { hasPrivateDetails, comparisonSubjects, containsCredentials, decideSearch, explicitSubject, explanationSubject, requestsPapers, searchHelp, searchTopic, safeKeywords } from "../lib/agent-search-intent";
+import { dataQuery } from "../lib/agent-indicators";
+import {libraryAnswer,toolExplanation} from "../lib/agent-library";
+import { exactReply } from "../lib/agent-exact";
 import { answersPrevious, taskBody } from "../lib/agent-turn";
 import { composeFastReply, briefExchange, needsLookup, referenceAnswer } from "../lib/local-ai";
 import { readingLink } from "../lib/agent-field-guide";
@@ -203,6 +206,9 @@ export function AgentConversation({ locale }: { locale: Locale }) {
         if(transfer.to==="studio"&&transfer.value.length<=80){
           setVisualRequest({id:Date.now(),file:null,command:"",revision:{headline:transfer.value}});
         }else if(transfer.to==="agent"&&transfer.value.length<=18000){
+          if(transfer.from==="site-search"){
+            setGoal(transfer.value);inputRef.current?.focus();return;
+          }
           setAttachment({name:transfer.from+".txt",text:transfer.value,truncated:false});
           setGoal("");
         }
@@ -621,8 +627,11 @@ export function AgentConversation({ locale }: { locale: Locale }) {
       try{sessionStorage.removeItem(AGENT_SESSION_KEY);}catch{/* optional */}
       return;
     }
+    const explicit=decideSearch(text,false,locked);
+    const guidance=locked || explicit || sensitive || privateOrInstruction(text) || text.includes("\n")
+      ? undefined : libraryAnswer(taskBody(text),locale) ?? toolExplanation(text,locale,tools);
     // Tool data must not become a search query or a persistent chat message.
-    if((!locked||attachment)&&!sensitive){
+    if(!guidance&&(!locked||attachment)&&!sensitive){
       const tool=attachment?undefined:requestedTool(text,locale,tools);
       const execution=tool?undefined:attachment?
         (!attachment.truncated&&!/[:：\n]/u.test(text)&&!containsCredentials(attachment.text)?inlineTool(text+": "+attachment.text,locale):undefined):
@@ -648,7 +657,7 @@ export function AgentConversation({ locale }: { locale: Locale }) {
     }
     const visualIntent=detectVisualIntent(text,Boolean(visualFile));
     const designChange=design&&!locked&&!sensitive?reviseDesign(text):undefined;
-    if(!fileResult&&!attachment&&!providedLease&&(designChange || visualIntent.kind!=="none")){
+    if(!guidance&&!fileResult&&!attachment&&!providedLease&&(designChange || visualIntent.kind!=="none")){
       const answer=designChange?l("Düzenlemeyi stüdyoda kontrol edebilir, gerekirse geri alabilirsin.","Review the change in the studio. You can undo it.","Prüfe die Änderung im Studio. Du kannst sie rückgängig machen.","可在工作室检查或撤销更改。"):
         visualIntent.kind==="create"?visualCopy[locale].readyCreate:visualCopy[locale].readyEdit;
       const displayGoal=visualFile?text+"\n🖼 "+visualFile.name:text;
@@ -672,19 +681,24 @@ export function AgentConversation({ locale }: { locale: Locale }) {
       try{sessionStorage.removeItem(AGENT_SESSION_KEY);}catch{ /* storage unavailable */ }
       return;
     }
-    const explicit=decideSearch(text,false,locked);
     // Keep the user's message intact for history, file operations and tools.
     // Only the local Q&A and public-topic parsers use spelling suggestions.
     const body=locked || explicit || sensitive?text:taskBody(text);
     const question=locked || comparisonSubjects(text)?text:understandQuestion(body,locale);
     const replying=!locked && !explicit && answersPrevious(text,localTurns.at(-1),locale);
     const reasoning=planAnswer(question,contextTurns.length>0);
+    // Only normalized identifiers go to an indicator service. Respect the same
+    // consent, private-input and file boundaries as any other public lookup.
+    if(!explicit && !sensitive && !locked && !replying && !reasoning.local && searchMode==="auto" &&
+      !offline && safeKeywords(text) && dataQuery(text,locale) && decideSearch(text,true)?.kind==="unknown")
+      return submitLookup(text,text,stamp);
     const revision=!locked && !explicit?reviseHighlights(text,contextTurns.at(-1),locale):undefined;
     const highlights=revision ?? (!locked && !explicit?passageHighlights(text,locale):undefined);
     const combined=locked || explicit || highlights || sensitive || reasoning.protect?undefined:composeFastReply(body,locale);
-    const attempt=locked || explicit || highlights || reasoning.protect || sensitive || combined?undefined:
+    const exact=locked || explicit || highlights || reasoning.protect || combined?undefined:exactReply(body,locale,localTurns) ?? guidance;
+    const attempt=locked || explicit || highlights || reasoning.protect || sensitive || combined || exact?undefined:
       quickScenario(text,locale,localTurns) ?? (text!==question?quickScenario(question,locale,localTurns):undefined);
-    const scenario=combined ?? (attempt && !respectsRequest(text,attempt.answer)?undefined:attempt);
+    const scenario=combined ?? exact ?? (attempt && !respectsRequest(text,attempt.answer)?undefined:attempt);
     const move=locked || explicit || highlights || reasoning.protect || scenario?undefined:
       conversationMove(text,locale,contextTurns,aiStatus==="ready" ? cpuActive?cpuLabel:"Qwen3.5 · "+activeModelLabel : undefined);
     const dialogue=locked || explicit || combined?undefined:briefExchange(question,locale,localTurns.length>0) ?? dialogueAnswer(question,locale,contextTurns);
@@ -738,6 +752,7 @@ export function AgentConversation({ locale }: { locale: Locale }) {
       const nextTurns = compactLocalAIConversationHistory([...turns, {
         locale, goal: displayGoal, answer: direct, tools: resolved.tool ? [resolved.tool] : [],
         time: submittedAt, mode: "fast", intent: "conversation", usedContext: !!resolved.usedContext,
+        offlineDraft:searchMode==="off" && !sensitive && !locked && !resolved.tool && !resolved.siteDestination,
         transient:ephemeral || locked || !!fileResult || (!!resolved.usedContext && turns.some(t=>t.web || t.transient)), siteDestination: resolved.siteDestination,
       }]);
       setTurns(nextTurns); setGoal(""); setAttachment(null); setPlan(null); setPreparedInput(""); setData("");
@@ -889,7 +904,9 @@ export function AgentConversation({ locale }: { locale: Locale }) {
       const usedContext = mode === "ai"
         ? conversationContext.length > 0 && (replying || reasoning.reference || referencesLocalAIHistory(text) || next.conversation.isFollowUp)
         : !!move?.usedContext || (translated && reasoning.reference) || (workflow && next.conversation.isFollowUp) || didFastConversationUseHistory(text, localTurns);
-      const nextTurns = compactLocalAIConversationHistory([...(providedLease?turns.slice(0,-1):turns), { locale, goal: displayGoal, answer, tools: workflow ? finalPlan.steps.map((step) => step.title) : [], time: submittedAt, mode, intent, usedContext, transient:ephemeral || !!submittedAttachment || ((mode==="ai" || usedContext) && turns.some(t=>t.web || t.transient)) }]);
+      const nextTurns = compactLocalAIConversationHistory([...(providedLease?turns.slice(0,-1):turns), { locale, goal: displayGoal, answer, tools: workflow ? finalPlan.steps.map((step) => step.title) : [], time: submittedAt, mode, intent, usedContext,
+        offlineDraft:searchMode==="off" && !sensitive && !workflow && !submittedAttachment,
+        transient:ephemeral || !!submittedAttachment || ((mode==="ai" || usedContext) && turns.some(t=>t.web || t.transient)) }]);
       setPlan(workflow ? finalPlan : null); setTurns(nextTurns); setPreparedInput(detectedInput); setData(detectedInput); setInputInherited(Boolean(inheritedInput)); setStreamingGoal(""); setStreamingResponse(""); setBusy(false); setAttachment(null);
       setAutomation(automaticResult);
       try {
@@ -1188,10 +1205,10 @@ export function AgentConversation({ locale }: { locale: Locale }) {
               "模型这次未生成可用回复，已保留原回答。"
             )}</small>}</>}
           {turn.lookup && latest && searchMode!=="off" && !busy && !attachment && !visualFile && !goal.trim() && <div className="search-offer">
-            <p>{l("Arama konusu ve IP adresi Wikipedia, Wikidata, Crossref ve ilgili dizine gider. Dosya ve geçmiş eklenmez.",
-              "The topic and IP go to Wikipedia, Wikidata, Crossref and a relevant index. No files or history.",
-              "Thema und IP gehen an Wikipedia, Wikidata, Crossref und ein Fachverzeichnis. Ohne Dateien und Verlauf.",
-              "主题及 IP 地址会发送到维基百科、Wikidata、Crossref 和相关目录，不附加文件或历史。")}</p>
+            <p>{l("Arama konusu ve IP adresi Wikipedia, Wikidata, Crossref veya ilgili veri kaynağına (Dünya Bankası, npm vb.) gider. Dosya ve geçmiş eklenmez.",
+              "The topic and IP go to Wikipedia, Wikidata, Crossref or a relevant data source (including World Bank and npm). No files or history.",
+              "Thema und IP gehen an Wikipedia, Wikidata, Crossref oder einen Datendienst (z. B. Weltbank, npm). Ohne Dateien und Verlauf.",
+              "主题及 IP 地址会发送到维基百科、Wikidata、Crossref 或相关数据源（包括世界银行和 npm），不附加文件或历史。")}</p>
             <button type="button" onClick={()=>runLookup(turn)}>{l("Bir kez ara","Search once","Einmal suchen","仅搜索一次")}</button>
             <button type="button" onClick={()=>runLookup(turn,true)}>{l("Ara ve bu sekmede otomatik aç","Search and enable Auto in this tab","Suchen und Auto im Tab aktivieren","搜索并在本标签页启用自动检索")}</button>
           </div>}{related && <Link className="text-link" href={toolPath(locale, related.slug)}>{related.title[locale]} →</Link>}{latest && turn.toolOutput && !busy && !goal && !previousFile && !attachment && !visualFile &&

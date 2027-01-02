@@ -48,8 +48,21 @@ register("time", "h", "h hr sa saat hour hours stunde stunden 小时");
 register("time", "wk", "wk hafta week weeks woche wochen 周 星期");
 register("time", "d", "d gun day days tag tage 天");
 
+// Internal reference is m/s. These are compound units, so resolve them
+// before either a slash is treated as division or "saat" as a clock query.
+for (const [label,factor,names] of [
+  ["m/s",1,"m/s m/sn m/sec m/saniye mps 米/秒"],
+  ["km/h",1/3.6,"km/h km/saat km/sa kmh kph 公里/小时 千米/小时"],
+  ["mph",.44704,"mph mi/h mil/saat 英里/小时"],
+  ["kn",1852/3600,"kn kt knot knots knoten 节"],
+  ["ft/s",.3048,"ft/s ft/sec"],
+] as const){
+  for(const name of names.split(" "))aliases.set(name,{category:"speed",key:label,label,factor});
+}
 function normalize(input: string) {
-  return fold(input).trim().replace(/[?。!]+$/u,"").trim().replace(/\s+/gu," ").replace(/° ([cf])/gu,"°$1").replaceAll("−","-");
+  return fold(input).trim().replace(/[?。!]+$/u,"").trim().replace(/\s+/gu," ").replace(/° ([cf])/gu,"°$1").replaceAll("−","-")
+    .replace(/\s*\/\s*/gu,"/").replace(/\bkilomet(?:er|re)s? per hour\b/gu,"km/h").replace(/\bmiles? per hour\b/gu,"mph")
+    .replace(/\bmet(?:er|re)s? per second\b/gu,"m/s");
 }
 function number(raw: string) {
   return Number(raw.replace(",", "."));
@@ -113,7 +126,7 @@ const followUp = {
 };
 const alternatives: Record<string, string[]> = {
   length:["cm","m","km"], mass:["g","kg","mg"], volume:["ml","l"], data:["MB","GB","kB"],
-  temperature:["°C","°F","K"], time:["min","h","s"],
+  speed:["m/s","km/h","mph"],temperature:["°C","°F","K"], time:["min","h","s"],
 };
 export function quantitySuggestions(history: History, locale: Locale) {
   const recent = recentConversion(history);
@@ -136,9 +149,9 @@ function convert(request: Conversion, locale: Locale) {
     ? {tr:"Bu sıcaklık mutlak sıfırın altında.",en:"This temperature is below absolute zero.",de:"Diese Temperatur liegt unter dem absoluten Nullpunkt.",zh:"此温度低于绝对零度。"}[locale]
     : {tr:"Sıfır veya pozitif bir miktar yazın.",en:"Enter zero or a positive amount.",de:"Gib null oder eine positive Menge ein.",zh:"请输入零或正数。"}[locale];
   const fmt = (n: number) => showNumber(locale, n);
-  const result = from.category === "time" ? value * from.factor / to.factor : convertUnits(value, from.category, from.key, to.key);
+  const result = from.category === "time" || from.category === "speed" ? value * from.factor / to.factor : convertUnits(value, from.category, from.key, to.key);
   const answer = fmt(value) + " " + from.label + " = " + fmt(result) + " " + to.label;
-  if (from.key === to.key) return answer;
+  if (from.key === to.key || value===1 && from.category!=="temperature") return answer;
   if (from.category === "volume" && [from.key,to.key].some(key => ["cup","tbsp","tsp"].includes(key))) {
     return answer + "\n" + {tr:"ABD ölçüleri",en:"US measures",de:"US-Maße",zh:"美制单位"}[locale] + " · 1 " + from.label + " = " + fmt(from.factor / to.factor) + " " + to.label;
   }
