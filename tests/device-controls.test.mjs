@@ -79,23 +79,30 @@ test("private chat material and secret tool results stay out of secondary storag
 test("service worker bypasses sensitive requests and respects cache directives", async()=>{
   const source=await readFile("public/sw.js","utf8");
   const origin="https://bytequant.org", handlers={}, writes=[];
+  const guide="/blog/accessible-local-tools-error-feedback/";
   let policy;
   runInNewContext(source,{
     URL, Response, self:{location:{origin},addEventListener:(name,fn)=>{handlers[name]=fn;}},
-    caches:{open:async()=>({match:async()=>undefined,put:async path=>writes.push(path)})},
+    caches:{open:async()=>({match:async()=>undefined,put:async path=>writes.push(path),keys:async()=>writes.map(path=>({url:origin+path}))})},
     fetch:async()=>new Response("page",{headers:{"content-type":"text/html","cache-control":policy}})
   });
   for (const [extra,cache] of [[{Authorization:"example"},"default"],[{Range:"bytes=0-1"},"default"],[{},"no-store"]]) {
-    handlers.fetch({request:{method:"GET",url:origin+"/guide/",cache,headers:new Headers(extra),mode:"navigate"},
+    handlers.fetch({request:{method:"GET",url:origin+guide,cache,headers:new Headers(extra),mode:"navigate"},
       respondWith:()=>assert.fail("expected network bypass")});
   }
   for(const cacheControl of ["private, max-age=20","NO-STORE","public, no-cache","public, max-age=90"]) {
     policy=cacheControl;
     let response;
-    handlers.fetch({request:{method:"GET",url:origin+"/guide/",mode:"navigate",headers:new Headers()},respondWith:r=>{response=r;}});
+    handlers.fetch({request:{method:"GET",url:origin+guide,mode:"navigate",headers:new Headers()},respondWith:r=>{response=r;}});
     assert.equal(await (await response).text(),"page");
   }
-  assert.deepEqual(writes,["/guide/"]);
+  // Public cache headers alone must never opt another route or a query into storage.
+  for(const path of ["/guide/","/share-target/",guide+"?draft=private"]){
+    let response;
+    handlers.fetch({request:{method:"GET",url:origin+path,mode:"navigate",headers:new Headers()},respondWith:r=>{response=r;}});
+    assert.equal(await (await response).text(),"page");
+  }
+  assert.deepEqual(writes,[guide]);
 });
 
 test("page order, malformed ranges and overlapping selections",()=>{
