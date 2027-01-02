@@ -28,7 +28,7 @@ function repairOpener(input:string,locale:Locale) {
   return input;
 }
 
-function oneEdit(a:string,b:string){
+export function oneEdit(a:string,b:string){
   if (Math.abs(a.length-b.length)>1) return false;
   let i=0;
   while(i<a.length && a[i]===b[i]) i++;

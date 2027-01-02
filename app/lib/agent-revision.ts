@@ -91,7 +91,7 @@ const concise:Record<Locale,[RegExp,string][]>={
     [/lütfen bir an önce yanıt vermeniz gerekiyor/giu,"lütfen bir an önce yanıt verin"],
     [/geri dönüş yapabilir misiniz/giu,"yanıt verebilir misiniz"],
     [/bu sebepten dolayı/giu,"bu yüzden"],[/bu nedenle/giu,"bu yüzden"],
-    [/şu (?:an itibarıyla|anda)/giu,"şimdi"],[/ilk olarak/giu,"önce"],
+    [/şu (?:an itibarıyla|anda)/giu,"şimdi"],[/[İi]lk olarak/giu,"önce"],
     [/daha sonrasında/giu,"sonra"],
     [/gerekli olan/giu,"gerekli"],[/mümkün olduğu kadar/giu,"olabildiğince"],
     [/kontrol ettiğinizden emin olun/giu,"kontrol edin"],[/bir araya getirin/giu,"birleştirin"],

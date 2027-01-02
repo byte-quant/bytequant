@@ -16,6 +16,17 @@ for (const lang of ["tr", "en", "de", "zh"]) {
     assert.equal(app.id, "/");
     assert.equal(app.scope, "/");
     assert.equal(app.display, "standalone");
+    assert.equal(app.share_target.method,"POST");
+    assert.equal(app.share_target.enctype,"multipart/form-data");
+    assert.equal(app.share_target.action,"/share-target/?lang="+lang);
+    assert.equal(app.file_handlers[0].action,root+(lang==="tr"?"ajan/":"agent/"));
+    assert.equal(app.launch_handler.client_mode,"navigate-new");
+    assert.deepEqual(app.share_target.params.files[0].accept,Object.keys(app.file_handlers[0].accept));
+    assert.deepEqual(app.screenshots.map(s=>s.form_factor),["narrow","wide"]);
+    for(const shot of app.screenshots){
+      assert.ok(shot.src.startsWith("/pwa/"+lang+"-"));
+      assert.equal(readFileSync(new URL("../out"+shot.src,import.meta.url)).readUInt16BE(0),0xffd8);
+    }
     assert.equal(app.lang, lang === "zh" ? "zh-CN" : lang);
     assert.equal(app.start_url, root + "?source=pwa");
     assert.equal(app.shortcuts[0].url, flow + "?source=pwa-shortcut");

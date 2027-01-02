@@ -1,6 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="ByteQuant">
-  <rect width="512" height="512" rx="96" fill="#12151c"/>
-  <circle cx="180" cy="256" r="148" fill="#f2f3f5"/>
-  <circle cx="338" cy="256" r="148" fill="#3657ff"/>
-  <path d="M416 348c22 0 39 18 39 39 0 9-3 17-8 24l-40 48c-14 17-39 19-56 5-16-14-18-38-5-55l40-47c8-9 18-14 30-14Z" fill="#3657ff"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="ByteQuant">
+  <defs>
+    <linearGradient id="night" x2="0.8" y2="1"><stop stop-color="#233151"/><stop offset="1" stop-color="#0a0f21"/></linearGradient>
+    <linearGradient id="blue" x1="0.1" x2="0.65" y2="1"><stop stop-color="#52bbff"/><stop offset=".55" stop-color="#547bff"/><stop offset="1" stop-color="#4661ff"/></linearGradient>
+    <linearGradient id="ice" x2=".9" y2="1"><stop stop-color="#ffffff"/><stop offset="1" stop-color="#cee3ff"/></linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#night)"/>
+  <g transform="translate(256 256) scale(1) translate(-256 -256)"><circle cx="178" cy="243" r="138" fill="url(#ice)"/><circle cx="329" cy="243" r="138" fill="url(#blue)"/><path d="M393 339l-60 81" stroke="#4661ff" stroke-width="68" stroke-linecap="round"/></g>
 </svg>

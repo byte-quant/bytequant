@@ -46,7 +46,7 @@ const worker=new URL("../out/sw.js",import.meta.url);
 const shell=createHash("sha256");
 for(const path of ["index.html","en/index.html","de/index.html","zh/index.html",
   "is-istasyonu/index.html","en/workstation/index.html","de/workstation/index.html","zh/workstation/index.html",
-  "app-192.png","en/app.webmanifest","de/app.webmanifest","zh/app.webmanifest","ajan/index.html","en/agent/index.html","de/agent/index.html","zh/agent/index.html","offline.html","offline.js","manifest.webmanifest","sw.js"])
+  "app-192.png","app-icon.svg","app-icon-maskable.svg","pwa/icon-512.png","pwa/maskable-512.png","pwa/apple.png","en/app.webmanifest","de/app.webmanifest","zh/app.webmanifest","ajan/index.html","en/agent/index.html","de/agent/index.html","zh/agent/index.html","offline.html","offline.js","manifest.webmanifest","sw.js"])
   shell.update(await readFile(new URL("../out/"+path,import.meta.url)));
 const sw=await readFile(worker,"utf8");
 await writeFile(worker,sw.replace("bytequant-shell-v15-BUILD","bytequant-shell-v15-"+shell.digest("hex").slice(0,14)));

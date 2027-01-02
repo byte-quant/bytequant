@@ -14,6 +14,12 @@
     .saved:not(:empty){display:grid;gap:8px;margin-top:14px;max-height:32dvh;overflow:auto}
     .saved a{justify-content:flex-start;overflow-wrap:anywhere;white-space:normal;height:auto}
     main.card{margin-block:auto}body{overflow-y:auto}button:focus-visible,a:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+      *{box-sizing:border-box}
+    :root[data-theme=light] body{background:#f5f7fb;color:#122133}
+    :root[data-theme=light] .card{border-color:#d4dce7;background:white}
+    :root[data-theme=light] p{color:#485669}
+    .mark{background:center/contain url(/app-icon.svg)}
+    @media(max-width:480px){.card{padding:24px}}
   </style>
 </head>
 <body>

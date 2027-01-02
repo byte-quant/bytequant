@@ -547,3 +547,11 @@
   .desk main .home-redesign .home-briefs .home-section-heading h2 { font-size:1.42rem; line-height:1.25; }
   .desk main .home-redesign .home-library .workshop-panels summary small { font-size:.86rem; }
 }
+
+.home-hero .home-quicklinks .home-install {
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:7px 12px;min-height:44px;
+  color:#113a39;background:#c1f7ec;border:1px solid transparent;border-radius:12px;
+  font:inherit;font-weight:650;font-size:.9rem;cursor:pointer;grid-column:1/-1;
+}
+.home-hero .home-install:hover {background:white}
+.home-hero .home-install span {font-size:1.2rem;line-height:1}
