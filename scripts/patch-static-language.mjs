@@ -24,8 +24,15 @@ function orderPolicies(html) {
 // and an online-only decoder. Keep the SSR link intact for offline hydration.
 // Match only our own rendered anchors, never escaped RSC data or other emails.
 function preservePublisherLinks(html) {
-  return html.replace(
+  const links = html.replace(
     /(?<!<!--email_off-->)(<a\b[^>]*\shref="mailto:bytequant@yahoo\.com(?:\?[^"]*)?"[^>]*>[\s\S]*?<\/a>)/gu,
+    "<!--email_off-->$1<!--/email_off-->"
+  );
+  // A reserved example address is data in the masking tutorial. Wrap the whole
+  // leaf, since a comment inside a React text node would split it in two.
+  if (!links.includes("@example.")) return links;
+  return links.replace(
+    /(?<!<!--email_off-->)(<(p|code|pre|span|li|td|strong)(?:\s[^>]*)?>[^<>]*@example\.(?:com|org|net)\b[^<>]*<\/\2>)/gu,
     "<!--email_off-->$1<!--/email_off-->"
   );
 }

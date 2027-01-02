@@ -18,6 +18,7 @@ for (const lang of ["tr", "en", "de", "zh"]) {
       assert.ok(html.includes('<!--email_off--><a href="mailto:bytequant@yahoo.com">bytequant@yahoo.com</a><!--/email_off-->'));
       assert.ok(!html.includes("<!--email_off--><!--email_off-->"));
     }
+    assert.match(read(flow+"index.html"),/<!--email_off--><p>[^<]*ada@example\.com[^<]*lin@example\.com[^<]*<\/p><!--\/email_off-->/u);
     assert.equal(app.id, "/");
     assert.equal(app.scope, "/");
     assert.equal(app.display, "standalone");
