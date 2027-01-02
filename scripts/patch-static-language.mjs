@@ -23,16 +23,16 @@ function orderPolicies(html) {
 // Cloudflare otherwise replaces the public publisher address with a placeholder
 // and an online-only decoder. Keep the SSR link intact for offline hydration.
 // Match only our own rendered anchors, never escaped RSC data or other emails.
-function preservePublisherLinks(html) {
+function preservePublisherLinks(html, path) {
   const links = html.replace(
     /(?<!<!--email_off-->)(<a\b[^>]*\shref="mailto:bytequant@yahoo\.com(?:\?[^"]*)?"[^>]*>[\s\S]*?<\/a>)/gu,
     "<!--email_off-->$1<!--/email_off-->"
   );
   // A reserved example address is data in the masking tutorial. Wrap the whole
   // leaf, since a comment inside a React text node would split it in two.
-  if (!links.includes("@example.")) return links;
+  if (!/[\\/](?:workstation|is-istasyonu)[\\/]index\.html$/u.test(path)) return links;
   return links.replace(
-    /(?<!<!--email_off-->)(<(p|code|pre|span|li|td|strong)(?:\s[^>]*)?>[^<>]*@example\.(?:com|org|net)\b[^<>]*<\/\2>)/gu,
+    /(?<!<!--email_off-->)(<p>[^<>]*ada@example\.com[^<>]*lin@example\.com[^<>]*<\/p>)/gu,
     "<!--email_off-->$1<!--/email_off-->"
   );
 }
@@ -51,7 +51,7 @@ async function patchDirectory(directory, language) {
     const localized = language && language !== "tr"
       ? html.replace(/(<html\b[^>]*?\s)lang="tr"/i, `$1lang="${language}"`)
       : html;
-    const result = preservePublisherLinks(orderPolicies(localized));
+    const result = preservePublisherLinks(orderPolicies(localized), path);
     if (result !== html) await writeFile(path, result, "utf8");
   }
 }
