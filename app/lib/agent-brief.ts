@@ -45,6 +45,11 @@ export function composeBrief(input:string,locale:Locale) {
     }
   }
   if(type==="message"){
+    if(/tesekkur|thank|dank|感谢/u.test(t) && /is gorusme|mulakat|interview|vorstellungsgesprach|面试/u.test(t))
+      return l("Merhaba, görüşmemizde bana zaman ayırdığınız ve ekibin çalışma biçimini anlattığınız için teşekkür ederim. Ekibinize katılma fikri beni heyecanlandırıyor. Sonraki adımları öğrenmek isterim.",
+        "Thank you for taking the time to discuss the role and how your team works. I’m excited about the opportunity to join you and look forward to hearing about the next steps.",
+        "Vielen Dank für das Gespräch und den Einblick in die Aufgaben und die Zusammenarbeit im Team. Die Stelle interessiert mich sehr. Ich freue mich auf die nächsten Schritte.",
+        "感谢您抽出时间介绍岗位和团队的工作方式。面试后，我对加入团队更感兴趣了，期待了解后续安排。");
     if(/tesekkur|thank|dank|感谢/u.test(t))return l("Bana zaman ayırıp yükümü hafiflettiğin için çok teşekkür ederim.","Thank you for making time for me when I needed a hand.","Danke, dass du dir Zeit genommen und mir geholfen hast.","谢谢你在我需要帮助的时候抽出时间陪我。");
     if(/dogum gun|birthday|geburtstag|生日/u.test(t))return l("İyi ki doğdun, bu yıl en çok da kendine ayırdığın güzel günlerle dolsun!","Happy birthday, may this year leave you plenty of time for the things you love!","Alles Gute zum Geburtstag und viel Zeit für das, was du liebst!","生日快乐，愿新的一岁有更多时间做自己喜欢的事！");
     if(/ekib|ekip|takim|team|gruppe|nachricht an alle|团队|同事/u.test(t)&&/heyecan|motive|motivasyon|moral|cesaret|basl|yeni proje|encourag|motivat|kickoff|mut\b|鼓励|加油/u.test(t))return l(

@@ -1,3 +1,4 @@
+import {reviseWriting} from "./agent-text-edit";
 import { politeReply } from "./agent-register";
 import { miniature } from "./agent-miniature";
 import { composeBrief } from "./agent-brief";
@@ -195,6 +196,8 @@ export function conversationMove(input:string,locale:Locale,history:Turn[]=[],mo
   const t=normalized(input);
   const l=say(locale);
   const previous=history.at(-1);
+  const edited=reviseWriting(input,locale,previous);
+  if(edited)return {kind:"repair",usedContext:true,exact:true,answer:edited};
   const last=previous?.locale===locale && !previous.web && !previous.lookup && !previous.transient &&
     previous.intent==="conversation" && !/[📎🖼]/u.test(previous.goal)?previous:undefined;
   if(/^(?:(?:sen |bana )?(?:ne(?:ler)? yapabili(?:rsin|yorsun)|nasil yardim (?:edebilirsin|edersin)|yeteneklerin (?:ne|neler))|what can you do|how can you help|was kannst du|你能做什么)$/u.test(t))

@@ -1,6 +1,22 @@
-# ByteQuant AI 8.8.2
+# ByteQuant AI 8.9
 
-The application version is independent of the model name. Model settings show the current version. The application also accepts valid 7.6, 7.7, 8.0, 8.0.1, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.6.1, 8.7, 8.7.1, 8.8 and 8.8.1 tool sessions and preserves unfinished input.
+The application version is independent of the model name. Model settings show the current version. The application also accepts valid 7.6, 7.7, 8.0, 8.0.1, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.6.1, 8.7, 8.7.1, 8.8, 8.8.1 and 8.8.2 tool sessions and preserves unfinished input.
+
+## 8.9 · Context, local reasoning and sourced answers
+
+The assistant combines local solvers, catalogue retrieval, optional network research and optional on-device models. A matching calculation runs locally. Other questions can still need a model, clarification or better evidence. The version number identifies the application, independently of model weights.
+
+- Linear equations propagate coefficients through parentheses and check the result on both sides. Series, formulas, places and numeric code transformations can replay recent user instructions. Tools, attachments, source inspections and a locale change bound the replay.
+- Python and JavaScript examples compose list transformations. The assistant prints code and an example call. It never runs submitted code. A new numeric programming request replaces the previous program.
+- Ranking combines the current request with relevant earlier turns. A remembered revision can bring along its adjacent parent. Edits to an offline draft stay in memory, subject to the same private-data checks as other edits. Site search transfers an editable draft using a single-use session key. The link contains a random ID. Only Send submits the draft.
+- Optional research uses the World Bank Indicators API for selected WDI series and the npm registry for the latest version and declared license of recognized packages. Requests use public identifiers and omit credentials. Missing years stay missing. Consecutive observations support a relative change. Country data must not be substituted for a city. WDI attribution follows the [World Bank terms](https://www.worldbank.org/en/about/legal/terms-of-use-for-datasets). Package source and README text are excluded.
+- Short Wikipedia passages keep author-history links and CC BY-SA attribution. The answer and its copy avoid repeating the same quote. Publication metadata alone cannot establish paper findings.
+
+### Reproducing the dialogue evaluation
+
+Run the production build and then `python scripts/check-agent-dialogues.py /tmp/agent-results.jsonl` with Python Playwright and Chromium installed. Use a new output path. Append `legacy`, `transfer` or `threads` to select subsets. This optional local check is outside the regular static build and has no production dependency.
+
+The fixtures cover 500 distinct single-message cases and 50 separate conversations with 152 messages. Each case starts in a new chat. Only a conversation meeting every turn's checks passes. The 390 × 840 browser blocks external traffic and service workers, selects local-only mode and records the actual rendered answers. The development fixtures have informed fixes. Their numeric, phrase and rejection checks are regression tests, not a blind estimate of factual accuracy. Review the saved outputs for relevance and completeness. Live web responses and model outputs need separate checks.
 
 ## 8.8.2 · Conversation and installed app
 

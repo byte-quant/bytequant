@@ -138,3 +138,42 @@ export function scienceAnswer(input: string, locale: Locale) {
   if (/\b(?:pdf|csv|json|excel|sql)\b/.test(text)) return;
   return physicsAnswer(text,locale) ?? chemicalAnswer(input,locale);
 }
+
+// Preserve case (Co and CO differ). Only carry a formula between adjacent
+// questions about composition, never infer it from an unrelated number.
+export function formulaReply(goals:string[],locale:Locale) {
+  let current:{formula:string;counts:Map<string,number>;mass:boolean;factor:number}|undefined;
+  let usedContext=false;
+  for(const goal of goals){
+    const input=goal.normalize("NFKC").trim().replace(/[?？.。]+$/u,"");
+    const t=fold(input);
+    if(/[+·→=\[\]\n]|izotop|isotope|atom numarasi|atomic number|iyon|oksid|tepkime/u.test(t) || input.length>135){
+      current=undefined;continue;
+    }
+    const mass=/mol(?:ar|are)? (?:kutle|mass)|molmasse|摩尔质量|bir mol .*kac gram/u.test(t);
+    const count=/atom(?:lari|e|s| sayi| adedi|dan|u)?\b|原子/u.test(t) && /kac|toplam|say|adedi|count|many|wie viel|多少/u.test(t);
+    const matches=[...input.matchAll(/(?<![a-zA-Z0-9])(\d{1,3})?((?:[A-Z][a-z]?\d*|\([A-Za-z\d()]+\)\d*)+)(?![a-zA-Z0-9])/gu)]
+      .filter(m=>composition(m[2]) && (m[2].length>1 || input.startsWith(m[0]+" ")));
+    const again=/^(?:peki|ya |what about|and |und |那)/u.test(t);
+    const previous=current;
+    current=undefined;
+    if(matches.length>1 || (!mass&&!count&&!(again&&previous)))continue;
+    const hit=matches[0];
+    if(!hit && !/^(?:peki |ya |and |und )?(?:(?:toplam )?atom sayisi|mol(?:ar)? kutlesi|molar mass|number of atoms|molmasse|原子数|摩尔质量)(?: kac| nedir)?$/u.test(t))continue;
+    if(hit && /\d/u.test(input.replace(hit[0],"")))continue;
+    const formula=hit?.[2]??previous?.formula;
+    const factor=hit?Number(hit[1]??1):previous?.factor??1;
+    const counts=formula?composition(formula):undefined;
+    if(!formula || !counts || factor<1 || (mass && factor!==1))continue;
+    usedContext=!hit || !(mass||count);
+    current={formula,factor,counts,mass:mass||(!count && !!previous?.mass)};
+  }
+  if(!current)return;
+  const {counts,mass,formula,factor}=current;
+  const fmt=(n:number)=>showNumber(locale,n);
+  const items=[...counts];
+  const amount=items.reduce((total,[symbol,n])=>total+n*factor*(mass?weights[symbol]:1),0);
+  if(!Number.isSafeInteger(Math.round(amount)))return;
+  const breakdown=items.map(([key,n])=>key+" = "+fmt(n*factor)+(mass?" × "+fmt(weights[key]):"")).join(" · ");
+  return {answer:(factor>1?factor+" × ":"")+formula+(mass?" ≈ ":" = ")+fmt(amount)+(mass?" g/mol":" "+({tr:"atom",en:"atoms",de:"Atome",zh:"个原子"})[locale])+"\n"+breakdown,usedContext};
+}

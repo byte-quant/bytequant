@@ -30,10 +30,10 @@ export function AgentResearch({locale,disabled,mode,change}:{
       </header>
       {options.map(([id,label,text])=><button type="button" className="search-choice" key={id} aria-pressed={mode===id} onClick={()=>{change(id);dialog.current?.close();}}>
         <strong>{label} {mode===id?"✓":""}</strong><small>{text}</small></button>)}
-      <p>{l("Arama terimi ve IP adresi Wikipedia, Wikidata, Crossref ve konuya göre Open Library, OpenAlex, Europe PMC veya Stack Overflow’a iletilir. Küresel deprem listesi USGS’den sorgu metni gönderilmeden alınır. Hava için MET Norway şehir merkezinin koordinatlarını, kur için Frankfurter para birimi kodlarını ve tarihi alır. İkisi de IP adresini görür. Dosya ve sohbet geçmişi eklenmez. Özel bilgi girmeyin.",
-        "Search terms and your IP go to Wikipedia, Wikidata, Crossref and, depending on the topic, Open Library, OpenAlex, Europe PMC or Stack Overflow. Global earthquake data comes from USGS without sending your query. MET Norway gets city centre coordinates for weather. Frankfurter gets currency codes and the date for rates. Both see your IP. No files or chat history. Avoid private information.",
-        "Suchbegriff und IP gehen an Wikipedia, Wikidata, Crossref und je nach Thema Open Library, OpenAlex, Europe PMC oder Stack Overflow. Die weltweite Erdbebenliste kommt ohne Suchtext vom USGS. MET Norway erhält Stadtkoordinaten, Frankfurter Währungscodes und Datum. Beide sehen die IP-Adresse. Ohne Dateien und Chatverlauf. Keine privaten Daten eingeben.",
-        "搜索词和 IP 地址会发送到维基百科、Wikidata、Crossref，以及根据主题选择的 Open Library、OpenAlex、Europe PMC 或 Stack Overflow。全球地震信息来自 USGS，不发送查询内容。MET Norway 接收市中心坐标，Frankfurter 接收货币代码和日期。两者均可见 IP 地址。不附加历史记录或文件。请勿输入隐私信息。")}</p>
+      <p>{l("Arama terimi ve IP adresi Wikipedia, Wikidata, Crossref ve konuya göre Open Library, OpenAlex, Dünya Bankası, npm, Europe PMC veya Stack Overflow’a iletilir. Küresel deprem listesi USGS’den sorgu metni gönderilmeden alınır. Hava için MET Norway şehir merkezinin koordinatlarını, kur için Frankfurter para birimi kodlarını ve tarihi alır. İkisi de IP adresini görür. Dosya ve sohbet geçmişi eklenmez. Özel bilgi girmeyin.",
+        "Search terms and your IP go to Wikipedia, Wikidata, Crossref and, depending on the topic, Open Library, OpenAlex, World Bank, npm, Europe PMC or Stack Overflow. Global earthquake data comes from USGS without sending your query. MET Norway gets city centre coordinates for weather. Frankfurter gets currency codes and the date for rates. Both see your IP. No files or chat history. Avoid private information.",
+        "Suchbegriff und IP gehen an Wikipedia, Wikidata, Crossref und je nach Thema Open Library, OpenAlex, Weltbank, npm, Europe PMC oder Stack Overflow. Die weltweite Erdbebenliste kommt ohne Suchtext vom USGS. MET Norway erhält Stadtkoordinaten, Frankfurter Währungscodes und Datum. Beide sehen die IP-Adresse. Ohne Dateien und Chatverlauf. Keine privaten Daten eingeben.",
+        "搜索词和 IP 地址会发送到维基百科、Wikidata、Crossref，以及根据主题选择的 Open Library、OpenAlex、世界银行、npm、Europe PMC 或 Stack Overflow。全球地震信息来自 USGS，不发送查询内容。MET Norway 接收市中心坐标，Frankfurter 接收货币代码和日期。两者均可见 IP 地址。不附加历史记录或文件。请勿输入隐私信息。")}</p>
     </dialog>
   </>;
 }
@@ -78,13 +78,12 @@ export function ResearchBrief({locale,result,retry,interpret}:Props) {
   // the comparison already has a short factual description for every side.
   const compareWithFacts=result.subjects?.every(subject=>result.articles.some(
     entry=>entry.subject===subject && entry.provider==="Wikidata" && entry.excerpt));
-  const evidence=quotes.length>0 && <div className="brief-evidence">
-      {quotes.map(cited=><figure key={cited.href}>
+  const citation=(cited:(typeof quotes)[number])=><figure key={cited.href}>
         {result.subjects && <strong>{cited.subject}</strong>}
         <blockquote>“{cited.excerpt}” {withLinks("["+(all.indexOf(cited)+1)+"]")}</blockquote>
         <figcaption><a href={cited.history} target="_blank" rel="noopener noreferrer">{l("Wikipedia yazarları","Wikipedia contributors","Wikipedia-Autoren","维基百科贡献者")}</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></figcaption>
-      </figure>)}
-    </div>;
+      </figure>;
+  const evidence=quotes.length>0 && <div className="brief-evidence">{quotes.map(citation)}</div>;
   const bulletin=result.reading?.kind==="bulletin";
   return <section className="source-brief" aria-label={result.topic}>
     <div className="brief-head"><span>{bulletin?l("Gündem arşivi","News archive","Nachrichtenarchiv","新闻存档"):l("Web araştırması","Web research","Webrecherche","联网研究")}</span>
@@ -96,6 +95,7 @@ export function ResearchBrief({locale,result,retry,interpret}:Props) {
       return <div key={i}><strong>{split<0?row:row.slice(0,split)}</strong>
         {split>=0 && <p>{withLinks(row.slice(split+3))}</p>}</div>;
     })}</div>:<p className="brief-answer">{withLinks(display)}</p>)}
+    {record?.provider==="World Bank" && <small>World Development Indicators · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></small>}
     {result.synthesis && <aside className="brief-synthesis"><small>{l("Cihazdaki modelin yorumu · Kaynaklarla doğrula","On-device analysis · Check the sources","Lokale Analyse · Quellen prüfen","本地模型解读 · 请核对来源")}</small><p>{withLinks(result.synthesis)}</p></aside>}
     {result.background && <div className="brief-explainer"><small>{l("ByteQuant açıklaması","ByteQuant explanation","ByteQuant erklärt","ByteQuant 解读")}</small><p>{result.background}</p></div>}
     {insight && <p className="brief-insight">{withLinks(insight)}</p>}
@@ -109,7 +109,12 @@ export function ResearchBrief({locale,result,retry,interpret}:Props) {
         {!result.reading && <small>{l("Sohbete [1] yazarak ilk kaydı yeniden inceleyebilirsin.","Type [1] in the chat to inspect the first record.","Gib im Chat [1] ein, um den ersten Eintrag zu prüfen.","在对话中输入 [1] 即可查看第一条记录。")}</small>}
         <ol>{all.map((entry,i)=><li key={entry.href}><a href={entry.href} target="_blank" rel="noopener noreferrer">
           <b>{i+1}</b><span>{entry.title}<small>{[entry.provider,entry.journal,entry.year].filter(Boolean).join(" · ")}</small></span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.65"><path d="M4 16 16 4M5 4h11v11"/></svg>
-        </a></li>)}</ol>
+        </a>
+          {!quotes.includes(entry) && entry.excerpt && entry.provider==="Wikipedia" && entry.history &&
+            <div className="brief-evidence">{citation(entry)}</div>}
+          {record?.href!==entry.href && entry.provider==="Wikidata" && entry.excerpt && !result.subjects &&
+            <p>{entry.excerpt}</p>}
+        </li>)}</ol>
       </details>
       {result.articles.length>0 && result.papers.length>0 && <small>{l("Yayınlar başlık ve künyeye göre seçildi. Tam metin incelenmedi.","Publications matched by metadata. Full texts were not reviewed.","Publikationen nach Metadaten ausgewählt. Volltexte wurden nicht geprüft.","文献根据元数据匹配，未审阅全文。")}</small>}
     </>}

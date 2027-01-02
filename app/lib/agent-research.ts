@@ -1,3 +1,4 @@
+import {dataQuery,loadObservation} from "./agent-indicators";
 import {safeRecord} from "./agent-guard";
 import {rankSentences} from "./agent-retrieval";
 import type { Locale } from "./site";
@@ -372,6 +373,28 @@ export async function research(query:string,locale:Locale,signal:AbortSignal,opt
   const topic=query.trim();
   if (!publicTopic(topic) || !safeKeywords(topic)) throw new Error("invalid-topic");
   const started=Date.now();
+  const dataset=options && dataQuery(options.question,locale);
+  if(dataset && !comparisonSubjects(options.question)){
+    const provider=dataset.provider;
+    const controller=new AbortController();
+    const cancel=()=>controller.abort();
+    const timer=setTimeout(cancel,5600);
+    signal.addEventListener("abort",cancel,{once:true});
+    try{
+      signal.throwIfAborted();
+      options.onProgress?.(0,1);
+      const rows=(await loadObservation(dataset,locale,controller.signal)).filter(safeRecord);
+      signal.throwIfAborted();
+      return {topic,articles:rows,papers:[],failed:[],providers:[provider],checkedAt:started};
+    }catch{
+      signal.throwIfAborted();
+      return {topic,articles:[],papers:[],failed:[provider],providers:[provider],checkedAt:started};
+    }finally{
+      clearTimeout(timer);
+      signal.removeEventListener("abort",cancel);
+      if(!signal.aborted)options.onProgress?.(1,1);
+    }
+  }
   // A factual follow-up may reuse only same-topic public citations from
   // the immediately previous brief. Retries and new questions always refresh.
   const previous=options?.previous;
@@ -560,7 +583,9 @@ export function directPassages(result:Findings,locale:Locale){
   if(result.reading || result.academic) return [];
   return (result.subjects??[result.topic]).flatMap(subject=>{
     const page=result.articles.find(a=>a.provider==="Wikipedia" && a.history && a.excerpt &&
-      matchesTopic(a.title,subject,locale) && (!result.subjects || a.subject===subject));
+      (matchesTopic(a.title,subject,locale) ||
+        (!result.subjects && matchScore(a.title,subject)>=.75 && matchScore(a.title+" "+a.excerpt,subject)>=.85)) &&
+      (!result.subjects || a.subject===subject));
     return page?[page]:[];
   });
 }
@@ -606,6 +631,8 @@ export function briefSummary(result: Findings, locale:Locale) {
     const overview=publicationOverview(result.papers,locale);
     if(overview) return overview+"\n"+l("Yayın başlıkları tek başına araştırma sonucunu kanıtlamaz.","Publication titles alone do not establish research findings.","Publikationstitel allein belegen keine Forschungsergebnisse.","仅凭论文标题无法确定研究结论。");
   }
+  const cited=directPassages(result,locale)[0];
+  if(cited)return "“"+cited.excerpt+"” ["+(all.indexOf(cited)+1)+"]";
   if (result.articles.length) return l("Konuyla en yakından eşleşen madde","Closest matching article","Passendster Artikel","最匹配的词条")+" · "+result.articles[0].title+" [1]";
   return l("Konuyla ilgili yayınlar buldum. Başlıklar tek başına sonuçları doğrulamaya yetmiyor.","I found related references. Their titles alone cannot establish the findings.","Ich habe passende Quellen gefunden. Titel allein belegen keine Ergebnisse.","找到了相关文献，仅凭标题无法验证结论。");
 }
@@ -618,6 +645,7 @@ export function evidenceNote(result: Findings, locale:Locale) {
   const all=sourceList(result);
   const cite=(s:Source)=>"["+(all.indexOf(s)+1)+"]";
   const fact=result.articles.find(a=>a.fact);
+  if(fact?.provider==="World Bank" || fact?.provider==="npm")return "";
   const lead=result.articles.find(a=>a.history && a.excerpt);
   if (fact && lead) {
     const year=fact.fact?.match(/\b(?:1\d{3}|20\d{2})\b/u)?.[0];
@@ -638,7 +666,8 @@ export function evidenceNote(result: Findings, locale:Locale) {
 
 export function copyBrief(result:Findings,locale:Locale) {
   const quotes=directPassages(result,locale).map(page=>"“"+page.excerpt+"” ["+(result.articles.indexOf(page)+1)+"] · Wikipedia · CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/ · "+page.history);
-  return [briefSummary(result,locale),...quotes,result.synthesis,result.background?"ByteQuant · "+result.background:"",evidenceNote(result,locale),...sourceList(result).map((s,i)=>
-    "["+(i+1)+"] "+s.title+" · "+s.provider+" "+s.href
+  const summary=briefSummary(result,locale);
+  return [quotes.some(line=>line.startsWith(summary))?"":summary,...quotes,result.synthesis,result.background?"ByteQuant · "+result.background:"",evidenceNote(result,locale),...sourceList(result).map((s,i)=>
+    "["+(i+1)+"] "+s.title+" · "+s.provider+" "+s.href+(s.provider==="World Bank"?" · World Development Indicators · CC BY 4.0 https://creativecommons.org/licenses/by/4.0/":"")
   )].filter(Boolean).join("\n");
 }

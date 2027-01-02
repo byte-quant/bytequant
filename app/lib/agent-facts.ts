@@ -4,6 +4,7 @@ import { fold } from "./search-text";
 // Facts only. Localize country and currency names with the browser's CLDR data.
 // A capital, currency or element lookup must identify exactly one subject.
 const places = [
+  "CH CHF Bern 伯尔尼","LU EUR Luxembourg 卢森堡","SI EUR Ljubljana 卢布尔雅那","SK EUR Bratislava 布拉迪斯拉发",
   "TR TRY Ankara 安卡拉","DE EUR Berlin 柏林","FR EUR Paris 巴黎","CN CNY Beijing 北京","JP JPY Tokyo 东京",
   "CA CAD Ottawa 渥太华","US USD Washington_D.C. 华盛顿","GB GBP London 伦敦","IE EUR Dublin 都柏林",
   "AU AUD Canberra 堪培拉","NZ NZD Wellington 惠灵顿","BR BRL Brasília 巴西利亚","AR ARS Buenos_Aires 布宜诺斯艾利斯",
@@ -27,7 +28,7 @@ const city:Record<string,string[]>={
 const names=new Map<string, {code:string; name:string; alias:string; unit:string; capital:string}[]>();
 function geography(t:string,locale:Locale){
   const money=/para birim|currency|wahrung|货币/u.test(t);
-  if(money && /baskent|capital|hauptstadt|首都/u.test(t))return;
+  const both=money && /baskent|capital|hauptstadt|首都/u.test(t);
   if(!money&&!/baskent|capital (?:city|of)|hauptstadt|首都/u.test(t))return;
   if(/ne zaman|yilinda|tarih|year|history|seit wann|jahr|历史|何时|kuru|doviz|rate|wechselkurs|汇率/u.test(t))return;
   if(typeof Intl.DisplayNames!=="function")return;
@@ -48,7 +49,7 @@ function geography(t:string,locale:Locale){
   });
   if(match.length!==1)return;
   const {name,unit,capital}=match[0];
-  if(money)return name+" · "+(new Intl.DisplayNames(locale,{type:"currency"}).of(unit)??unit)+" ("+unit+")";
+  if(money)return name+" · "+(both?capital+" · ":"")+(new Intl.DisplayNames(locale,{type:"currency"}).of(unit)??unit)+" ("+unit+")";
   return ({tr:name+" · Başkent "+capital,en:"The capital of "+name+" is "+capital+".",de:name+" · Hauptstadt "+capital,zh:name+"的首都是"+capital+"。"})[locale];
 }
 
@@ -82,4 +83,44 @@ export function facts(t:string,locale:Locale,raw:string){
   if(t.length>85||/cevir|translate|hikaye|story|sarki|listele|translate|ubersetze|翻译|故事/u.test(t))return;
   const answer=geography(t,locale)??chemistry(t,locale,raw);
   if(answer)return {answer:answer.trim()};
+}
+
+// Rebind the requested attribute or the subject independently across turns.
+export function placeReply(goals:string[],locale:Locale){
+  let place:string|undefined;
+  let field="";
+  let answer:string|undefined;
+  let usedContext=false;
+  for(const raw of goals){
+    const t=fold(raw).trim().replace(/[?？.。]+$/u,"");
+    const capital=/baskent|capital|hauptstadt|首都/u.test(t);
+    const currency=/para birim|currency|wahrung|货币/u.test(t);
+    const next=capital||currency;
+    const change=/^(?:peki |ya |aslinda |what about |how about |und |那)|呢$/u.test(t);
+    if(t.length>92 || (!next&&!change) || /kur[us]|cevir|ne zaman|onceki|eski|yilinda|nufus|tarih|year|former|previous|population|when|geschichte|fruher|历史|人口|货币兑换/u.test(t)){
+      place=undefined;field="";answer=undefined;continue;
+    }
+    if(!names.has(locale))geography("capital of france",locale);
+    const rows=names.get(locale)??[];
+    const reverse=capital && /hangi ulke|nerenin|which country|welche[mrs]? land|哪个国家/u.test(t);
+    const locations=rows.filter(r=>{
+      const key=reverse?fold(r.capital):r.alias;
+      if(locale==="zh")return t.includes(key);
+      const i=t.indexOf(key);
+      return i>=0 && !/[a-z]/u.test(t[i-1]??"") && /^(?:n?[iu]n|[dt][ae]|[iy]i?|yi|s)?(?![a-z])/u.test(t.slice(i+key.length));
+    });
+    if(reverse && locations.length===1){
+      const found=locations[0];
+      place=found.alias;field="baskent";answer=found.capital+" · "+found.name;usedContext=false;continue;
+    }
+    const standalone=next && locations.length===1;
+    if(locations.length>1 || (!locations.length && !(place && /^(?:peki |ya |its |welche )?(?:baskenti|para birimi|currency|wahrung|capital|hauptstadt|货币|首都)(?: ne| nedir| neresi|呢)?$/u.test(t)))){
+      place=undefined;field="";answer=undefined;continue;
+    }
+    place=locations[0]?.alias??place;
+    if(next)field=(capital?"baskent ":"")+(currency?"currency":"");
+    answer=place&&field?geography(place+" "+field,locale):undefined;
+    usedContext=!standalone;
+  }
+  return answer?{answer,usedContext}:undefined;
 }

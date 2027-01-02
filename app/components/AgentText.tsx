@@ -41,7 +41,7 @@ export function AgentText({text,locale,fast=false}:{text:string;locale:Locale;fa
     const schedule=lines.map(line=>line.match(/^(\d{1,3}–\d{1,3} (?:dk|min|Min\.|分钟)) · (.+)$/u));
     if(schedule.every(row=>row!==null))return <ol className="ai-time-plan">{schedule.map((row,i)=>
       <li key={i}><b>{row[1]}</b><span>{row[2]}</span></li>)}</ol>;
-    const values=lines.map(line=>line.match(/^([^·]{1,32}) · ([\d−].*)$/u));
+    const values=lines.map(line=>line.match(/^([^\d·=][^·=]{0,31}) · ([\d−].*)$/u));
     if(values.every(row=>row!==null))return <dl className="ai-cost-rows">{values.map((row,i)=>
       <div key={i}><dt>{row[1]}</dt><dd>{row[2]}</dd></div>)}</dl>;
     if(values[0] && values.at(-1) && lines.slice(1,-1).every(row=>/ × .+ = /u.test(row)))

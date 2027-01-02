@@ -2974,3 +2974,12 @@ dialog.pwa-incoming::backdrop {background:#06162699}
 :is(.pwa-update,.pwa-incoming) button:first-child {background:var(--surface);color:var(--text);border-color:var(--line)}
 :is(.pwa-update,.pwa-incoming) button:disabled {opacity:.65;cursor:default}
 .app-install-card install {display:block;width:fit-content;margin-block:10px}
+
+.hero-tool-results button.search-with-agent {
+  width:100%;display:flex;align-items:center;gap:10px;min-height:46px;text-align:start;
+  border:0;border-radius:12px;padding:10px 14px;margin-top:4px;cursor:pointer;
+  color:var(--teal);background:color-mix(in srgb,currentColor 9%,transparent);font:inherit;font-weight:600;
+}
+.hero-tool-results button.search-with-agent svg { width:20px;height:20px;flex:none; }
+.hero-tool-results button.search-with-agent span { margin-inline-start:auto; }
+.hero-tool-results button.search-with-agent:is(:hover,:focus-visible){ outline:2px solid currentColor;outline-offset:-2px; }

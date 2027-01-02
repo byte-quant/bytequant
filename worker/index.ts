@@ -27,7 +27,7 @@ const contentSecurityPolicy = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https://*.googlesyndication.com https://*.googleusercontent.com https://*.doubleclick.net https://*.adtrafficquality.google",
   "font-src 'self'",
-  "connect-src 'self' wss: https://*.googlesyndication.com https://*.googleadservices.com https://*.doubleclick.net https://*.adtrafficquality.google https://fundingchoicesmessages.google.com https://huggingface.co https://cdn-lfs.hf.co https://cas-bridge.xethub.hf.co https://raw.githubusercontent.com",
+  "connect-src 'self' wss: https://*.googlesyndication.com https://*.googleadservices.com https://*.doubleclick.net https://*.adtrafficquality.google https://fundingchoicesmessages.google.com https://huggingface.co https://cdn-lfs.hf.co https://cas-bridge.xethub.hf.co https://raw.githubusercontent.com https://tr.wikipedia.org https://en.wikipedia.org https://de.wikipedia.org https://zh.wikipedia.org https://api.crossref.org https://www.wikidata.org https://openlibrary.org https://www.ebi.ac.uk https://api.stackexchange.com https://api.frankfurter.dev https://api.met.no https://api.openalex.org https://api.worldbank.org https://registry.npmjs.org https://earthquake.usgs.gov",
   "frame-src https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com https://*.adtrafficquality.google",
   "media-src 'self' blob:",
   "object-src 'none'",

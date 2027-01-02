@@ -7,6 +7,8 @@ import { pathFor, toolPath, type Locale } from "../lib/site";
 import { ToolIcon } from "./ToolIcon";
 
 import { fold, taskForQuery, relevance, searchTerms } from "../lib/search-text";
+import { privateOrInstruction } from "../lib/agent-guard";
+import { shareable, transferText } from "../lib/tool-transfer";
 import { agentShortcut } from "../lib/agent-shortcuts";
 import { LineIcon } from "./LineIcon";
 import { homeTask, homeTasks } from "../lib/home-search";
@@ -71,6 +73,10 @@ export function HeroToolSearch({ locale, tools, placeholder, guides, home = fals
   const suggest = home && !query.trim();
   const active = expanded && (suggest || query.trim().length > 0);
   const shortcut = agentShortcut(query,locale);
+  const draft=query.trim();
+  const canAsk=active && !suggest && !shortcut && draft.length>=3 && draft.length<=320 &&
+    shareable("site-search",draft) && !privateOrInstruction(draft);
+  const agentPath=pathFor(locale,"agent");
   const count = suggest ? homeTasks.length : results.length + readings.length + (shortcut?1:0);
   const prompt = {tr:"Ne yapmak istiyorsun?", en:"What do you need to do?", de:"Was möchtest du tun?", zh:"你想做什么？"}[locale];
   const suggestion = home && task ? homeTasks.find(item => item.slug === task) : undefined;
@@ -155,6 +161,12 @@ export function HeroToolSearch({ locale, tools, placeholder, guides, home = fals
         <Link prefetch={false} className="hero-search-all" href={pathFor(locale, "tools")}>{t.all} · {tools.length} →</Link>
         {home && <p className="home-search-keys" aria-hidden="true">{ui.keys}</p>}
       </> : <div className="search-rescue"><p>{t.empty}</p>{["pdf","csv","json","webp"].map(term=><button type="button" key={term} onClick={()=> { update(term); inputRef.current?.focus(); }}>{term.toUpperCase()}</button>)}</div>}
+      {canAsk && <button type="button" className="search-with-agent" onClick={()=>{
+        if(!transferText("site-search","agent",draft,agentPath))window.location.assign(agentPath);
+      }}><LineIcon name="spark"/>{{
+        tr:"ByteQuant AI’da taslak olarak aç",en:"Open as a draft in ByteQuant AI",
+        de:"Als Entwurf in ByteQuant AI öffnen",zh:"在 ByteQuant AI 中打开草稿"
+      }[locale]}<span aria-hidden="true">→</span></button>}
     </div>}
   </form>;
 }
