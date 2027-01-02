@@ -18,7 +18,8 @@ import { understandQuestion } from "../lib/agent-language";
 import { dialogueAnswer, practicalConversation } from "../lib/agent-dialogue";
 import { currentAnswer, currentQuery, followUpTopic } from "../lib/agent-current";
 import { hasPrivateDetails, comparisonSubjects, containsCredentials, decideSearch, explicitSubject, explanationSubject, requestsPapers, searchHelp, searchTopic, safeKeywords } from "../lib/agent-search-intent";
-import { briefExchange, needsLookup, referenceAnswer } from "../lib/local-ai";
+import { answersPrevious, taskBody } from "../lib/agent-turn";
+import { composeFastReply, briefExchange, needsLookup, referenceAnswer } from "../lib/local-ai";
 import { readingLink } from "../lib/agent-field-guide";
 import { AgentRevision } from "./AgentRevision";
 import { formatAnswer,requestedView } from "../lib/agent-revision";
@@ -47,6 +48,7 @@ import { pathFor, toolPath, type Locale } from "../lib/site";
 import { publicTools as tools } from "../lib/tools";
 import { detectVisualIntent, VISUAL_MAX_FILE_BYTES } from "../lib/visual-studio";
 import { WORKSPACE_AGENT_GOAL_KEY, WORKSPACE_AGENT_INPUT_KEY, WORKSPACE_AGENT_PLAN_KEY } from "../lib/workspace-handoff";
+import { PwaIncoming } from "./PwaIncoming";
 import { AgentAppBar } from "./AgentAppBar";
 import { reviseDesign, type DesignRevision } from "../lib/design-brief";
 import { AgentVisualStudioLoader, type StudioDraft } from "./AgentVisualStudioLoader";
@@ -673,18 +675,21 @@ export function AgentConversation({ locale }: { locale: Locale }) {
     const explicit=decideSearch(text,false,locked);
     // Keep the user's message intact for history, file operations and tools.
     // Only the local Q&A and public-topic parsers use spelling suggestions.
-    const question=locked || comparisonSubjects(text)?text:understandQuestion(text,locale);
+    const body=locked || explicit || sensitive?text:taskBody(text);
+    const question=locked || comparisonSubjects(text)?text:understandQuestion(body,locale);
+    const replying=!locked && !explicit && answersPrevious(text,localTurns.at(-1),locale);
     const reasoning=planAnswer(question,contextTurns.length>0);
     const revision=!locked && !explicit?reviseHighlights(text,contextTurns.at(-1),locale):undefined;
     const highlights=revision ?? (!locked && !explicit?passageHighlights(text,locale):undefined);
-    const attempt=locked || explicit || highlights || reasoning.protect || sensitive?undefined:
+    const combined=locked || explicit || highlights || sensitive || reasoning.protect?undefined:composeFastReply(body,locale);
+    const attempt=locked || explicit || highlights || reasoning.protect || sensitive || combined?undefined:
       quickScenario(text,locale,localTurns) ?? (text!==question?quickScenario(question,locale,localTurns):undefined);
-    const scenario=attempt && !respectsRequest(text,attempt.answer)?undefined:attempt;
+    const scenario=combined ?? (attempt && !respectsRequest(text,attempt.answer)?undefined:attempt);
     const move=locked || explicit || highlights || reasoning.protect || scenario?undefined:
       conversationMove(text,locale,contextTurns,aiStatus==="ready" ? cpuActive?cpuLabel:"Qwen3.5 · "+activeModelLabel : undefined);
-    const dialogue=locked || explicit?undefined:briefExchange(question,locale,localTurns.length>0) ?? dialogueAnswer(question,locale,contextTurns);
+    const dialogue=locked || explicit || combined?undefined:briefExchange(question,locale,localTurns.length>0) ?? dialogueAnswer(question,locale,contextTurns);
     const practical=locked || explicit?undefined:practicalConversation(question,locale);
-    if (!scenario && !locked && !move && !highlights && !sensitive && !reasoning.personal && !dialogue && !practical && searchMode!=="off" && (searchMode==="auto" || explicit?.kind==="live") && safeKeywords(text.replace(/([A-Za-z]{3})\/(?=[A-Za-z]{3}\b)/gu,"$1 "))) {
+    if (!replying && !scenario && !locked && !move && !highlights && !sensitive && !reasoning.personal && !dialogue && !practical && searchMode!=="off" && (searchMode==="auto" || explicit?.kind==="live") && safeKeywords(text.replace(/([A-Za-z]{3})\/(?=[A-Za-z]{3}\b)/gu,"$1 "))) {
       const prior=turns.at(-1)?.web;
       const continued=followUpTopic(text,prior,locale) ?? followUpTopic(question,prior,locale);
       if (continued) return submitLookup(text,continued,stamp,false,turns.at(-1)?.web);
@@ -696,7 +701,7 @@ export function AgentConversation({ locale }: { locale: Locale }) {
       if (currentQuery(topic,locale)) return submitLookup(text,topic,stamp);
     }
     if (!sensitive && explicit?.kind==="explicit" && searchMode!=="off") return submitLookup(text,explicitSubject(explicit.topic,locale),stamp);
-    const live=!explicit && !sensitive && !locked && !scenario && !move && !dialogue && !practical && !highlights &&
+    const live=!replying && !explicit && !sensitive && !locked && !scenario && !move && !dialogue && !practical && !highlights &&
       !reasoning.personal && safeKeywords(text) && currentQuery(searchTopic(question),locale);
     const liveHint=live && searchMode!=="auto" ? (searchMode==="off" ?
       l("Bu yanıt güncel veri gerektiriyor. Web kapalı olduğu için doğrulayamıyorum. Web menüsünden Otomatik’i seçip soruyu yeniden gönderebilirsin.",
@@ -715,14 +720,14 @@ export function AgentConversation({ locale }: { locale: Locale }) {
     const calculated=!!candidate && ((/\d/u.test(question) || candidate.usedContext) && /[=≈×÷]|\d\s*(?:TL|USD|EUR|%|°)/u.test(candidate.answer));
     // Keep reliable local calculations and factual lookups even when a model
     // is enabled. Never delegate a missing live observation to model memory.
-    const grounded=!!candidate && !move && !needsLookup(locale,question,candidate.answer) && (!reasoning.reference || candidate.usedContext) && !reasoning.target &&
+    const grounded=!combined && reasoning.kind!=="analyze" && !reasoning.count && !!candidate && !move && !needsLookup(locale,question,candidate.answer) && (!reasoning.reference || candidate.usedContext) && !reasoning.target &&
       reasoning.kind!=="write" && reasoning.shape==="prose" && !/ayrıntılı|ayrintili|detaylı|detayli|in detail|ausfuhrlich|详细/iu.test(question);
-    const fixed=!!(grounded || warning || highlights || scenario || move?.exact || locked || candidate?.siteDestination || candidate?.tool || calculated || reasoning.protect ||
+    const fixed=!!(grounded || warning || highlights || (scenario && !combined) || combined?.complete || move?.exact || locked || candidate?.siteDestination || candidate?.tool || (calculated && !combined) || reasoning.protect ||
       (!move && dialogue && (cpuActive || !reasoning.open || /hatır|remember|erinner|记得/iu.test(question))));
     const translation=reasoning.target && !explicit && !file && !visualFile && !reasoning.protect
       ? translationInput(text,contextTurns.at(providedLease?-2:-1),locale) : undefined;
     const native=!fixed && !translation && aiStatus!=="ready" && aiStatus!=="loading" && installedModelAPI();
-    const useModel=!!(aiStatus==="ready" || native) && !fixed && (!!move || reasoning.open || !candidate || needsLookup(locale,question,candidate.answer));
+    const useModel=!!(aiStatus==="ready" || native) && !fixed && (!!combined || !!move || reasoning.open || !candidate || needsLookup(locale,question,candidate.answer));
     const resolved=useModel || translation?undefined:candidate;
     setPreviousFile(fileResult ? file : null);
     const direct = resolved?.answer;
@@ -744,7 +749,7 @@ export function AgentConversation({ locale }: { locale: Locale }) {
       return;
     }
     const request = resolveAgentRequest(text, tools, locale, plan, !preparedInput || Boolean(automationError), Boolean(submittedAttachment));
-    const workflow = request.workflow && !move && !highlights && !translation && !providedLease &&
+    const workflow = request.workflow && !combined && !move && !highlights && !translation && !providedLease &&
       !(!request.payload && !request.inheritInput && !submittedAttachment && /[?？]$|(?:nedir|nasil|neden|yollar[iı]|ne yap|how |why |warum |wie |怎么|为什么)/iu.test(text) && request.plan.matchQuality!=="strong") &&
       !((useModel || reasoning.open || text.split(/\s+/u).length>=5) && !request.payload && !request.inheritInput && !submittedAttachment && request.plan.matchQuality!=="strong");
     const fastAnswer=workflow ? request.plan.response : (candidate?.answer ?? createFastConversationResponse(locale,question,localTurns));
@@ -753,7 +758,7 @@ export function AgentConversation({ locale }: { locale: Locale }) {
     const publicFact=searchMode==="auto" && !reasoning.personal && !reasoning.reference &&
       !reasoning.target && /^(?:explain|general)$/u.test(reasoning.kind) &&
       !/\b(?:benim|bana|bizi|bizim|my|mine|me|our|mein|mir|uns)\b|我/u.test(text.toLowerCase());
-    if ((publicFact || !(useModel && reasoning.open)) && !sensitive && !workflow && !locked && !move && !reasoning.local && (text===question || safeKeywords(text)) && searchMode!=="off" && needsLookup(locale,question,fastAnswer)) {
+    if (!replying && !combined && (publicFact || !(useModel && reasoning.open)) && !sensitive && !workflow && !locked && !move && !reasoning.local && (text===question || safeKeywords(text)) && searchMode!=="off" && needsLookup(locale,question,fastAnswer)) {
       const lookup=decideSearch(question,true);
       if (lookup?.kind==="unknown" && (searchMode==="auto" || aiStatus!=="ready")) {
         return submitLookup(text,lookup.topic,stamp,searchMode!=="auto");
@@ -769,7 +774,9 @@ export function AgentConversation({ locale }: { locale: Locale }) {
     try {
       const next = request.plan;
       const intent = workflow ? "workflow" : "conversation";
-      const conversationContext = selectLocalAIConversationContext(providedLease?turns.slice(0,-1):turns, locale, text, intent);
+      const modelGoal=combined?.question??text;
+      const complete=(value:string)=>combined?combined.render(value):value;
+      const conversationContext = combined?[]:selectLocalAIConversationContext(providedLease?turns.slice(0,-1):turns, locale, text, intent);
       setShowWorkflowPlan(workflow);
       const extractedInput = request.payload;
       const completedOutput = automation?.steps.every((step) => step.status === "completed") ? automation.output : "";
@@ -795,10 +802,10 @@ export function AgentConversation({ locale }: { locale: Locale }) {
       ) : fastAnswer);
       let mode: Turn["mode"] = "fast";
       if(native && useModel && !workflow && !submittedAttachment) {
-        const messages=buildLocalAIMessages(locale,text,next,conversationContext,false,null,"lite");
+        const messages=buildLocalAIMessages(locale,modelGoal,next,conversationContext,false,null,"lite");
         const response=await promptInstalledModel(messages,locale,reply.signal,native);
         if(runId!==generationRef.current || reply.signal.aborted) return;
-        if(response && preferCandidate(text,locale,response,draft)){answer=response;mode="ai";}
+        if(response && preferCandidate(modelGoal,locale,response,draft)){answer=complete(response);mode="ai";}
       }
       if (aiLeaseIdleTimerRef.current !== null) clearTimeout(aiLeaseIdleTimerRef.current);
       aiLeaseIdleTimerRef.current = null;
@@ -814,8 +821,8 @@ export function AgentConversation({ locale }: { locale: Locale }) {
         try {
           const generated = await streamLocalAI(
             lease.engine,
-            buildLocalAIMessages(locale, text, next, conversationContext, workflow, submittedAttachment, lease.profileId,!!lease.cpu),
-            draft ? ()=>{} : setStreamingResponse,
+            buildLocalAIMessages(locale, modelGoal, next, conversationContext, workflow, submittedAttachment, lease.profileId,!!lease.cpu),
+            draft ? ()=>{} : value=>setStreamingResponse(complete(value)),
             workflow ? "workflow" : "conversation",
             [locale,...(lease.cpu?["cpu",cpuSize]:[]),...(providedLease?["retry"]:draft&&lease.cpu?["draft"]:[]),lease.profileId].join(":"),
             reply.signal,
@@ -824,7 +831,7 @@ export function AgentConversation({ locale }: { locale: Locale }) {
             budget ?? (draft ? 12_000 : candidate && !providedLease ? 10_000 : undefined),
           );
           if (runId !== generationRef.current) return;
-          if (!reply.signal.aborted && generated && (!providedLease || generated.trim()!==turns.at(-1)?.answer.trim()) && (workflow || preferCandidate(text,locale,generated,draft))) { answer = generated; mode = "ai"; }
+          if (!reply.signal.aborted && generated && (!providedLease || generated.trim()!==turns.at(-1)?.answer.trim()) && (workflow || preferCandidate(modelGoal,locale,generated,draft))) { answer = complete(generated); mode = "ai"; }
         } catch (error) {
           if (runId !== generationRef.current) return;
           if (draft && acceptedDraft.current===reply) {
@@ -880,7 +887,7 @@ export function AgentConversation({ locale }: { locale: Locale }) {
       revealReplyRef.current=true;
       const finalPlan = { ...next, response: answer };
       const usedContext = mode === "ai"
-        ? conversationContext.length > 0 && (reasoning.reference || referencesLocalAIHistory(text) || next.conversation.isFollowUp)
+        ? conversationContext.length > 0 && (replying || reasoning.reference || referencesLocalAIHistory(text) || next.conversation.isFollowUp)
         : !!move?.usedContext || (translated && reasoning.reference) || (workflow && next.conversation.isFollowUp) || didFastConversationUseHistory(text, localTurns);
       const nextTurns = compactLocalAIConversationHistory([...(providedLease?turns.slice(0,-1):turns), { locale, goal: displayGoal, answer, tools: workflow ? finalPlan.steps.map((step) => step.title) : [], time: submittedAt, mode, intent, usedContext, transient:ephemeral || !!submittedAttachment || ((mode==="ai" || usedContext) && turns.some(t=>t.web || t.transient)) }]);
       setPlan(workflow ? finalPlan : null); setTurns(nextTurns); setPreparedInput(detectedInput); setData(detectedInput); setInputInherited(Boolean(inheritedInput)); setStreamingGoal(""); setStreamingResponse(""); setBusy(false); setAttachment(null);
@@ -1131,6 +1138,7 @@ export function AgentConversation({ locale }: { locale: Locale }) {
     </div>
   </nav>;
   return <>
+    <PwaIncoming locale={locale} blocked={busy || readingFile || !!attachment || !!visualFile} attach={attachFile} />
     <AgentAppBar locale={locale} rail={rail} newLabel={t.newChat}
       settingsLabel={panelTitles.settings} settings={()=>openPanel("settings")} newChat={()=>{reset();inputRef.current?.focus();}}
       model={aiStatus==="ready"?(cpuActive?"Qwen · "+currentCpu.label:activeModelLabel):aiStatus==="loading"?ai.loading:l("Hızlı mod","Fast mode","Schnellmodus","快速模式")}/>

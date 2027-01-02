@@ -1,6 +1,12 @@
-# ByteQuant AI 8.8.1
+# ByteQuant AI 8.8.2
 
-The application version is independent of the model name. Model settings show the current version. The application also accepts valid 7.6, 7.7, 8.0, 8.0.1, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.6.1, 8.7, 8.7.1 and 8.8 tool sessions and preserves unfinished input.
+The application version is independent of the model name. Model settings show the current version. The application also accepts valid 7.6, 7.7, 8.0, 8.0.1, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.6.1, 8.7, 8.7.1, 8.8 and 8.8.1 tool sessions and preserves unfinished input.
+
+## 8.8.2 · Conversation and installed app
+
+Short, independent requests can share one message. Each runs through the same local solvers with isolated context. If one part needs a model, only that part goes to the available on-device model. Remaining gaps are labeled. Replies to a pending question can retain the last local exchange even when they have no keywords in common.
+
+The installed app accepts one supported file per launch where the browser supports file handling. Incoming shares stay in worker memory for up to two minutes or until claimed. Choose a file or shared text to attach to a draft. Additional offline pages can be downloaded from App settings for the current release. New sources and model downloads still require a connection.
 
 ## 8.8.1 · Section revisions
 

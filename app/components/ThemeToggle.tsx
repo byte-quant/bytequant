@@ -11,6 +11,7 @@ const bootstrap = `(() => {
   function apply() {
     root.dataset.theme = chosen === "light" || chosen === "dark"
       ? chosen : system.matches ? "dark" : "light";
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content",root.dataset.theme==="dark"?"#10141b":"#f5f7fb");
   }
   apply();
   document.addEventListener("click", event => {

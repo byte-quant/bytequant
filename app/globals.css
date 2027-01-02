@@ -2956,3 +2956,21 @@ body:has(dialog.pwa-guide-overlay[open]) {overflow:hidden}
 [data-theme="dark"] .desk .main-nav .nav-ai-mark {color:#d1d4ff;background:#303363}
 .desk .main-nav .nav-ai-mark svg {width:17px;height:17px}
 .desk .main-nav .nav-product-link:hover .nav-ai-mark {color:white;background:#4847bb}
+
+dialog.pwa-incoming,.pwa-update {
+  color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:20px;
+  box-shadow:0 14px 44px #06192d30;line-height:1.5;padding:20px;overflow-wrap:anywhere;
+  width:min(420px,calc(100vw - 32px));max-height:80dvh;overflow:auto;
+}
+dialog.pwa-incoming {inset:0;margin:auto}
+dialog.pwa-incoming::backdrop {background:#06162699}
+.pwa-incoming h2 {font-size:1.2rem;margin:0}
+.pwa-incoming blockquote {margin:12px 0;padding:12px;background:var(--surface-soft);border-radius:12px;white-space:pre-wrap}
+.pwa-update {position:fixed;inset:max(12px,env(safe-area-inset-top)) 16px auto auto;z-index:1050}
+.pwa-update p,.pwa-incoming p {font-size:.94rem;margin:5px 0 14px;color:var(--muted)}
+.pwa-update>div:last-child,.pwa-incoming>div {display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+.pwa-update button,.pwa-incoming button,.app-options section button {min-height:44px;border-radius:12px;padding:9px 14px;white-space:normal;cursor:pointer}
+:is(.pwa-update,.pwa-incoming) button {background:#086861;color:white;border:1px solid transparent;font-weight:600}
+:is(.pwa-update,.pwa-incoming) button:first-child {background:var(--surface);color:var(--text);border-color:var(--line)}
+:is(.pwa-update,.pwa-incoming) button:disabled {opacity:.65;cursor:default}
+.app-install-card install {display:block;width:fit-content;margin-block:10px}

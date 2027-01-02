@@ -19,16 +19,16 @@ const icons = ["home","tools","spark","flow","news","chat","book"] as const;
 const runtime = "(display-mode: standalone), (display-mode: minimal-ui)";
 type Condition = "loading"|"ready"|"waiting"|"error";
 
-function inspectWorker(worker: ServiceWorker, clear: boolean, repair: boolean) {
+function inspectWorker(worker: ServiceWorker, clear: boolean, repair: boolean, pack?:Locale) {
   return new Promise<{ready:boolean;count:number}>((resolve,reject)=>{
     const channel=new MessageChannel();
-    const timer=setTimeout(()=>{channel.port1.close();reject();},repair ? 90000 : 6500);
+    const timer=setTimeout(()=>{channel.port1.close();reject();},repair || pack ? 90000 : 6500);
     channel.port1.onmessage=event=>{
       clearTimeout(timer);
       channel.port1.close();
       resolve(event.data);
     };
-    worker.postMessage(clear?"clear-pages":repair?"repair":"status",[channel.port2]);
+    worker.postMessage(pack?"pack:"+pack:clear?"clear-pages":repair?"repair":"status",[channel.port2]);
   });
 }
 
@@ -40,11 +40,12 @@ export function AppChrome({locale}: {locale:Locale}) {
   const [narrow,setNarrow]=useState(false);
   const [active,setActive]=useState<SitePageKey>();
   const [state,setState]=useState<Condition>("loading");
+  const [saved,setSaved]=useState(false);
   const [pages,setPages]=useState(0);
   const modal=useRef<HTMLDialogElement>(null);
   const ticket=useRef(0);
 
-  async function inspect(clear=false, repair=false) {
+  async function inspect(clear=false, repair=false, pack?:Locale) {
     const id=++ticket.current;
     setState("loading");
     try {
@@ -74,8 +75,9 @@ export function AppChrome({locale}: {locale:Locale}) {
       if(!registration?.active) throw new Error();
       const waiting=!!registration.waiting;
       if(waiting && !clear){ if(id===ticket.current) setState("waiting"); return; }
-      const status=await inspectWorker(registration.active,clear,repair);
+      const status=await inspectWorker(registration.active,clear,repair,pack);
       if(id===ticket.current){
+        if(pack || clear)setSaved(!!pack && status.ready);
         setPages(status.count);
         setState(waiting?"waiting":status.ready?"ready":"error");
       }
@@ -137,6 +139,9 @@ export function AppChrome({locale}: {locale:Locale}) {
         <section aria-live="polite">
           <strong>{l[{ready:10,loading:11,error:12,waiting:13}[state]]}</strong>
           {state==="ready" && <><p>{l[21]}</p><p>{l[15]} · {pages}</p></>}
+          {state==="ready" && !offline && (saved
+            ? <p>{{tr:"Paket kaydedildi.",en:"Pack saved.",de:"Paket gespeichert.",zh:"已保存离线包。"}[locale]}</p>
+            : <button type="button" onClick={()=>void inspect(false,false,locale)}>{{tr:"Çevrimdışı kaydet · Araçlar ve rehberler dizini, birim fiyat ve URL kodlayıcı",en:"Save offline · Tools and guides indexes, unit price and URL encoder",de:"Offline speichern · Werkzeug- und Ratgeberlisten, Stückpreis und URL-Kodierung",zh:"离线保存工具与指南目录、单价计算和网址编码工具"}[locale]}</button>)}
           {state==="error" && <button type="button" onClick={()=>void inspect(false,true)}>{l[14]}</button>}
         </section>
         {state==="ready" && pages>0 && <details><summary>{l[16]}</summary><p>{l[17]}</p><button type="button" onClick={()=>void inspect(true)}>{l[16]}</button></details>}

@@ -1,4 +1,9 @@
 (() => {
+  let theme;
+  try {theme=localStorage.getItem("bq-theme");}catch{}
+  const dark=theme==="dark" || (theme!=="light" && matchMedia("(prefers-color-scheme: dark)").matches);
+  document.documentElement.dataset.theme=dark?"dark":"light";
+  document.querySelector('meta[name="theme-color"]').content=dark?"#10141b":"#f5f7fb";
   const lang=location.pathname.match(/^\/(en|de|zh)(?:\/|$)/u)?.[1] ?? "tr";
   const copy={
     tr:["Bağlantı yok","Hesap yapmak veya kayıtlı bir modeli kullanmak için Ajan’ı açabilirsin. Yeni kaynaklara ulaşmak için tekrar bağlan.","Tekrar dene","Ajan’ı aç","/ajan/"],

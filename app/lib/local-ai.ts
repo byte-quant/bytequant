@@ -1,3 +1,5 @@
+import {understandQuestion} from "./agent-language";
+import {answersPrevious,solveParts,taskBody} from "./agent-turn";
 import { wordGrammar } from "./agent-decoding";
 import {privateOrInstruction, instructionInData} from "./agent-guard";
 import {rankSentences, attachmentContext} from "./agent-retrieval";
@@ -951,7 +953,28 @@ function createFastActionableFallback(locale: Locale, goal: string) {
   return `I couldn't answer “${topic}” reliably in fast mode. Rephrase the question or try the on-device language model.`;
 }
 
+export function composeFastReply(goal:string, locale:Locale){
+  return solveParts(goal,locale,part=>{
+    const question=understandQuestion(part,locale);
+    const direct=resolveFastAnswer(question,locale,[]);
+    if(direct?.tool || direct?.siteDestination)return;
+    const answer=direct?.answer ?? referenceAnswer(question,locale)?.answer ?? singleResponse(locale,question,[]);
+    if(!needsLookup(locale,question,answer))return answer;
+  });
+}
+
 export function createFastConversationResponse(locale: Locale, goal: string, history: LocalAIConversationTurn[] = []) {
+  const combined=composeFastReply(goal,locale);
+  if(combined)return combined.answer;
+  const body=taskBody(goal);
+  if(body!==goal){
+    const direct=singleResponse(locale,body,history);
+    if(!needsLookup(locale,body,direct))return direct;
+  }
+  return singleResponse(locale,goal,history);
+}
+
+function singleResponse(locale: Locale, goal: string, history: LocalAIConversationTurn[]) {
   const text = goal.toLocaleLowerCase(locale === "zh" ? "zh-CN" : locale);
   const copy = quickReplies[locale];
   const previous = [...history].reverse().find((turn) => turn.locale === locale && turn.answer.trim());
@@ -1041,12 +1064,12 @@ export function createFastConversationResponse(locale: Locale, goal: string, his
   const creation = createFastCreationResponse(locale, goal);
   if (creation) return creation;
   if (/(beni hatırlıyor musun|do you remember me|erinnerst du dich an mich|你记得我吗)/iu.test(text)) return previous ? copy.remembered : copy.noMemory;
-  if (/(teşekkür|sağ ol|thanks|thank you|danke|谢谢)/i.test(text)) return copy.thanks;
+  if (/^(?:çok |many |vielen )?(?:teşekkür(?:ler| ederim)?|sağ ?ol(?:un)?|thanks|thank you|danke|dank|谢谢)(?: very much| schön|你)?[!.,。！\s]*$/iu.test(text)) return copy.thanks;
   if (!/ne haber/iu.test(text) && /(hava durumu|hava nasıl|hava kaç|weather|wetter|新闻|haber|news|nachricht|天气|fiyat|price|preis|价格)/i.test(text)) return copy.current;
   if (/(ne yapabilirsin|yardım|help|was kannst|hilfe|能做什么|帮助)/i.test(text)) return copy.help;
   if (/(ad[ıi]n ne|sen kimsin|who are you|what(?:'s| is) your name|wie hei(?:ß|ss)t du|wer bist du|你是谁|你叫什么)/iu.test(text)) return copy.identity;
-  if (/(nas[ıi]ls[ıi]n|ne haber|how are you|how(?:'s| is) it going|wie geht(?: es)? dir|你好吗|最近怎么样)/iu.test(text)) return copy.wellbeing;
-  if (/(merh(?:a|e)(?:ba|na)|selam|hello|(?<!\p{L})hi(?!\p{L})|hallo|guten tag|你好|您好)/iu.test(text)) return copy.hello;
+  if (/^(nas[ıi]ls[ıi]n|ne haber|how are you|how(?:'s| is) it going|wie geht(?: es)? dir|你好吗|最近怎么样)[?!.。？！\s]*$/iu.test(text)) return copy.wellbeing;
+  if (/^(?:merh(?:a|e)(?:ba|na)(?:lar)?|selam(?:lar)?|hello|hi|hallo|guten tag|你好|您好)(?: bytequant(?: ai)?| ajan| there)?[!.,。！\s]*$/iu.test(text)) return copy.hello;
   if (/(json).*(nedir|ne zaman|csv)|(?:what is|when should).*(json|csv)|(?:was ist|wann).*(json|csv)|(json|csv).*(是什么|什么时候)/i.test(text)) return copy.json;
   const knowledge = createFastKnowledgeResponse(locale, goal);
   if (knowledge) return knowledge;
@@ -1396,6 +1419,7 @@ export function selectLocalAIConversationContext(
   latestGoal: string,
   intent: LocalAIMode,
 ): LocalAIMessage[] {
+  const replyTo=intent==="conversation" && answersPrevious(latestGoal,turns.at(-1),locale)?turns.at(-1):undefined;
   // A source or document inspection is a boundary, never a training example
   // or a prompt to pass to the next ordinary chat request.
   turns=turns.slice(turns.findLastIndex(t=>!!(t.passage||t.citation))+1);
@@ -1437,6 +1461,7 @@ export function selectLocalAIConversationContext(
   // Keep relevant older turns even when a pronoun asks for the immediate
   // context. Include corrections in order, with the newest pair last.
   const candidates = new Set(ranked.map(item=>matchingIntent[item.index]));
+  if(replyTo && sameLocale.includes(replyTo))candidates.add(replyTo);
   if(chain.length) chain.filter(t=>sameLocale.includes(t)).forEach(t=>candidates.add(t));
   else if (explicitReference) sameLocale.slice(-3).forEach(turn=>candidates.add(turn));
   // A local-only request is a privacy decision, not evidence of a follow-up.

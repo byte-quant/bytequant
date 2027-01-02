@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { createElement, createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import type { Locale } from "../lib/site";
 import { isAuthorizedByteQuantHostname } from "../lib/brand-integrity";
 
@@ -34,6 +34,7 @@ function detectPlatform(): Platform {
 }
 
 export function PwaProvider({ children }: { children: ReactNode }) {
+  const [waiting,setWaiting]=useState<ServiceWorker>();
   const [prompt, setPrompt] = useState<InstallPromptEvent | null>(null);
   const [state, setState] = useState<InstallState>("checking");
   const [guideLocale, setGuideLocale] = useState<Locale | null>(null);
@@ -49,12 +50,28 @@ export function PwaProvider({ children }: { children: ReactNode }) {
       // A browser-generated prompt is authoritative. Do not reject it based on
       // user-agent version guesses: that was the source of false Android blocks.
       if (standalone) return;
+      delete (window as Window & {__bqPrompt?:InstallPromptEvent}).__bqPrompt;
       setPrompt(event as InstallPromptEvent);
       setState("ready");
     };
     const appInstalled = () => { setGuideLocale(null); setPrompt(null); setState("installed"); };
     window.addEventListener("beforeinstallprompt", beforeInstall);
     window.addEventListener("appinstalled", appInstalled);
+    const early=window as Window & {__bqPrompt?:InstallPromptEvent};
+    if(early.__bqPrompt)beforeInstall(early.__bqPrompt);
+    delete early.__bqPrompt;
+    let disposed=false;
+    let registration:ServiceWorkerRegistration|undefined;
+    let candidate:ServiceWorker|null=null;
+    function inspect(){
+      if(!disposed && registration?.active && registration.waiting)setWaiting(registration.waiting);
+    }
+    function observe(){
+      candidate?.removeEventListener("statechange",inspect);
+      candidate=registration?.installing??null;
+      candidate?.addEventListener("statechange",inspect);
+      inspect();
+    }
 
     if ("serviceWorker" in navigator && process.env.NODE_ENV === "production" && isAuthorizedByteQuantHostname(location.hostname)) {
       // Use the same release as the page chunks. A CDN can keep /sw.js for
@@ -62,6 +79,12 @@ export function PwaProvider({ children }: { children: ReactNode }) {
       const release = process.env.NEXT_DEPLOYMENT_ID || "shell-v15";
       const register = () => navigator.serviceWorker
         .register("/sw.js?dpl=" + encodeURIComponent(release), { scope: "/", updateViaCache: "none" })
+        .then(reg=>{
+          if(disposed)return;
+          registration=reg;
+          reg.addEventListener("updatefound",observe);
+          observe();
+        })
         .catch(() => { /* The browser may still offer manual installation. */ });
       if (document.readyState === "complete") void register();
       else window.addEventListener("load", register, { once: true });
@@ -69,6 +92,9 @@ export function PwaProvider({ children }: { children: ReactNode }) {
         cancelAnimationFrame(stateFrame);
         window.removeEventListener("beforeinstallprompt", beforeInstall);
         window.removeEventListener("appinstalled", appInstalled);
+        disposed=true;
+        registration?.removeEventListener("updatefound",observe);
+        candidate?.removeEventListener("statechange",inspect);
         window.removeEventListener("load", register);
       };
     }
@@ -122,6 +148,7 @@ export function PwaProvider({ children }: { children: ReactNode }) {
   const steps = labels ? labels[typeof navigator === "undefined" ? "desktop" : detectPlatform()] : [];
   return <PwaContext.Provider value={value}>
     {children}
+    {waiting && <UpdateNotice worker={waiting} dismiss={()=>setWaiting(undefined)} />}
     {labels && <dialog ref={dialogRef} className="pwa-guide-overlay" aria-labelledby="pwa-guide-title" aria-describedby="pwa-guide-description" onCancel={() => setGuideLocale(null)} onMouseDown={(event) => { if (event.target === event.currentTarget) setGuideLocale(null); }}>
       <section className="pwa-guide-dialog">
         <header><div><span>{labels.kicker}</span><h2 id="pwa-guide-title">{labels.guideTitle}</h2></div><button ref={closeButtonRef} data-pwa-close type="button" onClick={() => setGuideLocale(null)} aria-label={labels.close}>×</button></header>
@@ -147,11 +174,61 @@ export function PwaInstall({ locale, compact = false }: { locale: Locale; compac
   const accepted = state === "accepted";
   const actionLabel = accepted ? ({tr:"Kurulum isteği kabul edildi",en:"Install request accepted",de:"Installation angefordert",zh:"已接受安装请求"})[locale] : installed ? labels.installed : state === "ready" ? labels.install : labels.options;
   if (compact) return <button type="button" className="install-trigger" data-pwa-state={state} aria-label={actionLabel} title={actionLabel} onClick={() => void install(locale)} disabled={installed || accepted}><span aria-hidden="true">{installed ? "✓" : "⇩"}</span><b>{actionLabel}</b></button>;
+  const nativeInstall=state==="manual" && typeof window!=="undefined" && "HTMLInstallElement" in window &&
+    document.createElement("install").constructor===window.HTMLInstallElement;
   const status = state === "checking" ? labels.checking : state === "ready" ? labels.ready : state === "error" ? labels.failed : state === "installed" ? labels.installed : labels.manualStatus;
   return <section className="app-install-card" aria-labelledby={"install-" + locale} data-pwa-state={state} data-pwa-install-mode={state === "ready" ? "native" : "guide"}>
     <div><span aria-hidden="true">BQ</span><h3 id={"install-" + locale}>{installed ? labels.installed : labels.title}</h3></div>
     <p>{labels.body}</p>
     <span id={"install-status-" + locale} role="status" className="sr-only">{accepted ? actionLabel : status}</span>
-    {!installed && <button type="button" onClick={() => void install(locale)} disabled={accepted} aria-describedby={"install-status-" + locale}>{actionLabel} <span aria-hidden="true">↓</span></button>}
+    {nativeInstall && createElement("install",{"aria-label":labels.install})}
+    {!installed && <button type="button" onClick={() => void install(locale)} disabled={accepted} aria-describedby={"install-status-" + locale}>{nativeInstall?labels.manual:actionLabel} <span aria-hidden="true">↓</span></button>}
   </section>;
+}
+
+const releaseCopy={
+  tr:["Güncelleme hazır","Önce çalışmalarını kaydet. Bu pencere yenilenecek.","Şimdi güncelle","Sonra","Diğer ByteQuant pencerelerini kapatıp tekrar dene.","Uygulanıyor…"],
+  en:["Update available","Save your work first. This window will reload.","Update now","Later","Close other ByteQuant windows and try again.","Updating…"],
+  de:["Update verfügbar","Speichere zuerst deine Arbeit. Dieses Fenster wird neu geladen.","Jetzt aktualisieren","Später","Schließe andere ByteQuant-Fenster und versuche es erneut.","Aktualisierung…"],
+  zh:["有新版本","请先保存工作。当前窗口将重新加载。","立即更新","稍后","请先关闭其他 ByteQuant 窗口，然后重试。","正在更新…"],
+};
+
+function UpdateNotice({worker,dismiss}:{worker:ServiceWorker;dismiss:()=>void}){
+  const [phase,setPhase]=useState<"ready"|"applying"|"retry">("ready");
+  const lang=document.documentElement.lang.split("-")[0];
+  const l=releaseCopy[lang as Locale]??releaseCopy.en;
+  const stop=useRef<()=>void>(()=>{});
+  useEffect(()=>()=>stop.current(),[]);
+  function apply(){
+    const channel=new MessageChannel();
+    setPhase("applying");
+    function changed(){
+      if(navigator.serviceWorker.controller!==worker)return;
+      stop.current();
+      location.reload();
+    }
+    function retry(){stop.current();setPhase("retry");}
+    const timer=setTimeout(retry,10000);
+    stop.current=()=>{
+      clearTimeout(timer);
+      channel.port1.close();
+      navigator.serviceWorker.removeEventListener("controllerchange",changed);
+    };
+    navigator.serviceWorker.addEventListener("controllerchange",changed);
+    channel.port1.onmessage=event=>event.data==="ok"?changed():retry();
+    try{worker.postMessage("activate-update",[channel.port2]);}catch{retry();}
+  }
+  return <aside className="pwa-update" aria-label={l[0]}>
+    <div role="status"><strong>{l[0]}</strong><p>{l[phase==="retry"?4:1]}</p></div>
+    <div><button type="button" disabled={phase==="applying"} onClick={dismiss}>{l[3]}</button>
+      <button type="button" disabled={phase==="applying"} onClick={apply}>{l[phase==="applying"?5:2]}</button></div>
+  </aside>;
+}
+
+export function HomeInstall({locale}:{locale:Locale}){
+  const {state,install}=usePwa();
+  if(state==="installed"||state==="accepted")return null;
+  return <button className="home-install" type="button" onClick={()=>void install(locale)}>
+    <span aria-hidden="true">↓</span>{copy[locale].install}
+  </button>;
 }
